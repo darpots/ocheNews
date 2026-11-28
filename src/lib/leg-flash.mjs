@@ -5,9 +5,13 @@
 
 const seen = new Map(); // fixture id -> { legs: [a, b], sets: [a, b] }
 
-/** Show the flash now, pinned over `anchor` (a CSS selector for the score); nothing shows without one. kind: 'Leg' | 'Set'. */
+/** How long the leg or set flash stays on screen; the match flash is twice as long (keep in step with .leg-flash in global.css). */
+export const FLASH_MS = 3000;
+export const FLASH_MATCH_MS = 6000;
+
+/** Show the flash now, pinned over `anchor` (a CSS selector for the score); nothing shows without one. kind: 'Leg' | 'Set' | 'Match'. */
 export function flashWin(name, kind = 'Leg', anchor = '') {
-  show(kind, name, anchor);
+  show(kind, name, anchor, kind === 'Match' ? ' tmatch' : '');
 }
 
 /** A 180: '180!' big with the player's name over it, the same zoom and wobble, over their score. */
@@ -55,8 +59,8 @@ function show(small, big, anchor, variant = '', at = 'centre') {
     // Restart the animation now it's placed.
     el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
   }));
-  // Zoom in, wobble, hold, then shrink away: three seconds for a leg, 2.4 for a 180.
-  setTimeout(() => el.remove(), variant.includes('t180') ? FLASH_180_MS : 3000);
+  // Zoom in, wobble, hold, then shrink away: three seconds for a leg, six for the match, 2.4 for a 180.
+  setTimeout(() => el.remove(), variant.includes('t180') ? FLASH_180_MS : variant.includes('tmatch') ? FLASH_MATCH_MS : FLASH_MS);
 }
 
 const seen180 = new Map(); // fixture id -> key of the latest visit seen
@@ -93,15 +97,26 @@ export function watch180(id, set, leg, visits, names, anchors) {
   flash180(names[k], anchors[k]);
 }
 
+/** True when this side's count wins the match: fmt { sets, bestOf, twoClear } as in formatLabel. */
+export function wonMatch(mine, theirs, fmt) {
+  if (!fmt?.bestOf) return false;
+  const need = Math.floor(fmt.bestOf / 2) + 1;
+  return mine >= need && (!fmt.twoClear || fmt.sets || mine - theirs >= 2);
+}
+
 /**
  * Call on every refresh with the live tallies. legs: legs in the current set
  * (or the match score in legs play); sets: [a, b] or null. names: [p1, p2].
+ * opts.fmt ({ sets, bestOf, twoClear }) and opts.over (the match has finished):
+ * the winning leg flashes "Match" instead of "Leg" or "Set".
  */
-export function watchWins(id, legs, sets, names, anchor = '') {
+export function watchWins(id, legs, sets, names, anchor = '', opts = {}) {
   const key = String(id), prev = seen.get(key);
   seen.set(key, { legs: [...legs], sets: sets ? [...sets] : null });
   if (!prev) return;
+  const score = sets || legs;
+  const kind = k => (opts.over || wonMatch(score[k], score[1 - k], opts.fmt) ? 'Match' : null);
   // A set won: the set score goes up (and the legs go back to 0-0).
-  if (sets && prev.sets) for (const k of [0, 1]) if (sets[k] === prev.sets[k] + 1 && sets[1 - k] === prev.sets[1 - k]) return flashWin(names[k], 'Set', anchor);
-  for (const k of [0, 1]) if (legs[k] === prev.legs[k] + 1 && legs[1 - k] === prev.legs[1 - k]) return flashWin(names[k], 'Leg', anchor);
+  if (sets && prev.sets) for (const k of [0, 1]) if (sets[k] === prev.sets[k] + 1 && sets[1 - k] === prev.sets[1 - k]) return flashWin(names[k], kind(k) || 'Set', anchor);
+  for (const k of [0, 1]) if (legs[k] === prev.legs[k] + 1 && legs[1 - k] === prev.legs[1 - k]) return flashWin(names[k], (!sets && kind(k)) || 'Leg', anchor);
 }

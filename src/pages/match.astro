@@ -369,10 +369,13 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
           const won = [0, 1].map(k => legs.filter(l => l.winner === k).length);
           if (won[0] + won[1] > (a.attributes.participant1Score ?? 0) + (a.attributes.participant2Score ?? 0)) Object.assign(a.attributes, { participant1Score: won[0], participant2Score: won[1] });
         }
-        // "Leg · name" flash when a leg or set is won.
-        if (m?.status === 'live') {
-          const setPlay = (t?.data?.attributes?.stage?.numberOfSets || a.attributes.tournamentStage?.numberOfSets || 0) > 1;
-          watchWins(id, setPlay ? m.legs : [a.attributes.participant1Score ?? 0, a.attributes.participant2Score ?? 0], setPlay ? m.sets : null, names, '#mh .lb-mid > b, #mh .score');
+        // "Leg · name" flash when a leg or set is won; "Match · name" for the winning leg
+        // (also when that leg arrives with the result, so the page saw it live first).
+        if (m?.status === 'live' || m?.status === 'result') {
+          const ts = a.attributes.tournamentStage || {};
+          const nSets = t?.data?.attributes?.stage?.numberOfSets || ts.numberOfSets || 0, setPlay = nSets > 1;
+          const fmt = { sets: setPlay, bestOf: setPlay ? nSets : ts.numberOfLegsPerSet, twoClear: ts.twoClearLegsToWin };
+          watchWins(id, setPlay ? (m.legs || [0, 0]) : [a.attributes.participant1Score ?? 0, a.attributes.participant2Score ?? 0], setPlay ? (m.sets || [a.attributes.participant1Score ?? 0, a.attributes.participant2Score ?? 0]) : null, names, '#mh .lb-mid > b, #mh .score', { fmt, over: m.status === 'result' });
         }
         document.title = `${name(a.attributes.participant1)} v ${name(a.attributes.participant2)} · The Oche`;
         const playing = m?.status === 'live' ? t?.data?.attributes?.legs?.find((l: any) => (l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg) : null;
@@ -462,8 +465,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
       let n = 0;
       const tick = () => {
         const who = [...document.querySelectorAll('#mh .who a, #mh .who > span')].map(e => (e.textContent || '').trim().split(' ').slice(1).join(' '));
-        if (who.length === 2) flashWin(who[n % 2], n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b, #mh .score');
-        if (++n < 4 && document.getElementById('mh')) setTimeout(tick, 4000);
+        if (who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b, #mh .score');
+        if (++n < 5 && document.getElementById('mh')) setTimeout(tick, 4000);
       };
       setTimeout(tick, 1500);
     });

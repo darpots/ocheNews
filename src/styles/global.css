@@ -293,6 +293,9 @@ h1, h2, h3 { text-wrap: balance; hyphens: none; }
 /* Reduced motion: no zoom or wobble, just on and off (beats the site-wide rule that shortens every animation) */
 @keyframes leg-flash-fade { 0%, 85% { opacity: 1; } 100% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .leg-flash { animation-name: leg-flash-fade !important; animation-duration: 3s !important; } }
+/* The match-winning leg: "Match · name", on screen twice as long (FLASH_MATCH_MS in src/lib/leg-flash.mjs) */
+.leg-flash.tmatch { animation-duration: 6s; }
+@media (prefers-reduced-motion: reduce) { .leg-flash.tmatch { animation-duration: 6s !important; } }
 
 /* Score dash (scoreHtml): heavier and spaced, so 1–0 never reads as 10 in the condensed numerals */
 .sdash { font-style: normal; font-family: var(--body); font-weight: 800; font-size: .62em; margin: 0 .32em; opacity: .65; vertical-align: .14em; letter-spacing: 0; }

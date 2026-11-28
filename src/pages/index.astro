@@ -286,7 +286,7 @@ const playCards = [
             // The leg in play: what each player needs.
             if (md.now?.status === 'live') (md.now as any).legNow = await currentLeg(box.dataset.id!, lv.get(String(md.now.id))).catch(() => null);
             // "Leg · name" flash when a leg or set is won in the featured match.
-            if (md.now?.status === 'live') watchWins(md.now.id, md.now.fmt?.sets ? ((md.now as any).liveLegs || [0, 0]) : [md.now.s1 ?? 0, md.now.s2 ?? 0], md.now.fmt?.sets ? [md.now.s1 ?? 0, md.now.s2 ?? 0] : null, [surnameOf(md.now.p1), surnameOf(md.now.p2)], '.feature .ft-legs, .feature .ft-mid');
+            if (md.now?.status === 'live') watchWins(md.now.id, md.now.fmt?.sets ? ((md.now as any).liveLegs || [0, 0]) : [md.now.s1 ?? 0, md.now.s2 ?? 0], md.now.fmt?.sets ? [md.now.s1 ?? 0, md.now.s2 ?? 0] : null, [surnameOf(md.now.p1), surnameOf(md.now.p2)], '.feature .ft-legs, .feature .ft-mid', { fmt: md.now.fmt });
             if (md.now?.status === 'live' && (md.now as any).legNow) {
               const l = (md.now as any).legNow;
               watch180(md.now.id, l.set, l.leg, l.visits, [surnameOf(md.now.p1), surnameOf(md.now.p2)], ['.feature .ft-big.l', '.feature .ft-big.r']);
