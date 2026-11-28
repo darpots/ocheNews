@@ -252,10 +252,10 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
       const fmt = { sets, bestOf: sets ? ts.numberOfSets : ts.numberOfLegsPerSet, legsPerSet: ts.numberOfLegsPerSet };
       const pc = winPercents(r[0][0], r[1][0], fmt);
       const cols = ['#2b4bff', '#e8362d'];
-      const side = (k: number) => `<div class="hh-n${k ? ' r' : ''}"><b class="poster-num${pc[k] > pc[1 - k] ? ' lead' : ''}">${pc[k]}%</b><span>${esc(last(ps[k]))}</span><small class="wc-elo">Elo ${r[k][0]} · #${r[k][1]}</small></div>`;
+      const side = (k: number) => `<div class="hh-n${k ? ' r' : ''}"><b class="poster-num${pc[k] > pc[1 - k] ? ' lead' : ''}">${pc[k]}%</b><span>${esc(last(ps[k]))}</span><small class="wc-elo">Form ${r[k][0]} · #${r[k][1]}</small></div>`;
       patch(out, `<div class="hh-sum">${side(0)}<div class="hh-bar" role="img" aria-label="${esc(`${last(ps[0])} ${pc[0]}%, ${last(ps[1])} ${pc[1]}%`)}"><i style="width:${pc[0]}%;background:${cols[0]}"></i><i style="width:${pc[1]}%;background:${cols[1]}"></i></div>${side(1)}</div>`);
       const len = formatLabel({ sets, bestOf: fmt.bestOf });
-      sub.textContent = `From each player's Elo rating (every PDC main-tour match over the last 12 months, floor events included)${len ? `, for a ${len.replace(/^First/, 'first')} match: the longer the match, the more it favours the stronger player` : ''}.`;
+      sub.textContent = `From each player's form rating (every PDC main-tour match over the last 12 months, floor events included)${len ? `, for a ${len.replace(/^First/, 'first')} match: the longer the match, the more it favours the stronger player` : ''}.`;
       if (box.hidden) box.hidden = false;
     }
 

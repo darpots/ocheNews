@@ -63,7 +63,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
       <div class="mode" id="mode" role="group" aria-label="Ranking view">
         <button class="seg" data-mode="live" aria-pressed="true"><span class="ldot"></span>Live race</button>
         <button class="seg" data-mode="official" aria-pressed="false">Official</button>
-        <button class="seg" data-mode="elo" aria-pressed="false">Elo</button>
+        <button class="seg" data-mode="elo" aria-pressed="false">Form</button>
       </div>
       <label class="onlyev" id="onlyev" hidden><input type="checkbox" id="onlyevcb" /> <span id="onlyev-label">In this event only</span></label>
       <span class="muted small" id="asof">{players.length} ranked players · official PDC list</span>
@@ -194,7 +194,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
         if (bumps.length) { bumps.forEach(m => m.classList.remove('bump')); void table.offsetWidth; bumps.forEach(m => m.classList.add('bump')); }
         painted = true;
         if (note.hidden !== !(live || isElo)) note.hidden = !(live || isElo); // the note is patched, so an open "How it works" stays open
-        setText(document.getElementById('lastcol'), isElo ? 'Elo rating' : 'Prize money');
+        setText(document.getElementById('lastcol'), isElo ? 'Form rating' : 'Prize money');
         // In the live race the round chips and money won sit in the last column: label them.
         const evcol = document.getElementById('evcol')!;
         if (evcol.hidden !== !(live && event)) evcol.hidden = !(live && event);
@@ -202,7 +202,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
         document.getElementById('onlyev')!.classList.toggle('off', mode !== 'live');
         if (isElo) {
           const d = (x: string) => new Date(x + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
-          patch(note, `<span class="elo-tag">Elo</span> Ratings from every match from <b>${d(eloInfo.from)}</b> to <b>${d(eloInfo.to)}</b>: ${eloInfo.matches.toLocaleString('en-GB')} matches across ${eloInfo.events} events, floor Players Championships included.${eloInfo.latest ? ` Movement since the <b>${esc(eloInfo.latest)}</b> began.` : ''} <details class="how"><summary>How the Elo ratings work</summary>Every player starts on 1500. After each match the winner takes points from the loser: more for beating a stronger player, fewer for beating a weaker one (up to ${eloInfo.k} a match). A win is a win, whatever the score, and every match counts the same, from a floor event to a World Championship final. Counted: the World Championship and the other ranking majors, Players Championships, European Tour, World Series and Premier League (not qualifiers, the World Cup's pairs or the Challenge and Development Tours). Only the last 12 months show in each record; the 12 months before set each player's starting rating. Players need ${eloInfo.min} matches in the 12 months to be listed. Updated hourly, so ratings move during events.</details>`);
+          patch(note, `<span class="elo-tag">Form</span> Ratings from every match from <b>${d(eloInfo.from)}</b> to <b>${d(eloInfo.to)}</b>: ${eloInfo.matches.toLocaleString('en-GB')} matches across ${eloInfo.events} events, floor Players Championships included.${eloInfo.latest ? ` Movement since the <b>${esc(eloInfo.latest)}</b> began.` : ''} <details class="how"><summary>How the form ratings work</summary>Form ratings use the Elo system. Every player starts on 1500. After each match the winner takes points from the loser: more for beating a stronger player, fewer for beating a weaker one (up to ${eloInfo.k} a match). A win is a win, whatever the score, and every match counts the same, from a floor event to a World Championship final. Counted: the World Championship and the other ranking majors, Players Championships, European Tour, World Series and Premier League (not qualifiers, the World Cup's pairs or the Challenge and Development Tours). Only the last 12 months show in each record; the 12 months before set each player's starting rating. Players need ${eloInfo.min} matches in the 12 months to be listed. Updated hourly, so ratings move during events.</details>`);
         } else if (live && !event) {
           patch(note, `<span class="live-dot">Live</span> No ranking event is being played right now, so the live race matches the official list. It starts moving on the first day of the next ranking event.`);
         } else if (live) {

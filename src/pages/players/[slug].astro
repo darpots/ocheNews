@@ -362,7 +362,8 @@ const news = (await getCollection('news'))
   .pboard .b-bull-i { fill: #7a2a2e; }
   .pboard .b-nums { fill: #454a58; font-family: var(--poster); font-size: 56px; text-anchor: middle; dominant-baseline: middle; }
   @keyframes spin { to { rotate: 360deg; } }
-  .pb-in { display: grid; grid-template-columns: 1.2fr 1fr; align-items: end; gap: 20px; min-height: 440px; }
+  /* Same columns as .page below, so the player's photo sits over the Profile panel */
+  .pb-in { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: end; gap: 28px; min-height: 440px; }
   .pb-copy { padding: 28px 0 36px; align-self: center; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
   .back:hover { color: #fff; transform: translateX(-3px); }
