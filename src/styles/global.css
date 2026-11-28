@@ -245,7 +245,8 @@ h1, h2, h3 { text-wrap: balance; hyphens: none; }
 .h2h .hh-n.r { align-items: flex-end; text-align: right; }
 .h2h .hh-n b { font-size: 52px; line-height: .9; color: var(--muted); }
 .h2h .hh-n b.lead { color: var(--fg); }
-.h2h .hh-n span { font-size: 13px; font-weight: 700; }
+/* Player names in poster capitals, as at the top of the match page */
+.h2h .hh-n span { font-family: var(--poster); font-weight: 400; font-size: 20px; line-height: 1; text-transform: uppercase; letter-spacing: .01em; }
 .h2h .hh-bar { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: var(--paper-2); }
 .h2h .hh-bar i { display: block; height: 100%; }
 .h2h .hh-bar .hh-d { background: #c9c2b2; }

@@ -155,10 +155,10 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         // It follows the dot as shown (a 180 holds the dot, and its 180, on the thrower).
         const vt = (k: number) => { const x = won != null ? null : visitShown({ ...leg, throwing: thr, holdK: hold }, k); return x ? `<span class="lb-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</span>` : ''; };
         const big = (k: number) => `<div class="lb-s s${k}${thr === k ? ' on' : ''}${won === k ? ' won' : ''}">
-            <b class="poster-num"><span class="lb-dot" aria-label="throwing"${thr === k ? '' : ' hidden'}></span>${vt(k)}${left(k)}</b>
-            <span class="lb-av" title="Three-dart average">${avg[k] != null ? `${Number(avg[k]).toFixed(2)} <i>avg</i>` : ''}</span></div>`;
+            <b class="poster-num"><span class="lb-dot" aria-label="throwing"${thr === k ? '' : ' hidden'}></span>${vt(k)}${left(k)}</b></div>`;
         const who = (k: number) => { const p = ps[k]; const href = p?.participantSlug ? `/players/${p.participantSlug}` : null;
-          return `<div class="who w${k}">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `World #${p.ranking}` : ''}</small></div>`; };
+          // The average in the same box as the result's, under the name (blue / red, as in the stats bars).
+          return `<div class="who w${k}">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `World #${p.ranking}` : ''}</small>${avg[k] != null ? `<div class="av" title="Three-dart average"><i>Average</i>${Number(avg[k]).toFixed(2)}</div>` : ''}</div>`; };
         const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live ? `<span class="lbl">Legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
         return `
         <a class="back" href="/tournament/${tour?.tournamentID}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
@@ -494,6 +494,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.duel .s0 .av), .mh-in :global(.duel .s1 .av) { align-self: center; align-items: center; }
     .mh-in :global(div.board) { grid-template-areas: 'p0 . . p1' 'b0 m m b1' 'w0 . . w1'; }
     .mh-in :global(.board .who.w0), .mh-in :global(.board .who.w1) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
+    .mh-in :global(.board .who.w0 .av), .mh-in :global(.board .who.w1 .av) { align-self: center; align-items: center; }
   }
   /* Tablet and desktop: the live scoreboard's proportions before and after a match too */
   @media (min-width: 761px) {
@@ -525,6 +526,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.av i) { font-style: normal; font-family: var(--body); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
   .mh-in :global(.s0 .av) { box-shadow: inset 3px 0 0 #2b4bff; }
   .mh-in :global(.s1 .av) { box-shadow: inset -3px 0 0 #e8362d; }
+  /* Live scoreboard: the same average boxes under the names */
+  .mh-in :global(.board .w0 .av) { box-shadow: inset 3px 0 0 #2b4bff; }
+  .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 #e8362d; align-self: flex-end; align-items: flex-end; }
   .mh-in :global(.score) { display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; font-family: var(--display); }
   .mh-in :global(.sc-n) { display: flex; align-items: baseline; gap: 10px; }
   /* Set play: "Sets · Set 3, legs 2–1" under the sets score */
@@ -554,8 +558,6 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.lb-s.s1 .lb-vt) { left: auto; right: -20px; transform: translateX(50%); }
   .mh-in :global(.lb-vt.live) { color: var(--volt); }
   .mh-in :global(.board.brk .lb-vt) { display: none; }
-  .mh-in :global(.lb-av) { height: 22px; font-size: 16px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .mh-in :global(.lb-av i) { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-ink-2); }
   .mh-in :global(.lb-s .cl-180) { top: -18px; right: -10px; }
   .mh-in :global(.lb-mid) { grid-area: m; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 18px 0; }
   .mh-in :global(.lb-mid .lbl) { color: var(--on-ink-2); white-space: nowrap; }
@@ -574,8 +576,6 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.lb-s.s1 .lb-dot) { right: -16px; }
     .mh-in :global(.lb-vt) { top: calc(50% + 10px); left: -12px; font-size: 10px; }
     .mh-in :global(.lb-s.s1 .lb-vt) { right: -12px; }
-    .mh-in :global(.lb-av) { height: 18px; font-size: 13px; }
-    .mh-in :global(.lb-av i) { font-size: 10px; }
     .mh-in :global(.lb-mid) { padding: 14px 6px 0; }
     .mh-in :global(.lb-mid > b) { font-size: 36px; }
     .mh-in :global(.lb-mid .lbl) { font-size: 9px; }
@@ -646,8 +646,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mb-wait { margin-top: 22px; }
 
   .mh-in :global(.kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink-2); }
-  .mh-in :global(.kpis > div) { padding: 20px 0; display: flex; flex-direction: column; gap: 8px; }
-  .mh-in :global(.kpis > div + div) { border-left: 1px solid var(--ink-2); padding-left: 22px; }
+  /* Centred in each cell, under the centred players above */
+  .mh-in :global(.kpis > div) { padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .mh-in :global(.kpis > div + div) { border-left: 1px solid var(--ink-2); }
   .mh-in :global(.kpis b) { font-size: clamp(34px, 4vw, 54px); }
   .mh-in :global(.kpis b.hi) { color: var(--volt); }
   .mh-in :global(.kpis .lbl) { color: var(--on-ink-2); }
@@ -727,7 +728,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.sc-n) { gap: 6px; }
     .mh-in :global(.av) { font-size: 28px; padding: 5px 11px 6px; }
     .mh-in :global(.kpis) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; padding-left: 0; }
+    .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; }
     .mh-in :global(.pic) { width: 96px; height: 120px; }
     .mh-in :global(.who) { padding-bottom: 0; }
     .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: 72px; height: 72px; font-size: 26px; margin-bottom: 20px; }
