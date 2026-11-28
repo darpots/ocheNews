@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T22:07:40.135Z",
+ "updatedAt": "2026-11-28T23:07:43.662Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -524,7 +524,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -639,11 +639,11 @@
    "pos": 21,
    "live": 21,
    "move": 0,
-   "money": 471750,
-   "plus": 15000,
+   "money": 484250,
+   "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
+   "round": "Quarter-Final",
    "alive": true,
    "estimated": false
   },
@@ -1244,7 +1244,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -1428,12 +1428,27 @@
    "estimated": false
   },
   {
+   "id": "38498",
+   "name": "Tommy Morris",
+   "slug": "tommy-morris",
+   "pos": 79,
+   "live": 74,
+   "move": 5,
+   "money": 97250,
+   "plus": 27500,
+   "minus": 0,
+   "expiring": [],
+   "round": "Quarter-Final",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "33793",
    "name": "Thibault Tricole",
    "slug": "thibault-tricole",
    "pos": 73,
-   "live": 74,
-   "move": -1,
+   "live": 75,
+   "move": -2,
    "money": 92000,
    "plus": 0,
    "minus": 0,
@@ -1447,29 +1462,14 @@
    "name": "Tom Bissell",
    "slug": "tom-bissell",
    "pos": 75,
-   "live": 75,
-   "move": 0,
+   "live": 76,
+   "move": -1,
    "money": 88250,
    "plus": 4000,
    "minus": 0,
    "expiring": [],
    "round": "Last 64",
    "alive": false,
-   "estimated": false
-  },
-  {
-   "id": "38498",
-   "name": "Tommy Morris",
-   "slug": "tommy-morris",
-   "pos": 79,
-   "live": 76,
-   "move": 3,
-   "money": 84750,
-   "plus": 15000,
-   "minus": 0,
-   "expiring": [],
-   "round": "Last 16",
-   "alive": true,
    "estimated": false
   },
   {

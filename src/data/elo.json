@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T22:07:40.979Z",
+ "updatedAt": "2026-11-28T23:07:44.449Z",
  "from": "2025-11-28",
  "to": "2026-11-28",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5807,
+ "matches": 5809,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -136,13 +136,13 @@
    "country": "GB-ENG",
    "pos": 8,
    "move": 1,
-   "rating": 1734,
-   "played": 80,
-   "won": 47,
+   "rating": 1744,
+   "played": 81,
+   "won": 48,
    "lost": 33,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 13
+    "delta": 23
    }
   },
   {
@@ -151,13 +151,13 @@
    "country": "NL",
    "pos": 9,
    "move": 1,
-   "rating": 1732,
-   "played": 183,
-   "won": 130,
+   "rating": 1740,
+   "played": 184,
+   "won": 131,
    "lost": 53,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 15
+    "delta": 23
    }
   },
   {
@@ -311,26 +311,11 @@
    }
   },
   {
-   "id": "32037",
-   "name": "Ryan Searle",
-   "country": "GB-ENG",
-   "pos": 20,
-   "move": 6,
-   "rating": 1670,
-   "played": 106,
-   "won": 66,
-   "lost": 40,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 24
-   }
-  },
-  {
    "id": "32078",
    "name": "Bradley Brooks",
    "country": "GB-ENG",
-   "pos": 21,
-   "move": 0,
+   "pos": 20,
+   "move": 1,
    "rating": 1667,
    "played": 85,
    "won": 45,
@@ -344,8 +329,8 @@
    "id": "32956",
    "name": "Wessel Nijman",
    "country": "NL",
-   "pos": 22,
-   "move": -4,
+   "pos": 21,
+   "move": -3,
    "rating": 1666,
    "played": 187,
    "won": 138,
@@ -353,6 +338,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -15
+   }
+  },
+  {
+   "id": "32037",
+   "name": "Ryan Searle",
+   "country": "GB-ENG",
+   "pos": 22,
+   "move": 4,
+   "rating": 1661,
+   "played": 107,
+   "won": 66,
+   "lost": 41,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 14
    }
   },
   {
@@ -646,13 +646,13 @@
    "country": "NL",
    "pos": 42,
    "move": 6,
-   "rating": 1613,
-   "played": 95,
+   "rating": 1605,
+   "played": 96,
    "won": 52,
-   "lost": 43,
+   "lost": 44,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 26
+    "delta": 17
    }
   },
   {
