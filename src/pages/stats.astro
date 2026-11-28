@@ -21,15 +21,15 @@ const board = (list: typeof all, value: (x: (typeof all)[number]) => number | nu
     .map(({ x, v }) => ({ p: x.p, v, shown: fmt(v), sub: sub?.(x) }));
 
 const boards = [
-  { key: 'avg', title: 'Three-dart average', note: `${MIN}+ matches`, rows: board(qual, x => x.st.avg, v => v.toFixed(2), x => `${x.st.matches} matches`) },
-  { key: 'f9', title: 'First-nine average', note: `${MIN}+ matches`, rows: board(qual, x => x.st.f9, v => v.toFixed(2)) },
-  { key: 't80', title: 'Most 180s', note: 'Last 12 months', rows: board(all, x => x.st.t80, v => String(v), x => `${x.st.matches || 0} matches`) },
-  { key: 't80pm', title: '180s per match', note: `${MIN}+ matches`, rows: board(qual, x => x.st.t80 / x.st.matches, v => v.toFixed(2)) },
-  { key: 'co', title: 'Checkout %', note: `${MIN_CO}+ checkout attempts`, rows: board(all.filter(x => (x.st.coAtt || 0) >= MIN_CO), x => x.st.co, v => `${v.toFixed(1)}%`, x => `${x.st.coAtt.toLocaleString('en-GB')} attempts`) },
-  { key: 'n170', title: '170 checkouts', note: 'Matches with a 170 finish', rows: board(all, x => x.st.n170, v => String(v), x => `${x.st.matches} matches`) },
+  { key: 'avg', title: '3 Dart Average', note: '', rows: board(qual, x => x.st.avg, v => v.toFixed(2), x => `${x.st.matches} matches`) },
+  { key: 'f9', title: 'First 9 average', note: '', rows: board(qual, x => x.st.f9, v => v.toFixed(2)) },
+  { key: 't80', title: 'Most 180s', note: '', rows: board(all, x => x.st.t80, v => String(v), x => `${x.st.matches || 0} matches`) },
+  { key: 't80pm', title: '180s per match', note: '', rows: board(qual, x => x.st.t80 / x.st.matches, v => v.toFixed(2)) },
+  { key: 'co', title: 'Checkout %', note: '', rows: board(all.filter(x => (x.st.coAtt || 0) >= MIN_CO), x => x.st.co, v => `${v.toFixed(1)}%`, x => `${x.st.coAtt.toLocaleString('en-GB')} attempts`) },
+  { key: 'n170', title: '170 checkouts', note: '', rows: board(all, x => x.st.n170, v => String(v), x => `${x.st.matches} matches`) },
   { key: 'titles', title: 'Titles', note: 'Last 12 months', rows: board(all, x => x.s.titles?.length, v => String(v), x => x.s.titles.slice(0, 2).join(', ') + (x.s.titles.length > 2 ? '…' : '')) },
-  { key: 'win', title: 'Win rate', note: `${MIN}+ matches`, rows: board(all.filter(x => (x.s.played || 0) >= MIN), x => (x.s.won / x.s.played) * 100, v => `${Math.round(v)}%`, x => `${x.s.won}–${x.s.lost}`) },
-  { key: 'nine', title: 'Nine-darters', note: 'Career, televised and floor', rows: board(all, x => x.p.nineDarters, v => String(v)) },
+  { key: 'win', title: 'Win rate', note: '', rows: board(all.filter(x => (x.s.played || 0) >= MIN), x => (x.s.won / x.s.played) * 100, v => `${Math.round(v)}%`, x => `${x.s.won}–${x.s.lost}`) },
+  { key: 'nine', title: '9 darters', note: 'Career', rows: board(all, x => x.p.nineDarters, v => String(v)) },
 ];
 const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c1:${c1};--c2:${c2}`; };
 ---
@@ -48,7 +48,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   <section class="wrap boards">
     {boards.filter(b => b.rows.length).map(b => (
       <article class="lb card" id={b.key}>
-        <header><h2>{b.title}</h2><span class="lbl muted">{b.note}</span></header>
+        <header><h2>{b.title}</h2>{b.note && <span class="lbl muted">{b.note}</span>}</header>
         <a class="lb-top" href={playerHref(b.rows[0].p.slug)}>
           <span class="avatar" style={`--size:64px;${av(b.rows[0].p.name)}`}>{avatarSrc(b.rows[0].p.name) ? <img src={avatarSrc(b.rows[0].p.name)} alt="" width="64" height="64" loading="lazy" /> : initials(b.rows[0].p.name)}</span>
           <span class="lb-who"><b>{b.rows[0].p.name}</b><small><Fragment set:html={flag(b.rows[0].p.country)} /> {b.rows[0].sub}</small></span>
@@ -74,9 +74,14 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   .jump { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 6px; }
   .jump .chip { white-space: nowrap; padding: 8px 14px; font-size: 13px; text-decoration: none; }
   .boards { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; margin-top: 18px; }
-  .lb { padding: 18px 20px 12px; scroll-margin-top: 130px; }
-  .lb header { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; }
-  .lb h2 { font-size: 28px; }
+  /* Each board shares its row's tracks (subgrid), so headings, #1 boxes and lists line up
+     across a row even when a title or a name wraps */
+  .lb { padding: 24px 20px 12px; scroll-margin-top: 130px; display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; align-content: start; }
+  .lb > header { align-self: center; } /* centred in the row's heading space when a neighbour's note wraps */
+  .lb header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; }
+  .lb h2 { font-size: 28px; white-space: nowrap; } /* titles stay on one line, level across a row; a note wraps instead */
+  /* The note beside each title: right-aligned, also when it wraps onto two lines */
+  .lb header .lbl { text-align: right; }
   .lb-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 14px; padding: 12px; margin: 0 -8px 6px; background: var(--ink); color: #fff; border-radius: 18px; text-decoration: none; }
   .lb-who { display: flex; flex-direction: column; min-width: 0; }
   .lb-who b { font-size: 17px; }
