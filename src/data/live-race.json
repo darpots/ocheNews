@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T20:09:44.255Z",
+ "updatedAt": "2026-11-28T21:08:42.807Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -444,11 +444,11 @@
    "pos": 8,
    "live": 8,
    "move": 0,
-   "money": 659500,
-   "plus": 15000,
+   "money": 672000,
+   "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
+   "round": "Quarter-Final",
    "alive": true,
    "estimated": false
   },
@@ -554,7 +554,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -624,11 +624,11 @@
    "pos": 20,
    "live": 20,
    "move": 0,
-   "money": 483000,
-   "plus": 15000,
+   "money": 495500,
+   "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
+   "round": "Quarter-Final",
    "alive": true,
    "estimated": false
   },
@@ -708,12 +708,27 @@
    "estimated": false
   },
   {
+   "id": "33014",
+   "name": "Niels Zonneveld",
+   "slug": "niels-zonneveld",
+   "pos": 28,
+   "live": 26,
+   "move": 2,
+   "money": 366250,
+   "plus": 27500,
+   "minus": 0,
+   "expiring": [],
+   "round": "Quarter-Final",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "31501",
    "name": "Ryan Joyce",
    "slug": "ryan-joyce",
    "pos": 26,
-   "live": 26,
-   "move": 0,
+   "live": 27,
+   "move": -1,
    "money": 365250,
    "plus": 0,
    "minus": 0,
@@ -727,29 +742,14 @@
    "name": "Andrew Gilding",
    "slug": "andrew-gilding",
    "pos": 27,
-   "live": 27,
-   "move": 0,
+   "live": 28,
+   "move": -1,
    "money": 359500,
    "plus": 4000,
    "minus": 0,
    "expiring": [],
    "round": "Last 64",
    "alive": false,
-   "estimated": false
-  },
-  {
-   "id": "33014",
-   "name": "Niels Zonneveld",
-   "slug": "niels-zonneveld",
-   "pos": 28,
-   "live": 28,
-   "move": 0,
-   "money": 353750,
-   "plus": 15000,
-   "minus": 0,
-   "expiring": [],
-   "round": "Last 16",
-   "alive": true,
    "estimated": false
   },
   {
@@ -974,7 +974,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -1409,7 +1409,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {

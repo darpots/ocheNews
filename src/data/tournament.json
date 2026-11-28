@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T20:09:29.257Z",
+ "updatedAt": "2026-11-28T21:08:27.855Z",
  "tournament": {
   "winner": null,
   "id": "10872",
@@ -2102,8 +2102,8 @@
      {
       "id": "518156",
       "date": "2026-11-28",
-      "time": "20:05",
-      "status": "upcoming",
+      "time": "20:06",
+      "status": "result",
       "p1": {
        "id": "11156",
        "name": "Gabriel Clemens",
@@ -2120,15 +2120,36 @@
        "country": "DE",
        "ranking": 20
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 9,
+      "s2": 10,
+      "winner": "11902",
+      "stats": [
+       {
+        "avg": 90.26,
+        "f9": null,
+        "t80": 2,
+        "t140": 11,
+        "t100": 22,
+        "co": 34.62,
+        "hi": 116
+       },
+       {
+        "avg": 92.72,
+        "f9": null,
+        "t80": 10,
+        "t140": 10,
+        "t100": 20,
+        "co": 27.78,
+        "hi": 85
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518157",
       "date": "2026-11-28",
-      "time": "19:19",
-      "status": "upcoming",
+      "time": "19:20",
+      "status": "result",
       "p1": {
        "id": "36640",
        "name": "Beau Greaves",
@@ -2145,9 +2166,30 @@
        "country": "NL",
        "ranking": 28
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 6,
+      "s2": 10,
+      "winner": "33014",
+      "stats": [
+       {
+        "avg": 87.91,
+        "f9": null,
+        "t80": 6,
+        "t140": 6,
+        "t100": 22,
+        "co": 42.86,
+        "hi": 98
+       },
+       {
+        "avg": 91.05,
+        "f9": null,
+        "t80": 3,
+        "t140": 15,
+        "t100": 16,
+        "co": 33.33,
+        "hi": 96
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518158",
@@ -2177,7 +2219,7 @@
      {
       "id": "518159",
       "date": "2026-11-28",
-      "time": "22:15",
+      "time": "22:05",
       "status": "upcoming",
       "p1": {
        "id": "32037",
@@ -2202,8 +2244,8 @@
      {
       "id": "518160",
       "date": "2026-11-28",
-      "time": "20:15",
-      "status": "upcoming",
+      "time": "20:17",
+      "status": "result",
       "p1": {
        "id": "11843",
        "name": "Chris Dobey",
@@ -2220,14 +2262,35 @@
        "country": "NL",
        "ranking": 8
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 3,
+      "s2": 10,
+      "winner": "19",
+      "stats": [
+       {
+        "avg": 94.31,
+        "f9": null,
+        "t80": 6,
+        "t140": 11,
+        "t100": 9,
+        "co": 17.65,
+        "hi": 41
+       },
+       {
+        "avg": 100.06,
+        "f9": null,
+        "t80": 3,
+        "t140": 6,
+        "t100": 18,
+        "co": 58.82,
+        "hi": 74
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518161",
       "date": "2026-11-28",
-      "time": "21:15",
+      "time": "20:05",
       "status": "upcoming",
       "p1": {
        "id": "32102",
@@ -2336,10 +2399,24 @@
       "date": "2026-11-29",
       "time": "13:15",
       "status": "upcoming",
-      "p1": null,
-      "p2": null,
-      "s1": null,
-      "s2": null,
+      "p1": {
+       "id": "11902",
+       "name": "Martin Schindler",
+       "last": "Schindler",
+       "nick": "The Wall",
+       "country": "DE",
+       "ranking": 20
+      },
+      "p2": {
+       "id": "33014",
+       "name": "Niels Zonneveld",
+       "last": "Zonneveld",
+       "nick": "Triple Z",
+       "country": "NL",
+       "ranking": 28
+      },
+      "s1": 0,
+      "s2": 0,
       "winner": null
      },
      {
@@ -2358,9 +2435,16 @@
       "date": "2026-11-29",
       "time": "15:15",
       "status": "upcoming",
-      "p1": null,
+      "p1": {
+       "id": "19",
+       "name": "Michael van Gerwen",
+       "last": "van Gerwen",
+       "nick": "Mighty Mike",
+       "country": "NL",
+       "ranking": 8
+      },
       "p2": null,
-      "s1": null,
+      "s1": 0,
       "s2": null,
       "winner": null
      },

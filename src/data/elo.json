@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T20:09:45.471Z",
+ "updatedAt": "2026-11-28T21:08:43.929Z",
  "from": "2025-11-28",
  "to": "2026-11-28",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5802,
+ "matches": 5805,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -121,13 +121,13 @@
    "country": "NL",
    "pos": 7,
    "move": 0,
-   "rating": 1737,
-   "played": 150,
-   "won": 95,
+   "rating": 1748,
+   "played": 151,
+   "won": 96,
    "lost": 55,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 12
+    "delta": 23
    }
   },
   {
@@ -161,11 +161,26 @@
    }
   },
   {
+   "id": "33014",
+   "name": "Niels Zonneveld",
+   "country": "NL",
+   "pos": 10,
+   "move": 3,
+   "rating": 1728,
+   "played": 135,
+   "won": 81,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 26
+   }
+  },
+  {
    "id": "11821",
    "name": "Nathan Aspinall",
    "country": "GB-ENG",
-   "pos": 10,
-   "move": -2,
+   "pos": 11,
+   "move": -3,
    "rating": 1724,
    "played": 89,
    "won": 56,
@@ -173,21 +188,6 @@
    "last": {
     "name": "Grand Slam of Darts",
     "delta": 14
-   }
-  },
-  {
-   "id": "33014",
-   "name": "Niels Zonneveld",
-   "country": "NL",
-   "pos": 11,
-   "move": 2,
-   "rating": 1718,
-   "played": 134,
-   "won": 80,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 16
    }
   },
   {
@@ -206,26 +206,11 @@
    }
   },
   {
-   "id": "11843",
-   "name": "Chris Dobey",
-   "country": "GB-ENG",
-   "pos": 13,
-   "move": 4,
-   "rating": 1697,
-   "played": 163,
-   "won": 110,
-   "lost": 53,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 13
-   }
-  },
-  {
    "id": "22",
    "name": "James Wade",
    "country": "GB-ENG",
-   "pos": 14,
-   "move": -2,
+   "pos": 13,
+   "move": -1,
    "rating": 1693,
    "played": 121,
    "won": 78,
@@ -239,8 +224,8 @@
    "id": "31356",
    "name": "Danny Noppert",
    "country": "NL",
-   "pos": 15,
-   "move": 0,
+   "pos": 14,
+   "move": 1,
    "rating": 1691,
    "played": 149,
    "won": 93,
@@ -254,8 +239,8 @@
    "id": "246",
    "name": "Dirk van Duijvenbode",
    "country": "NL",
-   "pos": 16,
-   "move": -2,
+   "pos": 15,
+   "move": -1,
    "rating": 1688,
    "played": 139,
    "won": 83,
@@ -263,6 +248,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -10
+   }
+  },
+  {
+   "id": "11843",
+   "name": "Chris Dobey",
+   "country": "GB-ENG",
+   "pos": 16,
+   "move": 1,
+   "rating": 1686,
+   "played": 164,
+   "won": 110,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 3
    }
   },
   {
@@ -371,26 +371,11 @@
    }
   },
   {
-   "id": "36640",
-   "name": "Beau Greaves",
-   "country": "GB-ENG",
-   "pos": 24,
-   "move": 4,
-   "rating": 1659,
-   "played": 101,
-   "won": 63,
-   "lost": 38,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 17
-   }
-  },
-  {
    "id": "30844",
    "name": "Jermaine Wattimena",
    "country": "NL",
-   "pos": 25,
-   "move": -2,
+   "pos": 24,
+   "move": -1,
    "rating": 1659,
    "played": 147,
    "won": 89,
@@ -404,8 +389,8 @@
    "id": "153",
    "name": "William O'Connor",
    "country": "IE",
-   "pos": 26,
-   "move": -4,
+   "pos": 25,
+   "move": -3,
    "rating": 1654,
    "played": 132,
    "won": 76,
@@ -413,6 +398,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -16
+   }
+  },
+  {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "country": "DE",
+   "pos": 26,
+   "move": 11,
+   "rating": 1651,
+   "played": 111,
+   "won": 57,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 35
    }
   },
   {
@@ -446,11 +446,26 @@
    }
   },
   {
+   "id": "36640",
+   "name": "Beau Greaves",
+   "country": "GB-ENG",
+   "pos": 29,
+   "move": -1,
+   "rating": 1649,
+   "played": 102,
+   "won": 63,
+   "lost": 39,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 7
+   }
+  },
+  {
    "id": "32627",
    "name": "Tom Sykes",
    "country": "GB-ENG",
-   "pos": 29,
-   "move": -5,
+   "pos": 30,
+   "move": -6,
    "rating": 1647,
    "played": 92,
    "won": 53,
@@ -458,21 +473,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -9
-   }
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "country": "DE",
-   "pos": 30,
-   "move": 7,
-   "rating": 1641,
-   "played": 110,
-   "won": 56,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 25
    }
   },
   {
@@ -751,13 +751,13 @@
    "country": "DE",
    "pos": 49,
    "move": 4,
-   "rating": 1589,
-   "played": 87,
+   "rating": 1579,
+   "played": 88,
    "won": 48,
-   "lost": 39,
+   "lost": 40,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 24
+    "delta": 14
    }
   },
   {
