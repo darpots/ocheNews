@@ -8,8 +8,9 @@ import rankings from '../../data/rankings.json';
 import { getCollection } from 'astro:content';
 import { cutout, avatarSrc } from '../../lib/images.mjs';
 import { rankedProfiles, playerHref } from '../../lib/players';
-import { flag, countryName, age, keyName, cleanName, surnameOf, formatLabel } from '../../lib/pdc.mjs';
+import { flag, countryName, age, keyName, cleanName, formatLabel } from '../../lib/pdc.mjs';
 import tournament from '../../data/tournament.json';
+import calendar from '../../data/calendar.json';
 import { ukTime } from '../../lib/format.mjs';
 import { money, avatarColours, initials, newsDate } from '../../lib/format.mjs';
 
@@ -45,8 +46,6 @@ const opp = nextMatch ? (nextMatch.p1.id === p.id ? nextMatch.p2 : nextMatch.p1)
 const SPONSORS = /^(cazoo|bet365|betvictor|unibet|william hill|mr vegas|paddy power|boylesports|ladbrokes|coral|betfred|partypoker|winmau|sky bet|grand slam of darts sponsored by)\s+/i;
 const titleName = (h: any) => { const c = cleanName(h.name); return { name: c.name.replace(SPONSORS, '').replace(/^European Tour \d+ - /, ''), tag: c.tag || h.tag }; };
 const careerTitles = p.history.filter((h: any) => h.label === 'Winner').map((h: any) => ({ ...titleName(h), season: h.season, id: h.id }));
-// Players to pick from in the head-to-head finder.
-const rivals = rankings.players.filter(r => r.id !== p.id).map(r => ({ id: r.id, name: r.name }));
 
 const groups = [
   { k: 'major', label: 'Majors', test: (h: any) => !h.tag && !/masters$|world series/i.test(h.name) },
@@ -56,6 +55,10 @@ const groups = [
 const finishClass = (label: string) => label === 'Winner' ? 'f-win' : label === 'Runner-up' ? 'f-ru' : /semi/i.test(label) ? 'f-sf' : /quarter/i.test(label) ? 'f-qf' : '';
 // This season's titles as table rows: one per event, details grouped
 // (e.g. Premier League nights), linked to the tournament page when we have it.
+// Tournament pages exist only for events in the calendar data and the current event:
+// link those, show the rest as plain text (no links to pages that don't exist).
+const pageIds = new Set([String((tournament as any).tournament?.id ?? ''), ...(calendar as any).events.map((e: any) => String(e.id))]);
+const evHref = (id: any) => (pageIds.has(String(id)) ? `/tournament/${id}` : null);
 const titleRows = (() => {
   const rows = new Map<string, { name: string; details: string[]; count: number; href: string | null }>();
   for (const t of s.titles as string[]) {
@@ -65,7 +68,7 @@ const titleRows = (() => {
     row.count++;
     if (detail) row.details.push(detail.replace(/^Night /, ''));
     const h = p.history.find((x: any) => inWindow(x) && x.name === name && (!x.tag || x.tag === detail) && x.label === 'Winner');
-    if (h && !row.href) row.href = `/tournament/${h.id}`;
+    if (h && !row.href) row.href = evHref(h.id);
     rows.set(name, row);
   }
   return [...rows.values()].map(r => ({
@@ -255,7 +258,7 @@ const news = (await getCollection('news'))
               <ul>
                 {list.map((h: any) => (
                   <li data-g={groups.filter(g => g.test(h)).map(g => g.k).join(' ')}>
-                    <a class="ev" href={`/tournament/${h.id}`}>{h.name}{h.tag && <small> {h.tag}</small>}</a>
+                    {evHref(h.id) ? <a class="ev" href={evHref(h.id)}>{h.name}{h.tag && <small> {h.tag}</small>}</a> : <span class="ev">{h.name}{h.tag && <small> {h.tag}</small>}</span>}
                     <i class="havg" title={h.avg ? 'Three-dart average' : undefined}>{h.avg ? h.avg.toFixed(2) : ''}</i><span class={`fin ${finishClass(h.label)}`}>{h.label}</span>
                   </li>
                 ))}
@@ -268,20 +271,11 @@ const news = (await getCollection('news'))
         <section class="block" data-reveal>
           <div class="hh"><h2>Titles</h2><p class="muted">{careerTotal} PDC titles in all · televised, major and European Tour wins below</p></div>
           <ul class="ctitles">
-            {careerTitles.map((t: any) => <li><a href={`/tournament/${t.id}`}><b>{t.season}</b> {t.name}{t.tag && <small> {t.tag}</small>}</a></li>)}
+            {careerTitles.map((t: any) => <li>{evHref(t.id) ? <a href={evHref(t.id)}><b>{t.season}</b> {t.name}{t.tag && <small> {t.tag}</small>}</a> : <span><b>{t.season}</b> {t.name}{t.tag && <small> {t.tag}</small>}</span>}</li>)}
           </ul>
         </section>
       )}
 
-      <section class="block h2h" data-reveal id="h2h-finder">
-        <div class="hh"><h2>Head to head</h2><p class="muted" id="hhf-sub">Pick an opponent to see every meeting</p></div>
-        <label class="hhf"><span class="sr-only">Opponent</span>
-          <input list="rivals" id="hhf-q" placeholder={`${surnameOf({ name: p.name })} v …`} autocomplete="off" />
-        </label>
-        <datalist id="rivals">{rivals.map(r => <option value={r.name} />)}</datalist>
-        <div id="hhf-out"></div>
-        <script is:inline type="application/json" id="hhf-data" set:html={JSON.stringify({ me: { id: p.id, name: p.name }, rivals, suggest: opp ? opp.name : null })}></script>
-      </section>
     </main>
 
     <aside class="col-side">
@@ -323,29 +317,8 @@ const news = (await getCollection('news'))
     }
     document.addEventListener('astro:page-load', init);
 
-    // Head-to-head finder: any ranked opponent, from the PDC's records.
-    import { fetchH2H, h2hSummary, renderH2H } from '../../lib/h2h.mjs';
-    import { surnameOf } from '../../lib/pdc.mjs';
     import { initFollow } from '../../lib/follow.mjs';
-    function initFinder() {
-      const el = document.getElementById('hhf-data'); if (!el) return;
-      const { me, rivals, suggest } = JSON.parse(el.textContent!);
-      const q = document.getElementById('hhf-q') as HTMLInputElement, out = document.getElementById('hhf-out')!, sub = document.getElementById('hhf-sub')!;
-      const show = async (name: string) => {
-        const r = rivals.find((x: any) => x.name.toLowerCase() === name.trim().toLowerCase());
-        if (!r) return;
-        out.innerHTML = '<p class="muted">Loading…</p>';
-        try {
-          const games = await fetchH2H(me.id, r.id);
-          sub.textContent = h2hSummary(games, 'meeting') || `${surnameOf({ name: me.name })} v ${surnameOf({ name: r.name })}`;
-          out.innerHTML = renderH2H(games, [surnameOf({ name: me.name }), surnameOf({ name: r.name })]);
-        } catch { out.innerHTML = '<p class="muted">Head to head isn\'t available right now.</p>'; }
-      };
-      q.addEventListener('change', () => show(q.value));
-      q.addEventListener('input', () => { if (rivals.some((x: any) => x.name.toLowerCase() === q.value.trim().toLowerCase())) show(q.value); });
-      if (suggest) { q.value = suggest; show(suggest); }
-    }
-    document.addEventListener('astro:page-load', () => { initFinder(); initFollow(); });
+    document.addEventListener('astro:page-load', () => { initFollow(); });
   </script>
 </Layout>
 
@@ -457,13 +430,13 @@ const news = (await getCollection('news'))
   /* Career titles */
   .ctitles { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .ctitles a { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-sm); text-decoration: none; font-weight: 700; font-size: 14px; }
+  /* No page for this event: the same pill, flat and not clickable */
+  .ctitles li > span { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: 999px; background: var(--card); text-decoration: none; font-weight: 700; font-size: 14px; }
+  .ctitles li > span { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg-2); }
   .ctitles a:hover { box-shadow: var(--shadow); }
   .ctitles b { color: var(--gold); font-variant-numeric: tabular-nums; }
   .ctitles small { color: var(--muted); font-weight: 600; }
   /* Head-to-head finder */
-  .hhf { display: block; margin: 12px 0; }
-  .hhf input { width: 100%; max-width: 420px; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); font: inherit; box-shadow: var(--shadow-sm); }
-  .hhf input:focus { outline: 2px solid var(--ink); }
   /* Follow */
   .follow { margin-top: 14px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: none; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
   .follow:hover { background: rgba(255, 255, 255, .1); }
