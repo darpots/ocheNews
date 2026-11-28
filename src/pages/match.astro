@@ -731,10 +731,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.pic) { width: 96px; height: 120px; }
     .mh-in :global(.who) { padding-bottom: 0; }
     .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: 72px; height: 72px; font-size: 26px; margin-bottom: 20px; }
-    .cmp :global(.cr) { grid-template-columns: 1fr 1fr; row-gap: 4px; }
-    .cmp :global(.lab) { grid-column: 1 / -1; grid-row: 1; }
+    /* Phones: one line per stat — left value, label in the middle, right value (no bars) */
+    .cmp :global(.cr) { grid-template-columns: minmax(64px, auto) minmax(0, 1fr) minmax(64px, auto); column-gap: 10px; }
     .cmp :global(.bars) { display: none; }
-    .cmp :global(.v.l) { text-align: left; } .cmp :global(.v.r) { grid-column: 2; text-align: right; }
+    .cmp :global(.lab) { font-size: 12px; line-height: 1.25; }
+    .cmp :global(.v.l) { text-align: left; } .cmp :global(.v.r) { text-align: right; }
     .lt :global(th), .lt :global(td) { padding-left: 10px; padding-right: 10px; }
     .lt :global(.lg-n) { width: 32px; }
               }
