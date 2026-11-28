@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T21:08:43.929Z",
+ "updatedAt": "2026-11-28T22:07:40.979Z",
  "from": "2025-11-28",
  "to": "2026-11-28",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5805,
+ "matches": 5807,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -31,13 +31,13 @@
    "country": "GB-ENG",
    "pos": 1,
    "move": 0,
-   "rating": 1932,
-   "played": 140,
+   "rating": 1915,
+   "played": 141,
    "won": 104,
-   "lost": 36,
+   "lost": 37,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 6
+    "delta": -12
    }
   },
   {
@@ -106,13 +106,13 @@
    "country": "GB-WLS",
    "pos": 6,
    "move": 0,
-   "rating": 1751,
-   "played": 160,
-   "won": 108,
+   "rating": 1769,
+   "played": 161,
+   "won": 109,
    "lost": 52,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 20
+    "delta": 38
    }
   },
   {
@@ -266,11 +266,26 @@
    }
   },
   {
+   "id": "876",
+   "name": "Stephen Bunting",
+   "country": "GB-ENG",
+   "pos": 17,
+   "move": 8,
+   "rating": 1680,
+   "played": 145,
+   "won": 84,
+   "lost": 61,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 32
+   }
+  },
+  {
    "id": "11804",
    "name": "Luke Woodhouse",
    "country": "GB-ENG",
-   "pos": 17,
-   "move": 2,
+   "pos": 18,
+   "move": 1,
    "rating": 1673,
    "played": 147,
    "won": 95,
@@ -284,8 +299,8 @@
    "id": "31041",
    "name": "Rob Cross",
    "country": "GB-ENG",
-   "pos": 18,
-   "move": -2,
+   "pos": 19,
+   "move": -3,
    "rating": 1673,
    "played": 122,
    "won": 76,
@@ -299,8 +314,8 @@
    "id": "32037",
    "name": "Ryan Searle",
    "country": "GB-ENG",
-   "pos": 19,
-   "move": 7,
+   "pos": 20,
+   "move": 6,
    "rating": 1670,
    "played": 106,
    "won": 66,
@@ -308,21 +323,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": 24
-   }
-  },
-  {
-   "id": "876",
-   "name": "Stephen Bunting",
-   "country": "GB-ENG",
-   "pos": 20,
-   "move": 5,
-   "rating": 1669,
-   "played": 144,
-   "won": 83,
-   "lost": 61,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 21
    }
   },
   {
@@ -476,26 +476,11 @@
    }
   },
   {
-   "id": "36287",
-   "name": "Sebastian Bialecki",
-   "country": "PL",
-   "pos": 31,
-   "move": 11,
-   "rating": 1637,
-   "played": 113,
-   "won": 67,
-   "lost": 46,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 32
-   }
-  },
-  {
    "id": "2771",
    "name": "Karel Sedlacek",
    "country": "CZ",
-   "pos": 32,
-   "move": 0,
+   "pos": 31,
+   "move": 1,
    "rating": 1636,
    "played": 119,
    "won": 67,
@@ -509,8 +494,8 @@
    "id": "2040",
    "name": "Cameron Menzies",
    "country": "GB-SCT",
-   "pos": 33,
-   "move": -3,
+   "pos": 32,
+   "move": -2,
    "rating": 1636,
    "played": 112,
    "won": 62,
@@ -524,8 +509,8 @@
    "id": "156",
    "name": "Kim Huybrechts",
    "country": "BE",
-   "pos": 34,
-   "move": 2,
+   "pos": 33,
+   "move": 3,
    "rating": 1633,
    "played": 115,
    "won": 67,
@@ -539,8 +524,8 @@
    "id": "31501",
    "name": "Ryan Joyce",
    "country": "GB-ENG",
-   "pos": 35,
-   "move": 0,
+   "pos": 34,
+   "move": 1,
    "rating": 1629,
    "played": 97,
    "won": 51,
@@ -554,8 +539,8 @@
    "id": "136",
    "name": "Brendan Dolan",
    "country": "IE",
-   "pos": 36,
-   "move": -7,
+   "pos": 35,
+   "move": -6,
    "rating": 1629,
    "played": 85,
    "won": 45,
@@ -563,6 +548,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -12
+   }
+  },
+  {
+   "id": "36287",
+   "name": "Sebastian Bialecki",
+   "country": "PL",
+   "pos": 36,
+   "move": 6,
+   "rating": 1626,
+   "played": 114,
+   "won": 67,
+   "lost": 47,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 21
    }
   },
   {

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T21:08:42.807Z",
+ "updatedAt": "2026-11-28T22:07:40.135Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -389,7 +389,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -399,11 +399,11 @@
    "pos": 5,
    "live": 5,
    "move": 0,
-   "money": 734250,
-   "plus": 15000,
+   "money": 746750,
+   "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
+   "round": "Quarter-Final",
    "alive": true,
    "estimated": false
   },
@@ -474,11 +474,11 @@
    "pos": 11,
    "live": 10,
    "move": 1,
-   "money": 610250,
-   "plus": 15000,
+   "money": 622750,
+   "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
+   "round": "Quarter-Final",
    "alive": true,
    "estimated": false
   },
@@ -944,7 +944,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
