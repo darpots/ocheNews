@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T16:08:03.889Z",
+ "updatedAt": "2026-11-28T17:07:41.804Z",
  "from": "2025-11-28",
  "to": "2026-11-28",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5797,
+ "matches": 5801,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -106,13 +106,13 @@
    "country": "GB-WLS",
    "pos": 6,
    "move": 0,
-   "rating": 1740,
-   "played": 159,
-   "won": 107,
+   "rating": 1751,
+   "played": 160,
+   "won": 108,
    "lost": 52,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 9
+    "delta": 20
    }
   },
   {
@@ -191,41 +191,11 @@
    }
   },
   {
-   "id": "246",
-   "name": "Dirk van Duijvenbode",
-   "country": "NL",
-   "pos": 12,
-   "move": 2,
-   "rating": 1703,
-   "played": 138,
-   "won": 83,
-   "lost": 55,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 5
-   }
-  },
-  {
-   "id": "31356",
-   "name": "Danny Noppert",
-   "country": "NL",
-   "pos": 13,
-   "move": 2,
-   "rating": 1702,
-   "played": 148,
-   "won": 93,
-   "lost": 55,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 9
-   }
-  },
-  {
    "id": "4",
    "name": "Gary Anderson",
    "country": "GB-SCT",
-   "pos": 14,
-   "move": -3,
+   "pos": 12,
+   "move": -1,
    "rating": 1702,
    "played": 73,
    "won": 47,
@@ -239,8 +209,8 @@
    "id": "11843",
    "name": "Chris Dobey",
    "country": "GB-ENG",
-   "pos": 15,
-   "move": 2,
+   "pos": 13,
+   "move": 4,
    "rating": 1697,
    "played": 163,
    "won": 110,
@@ -254,8 +224,8 @@
    "id": "22",
    "name": "James Wade",
    "country": "GB-ENG",
-   "pos": 16,
-   "move": -4,
+   "pos": 14,
+   "move": -2,
    "rating": 1693,
    "played": 121,
    "won": 78,
@@ -266,18 +236,48 @@
    }
   },
   {
+   "id": "31356",
+   "name": "Danny Noppert",
+   "country": "NL",
+   "pos": 15,
+   "move": 0,
+   "rating": 1691,
+   "played": 149,
+   "won": 93,
+   "lost": 56,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": -2
+   }
+  },
+  {
+   "id": "246",
+   "name": "Dirk van Duijvenbode",
+   "country": "NL",
+   "pos": 16,
+   "move": -2,
+   "rating": 1688,
+   "played": 139,
+   "won": 83,
+   "lost": 56,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": -10
+   }
+  },
+  {
    "id": "11804",
    "name": "Luke Woodhouse",
    "country": "GB-ENG",
    "pos": 17,
    "move": 2,
-   "rating": 1687,
-   "played": 146,
+   "rating": 1673,
+   "played": 147,
    "won": 95,
-   "lost": 51,
+   "lost": 52,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 7
+    "delta": -6
    }
   },
   {
@@ -296,26 +296,41 @@
    }
   },
   {
-   "id": "30844",
-   "name": "Jermaine Wattimena",
-   "country": "NL",
+   "id": "32037",
+   "name": "Ryan Searle",
+   "country": "GB-ENG",
    "pos": 19,
-   "move": 4,
-   "rating": 1671,
-   "played": 146,
-   "won": 89,
-   "lost": 57,
+   "move": 7,
+   "rating": 1670,
+   "played": 106,
+   "won": 66,
+   "lost": 40,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 9
+    "delta": 24
+   }
+  },
+  {
+   "id": "876",
+   "name": "Stephen Bunting",
+   "country": "GB-ENG",
+   "pos": 20,
+   "move": 5,
+   "rating": 1669,
+   "played": 144,
+   "won": 83,
+   "lost": 61,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 21
    }
   },
   {
    "id": "32078",
    "name": "Bradley Brooks",
    "country": "GB-ENG",
-   "pos": 20,
-   "move": 1,
+   "pos": 21,
+   "move": 0,
    "rating": 1667,
    "played": 85,
    "won": 45,
@@ -329,8 +344,8 @@
    "id": "32956",
    "name": "Wessel Nijman",
    "country": "NL",
-   "pos": 21,
-   "move": -3,
+   "pos": 22,
+   "move": -4,
    "rating": 1666,
    "played": 187,
    "won": 138,
@@ -344,8 +359,8 @@
    "id": "30843",
    "name": "Cristo Reyes",
    "country": "ES",
-   "pos": 22,
-   "move": -2,
+   "pos": 23,
+   "move": -3,
    "rating": 1660,
    "played": 121,
    "won": 71,
@@ -359,8 +374,8 @@
    "id": "36640",
    "name": "Beau Greaves",
    "country": "GB-ENG",
-   "pos": 23,
-   "move": 5,
+   "pos": 24,
+   "move": 4,
    "rating": 1659,
    "played": 101,
    "won": 63,
@@ -371,33 +386,18 @@
    }
   },
   {
-   "id": "32037",
-   "name": "Ryan Searle",
-   "country": "GB-ENG",
-   "pos": 24,
-   "move": 2,
-   "rating": 1658,
-   "played": 105,
-   "won": 65,
-   "lost": 40,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 12
-   }
-  },
-  {
-   "id": "876",
-   "name": "Stephen Bunting",
-   "country": "GB-ENG",
+   "id": "30844",
+   "name": "Jermaine Wattimena",
+   "country": "NL",
    "pos": 25,
-   "move": 0,
-   "rating": 1656,
-   "played": 143,
-   "won": 82,
-   "lost": 61,
+   "move": -2,
+   "rating": 1659,
+   "played": 147,
+   "won": 89,
+   "lost": 58,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 8
+    "delta": -3
    }
   },
   {
@@ -641,11 +641,26 @@
    }
   },
   {
+   "id": "33630",
+   "name": "Maik Kuivenhoven",
+   "country": "NL",
+   "pos": 42,
+   "move": 6,
+   "rating": 1613,
+   "played": 95,
+   "won": 52,
+   "lost": 43,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 26
+   }
+  },
+  {
    "id": "38552",
    "name": "Josh Rock",
    "country": "GB-NIR",
-   "pos": 42,
-   "move": 2,
+   "pos": 43,
+   "move": 1,
    "rating": 1602,
    "played": 118,
    "won": 61,
@@ -659,8 +674,8 @@
    "id": "38279",
    "name": "Charlie Manby",
    "country": "GB-ENG",
-   "pos": 43,
-   "move": -4,
+   "pos": 44,
+   "move": -5,
    "rating": 1601,
    "played": 96,
    "won": 56,
@@ -668,21 +683,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -12
-   }
-  },
-  {
-   "id": "33630",
-   "name": "Maik Kuivenhoven",
-   "country": "NL",
-   "pos": 44,
-   "move": 4,
-   "rating": 1598,
-   "played": 94,
-   "won": 51,
-   "lost": 43,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 10
    }
   },
   {

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T16:07:57.393Z",
+ "updatedAt": "2026-11-28T17:07:36.129Z",
  "tournament": {
   "winner": null,
   "id": "10872",
@@ -1539,8 +1539,8 @@
      {
       "id": "518144",
       "date": "2026-11-28",
-      "time": "16:10",
-      "status": "upcoming",
+      "time": "16:05",
+      "status": "result",
       "p1": {
        "id": "11804",
        "name": "Luke Woodhouse",
@@ -1557,9 +1557,30 @@
        "country": "GB-ENG",
        "ranking": 11
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 2,
+      "s2": 6,
+      "winner": "876",
+      "stats": [
+       {
+        "avg": 94.46,
+        "f9": null,
+        "t80": 0,
+        "t140": 4,
+        "t100": 12,
+        "co": 33.33,
+        "hi": 71
+       },
+       {
+        "avg": 104.71,
+        "f9": null,
+        "t80": 5,
+        "t140": 6,
+        "t100": 11,
+        "co": 75,
+        "hi": 104
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518145",
@@ -1610,8 +1631,8 @@
      {
       "id": "518146",
       "date": "2026-11-28",
-      "time": "16:40",
-      "status": "upcoming",
+      "time": "16:41",
+      "status": "result",
       "p1": {
        "id": "30844",
        "name": "Jermaine Wattimena",
@@ -1628,9 +1649,30 @@
        "country": "GB-ENG",
        "ranking": 13
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 3,
+      "s2": 6,
+      "winner": "32037",
+      "stats": [
+       {
+        "avg": 97.62,
+        "f9": null,
+        "t80": 4,
+        "t140": 4,
+        "t100": 8,
+        "co": 50,
+        "hi": 147
+       },
+       {
+        "avg": 104.13,
+        "f9": null,
+        "t80": 1,
+        "t140": 10,
+        "t100": 11,
+        "co": 60,
+        "hi": 105
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518147",
@@ -1819,8 +1861,8 @@
      {
       "id": "518151",
       "date": "2026-11-28",
-      "time": "16:40",
-      "status": "upcoming",
+      "time": "16:32",
+      "status": "result",
       "p1": {
        "id": "31356",
        "name": "Danny Noppert",
@@ -1837,9 +1879,30 @@
        "country": "GB-WLS",
        "ranking": 5
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 4,
+      "s2": 6,
+      "winner": "30859",
+      "stats": [
+       {
+        "avg": 100.67,
+        "f9": null,
+        "t80": 3,
+        "t140": 6,
+        "t100": 14,
+        "co": 44.44,
+        "hi": 130
+       },
+       {
+        "avg": 107.1,
+        "f9": null,
+        "t80": 5,
+        "t140": 7,
+        "t100": 21,
+        "co": 35.29,
+        "hi": 140
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518152",
@@ -1891,7 +1954,7 @@
       "id": "518153",
       "date": "2026-11-28",
       "time": "16:10",
-      "status": "upcoming",
+      "status": "result",
       "p1": {
        "id": "246",
        "name": "Dirk van Duijvenbode",
@@ -1908,9 +1971,30 @@
        "country": "NL",
        "ranking": 67
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 4,
+      "s2": 6,
+      "winner": "33630",
+      "stats": [
+       {
+        "avg": 93.55,
+        "f9": null,
+        "t80": 6,
+        "t140": 4,
+        "t100": 7,
+        "co": 25,
+        "hi": 43
+       },
+       {
+        "avg": 88.91,
+        "f9": null,
+        "t80": 4,
+        "t140": 5,
+        "t100": 8,
+        "co": 33.33,
+        "hi": 70
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518154",
@@ -2070,10 +2154,24 @@
       "date": "2026-11-28",
       "time": "21:00",
       "status": "upcoming",
-      "p1": null,
-      "p2": null,
-      "s1": null,
-      "s2": null,
+      "p1": {
+       "id": "876",
+       "name": "Stephen Bunting",
+       "last": "Bunting",
+       "nick": "The Bullet",
+       "country": "GB-ENG",
+       "ranking": 11
+      },
+      "p2": {
+       "id": "36287",
+       "name": "Sebastian Bialecki",
+       "last": "Bialecki",
+       "nick": "The Bolt",
+       "country": "PL",
+       "ranking": 42
+      },
+      "s1": 0,
+      "s2": 0,
       "winner": null
      },
      {
@@ -2081,7 +2179,14 @@
       "date": "2026-11-28",
       "time": "22:15",
       "status": "upcoming",
-      "p1": null,
+      "p1": {
+       "id": "32037",
+       "name": "Ryan Searle",
+       "last": "Searle",
+       "nick": "Heavy Metal",
+       "country": "GB-ENG",
+       "ranking": 13
+      },
       "p2": {
        "id": "38498",
        "name": "Tommy Morris",
@@ -2090,7 +2195,7 @@
        "country": "GB-ENG",
        "ranking": 79
       },
-      "s1": null,
+      "s1": 0,
       "s2": 0,
       "winner": null
      },
@@ -2132,9 +2237,16 @@
        "country": "GB-ENG",
        "ranking": 4
       },
-      "p2": null,
+      "p2": {
+       "id": "30859",
+       "name": "Jonny Clayton",
+       "last": "Clayton",
+       "nick": "The Ferret",
+       "country": "GB-WLS",
+       "ranking": 5
+      },
       "s1": 0,
-      "s2": null,
+      "s2": 0,
       "winner": null
      },
      {
@@ -2150,9 +2262,16 @@
        "country": "NL",
        "ranking": 21
       },
-      "p2": null,
+      "p2": {
+       "id": "33630",
+       "name": "Maik Kuivenhoven",
+       "last": "Kuivenhoven",
+       "nick": null,
+       "country": "NL",
+       "ranking": 67
+      },
       "s1": 0,
-      "s2": null,
+      "s2": 0,
       "winner": null
      },
      {
