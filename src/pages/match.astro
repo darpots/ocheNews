@@ -133,7 +133,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         return `<div class="side s${i}${won ? ' won' : ''}">
           <div class="pic">${pic(p)}</div>
           <div class="who">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}
-            <small>${flag(p?.countryCode)} ${p?.ranking ? `World #${p.ranking}` : ''}</small>
+            <small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small>
             ${avg[i] != null ? `<div class="av"><i>Average</i>${Number(avg[i]).toFixed(2)}</div>` : ''}
           </div></div>`;
       };
@@ -158,7 +158,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
             <b class="poster-num"><span class="lb-dot" aria-label="throwing"${thr === k ? '' : ' hidden'}></span>${vt(k)}${left(k)}</b></div>`;
         const who = (k: number) => { const p = ps[k]; const href = p?.participantSlug ? `/players/${p.participantSlug}` : null;
           // The average in the same box as the result's, under the name (blue / red, as in the stats bars).
-          return `<div class="who w${k}">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `World #${p.ranking}` : ''}</small>${avg[k] != null ? `<div class="av" title="Three-dart average"><i>Average</i>${Number(avg[k]).toFixed(2)}</div>` : ''}</div>`; };
+          return `<div class="who w${k}">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small>${avg[k] != null ? `<div class="av" title="Three-dart average"><i>Average</i>${Number(avg[k]).toFixed(2)}</div>` : ''}</div>`; };
         const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live ? `<span class="lbl">Legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
         return `
         <a class="back" href="/tournament/${tour?.tournamentID}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
