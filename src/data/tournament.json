@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T18:52:49.969Z",
+ "updatedAt": "2026-11-28T20:09:29.257Z",
  "tournament": {
   "winner": null,
   "id": "10872",
@@ -2102,7 +2102,7 @@
      {
       "id": "518156",
       "date": "2026-11-28",
-      "time": "20:00",
+      "time": "20:05",
       "status": "upcoming",
       "p1": {
        "id": "11156",
@@ -2127,7 +2127,7 @@
      {
       "id": "518157",
       "date": "2026-11-28",
-      "time": "19:15",
+      "time": "19:19",
       "status": "upcoming",
       "p1": {
        "id": "36640",
@@ -2277,8 +2277,8 @@
      {
       "id": "518163",
       "date": "2026-11-28",
-      "time": "19:05",
-      "status": "upcoming",
+      "time": "19:09",
+      "status": "result",
       "p1": {
        "id": "156",
        "name": "Kim Huybrechts",
@@ -2295,9 +2295,30 @@
        "country": "IE",
        "ranking": 53
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 7,
+      "s2": 10,
+      "winner": "162",
+      "stats": [
+       {
+        "avg": 85.9,
+        "f9": null,
+        "t80": 3,
+        "t140": 6,
+        "t100": 21,
+        "co": 35,
+        "hi": 101
+       },
+       {
+        "avg": 89.81,
+        "f9": null,
+        "t80": 2,
+        "t140": 17,
+        "t100": 22,
+        "co": 45.45,
+        "hi": 121
+       }
+      ],
+      "statsLive": true
      }
     ]
    },
@@ -2313,7 +2334,7 @@
      {
       "id": "518164",
       "date": "2026-11-29",
-      "time": "13:00",
+      "time": "13:15",
       "status": "upcoming",
       "p1": null,
       "p2": null,
@@ -2324,7 +2345,7 @@
      {
       "id": "518165",
       "date": "2026-11-29",
-      "time": "13:00",
+      "time": "14:15",
       "status": "upcoming",
       "p1": null,
       "p2": null,
@@ -2335,7 +2356,7 @@
      {
       "id": "518166",
       "date": "2026-11-29",
-      "time": "13:00",
+      "time": "15:15",
       "status": "upcoming",
       "p1": null,
       "p2": null,
@@ -2346,12 +2367,19 @@
      {
       "id": "518167",
       "date": "2026-11-29",
-      "time": "13:00",
+      "time": "16:15",
       "status": "upcoming",
       "p1": null,
-      "p2": null,
+      "p2": {
+       "id": "162",
+       "name": "Mickey Mansell",
+       "last": "Mansell",
+       "nick": "Clonoe Cyclone",
+       "country": "IE",
+       "ranking": 53
+      },
       "s1": null,
-      "s2": null,
+      "s2": 0,
       "winner": null
      }
     ]
@@ -2368,7 +2396,7 @@
      {
       "id": "518168",
       "date": "2026-11-29",
-      "time": "19:00",
+      "time": "19:15",
       "status": "upcoming",
       "p1": null,
       "p2": null,
@@ -2379,7 +2407,7 @@
      {
       "id": "518169",
       "date": "2026-11-29",
-      "time": "19:00",
+      "time": "20:20",
       "status": "upcoming",
       "p1": null,
       "p2": null,
@@ -2401,7 +2429,7 @@
      {
       "id": "518170",
       "date": "2026-11-29",
-      "time": "21:30",
+      "time": "21:40",
       "status": "upcoming",
       "p1": null,
       "p2": null,

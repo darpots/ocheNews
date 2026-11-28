@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T17:07:41.804Z",
+ "updatedAt": "2026-11-28T20:09:45.471Z",
  "from": "2025-11-28",
  "to": "2026-11-28",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5801,
+ "matches": 5802,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -431,11 +431,26 @@
    }
   },
   {
+   "id": "162",
+   "name": "Mickey Mansell",
+   "country": "IE",
+   "pos": 28,
+   "move": 13,
+   "rating": 1650,
+   "played": 92,
+   "won": 50,
+   "lost": 42,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 40
+   }
+  },
+  {
    "id": "32627",
    "name": "Tom Sykes",
    "country": "GB-ENG",
-   "pos": 28,
-   "move": -4,
+   "pos": 29,
+   "move": -5,
    "rating": 1647,
    "played": 92,
    "won": 53,
@@ -443,21 +458,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -9
-   }
-  },
-  {
-   "id": "156",
-   "name": "Kim Huybrechts",
-   "country": "BE",
-   "pos": 29,
-   "move": 7,
-   "rating": 1645,
-   "played": 114,
-   "won": 67,
-   "lost": 47,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 24
    }
   },
   {
@@ -476,26 +476,11 @@
    }
   },
   {
-   "id": "162",
-   "name": "Mickey Mansell",
-   "country": "IE",
-   "pos": 31,
-   "move": 10,
-   "rating": 1638,
-   "played": 91,
-   "won": 49,
-   "lost": 42,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 27
-   }
-  },
-  {
    "id": "36287",
    "name": "Sebastian Bialecki",
    "country": "PL",
-   "pos": 32,
-   "move": 10,
+   "pos": 31,
+   "move": 11,
    "rating": 1637,
    "played": 113,
    "won": 67,
@@ -509,8 +494,8 @@
    "id": "2771",
    "name": "Karel Sedlacek",
    "country": "CZ",
-   "pos": 33,
-   "move": -1,
+   "pos": 32,
+   "move": 0,
    "rating": 1636,
    "played": 119,
    "won": 67,
@@ -524,8 +509,8 @@
    "id": "2040",
    "name": "Cameron Menzies",
    "country": "GB-SCT",
-   "pos": 34,
-   "move": -4,
+   "pos": 33,
+   "move": -3,
    "rating": 1636,
    "played": 112,
    "won": 62,
@@ -533,6 +518,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -1
+   }
+  },
+  {
+   "id": "156",
+   "name": "Kim Huybrechts",
+   "country": "BE",
+   "pos": 34,
+   "move": 2,
+   "rating": 1633,
+   "played": 115,
+   "won": 67,
+   "lost": 48,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 12
    }
   },
   {

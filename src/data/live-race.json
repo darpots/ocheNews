@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T17:07:40.724Z",
+ "updatedAt": "2026-11-28T20:09:44.255Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -989,7 +989,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 16",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -1038,12 +1038,27 @@
    "estimated": false
   },
   {
+   "id": "162",
+   "name": "Mickey Mansell",
+   "slug": "mickey-mansell",
+   "pos": 53,
+   "live": 48,
+   "move": 5,
+   "money": 171250,
+   "plus": 27500,
+   "minus": 0,
+   "expiring": [],
+   "round": "Quarter-Final",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "32094",
    "name": "Madars Razma",
    "slug": "madars-razma",
    "pos": 48,
-   "live": 48,
-   "move": 0,
+   "live": 49,
+   "move": -1,
    "money": 168750,
    "plus": 0,
    "minus": 0,
@@ -1057,8 +1072,8 @@
    "name": "Raymond van Barneveld",
    "slug": "raymond-van-barneveld",
    "pos": 49,
-   "live": 49,
-   "move": 0,
+   "live": 50,
+   "move": -1,
    "money": 166500,
    "plus": 0,
    "minus": 0,
@@ -1072,29 +1087,14 @@
    "name": "Scott Williams",
    "slug": "scott-williams",
    "pos": 50,
-   "live": 50,
-   "move": 0,
+   "live": 51,
+   "move": -1,
    "money": 161750,
    "plus": 4000,
    "minus": 0,
    "expiring": [],
    "round": "Last 64",
    "alive": false,
-   "estimated": false
-  },
-  {
-   "id": "162",
-   "name": "Mickey Mansell",
-   "slug": "mickey-mansell",
-   "pos": 53,
-   "live": 51,
-   "move": 2,
-   "money": 158750,
-   "plus": 15000,
-   "minus": 0,
-   "expiring": [],
-   "round": "Last 16",
-   "alive": true,
    "estimated": false
   },
   {
