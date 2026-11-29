@@ -100,6 +100,13 @@ export function renderDay(t, day, portraits) {
   }).join('');
 }
 
+/** Bracket columns in twos: each pair feeds one match in the next round, and its box draws the line joining them. */
+function pairUp(cells) {
+  const out = [];
+  for (let i = 0; i < cells.length; i += 2) out.push(`<div class="dr-pair${cells.length - i === 1 ? ' one' : ''}">${cells.slice(i, i + 2).join('')}</div>`);
+  return out.join('');
+}
+
 /**
  * Knockout draw: one column per round, each round ordered so a match sits beside
  * the two it came from. Events redrawn after every round get plain columns in
@@ -124,7 +131,7 @@ export function renderDraw(t) {
     return `<a class="dr-m ${f.status}" ${f.p1 && f.p2 ? `href="/match?id=${esc(f.id)}"` : ''}>${side(f.p1, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s1, w && w === f.p1?.id, done, pr?.[0])}${side(f.p2, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s2, w && w === f.p2?.id, done, pr?.[1])}</a>`;
   };
   const note = redrawn ? '<p class="muted dr-note">This event is redrawn after every round, so each column is that round\'s draw, in order of play, rather than a bracket.</p>' : '';
-  return `${note}<div class="draw${redrawn ? ' redraw' : ''}" style="--cols:${cols.length}">${cols.map((c, i) => `<div class="dr-col"><h3>${esc(ko[i].name)}</h3><div class="dr-list">${c.map(cell).join('')}</div></div>`).join('')}</div>`;
+  return `${note}<div class="draw${redrawn ? ' redraw' : ''}" style="--cols:${cols.length}">${cols.map((c, i) => `<div class="dr-col"><h3>${esc(ko[i].name)}</h3><div class="dr-list">${redrawn ? c.map(cell).join('') : pairUp(c.map(cell))}</div></div>`).join('')}</div>`;
 }
 
 /** The published draw (no fixtures in the feed yet): the first round, then TBC slots for each later round. */
@@ -136,7 +143,7 @@ function renderPublishedDraw(t) {
   const cols = [{ name: t.draw.stage, cells: first.map(cell) }];
   let n = first.length;
   for (const s of later) { n = Math.max(1, Math.floor(n / 2)); cols.push({ name: s.name, cells: Array.from({ length: n }, () => cell([null, null])) }); }
-  return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${c.cells.join('')}</div></div>`).join('')}</div>`;
+  return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
 }
 
 /** Prize money for losing in each round (the PDC feed doesn't give the winner's prize). */

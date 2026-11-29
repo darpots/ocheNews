@@ -370,7 +370,6 @@ const playCards = [
   .feature :global(.ft-vs) { color: #fff; }
   .feature :global(.ft-sub) { color: var(--on-ink-2); margin-top: 14px; }
   .feature :global(.ft-pulse) { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-right: 7px; vertical-align: 1px; animation: pulse 1.6s infinite; }
-  .feature :global(.ft-bottom) { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--ink-2); }
   .feature :global(.ft-who) { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 30px; }
   .feature :global(.ft-who.l) { border-right: 1px solid var(--ink-2); }
   .feature :global(.ft-who.r) { flex-direction: row-reverse; text-align: right; }
@@ -402,14 +401,14 @@ const playCards = [
   .feature :global(.ft-score.ft-vs) { min-width: 0; padding: 0 .25em; }
   /* ---- In play: the score left is the hero, over the inner edge of each picture ---- */
   /* Pictures on top, then a scoreboard row (score left · legs · score left), at every size, so no number covers a face */
-  .feature :global(.ft-stage-row.play) { grid-template-areas: 'l m r'; grid-template-rows: auto auto; position: relative; }
+  .feature :global(.ft-stage-row.play) { grid-template-areas: '. . .' 'l m r'; grid-template-rows: auto auto auto; position: relative; }
   .feature :global(.ft-stage-row.play .ft-p) { height: 250px; }
   .feature :global(.ft-stage-row.play .ft-p.l) { grid-area: l; }
   .feature :global(.ft-stage-row.play .ft-p.r) { grid-area: r; }
-  .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 2; grid-column: 2; z-index: 2; align-self: start; padding: 26px 12px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 3; grid-column: 2; z-index: 2; align-self: start; padding: 26px 12px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
   /* A dark wash over the lower pictures so the big numbers always read */
   .feature :global(.ft-stage-row.play::after) { display: none; }
-  .feature :global(.ft-big) { grid-row: 2; z-index: 2; align-self: start; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 0 22px; pointer-events: none; }
+  .feature :global(.ft-big) { grid-row: 3; z-index: 2; align-self: start; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 0 22px; pointer-events: none; }
   /* Each score centred under its own player */
   .feature :global(.ft-stage-row.play .ft-p) { justify-content: center; }
   .feature :global(.ft-stage-row.play .ft-cut) { object-position: center bottom; }
@@ -433,12 +432,20 @@ const playCards = [
   .feature :global(.ft-legs-l) { color: var(--on-ink-2); white-space: nowrap; }
   .feature :global(.ft-legs-l b) { font-family: var(--poster); font-weight: 400; font-size: 18px; color: #fff; margin-left: 4px; letter-spacing: 0; }
   .feature :global(.ft-now.on .ft-rem) { color: var(--volt); }
-  .feature :global(.ft-dot) { display: block; width: 10px; height: 10px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 4px rgba(200, 255, 46, .2); }
+  /* Who started the leg: a small dart pointing at their score (centred where the old dot sat, so nothing moves) */
+  .feature :global(.ft-dart) { position: absolute; top: 50%; right: 2px; width: 36px; height: 27px; transform: translateY(-50%); color: #fff; opacity: .85; }
+  .feature :global(.ft-big.r .ft-dart) { right: auto; left: 2px; transform: translateY(-50%) scaleX(-1); } /* its tip stays clear of the number; it runs outward */
+  /* Darts left this visit: three pips under the thrower's score */
+  .feature :global(.ft-pips) { display: flex; gap: 6px; height: 10px; visibility: hidden; }
+  .feature :global(.ft-pips.on) { visibility: visible; }
+  .feature :global(.ft-pips i) { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .45); transition: background .2s, box-shadow .2s; }
+  .feature :global(.ft-pips i.in) { background: var(--volt); box-shadow: none; }
   /* The dot's place is kept for both players (so the score doesn't shift when the throw
      changes), with the visit score small under it: running total, else the last visit. */
   .feature :global(.ft-dw) { position: relative; flex: none; width: 10px; height: 10px; }
-  .feature :global(.ft-vt) { position: absolute; top: 22px; left: 50%; transform: translateX(-50%); font-family: var(--body); font-style: normal; font-size: 13px; font-weight: 800; line-height: 1; color: var(--on-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: none; }
-  .feature :global(.ft-vt.live) { color: var(--volt); }
+  /* The visit score: a white card on the top edge of the score, where the 180 sticker lands, but still */
+  .feature :global(.ft-big .ft-num) { position: relative; }
+  .feature :global(.ft-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-style: normal; font-size: 30px; font-weight: 400; line-height: 1.1; color: var(--ink); background: #fff; padding: 0 9px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: none; pointer-events: none; }
   .feature :global(.brk .ft-vt) { display: none; }
   .feature :global(.ft-who.r .ft-rem) { flex-direction: row-reverse; }
   /* Last visit and checkout side by side, always one row high */
@@ -543,6 +550,39 @@ const playCards = [
   .cu-d .lbl { font-size: 10px; }
   .cu-n { display: flex; flex-direction: column; min-width: 0; }
   .cu-n small { color: var(--muted); font-size: 13px; }
+  /* ---- Names, flag and ranking: laid out as on the match page's result, centred under each picture ---- */
+  .feature :global(.ft-stage-row .ft-p) { justify-content: center; }
+  .feature :global(.ft-stage-row .ft-cut) { object-position: center bottom; }
+  .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.l), .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
+  /* Pictures and the centre in fixed cells, so the names can share the pictures' row */
+  /* Name, flag and ranking above each picture; pictures and the centre in the row under them */
+  .feature :global(.ft-stage-row .ft-p.l) { grid-row: 2; grid-column: 1; }
+  .feature :global(.ft-stage-row .ft-mid) { grid-row: 2; grid-column: 2; }
+  .feature :global(.ft-stage-row .ft-p.r) { grid-row: 2; grid-column: 3; }
+  .feature :global(.ft-stage-row .ft-who) { grid-row: 1; align-self: end; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; gap: 0; padding: 18px 8px 12px; border: 0; min-width: 0; pointer-events: none; }
+  .feature :global(.ft-stage-row .ft-avgcell) { grid-row: 3; display: flex; justify-content: center; padding: 10px 8px 26px; }
+  .feature :global(.ft-stage-row .ft-avgcell.l) { grid-column: 1; }
+  .feature :global(.ft-stage-row .ft-avgcell.r) { grid-column: 3; }
+  .feature :global(.ft-stage-row:not(:has(.ft-avgcell)):not(.play)) { padding-bottom: 20px; }
+  .feature :global(.ft-stage-row .ft-who.l) { grid-column: 1; }
+  .feature :global(.ft-stage-row .ft-who.r) { grid-column: 3; }
+  .feature :global(.ft-stage-row .ft-id) { align-items: center; gap: 4px; }
+  .feature :global(.ft-stage-row .ft-id b) { font-size: clamp(26px, 2.8vw, 40px); line-height: .92; color: #fff; }
+  .feature :global(.ft-stage-row:has(.ft-who.won) .ft-who:not(.won) .ft-id b) { color: var(--on-ink); }
+  .feature :global(.ft-stage-row .ft-who.won .ft-id b) { color: #fff; } /* the winner in white, as on the match page */
+  .feature :global(.ft-stage-row .ft-who small) { color: rgba(255, 255, 255, .75); font-size: 19.5px; white-space: nowrap; }
+  .feature :global(.ft-stage-row .ft-avg) { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
+  .feature :global(.ft-stage-row .ft-avg i) { font-style: normal; font-family: var(--body); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
+  .feature :global(.ft-stage-row .ft-avgcell.l .ft-avg) { box-shadow: inset 3px 0 0 #2b4bff; }
+  .feature :global(.ft-stage-row .ft-avgcell.r .ft-avg) { box-shadow: inset -3px 0 0 #e8362d; }
+  @media (max-width: 640px) {
+    .feature :global(.ft-stage-row .ft-who), .feature :global(.ft-stage-row .ft-who.r) { flex-direction: column; align-items: center; padding: 12px 4px 8px; }
+    .feature :global(.ft-stage-row .ft-who small) { font-size: 15px; }
+    .feature :global(.ft-stage-row .ft-avgcell) { padding: 8px 4px 16px; }
+    .feature :global(.ft-stage-row .ft-id b) { font-size: 22px; overflow-wrap: break-word; }
+    .feature :global(.ft-stage-row .ft-id .nf), .feature :global(.ft-stage-row .ft-id .nl) { display: block; }
+    .feature :global(.ft-stage-row .ft-avg) { font-size: 28px; padding: 5px 11px 6px; }
+  }
 
   @media (max-width: 1100px) {
     .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -579,14 +619,17 @@ const playCards = [
     .feature :global(.ft-round) { width: 96px; height: 96px; margin-bottom: 30px; box-shadow: 0 0 0 4px var(--ink-2); }
     /* Phones: pictures on top, then a scoreboard row: score left · legs · score left */
     .feature :global(.ft-stage-row.play .ft-p) { height: 132px; }
-    .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 2; grid-column: 2; align-self: start; padding: 22px 4px 0; }
-    .feature :global(.ft-big) { grid-row: 2; align-self: start; padding: 14px 0 14px; gap: 6px; }
+    .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 3; grid-column: 2; align-self: start; padding: 22px 4px 0; }
+    .feature :global(.ft-big) { grid-row: 3; align-self: start; padding: 14px 0 14px; gap: 6px; }
     .feature :global(.ft-big.l) { justify-self: center; align-items: center; }
     .feature :global(.ft-big.r) { justify-self: center; align-items: center; }
     .feature :global(.ft-big .ft-rem) { font-size: 66px; gap: 6px; text-shadow: none; }
-    .feature :global(.ft-big .ft-dot) { width: 8px; height: 8px; box-shadow: 0 0 0 3px rgba(200, 255, 46, .2); }
+    .feature :global(.ft-big .ft-dart) { width: 22px; height: 16.5px; right: -3px; }
+    .feature :global(.ft-big.r .ft-dart) { right: auto; left: -3px; } /* tucked in so it stays inside the tile beside a three-figure score */
+    .feature :global(.ft-pips) { gap: 5px; height: 8px; }
+    .feature :global(.ft-pips i) { width: 8px; height: 8px; }
     .feature :global(.ft-big .ft-dw) { width: 8px; height: 8px; }
-    .feature :global(.ft-vt) { top: 16px; font-size: 11px; }
+    .feature :global(.ft-vt) { font-size: 22px; padding: 0 7px; border-radius: 8px; }
     .feature :global(.ft-bigav) { height: 18px; font-size: 13px; }
     .feature :global(.ft-bigav i) { font-size: 10px; }
     .feature :global(.ft-big .ft-180) { top: -30px; }

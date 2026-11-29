@@ -66,6 +66,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     import { liveFor, watchLive, unwatch, isPushing, pushedLegFor, LIVE_TICK, PUSH_TICK } from '../lib/live-client.mjs';
     import { ukTime, scoreHtml } from '../lib/format.mjs';
     import { watchWins, watch180, flashWin, heldThrow } from '../lib/leg-flash.mjs';
+    import { scoreBands, BANDS, visitStats } from '../lib/score-bands.mjs';
+    import { startDart, dartPips, cardLeft } from '../lib/throw-marks.mjs';
     import { getDelay } from '../lib/tv-delay.mjs';
     import { patch } from '../lib/morph.mjs';
     import { cutoutImg, avatarSrc, pairPrefer } from '../lib/images.mjs';
@@ -90,6 +92,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     const C = ['#2b4bff', '#e8362d']; // player 1 blue, player 2 red (validated pair)
     const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
     const name = (p: any) => [p?.firstName, p?.lastName].filter(Boolean).join(' ');
+    // The name for the header: first name and surname in their own spans, so on phones they sit on two lines.
+    const nameHtml = (p: any) => [p?.firstName, p?.lastName].filter(Boolean).map((x: string, i: number) => `<span class="n${i ? 'l' : 'f'}">${esc(x)}</span>`).join(' ');
     const last = (p: any) => p?.lastName || name(p);
     let timer: number | undefined;
     let holdTimer: number | undefined; // ends the hold on the throw after a 180
@@ -132,9 +136,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         const href = p?.participantSlug ? `/players/${p.participantSlug}` : null;
         return `<div class="side s${i}${won ? ' won' : ''}">
           <div class="pic">${pic(p)}</div>
-          <div class="who">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}
+          <div class="who">${href ? `<a href="${href}">${nameHtml(p)}</a>` : `<span>${nameHtml(p)}</span>`}
             <small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small>
-            ${avg[i] != null ? `<div class="av"><i>Average</i>${Number(avg[i]).toFixed(2)}</div>` : ''}
           </div></div>`;
       };
       const tour = a.tournament;
@@ -151,14 +154,23 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         const lastV = v.at(-1);
         // After a 180 the throw stays with whoever hit it until the 180 sticker has gone.
         const thr = won != null ? null : hold ?? leg.throwing ?? (lastV ? (lastV.isParticipant1 ? 1 : 0) : null);
+        // A small dart marks who started the leg; the green score and three pips (darts left) show whose turn it is.
+        const starter = v.length ? (v[0].isParticipant1 ? 0 : 1) : leg.throwing ?? null;
         // Under each dot: the visit being thrown (running total) or the player's last visit.
         // It follows the dot as shown (a 180 holds the dot, and its 180, on the thrower).
-        const vt = (k: number) => { const x = won != null ? null : visitShown({ ...leg, throwing: thr, holdK: hold }, k); return x ? `<span class="lb-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</span>` : ''; };
+        // The card goes after three seconds; the next visit (or dart) brings it back.
+        const vt = (k: number) => {
+          const x = won != null ? null : visitShown({ ...leg, throwing: thr, holdK: hold }, k);
+          if (!x) return '';
+          const key = `${ps[k]?.participantID}.${leg.setNumber ?? 1}.${leg.legNumber}.${v.length}.${x.live ? 'r' : 'v'}.${x.n}`;
+          if (!cardLeft(`mh${k}`, key, `#mh .lb-s.s${k} .lb-vt`)) return '';
+          return `<span class="lb-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</span>`;
+        };
         const big = (k: number) => `<div class="lb-s s${k}${thr === k ? ' on' : ''}${won === k ? ' won' : ''}">
-            <b class="poster-num"><span class="lb-dot" aria-label="throwing"${thr === k ? '' : ' hidden'}></span>${vt(k)}${left(k)}</b></div>`;
+            <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${vt(k)}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips') : ''}</div>`;
         const who = (k: number) => { const p = ps[k]; const href = p?.participantSlug ? `/players/${p.participantSlug}` : null;
           // The average in the same box as the result's, under the name (blue / red, as in the stats bars).
-          return `<div class="who w${k}">${href ? `<a href="${href}">${esc(name(p))}</a>` : `<span>${esc(name(p))}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small>${avg[k] != null ? `<div class="av" title="Three-dart average"><i>Average</i>${Number(avg[k]).toFixed(2)}</div>` : ''}</div>`; };
+          return `<div class="who w${k}">${href ? `<a href="${href}">${nameHtml(p)}</a>` : `<span>${nameHtml(p)}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small></div>`; };
         const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live ? `<span class="lbl">Legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
         return `
         <a class="back" href="/tournament/${tour?.tournamentID}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
@@ -181,14 +193,23 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
       const m = t.attributes.fixtureMeta;
       if (!m?.participant1Data) return '<p class="muted">Stats appear once the match starts.</p>';
       const a = m.participant1Data, b = m.participant2Data;
+      const bands = scoreBands(t.attributes.legs);
+      // The live feed has no first 9 average or highest checkout: work them out from the visits.
+      const vs = visitStats(t.attributes.legs);
+      const f9 = [a.first9Average ?? vs.first9[0], b.first9Average ?? vs.first9[1]];
+      const hc = [a.highestCheckout || vs.hiCheckout[0], b.highestCheckout || vs.hiCheckout[1]];
       const rows: [string, string, number, number, (v: number) => string][] = [
         ['Three-dart average', 'threeDartAverage', a.threeDartAverage, b.threeDartAverage, v => v.toFixed(2)],
-        ['First 9 average', 'first9Average', a.first9Average, b.first9Average, v => v.toFixed(2)],
-        ['180s', 'score180', a.score180, b.score180, v => String(v)],
-        ['140+', 'score140plus', a.score140plus ?? a.score140Plus, b.score140plus ?? b.score140Plus, v => String(v)],
-        ['100+', 'score100plus', a.score100plus ?? a.score100Plus, b.score100plus ?? b.score100Plus, v => String(v)],
+        ['First 9 average', 'first9Average', f9[0], f9[1], v => v.toFixed(2)],
+        // 180s, 171+, 131+ and 91+ counted from every visit when all the legs have them;
+        // otherwise the feed's own 140+ and 100+.
+        ...(bands ? BANDS.map(([label], i): [string, string, number, number, (v: number) => string] => [label, label, bands[i][0], bands[i][1], v => String(v)]) : [
+          ['180s', 'score180', a.score180, b.score180, v => String(v)],
+          ['140+', 'score140plus', a.score140plus ?? a.score140Plus, b.score140plus ?? b.score140Plus, v => String(v)],
+          ['100+', 'score100plus', a.score100plus ?? a.score100Plus, b.score100plus ?? b.score100Plus, v => String(v)],
+        ] as [string, string, number, number, (v: number) => string][]),
         ['Checkout %', 'checkoutPercentage', a.checkoutPercentage, b.checkoutPercentage, v => `${Number(v).toFixed(1)}%`],
-        ['Highest checkout', 'highestCheckout', a.highestCheckout, b.highestCheckout, v => String(v || '–')],
+        ['Highest checkout', 'highestCheckout', hc[0], hc[1], v => String(v || '–')],
       ];
       return rows.filter(([, , x, y]) => x != null || y != null).map(([label, , x, y, fmt]) => {
         const X = Number(x) || 0, Y = Number(y) || 0, max = Math.max(X, Y, 1);
@@ -274,22 +295,47 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
       } catch { /* head to head is optional */ }
     }
 
-    function wireTip() {
-      // One delegated listener per chart (the chart is patched in place on each update,
-      // so per-bar listeners would pile up); it reads the current data on each move.
-      const wrap = document.querySelector<HTMLElement>('#runavg .svgwrap'); if (!wrap || (wrap as any).__tip) return;
-      (wrap as any).__tip = true;
-      wrap.addEventListener('pointerover', e => {
-        const r = (e.target as Element).closest?.('rect[data-i]') as SVGRectElement | null; if (!r) return;
-        const d = JSON.parse(document.querySelector('#runavg .rd')!.textContent!);
-        const svg = wrap.querySelector('svg')!, tip = wrap.querySelector<HTMLElement>('.tip')!, xh = svg.querySelector<SVGLineElement>('.xh')!;
-        const i = Number(r.dataset.i); const cx = d.L + (d.n === 1 ? (d.W - d.L - d.R) / 2 : (i / (d.n - 1)) * (d.W - d.L - d.R));
-        xh.setAttribute('x1', String(cx)); xh.setAttribute('x2', String(cx)); xh.removeAttribute('hidden');
-        tip.innerHTML = `<b>After leg ${i + 1}</b>${d.names.map((n: string, k: number) => `<span><i style="background:${C[k]}"></i>${esc(n)} ${d.pts[k][i] != null ? d.pts[k][i].toFixed(2) : '–'}</span>`).join('')}`;
-        tip.hidden = false; tip.style.left = `${(cx / d.W) * 100}%`;
-      });
-      wrap.addEventListener('pointerleave', () => { const tip = wrap.querySelector<HTMLElement>('.tip'), xh = wrap.querySelector('svg .xh'); if (tip) tip.hidden = true; xh?.setAttribute('hidden', ''); });
+    // The leg the chart's tooltip is showing (null: none). Kept here, not in the chart, because
+    // live updates patch the chart in place and would otherwise hide the tooltip mid-look.
+    let tipAt: number | null = null;
+    function showTip(i: number | null) {
+      const wrap = document.querySelector<HTMLElement>('#runavg .svgwrap'), rd = document.querySelector('#runavg .rd');
+      if (!wrap || !rd) return;
+      const svg = wrap.querySelector('svg')!, tip = wrap.querySelector<HTMLElement>('.tip')!, xh = svg.querySelector<SVGLineElement>('.xh')!;
+      const d = JSON.parse(rd.textContent!);
+      if (i == null || i >= d.n) { tip.hidden = true; xh.setAttribute('hidden', ''); return; }
+      const cx = d.L + (d.n === 1 ? (d.W - d.L - d.R) / 2 : (i / (d.n - 1)) * (d.W - d.L - d.R));
+      xh.setAttribute('x1', String(cx)); xh.setAttribute('x2', String(cx)); xh.removeAttribute('hidden');
+      tip.innerHTML = `<b>After leg ${i + 1}</b>${d.names.map((n: string, k: number) => `<span><i style="background:${C[k]}"></i>${esc(n)} ${d.pts[k][i] != null ? d.pts[k][i].toFixed(2) : '–'}</span>`).join('')}`;
+      tip.hidden = false;
+      // Centred on the leg, but kept inside the chart at the first and last legs (on a phone it ran off the screen).
+      const w = wrap.clientWidth, half = tip.offsetWidth / 2, px = (cx / d.W) * w;
+      tip.style.left = `${Math.min(Math.max(px, half), w - half)}px`;
     }
+    function wireTip() {
+      const wrap = document.querySelector<HTMLElement>('#runavg .svgwrap'); if (!wrap) return;
+      // After a live update has redrawn the chart, put the tooltip back where it was.
+      if (tipAt != null) showTip(tipAt);
+      if ((wrap as any).__tip) return;
+      (wrap as any).__tip = true;
+      // The leg nearest the pointer, from its position across the chart (works for a finger
+      // sliding along, which doesn't move from one hit box to the next the way a mouse does).
+      const legAt = (e: PointerEvent) => {
+        const rd = document.querySelector('#runavg .rd'); if (!rd) return null;
+        const d = JSON.parse(rd.textContent!), box = wrap.querySelector('svg')!.getBoundingClientRect();
+        if (!d.n) return null;
+        const x = ((e.clientX - box.left) / box.width) * d.W;
+        return d.n === 1 ? 0 : Math.min(d.n - 1, Math.max(0, Math.round(((x - d.L) / (d.W - d.L - d.R)) * (d.n - 1))));
+      };
+      const move = (e: PointerEvent) => { const i = legAt(e); if (i != null && i !== tipAt) { tipAt = i; showTip(i); } };
+      wrap.addEventListener('pointermove', move);
+      wrap.addEventListener('pointerdown', move);
+      // A mouse leaving the chart hides it; on a touch screen it stays after the finger lifts, until a tap elsewhere.
+      wrap.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') { tipAt = null; showTip(null); } });
+    }
+    // A tap anywhere outside the chart hides its tooltip. One listener for the page, so it checks the chart showing now.
+    document.addEventListener('pointerdown', e => { if (tipAt != null && !(e.target as Element).closest?.('#runavg .svgwrap')) { tipAt = null; showTip(null); } });
+    document.addEventListener('astro:page-load', () => { tipAt = null; });
 
     // Form from the players' profile files (every ranked player).
     async function tape(ps: any[]) {
@@ -406,7 +452,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
           const kpi = (v: string, label: string, hi = false) => `<div><b class="poster-num${hi ? ' hi' : ''}">${v}</b><span class="lbl">${label}</span></div>`;
           const t80 = [meta.participant1Data.score180 ?? 0, meta.participant2Data.score180 ?? 0];
           const breaks = [0, 1].map(k => won.filter(x => x.l.winner === k && x.l.starter !== k).length);
-          mhHtml += (`<div class="kpis">${kpi(scoreHtml(t80[0], t80[1]), '180s', t80[0] + t80[1] > 0)}${kpi(scoreHtml(breaks[0], breaks[1]), 'Breaks of throw')}${best ? kpi(String(best.s.checkout), `Best checkout · ${esc(names[best.l.winner])}`) : ''}${fast ? kpi(String(fast.s.darts), `Shortest leg (darts) · ${esc(names[fast.l.winner])}`) : ''}</div>`);
+          mhHtml += (`<div class="kpis">${kpi(scoreHtml(t80[0], t80[1]), '180s', t80[0] + t80[1] > 0)}${kpi(scoreHtml(breaks[0], breaks[1]), 'Breaks of throw')}${best ? kpi(String(best.s.checkout), `Best checkout · ${esc(names[best.l.winner])}`) : ''}${fast ? kpi(String(fast.s.darts), `Shortest leg · ${esc(names[fast.l.winner])}`) : ''}</div>`);
         }
         const started = !/result|live|progress/i.test(a.attributes.status) && new Date(`${a.attributes.startDate}T${(a.attributes.startTime || '23:59').slice(0, 5)}:00`) <= new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/London' }));
         const noLegs = !(t?.data?.attributes?.legs?.length);
@@ -486,27 +532,26 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.duel) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 16px; margin-top: 8px; }
   .mh-in :global(.side) { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
   .mh-in :global(.s1) { flex-direction: row-reverse; text-align: right; }
-  /* Beyond a normal phone (441px up): each player is one centred column — picture, score or
-     average, then name, flag and ranking — in every state. Narrower phones keep names at the edges. */
-  @media (min-width: 441px) {
-    .mh-in :global(div.duel) { grid-template-areas: 'p0 sc sc p1' 'w0 . . w1'; }
-    .mh-in :global(.duel .s0 .pic) { grid-area: p0; justify-self: center; }
-    .mh-in :global(.duel .s1 .pic) { grid-area: p1; justify-self: center; }
-    .mh-in :global(.duel .s0 .who) { grid-area: w0; }
-    .mh-in :global(.duel .s1 .who) { grid-area: w1; }
-    .mh-in :global(.duel .s0 .who), .mh-in :global(.duel .s1 .who) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
-    .mh-in :global(.duel .s0 .av), .mh-in :global(.duel .s1 .av) { align-self: center; align-items: center; }
-    .mh-in :global(div.board) { grid-template-areas: 'p0 . . p1' 'b0 m m b1' 'w0 . . w1'; }
-    .mh-in :global(.board .who.w0), .mh-in :global(.board .who.w1) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
-    .mh-in :global(.board .who.w0 .av), .mh-in :global(.board .who.w1 .av) { align-self: center; align-items: center; }
-  }
+  /* Each player is one centred column — picture, score, then name, flag and ranking —
+     in every state and at every width. */
+  .mh-in :global(div.duel) { grid-template-areas: 'w0 . . w1' 'p0 sc sc p1'; } /* name, flag and ranking above the picture */
+  .mh-in :global(div.duel), .mh-in :global(div.board) { margin-top: 18px; } /* a little room between the stage line and the names */
+  .mh-in :global(.duel .s0 .pic) { grid-area: p0; justify-self: center; }
+  .mh-in :global(.duel .s1 .pic) { grid-area: p1; justify-self: center; }
+  .mh-in :global(.duel .s0 .who) { grid-area: w0; }
+  .mh-in :global(.duel .s1 .who) { grid-area: w1; }
+  .mh-in :global(.duel .s0 .who), .mh-in :global(.duel .s1 .who) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
+  .mh-in :global(.duel .s0 .av), .mh-in :global(.duel .s1 .av) { align-self: center; align-items: center; }
+  .mh-in :global(div.board) { grid-template-areas: 'w0 . . w1' 'p0 . . p1' 'b0 m m b1'; }
+  .mh-in :global(.board .who.w0), .mh-in :global(.board .who.w1) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
+  .mh-in :global(.board .who.w0 .av), .mh-in :global(.board .who.w1 .av) { align-self: center; align-items: center; }
   /* Tablet and desktop: the live scoreboard's proportions before and after a match too */
   @media (min-width: 761px) {
     .mh-in :global(.duel) { grid-template-columns: 1fr auto auto 1fr; column-gap: 0; row-gap: 0; align-items: end; padding-bottom: 24px; }
     .mh-in :global(.duel .side) { display: contents; }
     .mh-in :global(.duel .pic) { width: 200px; height: 230px; }
     .mh-in :global(.duel .score) { grid-area: sc; align-self: center; padding: 0 24px; }
-    .mh-in :global(.duel .who) { padding: 18px 0 0; }
+    .mh-in :global(.duel .who) { padding: 0 0 14px; }
     .mh-in :global(.duel .who a), .mh-in :global(.duel .who > span) { font-size: clamp(26px, 3vw, 44px); }
   }
   .mh-in :global(.pic) { width: 170px; height: 210px; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
@@ -521,8 +566,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--volt); font-family: var(--poster); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .35); }
   .mh-in :global(.who) { display: flex; flex-direction: column; gap: 4px; padding-bottom: 26px; min-width: 0; }
   .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); font-weight: 400; color: #fff; text-decoration: none; line-height: .92; }
-  .mh-in :global(.side:not(.won) .who a) { color: var(--on-ink); }
+  /* Only once there's a winner does the other name dim; before and during the match both are white */
+  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { color: var(--on-ink); }
   .mh-in :global(.who a:hover) { text-decoration: underline; }
+  /* Phones: first name, then surname, on two lines */
+  @media (max-width: 640px) { .mh-in :global(.who .nf), .mh-in :global(.who .nl) { display: block; } }
   .mh-in :global(.who small) { color: rgba(255, 255, 255, .75); font-size: 19.5px; }
   /* Averages: in the header's own style (dark panel like the leg in play, poster numerals, small caps label), player colour as the edge */
   .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-size: 34px; font-weight: 400; line-height: .95; font-variant-numeric: tabular-nums; }
@@ -555,19 +603,24 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.lb-s.s1) { grid-area: b1; }
   .mh-in :global(.lb-s b) { position: relative; font-family: var(--poster); font-weight: 400; font-size: clamp(120px, 13vw, 200px); line-height: .82; color: var(--on-ink); font-variant-numeric: tabular-nums; }
   .mh-in :global(.lb-s.on b), .mh-in :global(.lb-s.won b) { color: var(--volt); }
-  .mh-in :global(.lb-dot) { position: absolute; top: 50%; left: -26px; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 4px rgba(200, 255, 46, .2); }
-  .mh-in :global(.lb-s.s1 .lb-dot) { left: auto; right: -26px; }
-  /* The visit score, small, under the throw dot (centred on it) */
-  .mh-in :global(.lb-vt) { position: absolute; top: calc(50% + 14px); left: -20px; transform: translateX(-50%); font-family: var(--body); font-size: 12px; font-weight: 800; line-height: 1; letter-spacing: .02em; color: var(--on-ink-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .mh-in :global(.lb-s.s1 .lb-vt) { left: auto; right: -20px; transform: translateX(50%); }
-  .mh-in :global(.lb-vt.live) { color: var(--volt); }
+  /* Who started the leg: a small dart beside their score, pointing at it */
+  .mh-in :global(.lb-dart) { position: absolute; top: 50%; left: -46px; width: 40px; height: 30px; margin-top: -15px; color: #fff; opacity: .85; }
+  .mh-in :global(.lb-s.s1 .lb-dart) { left: auto; right: -46px; transform: scaleX(-1); }
+  /* Darts left this visit: three pips under the thrower's score, each emptying as a dart lands */
+  .mh-in :global(.lb-pips) { display: flex; gap: 6px; height: 10px; margin-top: 6px; visibility: hidden; }
+  .mh-in :global(.lb-pips.on) { visibility: visible; }
+  .mh-in :global(.lb-pips i) { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .45); transition: background .2s, box-shadow .2s; }
+  .mh-in :global(.lb-pips i.in) { background: var(--volt); box-shadow: none; }
+  /* The visit score (the last visit, or this visit so far): a white card with black poster
+     numerals on the top edge of the player's score, where the 180 sticker lands, but still */
+  .mh-in :global(.lb-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-size: 34px; font-weight: 400; line-height: 1.1; letter-spacing: 0; color: var(--ink); background: #fff; padding: 0 10px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   .mh-in :global(.board.brk .lb-vt) { display: none; }
   .mh-in :global(.lb-s .cl-180) { top: -18px; right: -10px; }
   .mh-in :global(.lb-mid) { grid-area: m; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 18px 0; }
   .mh-in :global(.lb-mid .lbl) { color: var(--on-ink-2); white-space: nowrap; }
   .mh-in :global(.lb-mid .lbl b) { font-family: var(--poster); font-weight: 400; font-size: 18px; color: #fff; letter-spacing: 0; margin-left: 4px; }
   .mh-in :global(.lb-mid > b) { font-size: clamp(56px, 5.5vw, 84px); line-height: .9; color: #fff; white-space: nowrap; }
-  .mh-in :global(.board .who) { padding: 18px 0 0; }
+  .mh-in :global(.board .who) { padding: 0 0 14px; }
   .mh-in :global(.board .w0) { grid-area: w0; }
   .mh-in :global(.board .w1) { grid-area: w1; align-items: flex-end; text-align: right; }
   .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: clamp(26px, 3vw, 44px); }
@@ -576,14 +629,15 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.board .pic) { width: 120px; height: 132px; }
     .mh-in :global(.lb-s) { padding-top: 14px; gap: 4px; }
     .mh-in :global(.lb-s b) { font-size: 66px; }
-    .mh-in :global(.lb-dot) { width: 8px; height: 8px; margin-top: -4px; left: -16px; box-shadow: 0 0 0 3px rgba(200, 255, 46, .2); }
-    .mh-in :global(.lb-s.s1 .lb-dot) { right: -16px; }
-    .mh-in :global(.lb-vt) { top: calc(50% + 10px); left: -12px; font-size: 10px; }
-    .mh-in :global(.lb-s.s1 .lb-vt) { right: -12px; }
+    .mh-in :global(.lb-dart) { width: 26px; height: 19.5px; margin-top: -10px; left: -28px; }
+    .mh-in :global(.lb-s.s1 .lb-dart) { right: -28px; }
+    .mh-in :global(.lb-pips) { gap: 5px; height: 8px; }
+    .mh-in :global(.lb-pips i) { width: 8px; height: 8px; }
+    .mh-in :global(.lb-vt) { font-size: 24px; padding: 0 8px; border-radius: 8px; }
     .mh-in :global(.lb-mid) { padding: 14px 6px 0; }
     .mh-in :global(.lb-mid > b) { font-size: 36px; }
     .mh-in :global(.lb-mid .lbl) { font-size: 9px; }
-    .mh-in :global(.board .who) { padding-top: 14px; }
+    .mh-in :global(.board .who) { padding-bottom: 10px; }
     .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: 22px; }
   }
   /* The leg in play */
@@ -679,7 +733,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .cmp :global(.b1) { background: #d7263d; }
 
   .chart { background: var(--card); border-radius: var(--tile); padding: 18px; }
-  .chart :global(.svgwrap) { position: relative; }
+  .chart :global(.svgwrap) { position: relative; touch-action: pan-y; } /* a sideways finger drag moves the tooltip; up and down still scrolls */
   .chart :global(svg) { width: 100%; height: auto; display: block; }
   :global(.gl) { stroke: var(--line); stroke-width: 1; }
   :global(.ax) { fill: var(--muted); font-size: 11px; font-family: var(--body); }
@@ -724,7 +778,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.s1 .pic) { grid-area: p1; justify-self: end; }
     .mh-in :global(.s0 .who) { grid-area: w0; padding-right: 8px; }
     .mh-in :global(.s1 .who) { grid-area: w1; padding-left: 8px; align-items: flex-end; text-align: right; }
-    .mh-in :global(.who a), .mh-in :global(.who > span) { font-size: 28px; overflow-wrap: anywhere; }
+    .mh-in :global(.who a), .mh-in :global(.who > span) { font-size: 22px; overflow-wrap: break-word; }
     .mh-in :global(.duel .score) { grid-area: sc; align-self: center; padding: 0 4px; }
     .mh-in :global(.score b) { font-size: clamp(64px, 21vw, 110px); }
     .mh-in :global(.score.wide b) { font-size: clamp(54px, 15vw, 90px); }
@@ -734,13 +788,15 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.kpis) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; }
     .mh-in :global(.pic) { width: 96px; height: 120px; }
-    .mh-in :global(.who) { padding-bottom: 0; }
+    .mh-in :global(.who) { padding-bottom: 10px; }
     .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: 72px; height: 72px; font-size: 26px; margin-bottom: 20px; }
     /* Phones: one line per stat — left value, label in the middle, right value (no bars) */
     .cmp :global(.cr) { grid-template-columns: minmax(64px, auto) minmax(0, 1fr) minmax(64px, auto); column-gap: 10px; }
     .cmp :global(.bars) { display: none; }
     .cmp :global(.lab) { font-size: 12px; line-height: 1.25; }
-    .cmp :global(.v.l) { text-align: left; } .cmp :global(.v.r) { text-align: right; }
+    /* Each value centred in its own column */
+    .cmp :global(.cr) { grid-template-columns: 72px minmax(0, 1fr) 72px; }
+    .cmp :global(.v.l), .cmp :global(.v.r) { text-align: center; }
     .lt :global(th), .lt :global(td) { padding-left: 10px; padding-right: 10px; }
     .lt :global(.lg-n) { width: 32px; }
               }

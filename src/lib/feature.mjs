@@ -7,6 +7,7 @@
 import { flag, formatLabel, surnameOf, onBreak, visitShown } from './pdc.mjs';
 import { ukTime, scoreHtml } from './format.mjs';
 import { nextTileLabel } from './next-label.mjs';
+import { startDart, dartPips, cardLeft } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -35,17 +36,30 @@ function pic(p, side, prefer) {
   return `<span class="ft-ini ${side}" role="img" aria-label="${esc(p?.name || 'To be decided')}"><span>${esc(initials(p?.name || '?'))}</span></span>`;
 }
 
+/** The name as first name and surname spans (on phones they sit on two lines). */
+function nameLines(p) {
+  const full = p?.name || '', last = p?.last && full.endsWith(p.last) ? p.last : full.split(' ').slice(1).join(' ');
+  const first = last ? full.slice(0, full.length - last.length).trim() : full;
+  return last ? `<span class="nf">${esc(first)}</span> <span class="nl">${esc(last)}</span>` : esc(full);
+}
+
 /** One player's leg in play: score left (the hero number), who's throwing, their match average under it. */
 function legParts(l, k, s) {
   // As soon as a leg is won the new one shows (501 each); the leg flash marks the win.
   const left = l.left[k];
   const throwing = l.throwing === k;
+  // A small dart marks who started the leg; the green score and three pips (darts left) show whose turn it is.
+  const first = (l.visits || []).slice().sort((a, b) => a.order - b.order)[0];
+  const starter = first ? (first.isParticipant1 ? 0 : 1) : l.throwing;
   // Under the dot: the visit being thrown (running total) or this player's last visit.
-  const x = l.held ? null : visitShown(l, k);
+  const x0 = l.held ? null : visitShown(l, k);
+  // The card goes after three seconds; the next visit (or dart) brings it back.
+  const x = x0 && cardLeft(`ft${k}`, `${l.set}.${l.leg}.${(l.visits || []).length}.${x0.live ? 'r' : 'v'}.${x0.n}`, `#feature .ft-big.${k ? 'r' : 'l'} .ft-vt`) ? x0 : null;
   const vt = x ? `<i class="ft-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</i>` : '';
   // Big number, and their average under it. (A 180 flashes over it: see leg-flash.mjs.)
   const big = `<div class="ft-big ${k ? 'r' : 'l'}${throwing ? ' on' : ''}">
-      <b class="ft-rem poster-num" title="Score left in this leg${throwing ? ' (throwing)' : ''}"><span class="ft-dw">${throwing ? '<span class="ft-dot" aria-label="throwing"></span>' : ''}${vt}</span><span class="ft-num">${left}</span></b>
+      <b class="ft-rem poster-num" title="Score left in this leg${throwing ? ' (throwing)' : ''}"><span class="ft-dw">${starter === k ? startDart('ft-dart') : ''}</span><span class="ft-num">${vt}${left}</span></b>
+      ${dartPips(throwing, l.dartsIn, 'ft-pips')}
       <span class="ft-bigav" title="Three-dart average">${s?.avg != null ? `${Number(s.avg).toFixed(2)} <i>avg</i>` : ''}</span>
     </div>`;
   return { big };
@@ -72,10 +86,10 @@ export function featureTile(f, mode, eventName, also = []) {
   const centre = playing ? playCentre : done || inPlay || (f.s1 ?? 0) + (f.s2 ?? 0) > 0
     ? `<div class="ft-score poster-num${Math.max(f.s1 ?? 0, f.s2 ?? 0) >= 10 ? ' wide' : ''}">${f.s1 ?? 0}<span>–</span>${f.s2 ?? 0}</div>${setLine}${inPlay ? (sets ? '<div class="lbl ft-sub">Sets</div>' : '') : `<div class="lbl ft-sub">${mode === 'now' ? 'Latest score' : `Final${sets ? ' · sets' : ''}`}</div>`}`
     : `<div class="ft-score ft-vs poster-num">V</div>${mode === 'now' ? '<div class="lbl ft-sub">Waiting for the first dart</div>' : ''}`;
+  // Name, flag and ranking sit over the bottom of the player's picture; a result's average goes under it.
   const side = (p, won, s, k) => `<div class="ft-who ${k ? 'r' : 'l'}${won ? ' won' : ''}">
-      <div class="ft-id"><b>${esc(p.name)}</b><small>${flag(p.country)} ${p.ranking ? `<span class="ft-wr">World </span>#${p.ranking}` : ''}</small></div>
-      ${playing ? '' : s?.avg != null ? `<div class="ft-avg" title="Three-dart average"><span class="poster-num">${Number(s.avg).toFixed(2)}</span><small>avg</small></div>` : ''}
-    </div>`;
+      <div class="ft-id"><b>${nameLines(p)}</b><small>${flag(p.country)} ${p.ranking ? `#${p.ranking}` : ''}</small></div>
+    </div>${playing || s?.avg == null ? '' : `<div class="ft-avgcell ${k ? 'r' : 'l'}"><div class="ft-avg" title="Three-dart average"><i>Average</i>${Number(s.avg).toFixed(2)}</div></div>`}`;
   const fmt = formatLabel(f.fmt);
   const others = also.length
     ? `<div class="ft-also"><span class="lbl">Also live</span>${also.map(o => `<a href="/match?id=${esc(o.id)}">${esc(surnameOf(o.p1))} <b>${scoreHtml(o.s1, o.s2)}</b> ${esc(surnameOf(o.p2))}</a>`).join('')}</div>`
@@ -87,8 +101,8 @@ export function featureTile(f, mode, eventName, also = []) {
       <div class="ft-mid">${centre}</div>
       <div class="ft-p r">${pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name))}</div>
       ${playing ? parts[0].big + parts[1].big : ''}
-    </div>
-    <div class="ft-bottom${playing ? ' live' : ''}">${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}</div>${others}`;
+      ${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}
+    </div>${others}`;
 }
 
 /** HTML for the volt "Next up" tile (inside its <a>). feature: see nextTileLabel. */

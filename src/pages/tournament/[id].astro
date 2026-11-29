@@ -337,7 +337,7 @@ const news = (await getCollection('news')).map(n => n.data)
   .board :global(.session .s-tv) { margin-left: auto; }
   /* Knockout draw */
   .tdraw { padding-top: 22px; overflow-x: auto; }
-  .tdraw :global(.draw) { display: grid; grid-template-columns: repeat(var(--cols), minmax(190px, 1fr)); gap: 18px; min-width: calc(var(--cols) * 200px); }
+  .tdraw :global(.draw) { display: grid; grid-template-columns: repeat(var(--cols), minmax(190px, 1fr)); --dr-gap: 44px; column-gap: var(--dr-gap); row-gap: 18px; min-width: calc(var(--cols) * 234px); }
   .tdraw :global(.dr-col) { display: flex; flex-direction: column; }
   .tdraw :global(.dr-col h3) { font-size: 13px; font-family: var(--body); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
   .tdraw :global(.dr-list) { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
@@ -354,11 +354,18 @@ const news = (await getCollection('news')).map(n => n.data)
   .tdraw :global(.dr-m) { position: relative; overflow: visible; }
   .tdraw :global(.dr-p:first-child) { border-radius: 14px 14px 0 0; }
   .tdraw :global(.dr-p:last-child) { border-radius: 0 0 14px 14px; }
-  .tdraw :global(.dr-col:not(:last-child) .dr-m::after) { content: ''; position: absolute; left: 100%; top: 50%; width: 18px; border-top: 2px solid var(--line); }
+  /* Bracket lines: a stub out of each match, a bar joining each pair, and a stub into the match they feed.
+     Each pair takes an equal share of the column with its two matches at a quarter and three quarters,
+     so the bar runs between their centres and its middle meets the next round's match. */
+  .tdraw :global(.dr-list:has(> .dr-pair)) { gap: 0; }
+  .tdraw :global(.dr-pair) { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: space-around; }
+  .tdraw :global(.dr-pair > .dr-m) { margin: 5px 0; } /* spacing as margins, so each match stays centred on its quarter */
+  .tdraw :global(.dr-col:not(:last-child) .dr-m::after) { content: ''; position: absolute; left: 100%; top: 50%; width: calc(var(--dr-gap) / 2); border-top: 2px solid var(--line); }
+  .tdraw :global(.dr-col:not(:last-child) .dr-pair:not(.one)::after) { content: ''; position: absolute; right: calc(var(--dr-gap) / -2 - 1px); top: 25%; bottom: 25%; border-right: 2px solid var(--line); margin: -1px 0; }
   /* Redrawn every round: plain columns from the top, no bracket lines */
   .tdraw :global(.draw.redraw .dr-list) { justify-content: flex-start; }
   .tdraw :global(.draw.redraw .dr-m::after) { display: none; }
-  .tdraw :global(.dr-col:not(:first-child) .dr-m::before) { content: ''; position: absolute; right: 100%; top: 50%; width: 9px; border-top: 2px solid var(--line); }
+  .tdraw :global(.dr-col:not(:first-child) .dr-m::before) { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--dr-gap) / 2); border-top: 2px solid var(--line); }
   .tdraw :global(.dr-col:last-child .dr-m) { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
   .tdraw :global(.dr-p b) { font-family: var(--poster); font-weight: 400; font-size: 18px; }
   .tdraw :global(.dr-p em) { color: var(--muted); font-style: normal; }
