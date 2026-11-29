@@ -1,0 +1,110 @@
+{
+ "event": "Players Championship Finals",
+ "date": "2026-11-29",
+ "kind": "results",
+ "matches": [
+  {
+   "fixture": "518164",
+   "stage": "Quarter-Final",
+   "time": "1:20pm GMT",
+   "winner": "Martin Schindler",
+   "loser": "Niels Zonneveld",
+   "score": "10-7",
+   "averages": {
+    "Martin Schindler": null,
+    "Niels Zonneveld": null
+   },
+   "t80s": {
+    "Martin Schindler": null,
+    "Niels Zonneveld": null
+   },
+   "bestCheckout": null,
+   "worldRanks": {
+    "Martin Schindler": 20,
+    "Niels Zonneveld": 28
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518166",
+   "stage": "Quarter-Final",
+   "time": "3:18pm GMT",
+   "winner": "Michael van Gerwen",
+   "loser": "Jonny Clayton",
+   "score": "10-8",
+   "averages": {
+    "Michael van Gerwen": null,
+    "Jonny Clayton": null
+   },
+   "t80s": {
+    "Michael van Gerwen": null,
+    "Jonny Clayton": null
+   },
+   "bestCheckout": null,
+   "worldRanks": {
+    "Michael van Gerwen": 8,
+    "Jonny Clayton": 5
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518165",
+   "stage": "Quarter-Final",
+   "time": "2:22pm GMT",
+   "winner": "Tommy Morris",
+   "loser": "Stephen Bunting",
+   "score": "10-6",
+   "averages": {
+    "Tommy Morris": null,
+    "Stephen Bunting": null
+   },
+   "t80s": {
+    "Tommy Morris": null,
+    "Stephen Bunting": null
+   },
+   "bestCheckout": null,
+   "worldRanks": {
+    "Tommy Morris": 79,
+    "Stephen Bunting": 11
+   },
+   "flags": [
+    "upset: world No 79 beat world No 11"
+   ]
+  },
+  {
+   "fixture": "518167",
+   "stage": "Quarter-Final",
+   "time": "4:13pm GMT",
+   "winner": "Kevin Doets",
+   "loser": "Mickey Mansell",
+   "score": "10-5",
+   "averages": {
+    "Kevin Doets": null,
+    "Mickey Mansell": null
+   },
+   "t80s": {
+    "Kevin Doets": null,
+    "Mickey Mansell": null
+   },
+   "bestCheckout": null,
+   "worldRanks": {
+    "Kevin Doets": 21,
+    "Mickey Mansell": 53
+   },
+   "flags": []
+  }
+ ],
+ "leaders": {
+  "highestAverage": {
+   "n": "Martin Schindler",
+   "v": 0
+  },
+  "most180s": {
+   "n": "Martin Schindler",
+   "v": 0
+  },
+  "total180s": 0,
+  "bestCheckout": null,
+  "hundredPlusAverages": 0
+ }
+}

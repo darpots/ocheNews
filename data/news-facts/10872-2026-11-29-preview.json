@@ -4,12 +4,12 @@
  "kind": "preview",
  "matches": [
   {
-   "fixture": "518164",
-   "stage": "Quarter-Final",
-   "format": "First to 10 legs",
-   "time": "1:15pm GMT",
-   "winnerGuaranteed": "£40,000",
-   "losersTake": "£27,500",
+   "fixture": "518168",
+   "stage": "Semi-Final",
+   "format": "First to 11 legs",
+   "time": "7:15pm GMT",
+   "winnerGuaranteed": "£70,000",
+   "losersTake": "£40,000",
    "players": [
     {
      "name": "Martin Schindler",
@@ -28,59 +28,6 @@
       "W 5-3 v Chris Dobey"
      ],
      "previousBestAtEvent": "Last 16 (2025)"
-    },
-    {
-     "name": "Niels Zonneveld",
-     "worldRank": 28,
-     "last12Months": {
-      "average": 94.61,
-      "won": 81,
-      "played": 135,
-      "titles": 1
-     },
-     "last5": [
-      "W 10-6 v Beau Greaves",
-      "W 6-3 v Michael Smith",
-      "W 6-4 v Niko Springer",
-      "W 5-4 v Luke Littler",
-      "L 3-5 v Beau Greaves"
-     ],
-     "previousBestAtEvent": "Last 16 (2024)"
-    }
-   ],
-   "headToHead": {
-    "meetings": 6,
-    "wins": {
-     "Martin Schindler": 2,
-     "Niels Zonneveld": 4
-    }
-   }
-  },
-  {
-   "fixture": "518165",
-   "stage": "Quarter-Final",
-   "format": "First to 10 legs",
-   "time": "2:15pm GMT",
-   "winnerGuaranteed": "£40,000",
-   "losersTake": "£27,500",
-   "players": [
-    {
-     "name": "Stephen Bunting",
-     "worldRank": 11,
-     "last12Months": {
-      "average": 95.09,
-      "won": 84,
-      "played": 145,
-      "titles": 2
-     },
-     "last5": [
-      "W 10-9 v Sebastian Bialecki",
-      "W 6-2 v Luke Woodhouse",
-      "W 6-5 v Max Hopp",
-      "L 2-5 v Cameron Menzies",
-      "W 5-4 v Raymond Smith"
-     ],
-     "previousBestAtEvent": "Quarter-Final (2023)"
     },
     {
      "name": "Tommy Morris",
@@ -102,20 +49,20 @@
     }
    ],
    "headToHead": {
-    "meetings": 1,
+    "meetings": 2,
     "wins": {
-     "Stephen Bunting": 1,
-     "Tommy Morris": 0
+     "Martin Schindler": 1,
+     "Tommy Morris": 1
     }
    }
   },
   {
-   "fixture": "518166",
-   "stage": "Quarter-Final",
-   "format": "First to 10 legs",
-   "time": "3:15pm GMT",
-   "winnerGuaranteed": "£40,000",
-   "losersTake": "£27,500",
+   "fixture": "518169",
+   "stage": "Semi-Final",
+   "format": "First to 11 legs",
+   "time": "8:20pm GMT",
+   "winnerGuaranteed": "£70,000",
+   "losersTake": "£40,000",
    "players": [
     {
      "name": "Michael van Gerwen",
@@ -136,41 +83,6 @@
      "previousBestAtEvent": "Winner (2017)"
     },
     {
-     "name": "Jonny Clayton",
-     "worldRank": 5,
-     "last12Months": {
-      "average": 95.89,
-      "won": 110,
-      "played": 162,
-      "titles": 6
-     },
-     "last5": [
-      "W 10-9 v Luke Humphries",
-      "W 6-4 v Danny Noppert",
-      "W 6-4 v Tom Sykes",
-      "L 1-5 v Rob Cross",
-      "L 4-5 v Anton Ostlund"
-     ],
-     "previousBestAtEvent": "Runner-up (2017)"
-    }
-   ],
-   "headToHead": {
-    "meetings": 48,
-    "wins": {
-     "Michael van Gerwen": 26,
-     "Jonny Clayton": 22
-    }
-   }
-  },
-  {
-   "fixture": "518167",
-   "stage": "Quarter-Final",
-   "format": "First to 10 legs",
-   "time": "4:15pm GMT",
-   "winnerGuaranteed": "£40,000",
-   "losersTake": "£27,500",
-   "players": [
-    {
      "name": "Kevin Doets",
      "worldRank": 21,
      "last12Months": {
@@ -187,31 +99,13 @@
       "W 16-7 v Jermaine Wattimena"
      ],
      "previousBestAtEvent": "Last 32 (2023)"
-    },
-    {
-     "name": "Mickey Mansell",
-     "worldRank": 53,
-     "last12Months": {
-      "average": 91.85,
-      "won": 50,
-      "played": 92,
-      "titles": 0
-     },
-     "last5": [
-      "W 10-7 v Kim Huybrechts",
-      "W 6-5 v Karel Sedlacek",
-      "W 6-5 v Rob Cross",
-      "L 4-6 v Martin Schindler",
-      "L 5-6 v Dirk van Duijvenbode"
-     ],
-     "previousBestAtEvent": "Last 32 (2017)"
     }
    ],
    "headToHead": {
-    "meetings": 5,
+    "meetings": 6,
     "wins": {
-     "Kevin Doets": 3,
-     "Mickey Mansell": 2
+     "Michael van Gerwen": 2,
+     "Kevin Doets": 4
     }
    }
   }
