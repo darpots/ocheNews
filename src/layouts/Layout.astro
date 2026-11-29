@@ -435,10 +435,10 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
             const fav = new Set(followed().map((p: any) => p.id));
             const starred = (f: any) => fav.has(String(f.participant1?.participantID)) || fav.has(String(f.participant2?.participantID));
             notifyLive(live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => ({ id: f.fixtureID, p1: { id: f.participant1?.participantID, name: `${f.participant1?.firstName} ${f.participant1?.lastName}` }, p2: { id: f.participant2?.participantID, name: `${f.participant2?.firstName} ${f.participant2?.lastName}` }, label: `${surname(f.participant1)} v ${surname(f.participant2)} · ${name}` })));
-            // Matches under way: on pages that show a live match (data-live-push: the homepage
-            // hero, the match centre) PDC pushes every change to us. Elsewhere the bar polls,
-            // so ordinary pages never download the 180 KB live-database client.
-            if (live.length && document.querySelector('[data-live-push]')) watchLive(id!, live.map((f: any) => String(f.fixtureID)), tick);
+            // Matches under way: PDC pushes every change to us, on every page, over the one
+            // live connection the whole site shares (the page underneath reads the same data).
+            // Direct fetches are only a fallback while that connection is quiet.
+            if (live.filter((f: any) => /live|progress/i.test(f.status)).length) watchLive(id!, live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID)), tick);
             // Players on a break (no darts for a while at the start of a leg): say so after the score.
             const onBrk = new Set<string>();
             await Promise.all(live.slice(0, 3).map(async (f: any) => {
