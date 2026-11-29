@@ -9,7 +9,7 @@
 // Pages keep their own timers; while push is running they only need a slow
 // safety check, and watchLive() calls them back the moment a score changes.
 import { record, at as delayed, onDelayTick } from './tv-delay.mjs';
-import { liveMatches, slimLiveData, legFromTurns, legSummary, legResult, liveCurrentLeg, LIVE_KEY, LIVE_PROJECT } from './pdc.mjs';
+import { liveMatches, liveLeg, slimLiveData, legFromTurns, legSummary, legResult, liveCurrentLeg, LIVE_KEY, LIVE_PROJECT } from './pdc.mjs';
 
 /** How often the live score is polled when push isn't running (ms). */
 export const LIVE_TICK = 8_000;
@@ -25,17 +25,55 @@ const watching = new Map(); // `${tid}:${id}` -> unsubscribe
 const callbacks = new Set();
 let dbPromise = null, pushOk = false, notifyTimer = 0;
 
-// When each watched match last got a pushed update. Push can stall without an error
-// (a phone's connection, two boards streaming at once); a match in play that has gone
-// quiet for STALL_MS is fetched directly again until push catches up.
-const lastPush = new Map(); // fixture id -> ms
-const STALL_MS = 20_000;
-const pushFresh = id => Date.now() - (lastPush.get(String(id)) || 0) < STALL_MS;
-// The leg in play has its own listener (every visit); it can go quiet while the match
-// document keeps arriving, so it is checked on its own.
+// Everything live comes over one connection (the Firestore client multiplexes every
+// listener on it). It can stall without an error (a phone's connection, two boards
+// streaming at once), but it is also quiet for minutes in a break, so quiet alone
+// proves nothing. A match in play that has been quiet for QUIET_MS is checked with one
+// small request: if PDC has moved on and push hasn't, the match is 'behind' (pages fetch
+// it directly) and the connection is restarted. Quiet and up to date: push stays trusted.
+const lastPush = new Map(); // fixture id -> ms, last pushed update of the match or its leg
+const QUIET_MS = 15_000;
+// The leg in play has its own listener; it can go quiet while the match document keeps
+// arriving (each visit changes both), which says it has stalled.
 const lastLegPush = new Map(); // fixture id -> ms
-const legFresh = id => Date.now() - (lastLegPush.get(String(id)) || 0) < STALL_MS;
-const stalled = () => [...pushed].some(([id, m]) => m?.status === 'live' && [...watching.keys()].some(k => k.endsWith(`:${id}`)) && (!pushFresh(id) || (pushedLeg.has(id) && !legFresh(id))));
+const legFresh = id => Date.now() - (lastLegPush.get(String(id)) || 0) < 20_000;
+const behind = new Set(); // fixture ids push is known to be behind on
+const lastCheck = new Map(); // fixture id -> ms
+const stalled = () => behind.size > 0;
+const sigOf = m => (m ? JSON.stringify([m.status, m.set, m.leg, m.legs, m.sets, m.stats?.map(x => x?.avg ?? null)]) : '');
+let restartAt = 0;
+async function check(tid, id) {
+  lastCheck.set(id, Date.now());
+  const now = (await liveMatches(tid, [id]).catch(() => null))?.get(id);
+  if (!now) return;
+  let late = sigOf(now) !== sigOf(pushed.get(id));
+  const pl = pushedLeg.get(id);
+  if (!late && now.status === 'live' && now.leg && pl?.ready && pl.leg === now.leg && pl.set === (now.set || 1)) {
+    const l = await liveLeg(tid, id, now.set || 1, now.leg).catch(() => null);
+    if (l && (l.visits.length !== pl.data.visits.length || l.dartsIn !== pl.data.dartsIn)) late = true;
+  }
+  if (!late) { if (behind.delete(id)) notify(); return; }
+  behind.add(id);
+  notify(); // pages fetch it directly now
+  // Restart the connection (every listener resumes from the server), at most every 30s.
+  if (Date.now() - restartAt > 30_000) {
+    restartAt = Date.now();
+    try { const { fs, db: store } = await db(); await fs.disableNetwork(store); await fs.enableNetwork(store); } catch { /* next check tries again */ }
+  }
+}
+let watchdog = 0;
+function startWatchdog() {
+  if (watchdog) return;
+  watchdog = setInterval(() => {
+    if (document.hidden) return;
+    for (const key of watching.keys()) {
+      const [tid, id] = key.split(':');
+      if (pushed.get(id)?.status !== 'live') { behind.delete(id); continue; }
+      const quiet = Date.now() - (lastPush.get(id) || 0) > QUIET_MS;
+      if ((quiet || behind.has(id)) && Date.now() - (lastCheck.get(id) || 0) > QUIET_MS) check(tid, id);
+    }
+  }, 5_000);
+}
 
 /** True while push updates are flowing for every match being watched (pages then poll only as a slow safety check). */
 export const isPushing = () => pushOk && watching.size > 0 && !stalled();
@@ -55,7 +93,7 @@ const rawLive = new Map(); // fixture id -> latest live document (undelayed)
 
 function liveForRaw(tournamentId, ids) {
   const list = [...new Set(ids.map(String))];
-  const isWatched = id => watching.has(`${tournamentId}:${id}`) && pushed.has(id) && pushFresh(id);
+  const isWatched = id => watching.has(`${tournamentId}:${id}`) && pushed.has(id) && !behind.has(id);
   // While push is running, watched matches come from it; the rest (finished or not
   // started) change rarely, so they're fetched at most every PUSH_TICK.
   const rest = isPushing() ? list.filter(id => !isWatched(id)) : list;
@@ -98,6 +136,7 @@ export async function watchLive(tournamentId, ids, onChange) {
   if (onChange) callbacks.add(onChange);
   const want = [...new Set(ids.map(String))].filter(id => !watching.has(`${tournamentId}:${id}`));
   if (!want.length) return isPushing();
+  startWatchdog();
   try {
     const { fs, db: store } = await db();
     for (const id of want) {
@@ -108,6 +147,7 @@ export async function watchLive(tournamentId, ids, onChange) {
       const off = fs.onSnapshot(fs.doc(store, `tournaments/${tournamentId}/matches/${id}`), snap => {
         pushOk = true;
         lastPush.set(id, Date.now());
+        if (!snap.metadata.fromCache && behind.delete(id)) notify(); // fresh from the server again
         const m = slimLiveData(id, snap.data());
         if (m) pushed.set(id, m);
         // Follow the current leg's visits too (each one changes the score left).
@@ -163,7 +203,7 @@ const legMemo = new Map(); // fixture id -> { at, key, p } (one fetch every few 
 async function currentLegRaw(tournamentId, m) {
   if (!m || m.status !== 'live' || !m.leg) return null;
   const p = pushedLeg.get(String(m.id));
-  if (isPushing() && legFresh(m.id) && p?.ready && p.leg === m.leg && p.set === (m.set || 1)) {
+  if (isPushing() && !behind.has(String(m.id)) && p?.ready && p.leg === m.leg && p.set === (m.set || 1)) {
     // A new leg with no darts yet and no memory of the last one: ask once.
     if (!p.data.visits.length && (p.prevFirst == null || p.prevLastAt == null) && m.leg > 1) return liveCurrentLeg(tournamentId, m);
     return legSummary(p.data, m, p.prevFirst, p.prevLastAt, p.prevResult);
@@ -178,7 +218,7 @@ async function currentLegRaw(tournamentId, m) {
 /** The pushed leg in play (as legFromTurns returns it), if push has it for this set and leg. */
 export function pushedLegFor(id, set, leg) {
   const p = delayed(`pl:${id}`); // as it was `delay` ago (tv-delay.mjs)
-  return isPushing() && legFresh(id) && p && p.set === set && p.leg === leg ? p.data : null;
+  return isPushing() && !behind.has(String(id)) && p && p.set === set && p.leg === leg ? p.data : null;
 }
 
 // While a TV delay is on, delayed values come due without any new data: redraw every second.

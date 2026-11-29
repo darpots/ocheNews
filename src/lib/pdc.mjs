@@ -960,7 +960,8 @@ export function onBreak(l, prevLastAt = null, now = shownNow()) {
   return !!last && now - last > BREAK_AFTER;
 }
 
-async function liveLeg(tid, mid, set, leg) {
+/** One leg from the live data (REST): legFromTurns of its turn documents. */
+export async function liveLeg(tid, mid, set, leg) {
   return legFromTurns(await listDocs(`tournaments/${tid}/matches/${mid}/sets/${set}/legs/${leg}/turns`), set, leg);
 }
 
