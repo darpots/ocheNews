@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T15:08:49.978Z",
+ "updatedAt": "2026-11-29T16:07:45.460Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5810,
+ "matches": 5812,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -101,33 +101,33 @@
    }
   },
   {
-   "id": "30859",
-   "name": "Jonny Clayton",
-   "country": "GB-WLS",
-   "pos": 6,
-   "move": 0,
-   "rating": 1769,
-   "played": 161,
-   "won": 109,
-   "lost": 52,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 38
-   }
-  },
-  {
    "id": "19",
    "name": "Michael van Gerwen",
    "country": "NL",
-   "pos": 7,
-   "move": 0,
-   "rating": 1748,
-   "played": 151,
-   "won": 96,
+   "pos": 6,
+   "move": 1,
+   "rating": 1761,
+   "played": 152,
+   "won": 97,
    "lost": 55,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 23
+    "delta": 36
+   }
+  },
+  {
+   "id": "30859",
+   "name": "Jonny Clayton",
+   "country": "GB-WLS",
+   "pos": 7,
+   "move": -1,
+   "rating": 1756,
+   "played": 162,
+   "won": 109,
+   "lost": 53,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 25
    }
   },
   {
@@ -136,13 +136,13 @@
    "country": "GB-ENG",
    "pos": 8,
    "move": 1,
-   "rating": 1744,
-   "played": 81,
-   "won": 48,
+   "rating": 1754,
+   "played": 82,
+   "won": 49,
    "lost": 33,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 23
+    "delta": 33
    }
   },
   {
@@ -266,26 +266,11 @@
    }
   },
   {
-   "id": "876",
-   "name": "Stephen Bunting",
-   "country": "GB-ENG",
-   "pos": 17,
-   "move": 8,
-   "rating": 1680,
-   "played": 145,
-   "won": 84,
-   "lost": 61,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 32
-   }
-  },
-  {
    "id": "11804",
    "name": "Luke Woodhouse",
    "country": "GB-ENG",
-   "pos": 18,
-   "move": 1,
+   "pos": 17,
+   "move": 2,
    "rating": 1673,
    "played": 147,
    "won": 95,
@@ -299,8 +284,8 @@
    "id": "31041",
    "name": "Rob Cross",
    "country": "GB-ENG",
-   "pos": 19,
-   "move": -3,
+   "pos": 18,
+   "move": -2,
    "rating": 1673,
    "played": 122,
    "won": 76,
@@ -308,6 +293,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -15
+   }
+  },
+  {
+   "id": "876",
+   "name": "Stephen Bunting",
+   "country": "GB-ENG",
+   "pos": 19,
+   "move": 6,
+   "rating": 1670,
+   "played": 146,
+   "won": 84,
+   "lost": 62,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 22
    }
   },
   {

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T15:08:17.462Z",
+ "updatedAt": "2026-11-29T16:07:39.110Z",
  "tournament": {
   "winner": null,
   "id": "10872",
@@ -2407,8 +2407,8 @@
      {
       "id": "518165",
       "date": "2026-11-29",
-      "time": "14:21",
-      "status": "upcoming",
+      "time": "14:22",
+      "status": "result",
       "p1": {
        "id": "876",
        "name": "Stephen Bunting",
@@ -2425,15 +2425,36 @@
        "country": "GB-ENG",
        "ranking": 79
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 6,
+      "s2": 10,
+      "winner": "38498",
+      "stats": [
+       {
+        "avg": 97.27,
+        "f9": null,
+        "t80": 3,
+        "t140": 16,
+        "t100": 18,
+        "co": 28.57,
+        "hi": 127
+       },
+       {
+        "avg": 100.17,
+        "f9": null,
+        "t80": 4,
+        "t140": 13,
+        "t100": 17,
+        "co": 35.71,
+        "hi": 124
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518166",
       "date": "2026-11-29",
-      "time": "15:20",
-      "status": "upcoming",
+      "time": "15:18",
+      "status": "result",
       "p1": {
        "id": "19",
        "name": "Michael van Gerwen",
@@ -2450,9 +2471,30 @@
        "country": "GB-WLS",
        "ranking": 5
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 10,
+      "s2": 8,
+      "winner": "19",
+      "stats": [
+       {
+        "avg": 97.33,
+        "f9": null,
+        "t80": 5,
+        "t140": 13,
+        "t100": 21,
+        "co": 50,
+        "hi": 127
+       },
+       {
+        "avg": 90.46,
+        "f9": null,
+        "t80": 6,
+        "t140": 8,
+        "t100": 25,
+        "co": 33.33,
+        "hi": 124
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518167",
@@ -2503,9 +2545,16 @@
        "country": "DE",
        "ranking": 20
       },
-      "p2": null,
+      "p2": {
+       "id": "38498",
+       "name": "Tommy Morris",
+       "last": "Morris",
+       "nick": "The Gun",
+       "country": "GB-ENG",
+       "ranking": 79
+      },
       "s1": 0,
-      "s2": null,
+      "s2": 0,
       "winner": null
      },
      {
@@ -2513,9 +2562,16 @@
       "date": "2026-11-29",
       "time": "20:20",
       "status": "upcoming",
-      "p1": null,
+      "p1": {
+       "id": "19",
+       "name": "Michael van Gerwen",
+       "last": "van Gerwen",
+       "nick": "Mighty Mike",
+       "country": "NL",
+       "ranking": 8
+      },
       "p2": null,
-      "s1": null,
+      "s1": 0,
       "s2": null,
       "winner": null
      }
