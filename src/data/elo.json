@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T21:07:53.143Z",
+ "updatedAt": "2026-11-29T22:07:48.242Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5814,
+ "matches": 5815,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -101,18 +101,18 @@
    }
   },
   {
-   "id": "19",
-   "name": "Michael van Gerwen",
+   "id": "32895",
+   "name": "Kevin Doets",
    "country": "NL",
    "pos": 6,
-   "move": 1,
-   "rating": 1761,
-   "played": 152,
-   "won": 97,
-   "lost": 55,
+   "move": 4,
+   "rating": 1762,
+   "played": 186,
+   "won": 133,
+   "lost": 53,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 36
+    "delta": 44
    }
   },
   {
@@ -131,18 +131,18 @@
    }
   },
   {
-   "id": "32895",
-   "name": "Kevin Doets",
+   "id": "19",
+   "name": "Michael van Gerwen",
    "country": "NL",
    "pos": 8,
-   "move": 2,
-   "rating": 1749,
-   "played": 185,
-   "won": 132,
-   "lost": 53,
+   "move": -1,
+   "rating": 1748,
+   "played": 153,
+   "won": 97,
+   "lost": 56,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 32
+    "delta": 23
    }
   },
   {
