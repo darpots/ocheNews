@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T22:07:48.242Z",
+ "updatedAt": "2026-11-29T23:07:50.389Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5815,
+ "matches": 5816,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -101,26 +101,11 @@
    }
   },
   {
-   "id": "32895",
-   "name": "Kevin Doets",
-   "country": "NL",
-   "pos": 6,
-   "move": 4,
-   "rating": 1762,
-   "played": 186,
-   "won": 133,
-   "lost": 53,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 44
-   }
-  },
-  {
    "id": "30859",
    "name": "Jonny Clayton",
    "country": "GB-WLS",
-   "pos": 7,
-   "move": -1,
+   "pos": 6,
+   "move": 0,
    "rating": 1756,
    "played": 162,
    "won": 109,
@@ -134,8 +119,8 @@
    "id": "19",
    "name": "Michael van Gerwen",
    "country": "NL",
-   "pos": 8,
-   "move": -1,
+   "pos": 7,
+   "move": 0,
    "rating": 1748,
    "played": 153,
    "won": 97,
@@ -143,6 +128,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": 23
+   }
+  },
+  {
+   "id": "32895",
+   "name": "Kevin Doets",
+   "country": "NL",
+   "pos": 8,
+   "move": 2,
+   "rating": 1747,
+   "played": 187,
+   "won": 133,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 29
    }
   },
   {
@@ -206,11 +206,26 @@
    }
   },
   {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "country": "DE",
+   "pos": 13,
+   "move": 24,
+   "rating": 1695,
+   "played": 114,
+   "won": 60,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 79
+   }
+  },
+  {
    "id": "22",
    "name": "James Wade",
    "country": "GB-ENG",
-   "pos": 13,
-   "move": -1,
+   "pos": 14,
+   "move": -2,
    "rating": 1693,
    "played": 121,
    "won": 78,
@@ -224,8 +239,8 @@
    "id": "31356",
    "name": "Danny Noppert",
    "country": "NL",
-   "pos": 14,
-   "move": 1,
+   "pos": 15,
+   "move": 0,
    "rating": 1691,
    "played": 149,
    "won": 93,
@@ -239,8 +254,8 @@
    "id": "246",
    "name": "Dirk van Duijvenbode",
    "country": "NL",
-   "pos": 15,
-   "move": -1,
+   "pos": 16,
+   "move": -2,
    "rating": 1688,
    "played": 139,
    "won": 83,
@@ -254,8 +269,8 @@
    "id": "11843",
    "name": "Chris Dobey",
    "country": "GB-ENG",
-   "pos": 16,
-   "move": 1,
+   "pos": 17,
+   "move": 0,
    "rating": 1686,
    "played": 164,
    "won": 110,
@@ -263,21 +278,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": 3
-   }
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "country": "DE",
-   "pos": 17,
-   "move": 20,
-   "rating": 1681,
-   "played": 113,
-   "won": 59,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 64
    }
   },
   {

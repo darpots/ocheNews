@@ -1,7 +1,10 @@
 {
- "updatedAt": "2026-11-29T22:07:41.712Z",
+ "updatedAt": "2026-11-29T23:07:44.654Z",
  "tournament": {
-  "winner": null,
+  "winner": {
+   "id": "11902",
+   "name": "Martin Schindler"
+  },
   "id": "10872",
   "name": "Players Championship Finals",
   "tag": null,
@@ -2659,8 +2662,8 @@
      {
       "id": "518170",
       "date": "2026-11-29",
-      "time": "22:00",
-      "status": "upcoming",
+      "time": "22:03",
+      "status": "result",
       "p1": {
        "id": "11902",
        "name": "Martin Schindler",
@@ -2677,9 +2680,30 @@
        "country": "NL",
        "ranking": 21
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 11,
+      "s2": 8,
+      "winner": "11902",
+      "stats": [
+       {
+        "avg": 100.11,
+        "f9": null,
+        "t80": 8,
+        "t140": 10,
+        "t100": 31,
+        "co": 39.29,
+        "hi": 129
+       },
+       {
+        "avg": 96.71,
+        "f9": null,
+        "t80": 4,
+        "t140": 11,
+        "t100": 25,
+        "co": 38.1,
+        "hi": 88
+       }
+      ],
+      "statsLive": true
      }
     ]
    }
