@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T16:07:45.460Z",
+ "updatedAt": "2026-11-29T17:07:41.580Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5812,
+ "matches": 5813,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -151,13 +151,13 @@
    "country": "NL",
    "pos": 9,
    "move": 1,
-   "rating": 1740,
-   "played": 184,
-   "won": 131,
+   "rating": 1749,
+   "played": 185,
+   "won": 132,
    "lost": 53,
    "last": {
     "name": "Players Championship Finals",
-    "delta": 23
+    "delta": 32
    }
   },
   {
@@ -431,26 +431,11 @@
    }
   },
   {
-   "id": "162",
-   "name": "Mickey Mansell",
-   "country": "IE",
-   "pos": 28,
-   "move": 13,
-   "rating": 1650,
-   "played": 92,
-   "won": 50,
-   "lost": 42,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 40
-   }
-  },
-  {
    "id": "36640",
    "name": "Beau Greaves",
    "country": "GB-ENG",
-   "pos": 29,
-   "move": -1,
+   "pos": 28,
+   "move": 0,
    "rating": 1649,
    "played": 102,
    "won": 63,
@@ -464,8 +449,8 @@
    "id": "32627",
    "name": "Tom Sykes",
    "country": "GB-ENG",
-   "pos": 30,
-   "move": -6,
+   "pos": 29,
+   "move": -5,
    "rating": 1647,
    "played": 92,
    "won": 53,
@@ -473,6 +458,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -9
+   }
+  },
+  {
+   "id": "162",
+   "name": "Mickey Mansell",
+   "country": "IE",
+   "pos": 30,
+   "move": 11,
+   "rating": 1641,
+   "played": 93,
+   "won": 50,
+   "lost": 43,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 31
    }
   },
   {
