@@ -442,6 +442,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         clearTimeout(timer);
         // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
         if (isLive && tid) watchLive(String(tid), [String(id)], onPush);
+        // (A stalled connection is spotted by live-client's watchdog, which calls load straight away.)
         if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
         else if (!isResult && a.attributes.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
         else if (isResult && noLegs) timer = window.setTimeout(load, 120_000);
