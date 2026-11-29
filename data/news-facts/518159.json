@@ -1,0 +1,148 @@
+{
+ "fixture": "518159",
+ "event": "Players Championship Finals",
+ "stage": "Last 16",
+ "format": "First to 10 legs",
+ "date": "2026-11-28",
+ "venue": "Butlins, Minehead, Minehead",
+ "winner": "Tommy Morris",
+ "loser": "Ryan Searle",
+ "score": "10-7",
+ "angles": [
+  {
+   "angle": "upset",
+   "score": 90,
+   "evidence": "world No 79 beat world No 13 (66 places higher)"
+  },
+  {
+   "angle": "milestone",
+   "score": 35,
+   "evidence": "Tommy Morris reaches a major quarter-final for the first time on record"
+  },
+  {
+   "angle": "result",
+   "score": 10,
+   "evidence": "Tommy Morris beat Ryan Searle 10-7"
+  }
+ ],
+ "notable": true,
+ "players": [
+  {
+   "name": "Ryan Searle",
+   "worldRank": 13,
+   "average": 95.96,
+   "t80s": 4,
+   "checkoutPct": 50,
+   "highestCheckout": 124,
+   "breaks": 2,
+   "biggestLead": 2,
+   "longestRun": 2,
+   "previousBestAtEvent": "Last 16 (2025)",
+   "form": {
+    "period": "last 12 months",
+    "played": 107,
+    "won": 66,
+    "average": 94.8,
+    "titles": 1,
+    "last5": [
+     "W 6-3 v Jermaine Wattimena",
+     "W 6-1 v Brendan Dolan",
+     "L 7-10 v Gerwyn Price",
+     "W 5-1 v Andrew Gilding",
+     "W 5-4 v Charlie Manby"
+    ]
+   }
+  },
+  {
+   "name": "Tommy Morris",
+   "worldRank": 79,
+   "average": 90.43,
+   "t80s": 3,
+   "checkoutPct": 34.5,
+   "highestCheckout": 81,
+   "breaks": 3,
+   "biggestLead": 3,
+   "longestRun": 3,
+   "previousBestAtEvent": "first appearance on record",
+   "form": {
+    "period": "last 12 months",
+    "played": 81,
+    "won": 48,
+    "average": 92.21,
+    "titles": 1,
+    "last5": [
+     "W 6-5 v James Hurrell",
+     "W 6-3 v Callan Rydz",
+     "L 1-5 v Kevin Doets",
+     "W 5-2 v Josh Rock",
+     "W 8-5 v Luke Humphries"
+    ]
+   }
+  }
+ ],
+ "swings": {
+  "fightback": null,
+  "turningPoint": "leg 13: Morris held for 7-6, finishing on 16"
+ },
+ "decidingLeg": null,
+ "bestFinish": {
+  "player": "Ryan Searle",
+  "score": 124,
+  "leg": 5
+ },
+ "quickestLeg": {
+  "player": "Ryan Searle",
+  "darts": 11,
+  "leg": 8
+ },
+ "nineDarters": [],
+ "finishes170": [],
+ "stakes": {
+  "loserTakes": "£15,000",
+  "winnerGuaranteed": "£27,500",
+  "next": {
+   "stage": "Quarter-Final",
+   "opponent": "Stephen Bunting",
+   "when": "Sunday 29 November, 2:15pm GMT"
+  }
+ },
+ "headToHead": {
+  "meetingsBefore": 0,
+  "wins": {
+   "Ryan Searle": 0,
+   "Tommy Morris": 0
+  },
+  "lastMeeting": null
+ },
+ "milestone": "first major quarter-final on record for Tommy Morris",
+ "records": {
+  "highestAverageOfEvent": null,
+  "highestLosingAverage": null,
+  "bestCheckoutOfEvent": null,
+  "most180sInAMatchAtEvent": null
+ },
+ "legs": [
+  "L1: Morris 20 darts, out 16 -> 0-1",
+  "L2: Searle 18 darts, out 40 -> 1-1",
+  "L3: Searle (break) 16 darts, out 20 -> 2-1",
+  "L4: Morris (break) 17 darts, out 40 -> 2-2",
+  "L5: Searle (break) 12 darts, out 124 -> 3-2",
+  "L6: Searle 13 darts, out 32 -> 4-2",
+  "L7: Morris 15 darts, out 74 -> 4-3",
+  "L8: Searle 11 darts, out 98 -> 5-3",
+  "L9: Morris 14 darts, out 48 -> 5-4",
+  "L10: Morris (break) 18 darts, out 40 -> 5-5",
+  "L11: Morris 12 darts, out 81 -> 5-6",
+  "L12: Searle 12 darts, out 100 -> 6-6",
+  "L13: Morris 18 darts, out 16 -> 6-7",
+  "L14: Morris (break) 15 darts, out 28 -> 6-8",
+  "L15: Morris 15 darts, out 60 -> 6-9",
+  "L16: Searle 15 darts, out 70 -> 7-9",
+  "L17: Morris 19 darts, out 4 -> 7-10"
+ ],
+ "source": {
+  "name": "PDC",
+  "url": "https://www.pdc.tv/matches/518159",
+  "title": "Ryan Searle v Tommy Morris"
+ }
+}

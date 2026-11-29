@@ -1,0 +1,566 @@
+{
+ "event": "Players Championship Finals",
+ "date": "2026-11-28",
+ "kind": "results",
+ "matches": [
+  {
+   "fixture": "518154",
+   "stage": "Last 32",
+   "time": "1:08pm GMT",
+   "winner": "Kim Huybrechts",
+   "loser": "Bradley Brooks",
+   "score": "6-3",
+   "averages": {
+    "Kim Huybrechts": 93.43,
+    "Bradley Brooks": 90.83
+   },
+   "t80s": {
+    "Kim Huybrechts": 3,
+    "Bradley Brooks": 3
+   },
+   "bestCheckout": 44,
+   "worldRanks": {
+    "Kim Huybrechts": 46,
+    "Bradley Brooks": 51
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518152",
+   "stage": "Last 32",
+   "time": "2:12pm GMT",
+   "winner": "Kevin Doets",
+   "loser": "Justin Hood",
+   "score": "6-3",
+   "averages": {
+    "Kevin Doets": 103.61,
+    "Justin Hood": 94.04
+   },
+   "t80s": {
+    "Kevin Doets": 7,
+    "Justin Hood": 2
+   },
+   "bestCheckout": 98,
+   "worldRanks": {
+    "Kevin Doets": 21,
+    "Justin Hood": 39
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518140",
+   "stage": "Last 32",
+   "time": "1:49pm GMT",
+   "winner": "Gabriel Clemens",
+   "loser": "Henry Coates",
+   "score": "6-3",
+   "averages": {
+    "Gabriel Clemens": 95.75,
+    "Henry Coates": 95.42
+   },
+   "t80s": {
+    "Gabriel Clemens": 1,
+    "Henry Coates": 2
+   },
+   "bestCheckout": 145,
+   "worldRanks": {
+    "Gabriel Clemens": 43,
+    "Henry Coates": 86
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518142",
+   "stage": "Last 32",
+   "time": "2:15pm GMT",
+   "winner": "Beau Greaves",
+   "loser": "Rob Owen",
+   "score": "6-4",
+   "averages": {
+    "Beau Greaves": 88.7,
+    "Rob Owen": 87.48
+   },
+   "t80s": {
+    "Beau Greaves": 1,
+    "Rob Owen": 4
+   },
+   "bestCheckout": 97,
+   "worldRanks": {
+    "Beau Greaves": 74,
+    "Rob Owen": 60
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518155",
+   "stage": "Last 32",
+   "time": "1:37pm GMT",
+   "winner": "Mickey Mansell",
+   "loser": "Karel Sedlacek",
+   "score": "6-5",
+   "averages": {
+    "Mickey Mansell": 95.19,
+    "Karel Sedlacek": 92.12
+   },
+   "t80s": {
+    "Mickey Mansell": 3,
+    "Karel Sedlacek": 1
+   },
+   "bestCheckout": 127,
+   "worldRanks": {
+    "Mickey Mansell": 53,
+    "Karel Sedlacek": 38
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518143",
+   "stage": "Last 32",
+   "time": "1:21pm GMT",
+   "winner": "Niels Zonneveld",
+   "loser": "Michael Smith",
+   "score": "6-3",
+   "averages": {
+    "Niels Zonneveld": 95.12,
+    "Michael Smith": 90.89
+   },
+   "t80s": {
+    "Niels Zonneveld": 3,
+    "Michael Smith": 2
+   },
+   "bestCheckout": 80,
+   "worldRanks": {
+    "Niels Zonneveld": 28,
+    "Michael Smith": 37
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518148",
+   "stage": "Last 32",
+   "time": "2:52pm GMT",
+   "winner": "Chris Dobey",
+   "loser": "Joe Cullen",
+   "score": "6-2",
+   "averages": {
+    "Chris Dobey": 98.7,
+    "Joe Cullen": 93.05
+   },
+   "t80s": {
+    "Chris Dobey": 5,
+    "Joe Cullen": 0
+   },
+   "bestCheckout": 118,
+   "worldRanks": {
+    "Chris Dobey": 15,
+    "Joe Cullen": 33
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518150",
+   "stage": "Last 32",
+   "time": "3:41pm GMT",
+   "winner": "Luke Humphries",
+   "loser": "Damon Heta",
+   "score": "6-3",
+   "averages": {
+    "Luke Humphries": 106.48,
+    "Damon Heta": 102.66
+   },
+   "t80s": {
+    "Luke Humphries": 8,
+    "Damon Heta": 2
+   },
+   "bestCheckout": 100,
+   "worldRanks": {
+    "Luke Humphries": 4,
+    "Damon Heta": 22
+   },
+   "flags": [
+    "Damon Heta averaged 102.66 and lost"
+   ]
+  },
+  {
+   "fixture": "518149",
+   "stage": "Last 32",
+   "time": "3:15pm GMT",
+   "winner": "Michael van Gerwen",
+   "loser": "Darius Labanauskas",
+   "score": "6-2",
+   "averages": {
+    "Michael van Gerwen": 95.24,
+    "Darius Labanauskas": 94.08
+   },
+   "t80s": {
+    "Michael van Gerwen": 4,
+    "Darius Labanauskas": 2
+   },
+   "bestCheckout": 139,
+   "worldRanks": {
+    "Michael van Gerwen": 8,
+    "Darius Labanauskas": 88
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518145",
+   "stage": "Last 32",
+   "time": "3:41pm GMT",
+   "winner": "Sebastian Bialecki",
+   "loser": "Jeffrey De Graaf",
+   "score": "6-4",
+   "averages": {
+    "Sebastian Bialecki": 95.41,
+    "Jeffrey De Graaf": 92.1
+   },
+   "t80s": {
+    "Sebastian Bialecki": 2,
+    "Jeffrey De Graaf": 5
+   },
+   "bestCheckout": 46,
+   "worldRanks": {
+    "Sebastian Bialecki": 42,
+    "Jeffrey De Graaf": 41
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518153",
+   "stage": "Last 32",
+   "time": "4:10pm GMT",
+   "winner": "Maik Kuivenhoven",
+   "loser": "Dirk van Duijvenbode",
+   "score": "6-4",
+   "averages": {
+    "Maik Kuivenhoven": 88.91,
+    "Dirk van Duijvenbode": 93.55
+   },
+   "t80s": {
+    "Maik Kuivenhoven": 4,
+    "Dirk van Duijvenbode": 6
+   },
+   "bestCheckout": 70,
+   "worldRanks": {
+    "Maik Kuivenhoven": 67,
+    "Dirk van Duijvenbode": 23
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518144",
+   "stage": "Last 32",
+   "time": "4:05pm GMT",
+   "winner": "Stephen Bunting",
+   "loser": "Luke Woodhouse",
+   "score": "6-2",
+   "averages": {
+    "Stephen Bunting": 104.71,
+    "Luke Woodhouse": 94.46
+   },
+   "t80s": {
+    "Stephen Bunting": 5,
+    "Luke Woodhouse": 0
+   },
+   "bestCheckout": 104,
+   "worldRanks": {
+    "Stephen Bunting": 11,
+    "Luke Woodhouse": 17
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518151",
+   "stage": "Last 32",
+   "time": "4:32pm GMT",
+   "winner": "Jonny Clayton",
+   "loser": "Danny Noppert",
+   "score": "6-4",
+   "averages": {
+    "Jonny Clayton": 107.1,
+    "Danny Noppert": 100.67
+   },
+   "t80s": {
+    "Jonny Clayton": 5,
+    "Danny Noppert": 3
+   },
+   "bestCheckout": 140,
+   "worldRanks": {
+    "Jonny Clayton": 5,
+    "Danny Noppert": 14
+   },
+   "flags": [
+    "Danny Noppert averaged 100.67 and lost"
+   ]
+  },
+  {
+   "fixture": "518146",
+   "stage": "Last 32",
+   "time": "4:41pm GMT",
+   "winner": "Ryan Searle",
+   "loser": "Jermaine Wattimena",
+   "score": "6-3",
+   "averages": {
+    "Ryan Searle": 104.13,
+    "Jermaine Wattimena": 97.62
+   },
+   "t80s": {
+    "Ryan Searle": 1,
+    "Jermaine Wattimena": 4
+   },
+   "bestCheckout": 147,
+   "worldRanks": {
+    "Ryan Searle": 13,
+    "Jermaine Wattimena": 18
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518163",
+   "stage": "Last 16",
+   "time": "7:09pm GMT",
+   "winner": "Mickey Mansell",
+   "loser": "Kim Huybrechts",
+   "score": "10-7",
+   "averages": {
+    "Mickey Mansell": 89.81,
+    "Kim Huybrechts": 85.9
+   },
+   "t80s": {
+    "Mickey Mansell": 2,
+    "Kim Huybrechts": 3
+   },
+   "bestCheckout": 121,
+   "worldRanks": {
+    "Mickey Mansell": 53,
+    "Kim Huybrechts": 46
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518157",
+   "stage": "Last 16",
+   "time": "7:20pm GMT",
+   "winner": "Niels Zonneveld",
+   "loser": "Beau Greaves",
+   "score": "10-6",
+   "averages": {
+    "Niels Zonneveld": 91.05,
+    "Beau Greaves": 87.91
+   },
+   "t80s": {
+    "Niels Zonneveld": 3,
+    "Beau Greaves": 6
+   },
+   "bestCheckout": 98,
+   "worldRanks": {
+    "Niels Zonneveld": 28,
+    "Beau Greaves": 74
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518156",
+   "stage": "Last 16",
+   "time": "8:06pm GMT",
+   "winner": "Martin Schindler",
+   "loser": "Gabriel Clemens",
+   "score": "10-9",
+   "averages": {
+    "Martin Schindler": 92.72,
+    "Gabriel Clemens": 90.26
+   },
+   "t80s": {
+    "Martin Schindler": 10,
+    "Gabriel Clemens": 2
+   },
+   "bestCheckout": 116,
+   "worldRanks": {
+    "Martin Schindler": 20,
+    "Gabriel Clemens": 43
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518160",
+   "stage": "Last 16",
+   "time": "8:17pm GMT",
+   "winner": "Michael van Gerwen",
+   "loser": "Chris Dobey",
+   "score": "10-3",
+   "averages": {
+    "Michael van Gerwen": 100.06,
+    "Chris Dobey": 94.31
+   },
+   "t80s": {
+    "Michael van Gerwen": 3,
+    "Chris Dobey": 6
+   },
+   "bestCheckout": 74,
+   "worldRanks": {
+    "Michael van Gerwen": 8,
+    "Chris Dobey": 15
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518161",
+   "stage": "Last 16",
+   "time": "9:03pm GMT",
+   "winner": "Jonny Clayton",
+   "loser": "Luke Humphries",
+   "score": "10-9",
+   "averages": {
+    "Jonny Clayton": 97.27,
+    "Luke Humphries": 97.57
+   },
+   "t80s": {
+    "Jonny Clayton": 6,
+    "Luke Humphries": 4
+   },
+   "bestCheckout": 161,
+   "worldRanks": {
+    "Jonny Clayton": 5,
+    "Luke Humphries": 4
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518158",
+   "stage": "Last 16",
+   "time": "9:03pm GMT",
+   "winner": "Stephen Bunting",
+   "loser": "Sebastian Bialecki",
+   "score": "10-9",
+   "averages": {
+    "Stephen Bunting": 99.88,
+    "Sebastian Bialecki": 93.51
+   },
+   "t80s": {
+    "Stephen Bunting": 10,
+    "Sebastian Bialecki": 4
+   },
+   "bestCheckout": 145,
+   "worldRanks": {
+    "Stephen Bunting": 11,
+    "Sebastian Bialecki": 42
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518159",
+   "stage": "Last 16",
+   "time": "10pm GMT",
+   "winner": "Tommy Morris",
+   "loser": "Ryan Searle",
+   "score": "10-7",
+   "averages": {
+    "Tommy Morris": 90.43,
+    "Ryan Searle": 95.96
+   },
+   "t80s": {
+    "Tommy Morris": 3,
+    "Ryan Searle": 4
+   },
+   "bestCheckout": 124,
+   "worldRanks": {
+    "Tommy Morris": 79,
+    "Ryan Searle": 13
+   },
+   "flags": [
+    "upset: world No 79 beat world No 13"
+   ]
+  },
+  {
+   "fixture": "518141",
+   "stage": "Last 32",
+   "time": "2:38pm GMT",
+   "winner": "Martin Schindler",
+   "loser": "Cameron Menzies",
+   "score": "6-5",
+   "averages": {
+    "Martin Schindler": 96.72,
+    "Cameron Menzies": 92.74
+   },
+   "t80s": {
+    "Martin Schindler": 3,
+    "Cameron Menzies": 1
+   },
+   "bestCheckout": 114,
+   "worldRanks": {
+    "Martin Schindler": 20,
+    "Cameron Menzies": 25
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518162",
+   "stage": "Last 16",
+   "time": "10:01pm GMT",
+   "winner": "Kevin Doets",
+   "loser": "Maik Kuivenhoven",
+   "score": "10-7",
+   "averages": {
+    "Kevin Doets": 90.04,
+    "Maik Kuivenhoven": 89.56
+   },
+   "t80s": {
+    "Kevin Doets": 2,
+    "Maik Kuivenhoven": 3
+   },
+   "bestCheckout": 170,
+   "worldRanks": {
+    "Kevin Doets": 21,
+    "Maik Kuivenhoven": 67
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518147",
+   "stage": "Last 32",
+   "time": "3:09pm GMT",
+   "winner": "Tommy Morris",
+   "loser": "James Hurrell",
+   "score": "6-5",
+   "averages": {
+    "Tommy Morris": 99.8,
+    "James Hurrell": 95.36
+   },
+   "t80s": {
+    "Tommy Morris": 2,
+    "James Hurrell": 3
+   },
+   "bestCheckout": 120,
+   "worldRanks": {
+    "Tommy Morris": 79,
+    "James Hurrell": 45
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  }
+ ],
+ "leaders": {
+  "highestAverage": {
+   "n": "Jonny Clayton",
+   "v": 107.1
+  },
+  "most180s": {
+   "n": "Martin Schindler",
+   "v": 10
+  },
+  "total180s": 168,
+  "bestCheckout": 170,
+  "hundredPlusAverages": 8
+ }
+}
