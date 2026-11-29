@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T17:07:40.498Z",
+ "updatedAt": "2026-11-29T21:07:51.975Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -558,12 +558,27 @@
    "estimated": false
   },
   {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "slug": "martin-schindler",
+   "pos": 20,
+   "live": 16,
+   "move": 4,
+   "money": 538000,
+   "plus": 70000,
+   "minus": 0,
+   "expiring": [],
+   "round": "Final",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "4",
    "name": "Gary Anderson",
    "slug": "gary-anderson",
    "pos": 16,
-   "live": 16,
-   "move": 0,
+   "live": 17,
+   "move": -1,
    "money": 519500,
    "plus": 4000,
    "minus": 0,
@@ -577,8 +592,8 @@
    "name": "Luke Woodhouse",
    "slug": "luke-woodhouse",
    "pos": 17,
-   "live": 17,
-   "move": 0,
+   "live": 18,
+   "move": -1,
    "money": 518000,
    "plus": 7000,
    "minus": 0,
@@ -592,29 +607,14 @@
    "name": "Jermaine Wattimena",
    "slug": "jermaine-wattimena",
    "pos": 18,
-   "live": 18,
-   "move": 0,
+   "live": 19,
+   "move": -1,
    "money": 511000,
    "plus": 7000,
    "minus": 0,
    "expiring": [],
    "round": "Last 32",
    "alive": false,
-   "estimated": false
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "slug": "martin-schindler",
-   "pos": 20,
-   "live": 19,
-   "move": 1,
-   "money": 508000,
-   "plus": 40000,
-   "minus": 0,
-   "expiring": [],
-   "round": "Semi-Final",
-   "alive": true,
    "estimated": false
   },
   {
@@ -1364,7 +1364,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Semi-Final",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {

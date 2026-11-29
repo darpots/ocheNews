@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T17:07:35.982Z",
+ "updatedAt": "2026-11-29T21:07:47.476Z",
  "tournament": {
   "winner": null,
   "id": "10872",
@@ -2556,8 +2556,8 @@
      {
       "id": "518168",
       "date": "2026-11-29",
-      "time": "19:15",
-      "status": "upcoming",
+      "time": "19:18",
+      "status": "result",
       "p1": {
        "id": "11902",
        "name": "Martin Schindler",
@@ -2574,14 +2574,35 @@
        "country": "GB-ENG",
        "ranking": 79
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null
+      "s1": 11,
+      "s2": 8,
+      "winner": "11902",
+      "stats": [
+       {
+        "avg": 97.43,
+        "f9": null,
+        "t80": 6,
+        "t140": 13,
+        "t100": 21,
+        "co": 50,
+        "hi": 147
+       },
+       {
+        "avg": 91.15,
+        "f9": null,
+        "t80": 3,
+        "t140": 13,
+        "t100": 20,
+        "co": 53.33,
+        "hi": 140
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518169",
       "date": "2026-11-29",
-      "time": "20:20",
+      "time": "20:23",
       "status": "upcoming",
       "p1": {
        "id": "19",
@@ -2619,9 +2640,16 @@
       "date": "2026-11-29",
       "time": "22:00",
       "status": "upcoming",
-      "p1": null,
+      "p1": {
+       "id": "11902",
+       "name": "Martin Schindler",
+       "last": "Schindler",
+       "nick": "The Wall",
+       "country": "DE",
+       "ranking": 20
+      },
       "p2": null,
-      "s1": null,
+      "s1": 0,
       "s2": null,
       "winner": null
      }

@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T17:07:41.580Z",
+ "updatedAt": "2026-11-29T21:07:53.143Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5813,
+ "matches": 5814,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -131,26 +131,11 @@
    }
   },
   {
-   "id": "38498",
-   "name": "Tommy Morris",
-   "country": "GB-ENG",
-   "pos": 8,
-   "move": 1,
-   "rating": 1754,
-   "played": 82,
-   "won": 49,
-   "lost": 33,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 33
-   }
-  },
-  {
    "id": "32895",
    "name": "Kevin Doets",
    "country": "NL",
-   "pos": 9,
-   "move": 1,
+   "pos": 8,
+   "move": 2,
    "rating": 1749,
    "played": 185,
    "won": 132,
@@ -158,6 +143,21 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": 32
+   }
+  },
+  {
+   "id": "38498",
+   "name": "Tommy Morris",
+   "country": "GB-ENG",
+   "pos": 9,
+   "move": 0,
+   "rating": 1739,
+   "played": 83,
+   "won": 49,
+   "lost": 34,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 18
    }
   },
   {
@@ -266,11 +266,26 @@
    }
   },
   {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "country": "DE",
+   "pos": 17,
+   "move": 20,
+   "rating": 1681,
+   "played": 113,
+   "won": 59,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 64
+   }
+  },
+  {
    "id": "11804",
    "name": "Luke Woodhouse",
    "country": "GB-ENG",
-   "pos": 17,
-   "move": 2,
+   "pos": 18,
+   "move": 1,
    "rating": 1673,
    "played": 147,
    "won": 95,
@@ -284,8 +299,8 @@
    "id": "31041",
    "name": "Rob Cross",
    "country": "GB-ENG",
-   "pos": 18,
-   "move": -2,
+   "pos": 19,
+   "move": -3,
    "rating": 1673,
    "played": 122,
    "won": 76,
@@ -299,8 +314,8 @@
    "id": "876",
    "name": "Stephen Bunting",
    "country": "GB-ENG",
-   "pos": 19,
-   "move": 6,
+   "pos": 20,
+   "move": 5,
    "rating": 1670,
    "played": 146,
    "won": 84,
@@ -314,8 +329,8 @@
    "id": "32078",
    "name": "Bradley Brooks",
    "country": "GB-ENG",
-   "pos": 20,
-   "move": 1,
+   "pos": 21,
+   "move": 0,
    "rating": 1667,
    "played": 85,
    "won": 45,
@@ -329,8 +344,8 @@
    "id": "32956",
    "name": "Wessel Nijman",
    "country": "NL",
-   "pos": 21,
-   "move": -3,
+   "pos": 22,
+   "move": -4,
    "rating": 1666,
    "played": 187,
    "won": 138,
@@ -338,21 +353,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -15
-   }
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "country": "DE",
-   "pos": 22,
-   "move": 15,
-   "rating": 1666,
-   "played": 112,
-   "won": 58,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 49
    }
   },
   {
