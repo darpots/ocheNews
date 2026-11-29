@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T00:07:38.507Z",
+ "updatedAt": "2026-11-29T15:08:49.978Z",
  "from": "2025-11-29",
  "to": "2026-11-29",
  "rules": {
@@ -21,7 +21,7 @@
    "Players Championship Finals"
   ]
  },
- "matches": 5809,
+ "matches": 5810,
  "events": 81,
  "latest": "Players Championship Finals",
  "players": [
@@ -161,26 +161,11 @@
    }
   },
   {
-   "id": "33014",
-   "name": "Niels Zonneveld",
-   "country": "NL",
-   "pos": 10,
-   "move": 3,
-   "rating": 1728,
-   "played": 135,
-   "won": 81,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 26
-   }
-  },
-  {
    "id": "11821",
    "name": "Nathan Aspinall",
    "country": "GB-ENG",
-   "pos": 11,
-   "move": -3,
+   "pos": 10,
+   "move": -2,
    "rating": 1724,
    "played": 89,
    "won": 56,
@@ -188,6 +173,21 @@
    "last": {
     "name": "Grand Slam of Darts",
     "delta": 14
+   }
+  },
+  {
+   "id": "33014",
+   "name": "Niels Zonneveld",
+   "country": "NL",
+   "pos": 11,
+   "move": 2,
+   "rating": 1714,
+   "played": 136,
+   "won": 81,
+   "lost": 55,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 12
    }
   },
   {
@@ -341,11 +341,26 @@
    }
   },
   {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "country": "DE",
+   "pos": 22,
+   "move": 15,
+   "rating": 1666,
+   "played": 112,
+   "won": 58,
+   "lost": 54,
+   "last": {
+    "name": "Players Championship Finals",
+    "delta": 49
+   }
+  },
+  {
    "id": "32037",
    "name": "Ryan Searle",
    "country": "GB-ENG",
-   "pos": 22,
-   "move": 4,
+   "pos": 23,
+   "move": 3,
    "rating": 1661,
    "played": 107,
    "won": 66,
@@ -359,8 +374,8 @@
    "id": "30843",
    "name": "Cristo Reyes",
    "country": "ES",
-   "pos": 23,
-   "move": -3,
+   "pos": 24,
+   "move": -4,
    "rating": 1660,
    "played": 121,
    "won": 71,
@@ -374,8 +389,8 @@
    "id": "30844",
    "name": "Jermaine Wattimena",
    "country": "NL",
-   "pos": 24,
-   "move": -1,
+   "pos": 25,
+   "move": -2,
    "rating": 1659,
    "played": 147,
    "won": 89,
@@ -389,8 +404,8 @@
    "id": "153",
    "name": "William O'Connor",
    "country": "IE",
-   "pos": 25,
-   "move": -3,
+   "pos": 26,
+   "move": -4,
    "rating": 1654,
    "played": 132,
    "won": 76,
@@ -398,21 +413,6 @@
    "last": {
     "name": "Players Championship Finals",
     "delta": -16
-   }
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "country": "DE",
-   "pos": 26,
-   "move": 11,
-   "rating": 1651,
-   "played": 111,
-   "won": 57,
-   "lost": 54,
-   "last": {
-    "name": "Players Championship Finals",
-    "delta": 35
    }
   },
   {

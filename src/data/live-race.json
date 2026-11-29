@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-28T23:07:43.662Z",
+ "updatedAt": "2026-11-29T15:08:48.806Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -603,33 +603,33 @@
    "estimated": false
   },
   {
+   "id": "11902",
+   "name": "Martin Schindler",
+   "slug": "martin-schindler",
+   "pos": 20,
+   "live": 19,
+   "move": 1,
+   "money": 508000,
+   "plus": 40000,
+   "minus": 0,
+   "expiring": [],
+   "round": "Semi-Final",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "224",
    "name": "Krzysztof Ratajski",
    "slug": "krzysztof-ratajski",
    "pos": 19,
-   "live": 19,
-   "move": 0,
+   "live": 20,
+   "move": -1,
    "money": 502750,
    "plus": 4000,
    "minus": 0,
    "expiring": [],
    "round": "Last 64",
    "alive": false,
-   "estimated": false
-  },
-  {
-   "id": "11902",
-   "name": "Martin Schindler",
-   "slug": "martin-schindler",
-   "pos": 20,
-   "live": 20,
-   "move": 0,
-   "money": 495500,
-   "plus": 27500,
-   "minus": 0,
-   "expiring": [],
-   "round": "Quarter-Final",
-   "alive": true,
    "estimated": false
   },
   {
@@ -719,7 +719,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Quarter-Final",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
