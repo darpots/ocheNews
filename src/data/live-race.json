@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-29T23:07:49.216Z",
+ "updatedAt": "2026-11-30T00:01:01.721Z",
  "officialSig": "1a31ccd0ffb5435e",
  "officialMoney": {
   "4": 515500,
@@ -325,10 +325,269 @@
   "seasonID": 2026,
   "startDate": "2026-11-27",
   "endDate": "2026-11-29",
-  "live": true
+  "live": false
  },
- "settledNames": [],
- "settled": {},
+ "settledNames": [
+  "2026 Players Championship Finals"
+ ],
+ "settled": {
+  "4": {
+   "amount": 4000,
+   "name": "Gary Anderson"
+  },
+  "19": {
+   "amount": 40000,
+   "name": "Michael van Gerwen"
+  },
+  "22": {
+   "amount": 4000,
+   "name": "James Wade"
+  },
+  "81": {
+   "amount": 7000,
+   "name": "Joe Cullen"
+  },
+  "104": {
+   "amount": 7000,
+   "name": "Michael Smith"
+  },
+  "136": {
+   "amount": 4000,
+   "name": "Brendan Dolan"
+  },
+  "142": {
+   "amount": 4000,
+   "name": "Dave Chisnall"
+  },
+  "146": {
+   "amount": 4000,
+   "name": "Mensur Suljovic"
+  },
+  "153": {
+   "amount": 4000,
+   "name": "William O'Connor"
+  },
+  "156": {
+   "amount": 15000,
+   "name": "Kim Huybrechts"
+  },
+  "162": {
+   "amount": 27500,
+   "name": "Mickey Mansell"
+  },
+  "224": {
+   "amount": 4000,
+   "name": "Krzysztof Ratajski"
+  },
+  "231": {
+   "amount": 4000,
+   "name": "Andrew Gilding"
+  },
+  "246": {
+   "amount": 7000,
+   "name": "Dirk van Duijvenbode"
+  },
+  "585": {
+   "amount": 4000,
+   "name": "Max Hopp"
+  },
+  "754": {
+   "amount": 4000,
+   "name": "Ross Smith"
+  },
+  "876": {
+   "amount": 27500,
+   "name": "Stephen Bunting"
+  },
+  "2040": {
+   "amount": 7000,
+   "name": "Cameron Menzies"
+  },
+  "2554": {
+   "amount": 4000,
+   "name": "Daryl Gurney"
+  },
+  "2771": {
+   "amount": 7000,
+   "name": "Karel Sedlacek"
+  },
+  "11109": {
+   "amount": 4000,
+   "name": "Christian Kist"
+  },
+  "11156": {
+   "amount": 15000,
+   "name": "Gabriel Clemens"
+  },
+  "11788": {
+   "amount": 4000,
+   "name": "Gerwyn Price"
+  },
+  "11795": {
+   "amount": 7000,
+   "name": "Rob Owen"
+  },
+  "11804": {
+   "amount": 7000,
+   "name": "Luke Woodhouse"
+  },
+  "11843": {
+   "amount": 15000,
+   "name": "Chris Dobey"
+  },
+  "11902": {
+   "amount": 130000,
+   "name": "Martin Schindler"
+  },
+  "30829": {
+   "amount": 4000,
+   "name": "Mike De Decker"
+  },
+  "30843": {
+   "amount": 4000,
+   "name": "Cristo Reyes"
+  },
+  "30844": {
+   "amount": 7000,
+   "name": "Jermaine Wattimena"
+  },
+  "30859": {
+   "amount": 27500,
+   "name": "Jonny Clayton"
+  },
+  "31027": {
+   "amount": 4000,
+   "name": "Richard Veenstra"
+  },
+  "31028": {
+   "amount": 4000,
+   "name": "Ritchie Edhouse"
+  },
+  "31031": {
+   "amount": 7000,
+   "name": "Jeffrey De Graaf"
+  },
+  "31041": {
+   "amount": 4000,
+   "name": "Rob Cross"
+  },
+  "31356": {
+   "amount": 7000,
+   "name": "Danny Noppert"
+  },
+  "31502": {
+   "amount": 7000,
+   "name": "Darius Labanauskas"
+  },
+  "32037": {
+   "amount": 15000,
+   "name": "Ryan Searle"
+  },
+  "32078": {
+   "amount": 7000,
+   "name": "Bradley Brooks"
+  },
+  "32079": {
+   "amount": 4000,
+   "name": "Callan Rydz"
+  },
+  "32081": {
+   "amount": 4000,
+   "name": "Connor Scutt"
+  },
+  "32102": {
+   "amount": 15000,
+   "name": "Luke Humphries"
+  },
+  "32627": {
+   "amount": 4000,
+   "name": "Tom Sykes"
+  },
+  "32895": {
+   "amount": 70000,
+   "name": "Kevin Doets"
+  },
+  "32956": {
+   "amount": 4000,
+   "name": "Wessel Nijman"
+  },
+  "33014": {
+   "amount": 27500,
+   "name": "Niels Zonneveld"
+  },
+  "33091": {
+   "amount": 4000,
+   "name": "Gian van Veen"
+  },
+  "33144": {
+   "amount": 4000,
+   "name": "Keane Barry"
+  },
+  "33558": {
+   "amount": 4000,
+   "name": "Joe Hunt"
+  },
+  "33598": {
+   "amount": 4000,
+   "name": "Darryl Pilgrim"
+  },
+  "33630": {
+   "amount": 15000,
+   "name": "Maik Kuivenhoven"
+  },
+  "33768": {
+   "amount": 4000,
+   "name": "Alexander Merkx"
+  },
+  "34874": {
+   "amount": 4000,
+   "name": "Niko Springer"
+  },
+  "36287": {
+   "amount": 15000,
+   "name": "Sebastian Bialecki"
+  },
+  "36303": {
+   "amount": 7000,
+   "name": "Justin Hood"
+  },
+  "36314": {
+   "amount": 7000,
+   "name": "Damon Heta"
+  },
+  "36373": {
+   "amount": 7000,
+   "name": "James Hurrell"
+  },
+  "36640": {
+   "amount": 15000,
+   "name": "Beau Greaves"
+  },
+  "36712": {
+   "amount": 4000,
+   "name": "Scott Williams"
+  },
+  "37349": {
+   "amount": 4000,
+   "name": "Alan Soutar"
+  },
+  "38279": {
+   "amount": 4000,
+   "name": "Charlie Manby"
+  },
+  "38498": {
+   "amount": 40000,
+   "name": "Tommy Morris"
+  },
+  "39687": {
+   "amount": 7000,
+   "name": "Henry Coates"
+  },
+  "43829": {
+   "amount": 4000,
+   "name": "Tom Bissell"
+  }
+ },
  "dropNames": [],
  "expiring": {},
  "race": [
@@ -358,8 +617,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -373,8 +632,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -388,8 +647,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -403,8 +662,8 @@
    "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Quarter-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -418,8 +677,8 @@
    "plus": 40000,
    "minus": 0,
    "expiring": [],
-   "round": "Semi-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -433,8 +692,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -448,8 +707,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -478,8 +737,8 @@
    "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Quarter-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -493,8 +752,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -508,8 +767,8 @@
    "plus": 130000,
    "minus": 0,
    "expiring": [],
-   "round": "Winner",
-   "alive": true,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -538,8 +797,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -553,8 +812,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -568,8 +827,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -583,8 +842,8 @@
    "plus": 70000,
    "minus": 0,
    "expiring": [],
-   "round": "Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -598,8 +857,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -613,8 +872,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -628,8 +887,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -643,8 +902,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -658,8 +917,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -673,8 +932,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -688,8 +947,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -703,8 +962,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -718,8 +977,8 @@
    "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Quarter-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -748,8 +1007,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -763,8 +1022,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -778,8 +1037,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -793,8 +1052,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -808,8 +1067,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -823,8 +1082,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -853,8 +1112,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -883,8 +1142,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -898,8 +1157,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -913,8 +1172,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -928,8 +1187,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -943,8 +1202,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -958,8 +1217,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -973,8 +1232,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -988,8 +1247,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1003,8 +1262,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1033,8 +1292,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1048,8 +1307,8 @@
    "plus": 27500,
    "minus": 0,
    "expiring": [],
-   "round": "Quarter-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1093,8 +1352,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1108,8 +1367,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1123,8 +1382,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1138,8 +1397,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1153,8 +1412,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1168,8 +1427,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1183,8 +1442,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1198,8 +1457,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1228,8 +1487,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1243,8 +1502,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1258,8 +1517,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1273,8 +1532,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1363,8 +1622,8 @@
    "plus": 40000,
    "minus": 0,
    "expiring": [],
-   "round": "Semi-Final",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1423,8 +1682,8 @@
    "plus": 15000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 16",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1438,8 +1697,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1468,8 +1727,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1498,8 +1757,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1513,8 +1772,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1543,8 +1802,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1588,8 +1847,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1603,8 +1862,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1633,8 +1892,8 @@
    "plus": 7000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 32",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
@@ -1693,8 +1952,8 @@
    "plus": 4000,
    "minus": 0,
    "expiring": [],
-   "round": "Last 64",
-   "alive": false,
+   "round": null,
+   "alive": null,
    "estimated": false
   },
   {
