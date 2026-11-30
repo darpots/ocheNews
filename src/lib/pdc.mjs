@@ -99,6 +99,22 @@ function slimPlayer(p) {
   };
 }
 
+/**
+ * An event's real dates. The PDC's event dates are occasionally wrong (the 2026/27
+ * World Championship was listed as 11-30 November; its matches run 11 December to
+ * 3 January). When the matches' own dates fall outside the event's, the matches win:
+ * the start is the first match day, the end the last (or the stated end, if that is
+ * later and still after the first match). Returns [start, end].
+ */
+export function trueDates(start, end, matchDates = []) {
+  const d = matchDates.filter(Boolean).map(x => String(x).slice(0, 10)).sort();
+  if (!d.length || !start || !end) return [start, end];
+  const lo = d[0], hi = d[d.length - 1];
+  if (lo >= start && hi <= end) return [start, end];
+  return [lo, end >= lo && end > hi ? end : hi];
+}
+export const fixtureDates = a => (a?.stages || []).flatMap(s => (s.fixtures || []).map(f => f.startDate));
+
 /** Normalise a tournament detail payload into the shape the Matches page renders. */
 export function normaliseTournament(payload) {
   const d = payload?.data;
@@ -139,8 +155,7 @@ export function normaliseTournament(payload) {
     id: String(d.id),
     name, tag,
     fullName: a.name,
-    start: a.startDate,
-    end: a.endDate,
+    ...(([start, end]) => ({ start, end }))(trueDates(a.startDate, a.endDate, fixtureDates(a))),
     venue: a.venue || null,
     city: a.city || null,
     typeId: a.type?.tournamentTypeID ?? a.tournamentTypeID ?? null,
@@ -574,7 +589,8 @@ export const plus104 = d => new Date(Date.parse(d + 'T12:00:00Z') + 728 * 864e5)
  */
 export function pendingEvents(idx, prevIds, { day, since, republished, includedIds = null }) {
   const byId = new Map(idx.map(t => [t.id, t]));
-  let pending = prevIds.map(id => byId.get(id)).filter(Boolean);
+  // An event that hasn't started isn't pending (it can be, briefly, when the PDC's dates were wrong).
+  let pending = prevIds.map(id => byId.get(id)).filter(t => t && t.startDate <= day);
   // includedIds: the events the republished list was found to include (see
   // eventsIncluded); without it, every event that had finished is assumed in.
   if (republished) pending = includedIds ? pending.filter(t => !includedIds.has(t.id)) : pending.filter(t => t.endDate >= day);

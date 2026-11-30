@@ -15,7 +15,7 @@ import {
   eventsDropping, eventsDroppingBetween, eventsIncluded, resetCandidates, acceptReset, pendingEvents, expiringWithLedger,
 } from '../src/lib/pdc.mjs';
 import { writeFile } from 'node:fs/promises';
-import { get, getAll, readJson, writeJsonIfChanged, pool, today, log } from './lib.mjs';
+import { get, getAll, readJson, writeJsonIfChanged, pool, today, withTrueDates, log } from './lib.mjs';
 
 const OUT = new URL('../src/data/live-race.json', import.meta.url).pathname;
 const day = today();
@@ -30,6 +30,7 @@ const republished = !!prev.officialSig && prev.officialSig !== sig;
 const y = Number(day.slice(0, 4));
 const allRows = (await Promise.all([y - 3, y - 2, y - 1, y, y + 1].map(s => getAll(API.tournaments, { seasonID: s }, 500))))
   .flat().map(d => ({ id: d.id, ...d.attributes }));
+await withTrueDates(allRows); // the PDC's event dates, corrected where its own matches disagree
 const idx = allRows.filter(t => isRankedEvent(t) && !/test/i.test(t.name));
 
 // When the PDC has republished, work out which of the pending events the new

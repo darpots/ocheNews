@@ -64,3 +64,38 @@ export async function pool(items, n, fn) {
 
 export const today = () => new Date().toISOString().slice(0, 10);
 export const log = (...a) => console.log('[oche]', ...a);
+
+/**
+ * Correct the PDC's event dates in a tournament list (rows of attributes, or of
+ * { id, attributes }) where they disagree with the events' own match dates (see
+ * trueDates in src/lib/pdc.mjs). Only events with fixtures that end within the last
+ * 60 days or start within 120 are looked at; each one's match dates are kept in
+ * src/data/event-dates.json and read again every 6 hours. Mutates and returns rows.
+ */
+export async function withTrueDates(rows) {
+  const { API, trueDates, fixtureDates } = await import('../src/lib/pdc.mjs');
+  const FILE = new URL('../src/data/event-dates.json', import.meta.url).pathname;
+  const cache = await readJson(FILE, {});
+  const plus = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+  const attrs = r => r.attributes || r;
+  const near = rows.filter(r => { const a = attrs(r); return a.fixtureCount > 0 && a.endDate >= plus(-60) && a.startDate <= plus(120); });
+  const ids = [...new Set(near.map(r => String(r.id)))];
+  const stale = ids.filter(id => !cache[id] || Date.now() - Date.parse(cache[id].at) > 6 * 3600e3);
+  await pool(stale, 4, async id => {
+    try {
+      const d = fixtureDates((await get(API.tournaments + id)).data.attributes).filter(Boolean).map(x => String(x).slice(0, 10)).sort();
+      cache[id] = { at: new Date().toISOString(), first: d[0] || null, last: d[d.length - 1] || null };
+    } catch { /* keep the feed's dates this time */ }
+  });
+  let fixed = 0;
+  for (const r of near) {
+    const a = attrs(r), c = cache[String(r.id)];
+    if (!c?.first) continue;
+    const [s, e] = trueDates(a.startDate, a.endDate, [c.first, c.last]);
+    if (s !== a.startDate || e !== a.endDate) { log(`dates: ${a.name} ${a.startDate}..${a.endDate} in the feed, ${s}..${e} by its matches`); a.startDate = s; a.endDate = e; fixed++; }
+  }
+  for (const id of Object.keys(cache)) if (!ids.includes(id) && Date.now() - Date.parse(cache[id].at) > 7 * 864e5) delete cache[id];
+  await writeJsonIfChanged(FILE, cache);
+  if (fixed) log(`dates: ${fixed} event(s) corrected from their match dates`);
+  return rows;
+}
