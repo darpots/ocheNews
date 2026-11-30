@@ -1,0 +1,146 @@
+{
+ "fixture": "518170",
+ "event": "Players Championship Finals",
+ "stage": "Final",
+ "format": "First to 11 legs",
+ "date": "2026-11-29",
+ "venue": "Butlins, Minehead, Minehead",
+ "winner": "Martin Schindler",
+ "loser": "Kevin Doets",
+ "score": "11-8",
+ "angles": [
+  {
+   "angle": "comeback",
+   "score": 50,
+   "evidence": "Schindler came from 4 legs down"
+  },
+  {
+   "angle": "run",
+   "score": 23,
+   "evidence": "Schindler won 4 legs in a row"
+  },
+  {
+   "angle": "result",
+   "score": 10,
+   "evidence": "Martin Schindler beat Kevin Doets 11-8"
+  }
+ ],
+ "notable": true,
+ "players": [
+  {
+   "name": "Martin Schindler",
+   "worldRank": 12,
+   "average": 100.11,
+   "t80s": 8,
+   "checkoutPct": 39.3,
+   "highestCheckout": 129,
+   "breaks": 5,
+   "biggestLead": 3,
+   "longestRun": 4,
+   "previousBestAtEvent": "Last 16 (2025)",
+   "form": {
+    "period": "last 12 months",
+    "played": 114,
+    "won": 60,
+    "average": 93.65,
+    "titles": 1,
+    "last5": [
+     "W 11-8 v Tommy Morris",
+     "W 10-7 v Niels Zonneveld",
+     "W 10-9 v Gabriel Clemens",
+     "W 6-5 v Cameron Menzies",
+     "W 6-4 v Charlie Manby"
+    ]
+   }
+  },
+  {
+   "name": "Kevin Doets",
+   "worldRank": 17,
+   "average": 96.71,
+   "t80s": 4,
+   "checkoutPct": 38.1,
+   "highestCheckout": 88,
+   "breaks": 4,
+   "biggestLead": 4,
+   "longestRun": 4,
+   "previousBestAtEvent": "Last 32 (2023)",
+   "form": {
+    "period": "last 12 months",
+    "played": 187,
+    "won": 133,
+    "average": 96.47,
+    "titles": 1,
+    "last5": [
+     "W 11-9 v Michael van Gerwen",
+     "W 10-5 v Mickey Mansell",
+     "W 10-7 v Maik Kuivenhoven",
+     "W 6-3 v Justin Hood",
+     "W 6-1 v Ritchie Edhouse"
+    ]
+   }
+  }
+ ],
+ "swings": {
+  "fightback": null,
+  "turningPoint": "leg 17: Schindler held for 9-8, finishing on 35"
+ },
+ "decidingLeg": null,
+ "bestFinish": {
+  "player": "Martin Schindler",
+  "score": 129,
+  "leg": 13
+ },
+ "quickestLeg": {
+  "player": "Martin Schindler",
+  "darts": 11,
+  "leg": 6
+ },
+ "nineDarters": [],
+ "finishes170": [],
+ "stakes": {
+  "loserTakes": "£70,000",
+  "winnerGuaranteed": null,
+  "next": null
+ },
+ "headToHead": {
+  "meetingsBefore": 9,
+  "wins": {
+   "Martin Schindler": 6,
+   "Kevin Doets": 3
+  },
+  "lastMeeting": "2026-07-11: European Darts Open, 3-6 (Martin Schindler first)"
+ },
+ "milestone": null,
+ "records": {
+  "highestAverageOfEvent": null,
+  "highestLosingAverage": null,
+  "bestCheckoutOfEvent": null,
+  "most180sInAMatchAtEvent": null
+ },
+ "legs": [
+  "L1: Doets (break) 17 darts, out 25 -> 0-1",
+  "L2: Doets 15 darts, out 35 -> 0-2",
+  "L3: Doets (break) 13 darts, out 40 -> 0-3",
+  "L4: Doets 21 darts, out 40 -> 0-4",
+  "L5: Schindler 15 darts, out 124 -> 1-4",
+  "L6: Schindler (break) 11 darts, out 100 -> 2-4",
+  "L7: Schindler 16 darts, out 32 -> 3-4",
+  "L8: Doets 15 darts, out 88 -> 3-5",
+  "L9: Doets (break) 15 darts, out 64 -> 3-6",
+  "L10: Schindler (break) 12 darts, out 94 -> 4-6",
+  "L11: Doets (break) 14 darts, out 44 -> 4-7",
+  "L12: Schindler (break) 15 darts, out 25 -> 5-7",
+  "L13: Schindler 15 darts, out 129 -> 6-7",
+  "L14: Schindler (break) 13 darts, out 28 -> 7-7",
+  "L15: Schindler 15 darts, out 25 -> 8-7",
+  "L16: Doets 13 darts, out 40 -> 8-8",
+  "L17: Schindler 21 darts, out 35 -> 9-8",
+  "L18: Schindler (break) 15 darts, out 40 -> 10-8",
+  "L19: Schindler 13 darts, out 40 -> 11-8"
+ ],
+ "source": {
+  "name": "PDC",
+  "url": "https://www.pdc.tv/matches/518170",
+  "title": "Martin Schindler v Kevin Doets"
+ }
+}

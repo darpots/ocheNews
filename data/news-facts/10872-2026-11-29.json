@@ -4,6 +4,72 @@
  "kind": "results",
  "matches": [
   {
+   "fixture": "518168",
+   "stage": "Semi-Final",
+   "time": "7:18pm GMT",
+   "winner": "Martin Schindler",
+   "loser": "Tommy Morris",
+   "score": "11-8",
+   "averages": {
+    "Martin Schindler": 97.43,
+    "Tommy Morris": 91.15
+   },
+   "t80s": {
+    "Martin Schindler": 6,
+    "Tommy Morris": 3
+   },
+   "bestCheckout": 147,
+   "worldRanks": {
+    "Martin Schindler": 12,
+    "Tommy Morris": 69
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518169",
+   "stage": "Semi-Final",
+   "time": "8:24pm GMT",
+   "winner": "Kevin Doets",
+   "loser": "Michael van Gerwen",
+   "score": "11-9",
+   "averages": {
+    "Kevin Doets": 89.5,
+    "Michael van Gerwen": 93.58
+   },
+   "t80s": {
+    "Kevin Doets": 1,
+    "Michael van Gerwen": 3
+   },
+   "bestCheckout": 114,
+   "worldRanks": {
+    "Kevin Doets": 17,
+    "Michael van Gerwen": 6
+   },
+   "flags": []
+  },
+  {
+   "fixture": "518170",
+   "stage": "Final",
+   "time": "10:03pm GMT",
+   "winner": "Martin Schindler",
+   "loser": "Kevin Doets",
+   "score": "11-8",
+   "averages": {
+    "Martin Schindler": 100.11,
+    "Kevin Doets": 96.71
+   },
+   "t80s": {
+    "Martin Schindler": 8,
+    "Kevin Doets": 4
+   },
+   "bestCheckout": 129,
+   "worldRanks": {
+    "Martin Schindler": 12,
+    "Kevin Doets": 17
+   },
+   "flags": []
+  },
+  {
    "fixture": "518164",
    "stage": "Quarter-Final",
    "time": "1:20pm GMT",
@@ -11,17 +77,65 @@
    "loser": "Niels Zonneveld",
    "score": "10-7",
    "averages": {
-    "Martin Schindler": null,
-    "Niels Zonneveld": null
+    "Martin Schindler": 100.07,
+    "Niels Zonneveld": 101.62
    },
    "t80s": {
-    "Martin Schindler": null,
-    "Niels Zonneveld": null
+    "Martin Schindler": 5,
+    "Niels Zonneveld": 9
    },
-   "bestCheckout": null,
+   "bestCheckout": 134,
    "worldRanks": {
-    "Martin Schindler": 20,
-    "Niels Zonneveld": 28
+    "Martin Schindler": 12,
+    "Niels Zonneveld": 26
+   },
+   "flags": [
+    "Niels Zonneveld averaged 101.62 and lost"
+   ]
+  },
+  {
+   "fixture": "518165",
+   "stage": "Quarter-Final",
+   "time": "2:22pm GMT",
+   "winner": "Tommy Morris",
+   "loser": "Stephen Bunting",
+   "score": "10-6",
+   "averages": {
+    "Tommy Morris": 100.17,
+    "Stephen Bunting": 97.27
+   },
+   "t80s": {
+    "Tommy Morris": 4,
+    "Stephen Bunting": 3
+   },
+   "bestCheckout": 127,
+   "worldRanks": {
+    "Tommy Morris": 69,
+    "Stephen Bunting": 10
+   },
+   "flags": [
+    "upset: world No 69 beat world No 10"
+   ]
+  },
+  {
+   "fixture": "518167",
+   "stage": "Quarter-Final",
+   "time": "4:13pm GMT",
+   "winner": "Kevin Doets",
+   "loser": "Mickey Mansell",
+   "score": "10-5",
+   "averages": {
+    "Kevin Doets": 95.87,
+    "Mickey Mansell": 92.54
+   },
+   "t80s": {
+    "Kevin Doets": 4,
+    "Mickey Mansell": 2
+   },
+   "bestCheckout": 135,
+   "worldRanks": {
+    "Kevin Doets": 17,
+    "Mickey Mansell": 48
    },
    "flags": []
   },
@@ -33,78 +147,32 @@
    "loser": "Jonny Clayton",
    "score": "10-8",
    "averages": {
-    "Michael van Gerwen": null,
-    "Jonny Clayton": null
+    "Michael van Gerwen": 97.33,
+    "Jonny Clayton": 90.46
    },
    "t80s": {
-    "Michael van Gerwen": null,
-    "Jonny Clayton": null
+    "Michael van Gerwen": 5,
+    "Jonny Clayton": 6
    },
-   "bestCheckout": null,
+   "bestCheckout": 127,
    "worldRanks": {
-    "Michael van Gerwen": 8,
+    "Michael van Gerwen": 6,
     "Jonny Clayton": 5
-   },
-   "flags": []
-  },
-  {
-   "fixture": "518165",
-   "stage": "Quarter-Final",
-   "time": "2:22pm GMT",
-   "winner": "Tommy Morris",
-   "loser": "Stephen Bunting",
-   "score": "10-6",
-   "averages": {
-    "Tommy Morris": null,
-    "Stephen Bunting": null
-   },
-   "t80s": {
-    "Tommy Morris": null,
-    "Stephen Bunting": null
-   },
-   "bestCheckout": null,
-   "worldRanks": {
-    "Tommy Morris": 79,
-    "Stephen Bunting": 11
-   },
-   "flags": [
-    "upset: world No 79 beat world No 11"
-   ]
-  },
-  {
-   "fixture": "518167",
-   "stage": "Quarter-Final",
-   "time": "4:13pm GMT",
-   "winner": "Kevin Doets",
-   "loser": "Mickey Mansell",
-   "score": "10-5",
-   "averages": {
-    "Kevin Doets": null,
-    "Mickey Mansell": null
-   },
-   "t80s": {
-    "Kevin Doets": null,
-    "Mickey Mansell": null
-   },
-   "bestCheckout": null,
-   "worldRanks": {
-    "Kevin Doets": 21,
-    "Mickey Mansell": 53
    },
    "flags": []
   }
  ],
  "leaders": {
   "highestAverage": {
-   "n": "Martin Schindler",
-   "v": 0
+   "n": "Niels Zonneveld",
+   "v": 101.62
   },
   "most180s": {
-   "n": "Martin Schindler",
-   "v": 0
+   "n": "Niels Zonneveld",
+   "v": 9
   },
-  "total180s": 0,
-  "bestCheckout": null,
-  "hundredPlusAverages": 0
+  "total180s": 63,
+  "bestCheckout": 147,
+  "hundredPlusAverages": 4
  }
 }
