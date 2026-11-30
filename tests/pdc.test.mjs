@@ -58,3 +58,13 @@ test('under the throw dot: the running total of the visit when the live data has
   assert.deepEqual(visitShown({ ...held, throwing: 0, holdK: 0 }, 0), { n: 180, live: false });
   assert.equal(visitShown(legFromTurns([], 1, 2), 0), null);
 });
+
+test("event dates: the matches' own dates win when the PDC's event dates are wrong", async () => {
+  const { trueDates } = await import('../src/lib/pdc.mjs');
+  // 2026/27 World Championship: listed 11-30 Nov, matches 11 Dec - 3 Jan.
+  assert.deepEqual(trueDates('2026-11-11', '2026-11-30', ['2026-12-11', '2026-12-20', '2027-01-03']), ['2026-12-11', '2027-01-03']);
+  // Right dates: unchanged, even when later rounds aren't dated yet.
+  assert.deepEqual(trueDates('2025-12-11', '2026-01-03', ['2025-12-11', '2025-12-20']), ['2025-12-11', '2026-01-03']);
+  // No match dates: the event's own.
+  assert.deepEqual(trueDates('2027-01-14', '2027-01-15', [null]), ['2027-01-14', '2027-01-15']);
+});

@@ -2,7 +2,7 @@
 // (European Tour) PDCTV, from two years ago (shown under "Show completed") to 15 months ahead.
 import { appendFile, writeFile } from 'node:fs/promises';
 import { API, BROADCASTERS, broadcasterFor, eventWinner, cleanName, playerName, isPlaceholder, isMajor } from '../src/lib/pdc.mjs';
-import { getAll, writeJsonIfChanged, log } from './lib.mjs';
+import { getAll, writeJsonIfChanged, withTrueDates, log } from './lib.mjs';
 
 const OUT = new URL('../src/data/calendar.json', import.meta.url).pathname;
 const ROOT = new URL('../', import.meta.url).pathname;
@@ -18,6 +18,7 @@ for (const season of [year - 2, year - 1, year, year + 1]) {
   rows.push(...(await getAll(API.tournaments, { seasonID: season }, 100)));
 }
 if (rows.length < 50) throw new Error(`Calendar looks incomplete (${rows.length} tournaments)`);
+await withTrueDates(rows); // the PDC's event dates, corrected where its own matches disagree
 
 const unmapped = [];
 const events = [];

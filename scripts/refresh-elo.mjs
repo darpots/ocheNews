@@ -8,7 +8,7 @@
 import { API } from '../src/lib/pdc.mjs';
 import { isEloEvent, eventMatches, computeElo, eloTable, ELO, ELO_TYPES } from '../src/lib/elo.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
-import { get, getAll, readJson, writeJsonIfChanged, pool, today, log } from './lib.mjs';
+import { get, getAll, readJson, writeJsonIfChanged, pool, today, withTrueDates, log } from './lib.mjs';
 
 const CACHE = new URL('../src/data/elo-results.json', import.meta.url).pathname;
 const OUT = new URL('../src/data/elo.json', import.meta.url).pathname;
@@ -19,8 +19,8 @@ const from = minus(day, 365); // the 12 months shown
 const seedFrom = minus(day, 730); // the 12 months before: starting ratings only
 
 const y = Number(day.slice(0, 4));
-const index = (await Promise.all([y - 2, y - 1, y].map(s => getAll(API.tournaments, { seasonID: s }, 500))))
-  .flat().map(d => ({ id: String(d.id), ...d.attributes }))
+const index = (await withTrueDates((await Promise.all([y - 2, y - 1, y].map(s => getAll(API.tournaments, { seasonID: s }, 500))))
+  .flat().map(d => ({ id: String(d.id), ...d.attributes }))))
   .filter(t => isEloEvent(t) && t.endDate >= seedFrom && t.startDate <= day && t.fixtureCount > 0);
 
 const cache = await readJson(CACHE, { events: {}, players: {} });

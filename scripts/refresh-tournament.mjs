@@ -1,7 +1,7 @@
 // Builds src/data/tournament.json: the PDC tournament in progress (or the most
 // recent / next one). The Matches page also refreshes this live in the browser.
 import { API, BROADCASTERS, broadcasterFor, normaliseTournament, publishedDraw, fixtureStatsUrl, slimStats, liveMatches } from '../src/lib/pdc.mjs';
-import { get, getAll, readJson, writeJsonIfChanged, pool, today, log } from './lib.mjs';
+import { get, getAll, readJson, writeJsonIfChanged, pool, today, withTrueDates, log } from './lib.mjs';
 
 const OUT = new URL('../src/data/tournament.json', import.meta.url).pathname;
 const t = today();
@@ -9,6 +9,7 @@ const year = Number(t.slice(0, 4));
 
 const rows = [];
 for (const season of [year - 1, year, year + 1]) rows.push(...(await getAll(API.tournaments, { seasonID: season }, 100)));
+await withTrueDates(rows); // the PDC's event dates, corrected where its own matches disagree
 const list = rows
   .map(r => ({ id: r.id, ...r.attributes }))
   .filter(a => ['2', '3', '4'].includes(a.tournamentCategoryID) && !/qualifier|test/i.test(a.name));

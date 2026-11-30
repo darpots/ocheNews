@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-30T18:07:28.672Z",
+ "updatedAt": "2026-11-30T18:40:13.537Z",
  "events": [
   {
    "id": "10268",
@@ -1788,22 +1788,6 @@
    "logo": "32689190-6686-11f0-ba36-59f64b9805f6.png"
   },
   {
-   "id": "10873",
-   "name": "World Championship",
-   "tag": null,
-   "start": "2026-11-11",
-   "end": "2026-11-30",
-   "venue": "Alexandra Palace, London",
-   "city": "London",
-   "broadcaster": "sky",
-   "ranked": true,
-   "major": true,
-   "winner": null,
-   "fixtures": 127,
-   "image": "5d25b3b0-be6d-11f0-bbd2-f5b7cb549a2e.jpg",
-   "logo": "ecf0b3b0-9d1f-11f0-a938-5b83f11733db.png"
-  },
-  {
    "id": "10871",
    "name": "Grand Slam of Darts",
    "tag": null,
@@ -1840,6 +1824,22 @@
    "fixtures": 63,
    "image": "2800e9a0-be8d-11f0-bbf2-05c127ee4631.jpg",
    "logo": "eaf531d0-9d1f-11f0-bcab-7b767ffe4c98.png"
+  },
+  {
+   "id": "10873",
+   "name": "World Championship",
+   "tag": null,
+   "start": "2026-12-11",
+   "end": "2027-01-03",
+   "venue": "Alexandra Palace, London",
+   "city": "London",
+   "broadcaster": "sky",
+   "ranked": true,
+   "major": true,
+   "winner": null,
+   "fixtures": 127,
+   "image": "5d25b3b0-be6d-11f0-bbd2-f5b7cb549a2e.jpg",
+   "logo": "ecf0b3b0-9d1f-11f0-a938-5b83f11733db.png"
   },
   {
    "id": "11070",

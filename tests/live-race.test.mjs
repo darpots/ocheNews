@@ -185,3 +185,9 @@ test('after a 180 the throw is held on that player for the length of the 180 sti
   watch180('m1', 1, 1, [v(1, true, 60), v(2, false, 180), v(3, true, 45)], ['A', 'B'], ['', '']); // a later visit doesn't clear the hold early
   assert.equal(heldThrow('m1').k, 1);
 });
+
+test('pendingEvents drops an event that turns out not to have started (corrected dates)', async () => {
+  const { pendingEvents } = await import('../src/lib/pdc.mjs');
+  const wc = { id: 'wc', name: 'WC', startDate: '2026-12-11', endDate: '2027-01-03', fixtureCount: 127 };
+  assert.deepEqual(pendingEvents([wc], ['wc'], { day: '2026-11-30', since: '2026-11-30', republished: false }), []);
+});
