@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-30T00:00:57.088Z",
+ "updatedAt": "2026-11-30T04:07:43.015Z",
  "tournament": {
   "winner": {
    "id": "11902",
@@ -38,7 +38,7 @@
        "last": "Dobey",
        "nick": "Hollywood",
        "country": "GB-ENG",
-       "ranking": 15
+       "ranking": 16
       },
       "p2": {
        "id": "30829",
@@ -87,7 +87,7 @@
        "last": "Mansell",
        "nick": "Clonoe Cyclone",
        "country": "IE",
-       "ranking": 53
+       "ranking": 48
       },
       "s1": 5,
       "s2": 6,
@@ -128,7 +128,7 @@
        "last": "Anderson",
        "nick": "The Flying Scotsman",
        "country": "GB-SCT",
-       "ranking": 16
+       "ranking": 18
       },
       "s1": 6,
       "s2": 4,
@@ -161,7 +161,7 @@
        "last": "Huybrechts",
        "nick": "The Hurricane",
        "country": "BE",
-       "ranking": 46
+       "ranking": 44
       },
       "p2": {
        "id": "33558",
@@ -169,7 +169,7 @@
        "last": "Hunt",
        "nick": "Joe Boy",
        "country": "GB-ENG",
-       "ranking": 85
+       "ranking": 84
       },
       "s1": 6,
       "s2": 2,
@@ -202,7 +202,7 @@
        "last": "Gilding",
        "nick": "Goldfinger",
        "country": "GB-ENG",
-       "ranking": 27
+       "ranking": 28
       },
       "p2": {
        "id": "32078",
@@ -210,7 +210,7 @@
        "last": "Brooks",
        "nick": "Bam Bam",
        "country": "GB-ENG",
-       "ranking": 51
+       "ranking": 52
       },
       "s1": 5,
       "s2": 6,
@@ -243,7 +243,7 @@
        "last": "Kuivenhoven",
        "nick": null,
        "country": "NL",
-       "ranking": 67
+       "ranking": 61
       },
       "p2": {
        "id": "2554",
@@ -325,7 +325,7 @@
        "last": "Wade",
        "nick": "The Machine",
        "country": "GB-ENG",
-       "ranking": 7
+       "ranking": 8
       },
       "p2": {
        "id": "36303",
@@ -366,7 +366,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "p2": {
        "id": "31028",
@@ -374,7 +374,7 @@
        "last": "Edhouse",
        "nick": "Madhouse",
        "country": "GB-ENG",
-       "ranking": 59
+       "ranking": 58
       },
       "s1": 6,
       "s2": 1,
@@ -415,7 +415,7 @@
        "last": "Sykes",
        "nick": "The Castleford Tiger",
        "country": "GB-ENG",
-       "ranking": 72
+       "ranking": 74
       },
       "s1": 6,
       "s2": 4,
@@ -448,7 +448,7 @@
        "last": "Noppert",
        "nick": "The Freeze",
        "country": "NL",
-       "ranking": 14
+       "ranking": 15
       },
       "p2": {
        "id": "36712",
@@ -456,7 +456,7 @@
        "last": "Williams",
        "nick": "Shaggy",
        "country": "GB-ENG",
-       "ranking": 50
+       "ranking": 51
       },
       "s1": 6,
       "s2": 2,
@@ -489,7 +489,7 @@
        "last": "Ratajski",
        "nick": "The Polish Eagle",
        "country": "PL",
-       "ranking": 19
+       "ranking": 21
       },
       "p2": {
        "id": "36314",
@@ -538,7 +538,7 @@
        "last": "Pilgrim",
        "nick": "Mr P",
        "country": "GB-ENG",
-       "ranking": 78
+       "ranking": 79
       },
       "s1": 6,
       "s2": 3,
@@ -571,7 +571,7 @@
        "last": "van Gerwen",
        "nick": "Mighty Mike",
        "country": "NL",
-       "ranking": 8
+       "ranking": 6
       },
       "p2": {
        "id": "32081",
@@ -612,7 +612,7 @@
        "last": "Reyes",
        "nick": "The Spartan",
        "country": "ES",
-       "ranking": 63
+       "ranking": 62
       },
       "p2": {
        "id": "31502",
@@ -620,7 +620,7 @@
        "last": "Labanauskas",
        "nick": "Lucky D",
        "country": "LT",
-       "ranking": 88
+       "ranking": 87
       },
       "s1": 1,
       "s2": 6,
@@ -661,7 +661,7 @@
        "last": "Cullen",
        "nick": "The Rockstar",
        "country": "GB-ENG",
-       "ranking": 33
+       "ranking": 32
       },
       "s1": 3,
       "s2": 6,
@@ -694,7 +694,7 @@
        "last": "Nijman",
        "nick": null,
        "country": "NL",
-       "ranking": 10
+       "ranking": 11
       },
       "p2": {
        "id": "39687",
@@ -702,7 +702,7 @@
        "last": "Coates",
        "nick": "Triple H",
        "country": "GB-ENG",
-       "ranking": 86
+       "ranking": 85
       },
       "s1": 3,
       "s2": 6,
@@ -735,7 +735,7 @@
        "last": "Morris",
        "nick": "The Gun",
        "country": "GB-ENG",
-       "ranking": 79
+       "ranking": 69
       },
       "p2": {
        "id": "32079",
@@ -743,7 +743,7 @@
        "last": "Rydz",
        "nick": "The Riot",
        "country": "GB-ENG",
-       "ranking": 40
+       "ranking": 42
       },
       "s1": 6,
       "s2": 3,
@@ -822,7 +822,7 @@
        "last": "Searle",
        "nick": "Heavy Metal",
        "country": "GB-ENG",
-       "ranking": 13
+       "ranking": 14
       },
       "p2": {
        "id": "136",
@@ -863,7 +863,7 @@
        "last": "Wattimena",
        "nick": "The Machine Gun",
        "country": "NL",
-       "ranking": 18
+       "ranking": 20
       },
       "p2": {
        "id": "33144",
@@ -904,7 +904,7 @@
        "last": "De Graaf",
        "nick": null,
        "country": "SE",
-       "ranking": 41
+       "ranking": 40
       },
       "p2": {
        "id": "33091",
@@ -945,7 +945,7 @@
        "last": "Bialecki",
        "nick": "The Bolt",
        "country": "PL",
-       "ranking": 42
+       "ranking": 41
       },
       "p2": {
        "id": "11788",
@@ -986,7 +986,7 @@
        "last": "Bunting",
        "nick": "The Bullet",
        "country": "GB-ENG",
-       "ranking": 11
+       "ranking": 10
       },
       "p2": {
        "id": "585",
@@ -994,7 +994,7 @@
        "last": "Hopp",
        "nick": "Maximiser",
        "country": "DE",
-       "ranking": 64
+       "ranking": 63
       },
       "s1": 6,
       "s2": 5,
@@ -1027,7 +1027,7 @@
        "last": "Woodhouse",
        "nick": "Woody",
        "country": "GB-ENG",
-       "ranking": 17
+       "ranking": 19
       },
       "p2": {
        "id": "33768",
@@ -1035,7 +1035,7 @@
        "last": "Merkx",
        "nick": "The Great ",
        "country": "NL",
-       "ranking": 95
+       "ranking": 91
       },
       "s1": 6,
       "s2": 4,
@@ -1068,7 +1068,7 @@
        "last": "Zonneveld",
        "nick": "Triple Z",
        "country": "NL",
-       "ranking": 28
+       "ranking": 26
       },
       "p2": {
        "id": "34874",
@@ -1109,7 +1109,7 @@
        "last": "Smith",
        "nick": "Smudger",
        "country": "GB-ENG",
-       "ranking": 6
+       "ranking": 7
       },
       "p2": {
        "id": "104",
@@ -1150,7 +1150,7 @@
        "last": "Bissell",
        "nick": "Bizzness",
        "country": "GB-ENG",
-       "ranking": 75
+       "ranking": 76
       },
       "p2": {
        "id": "11795",
@@ -1191,7 +1191,7 @@
        "last": "Greaves",
        "nick": "Beau & Arrow",
        "country": "GB-ENG",
-       "ranking": 74
+       "ranking": 73
       },
       "p2": {
        "id": "11109",
@@ -1199,7 +1199,7 @@
        "last": "Kist",
        "nick": "The Lipstick",
        "country": "NL",
-       "ranking": 82
+       "ranking": 81
       },
       "s1": 6,
       "s2": 3,
@@ -1240,7 +1240,7 @@
        "last": "Suljovic",
        "nick": "The Gentle",
        "country": "AT",
-       "ranking": 52
+       "ranking": 53
       },
       "s1": 6,
       "s2": 3,
@@ -1273,7 +1273,7 @@
        "last": "Manby",
        "nick": "Champagne",
        "country": "GB-ENG",
-       "ranking": 77
+       "ranking": 78
       },
       "p2": {
        "id": "11902",
@@ -1281,7 +1281,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "s1": 4,
       "s2": 6,
@@ -1322,7 +1322,7 @@
        "last": "Chisnall",
        "nick": "Chizzy",
        "country": "GB-ENG",
-       "ranking": 32
+       "ranking": 33
       },
       "s1": 6,
       "s2": 4,
@@ -1366,7 +1366,7 @@
        "last": "Coates",
        "nick": "Triple H",
        "country": "GB-ENG",
-       "ranking": 86
+       "ranking": 85
       },
       "p2": {
        "id": "11156",
@@ -1407,7 +1407,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "p2": {
        "id": "2040",
@@ -1448,7 +1448,7 @@
        "last": "Greaves",
        "nick": "Beau & Arrow",
        "country": "GB-ENG",
-       "ranking": 74
+       "ranking": 73
       },
       "p2": {
        "id": "11795",
@@ -1497,7 +1497,7 @@
        "last": "Zonneveld",
        "nick": "Triple Z",
        "country": "NL",
-       "ranking": 28
+       "ranking": 26
       },
       "s1": 3,
       "s2": 6,
@@ -1530,7 +1530,7 @@
        "last": "Woodhouse",
        "nick": "Woody",
        "country": "GB-ENG",
-       "ranking": 17
+       "ranking": 19
       },
       "p2": {
        "id": "876",
@@ -1538,7 +1538,7 @@
        "last": "Bunting",
        "nick": "The Bullet",
        "country": "GB-ENG",
-       "ranking": 11
+       "ranking": 10
       },
       "s1": 2,
       "s2": 6,
@@ -1571,7 +1571,7 @@
        "last": "Bialecki",
        "nick": "The Bolt",
        "country": "PL",
-       "ranking": 42
+       "ranking": 41
       },
       "p2": {
        "id": "31031",
@@ -1579,7 +1579,7 @@
        "last": "De Graaf",
        "nick": null,
        "country": "SE",
-       "ranking": 41
+       "ranking": 40
       },
       "s1": 6,
       "s2": 4,
@@ -1612,7 +1612,7 @@
        "last": "Wattimena",
        "nick": "The Machine Gun",
        "country": "NL",
-       "ranking": 18
+       "ranking": 20
       },
       "p2": {
        "id": "32037",
@@ -1620,7 +1620,7 @@
        "last": "Searle",
        "nick": "Heavy Metal",
        "country": "GB-ENG",
-       "ranking": 13
+       "ranking": 14
       },
       "s1": 3,
       "s2": 6,
@@ -1661,7 +1661,7 @@
        "last": "Morris",
        "nick": "The Gun",
        "country": "GB-ENG",
-       "ranking": 79
+       "ranking": 69
       },
       "s1": 5,
       "s2": 6,
@@ -1694,7 +1694,7 @@
        "last": "Dobey",
        "nick": "Hollywood",
        "country": "GB-ENG",
-       "ranking": 15
+       "ranking": 16
       },
       "p2": {
        "id": "81",
@@ -1702,7 +1702,7 @@
        "last": "Cullen",
        "nick": "The Rockstar",
        "country": "GB-ENG",
-       "ranking": 33
+       "ranking": 32
       },
       "s1": 6,
       "s2": 2,
@@ -1735,7 +1735,7 @@
        "last": "Labanauskas",
        "nick": "Lucky D",
        "country": "LT",
-       "ranking": 88
+       "ranking": 87
       },
       "p2": {
        "id": "19",
@@ -1743,7 +1743,7 @@
        "last": "van Gerwen",
        "nick": "Mighty Mike",
        "country": "NL",
-       "ranking": 8
+       "ranking": 6
       },
       "s1": 2,
       "s2": 6,
@@ -1817,7 +1817,7 @@
        "last": "Noppert",
        "nick": "The Freeze",
        "country": "NL",
-       "ranking": 14
+       "ranking": 15
       },
       "p2": {
        "id": "30859",
@@ -1858,7 +1858,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "p2": {
        "id": "36303",
@@ -1907,7 +1907,7 @@
        "last": "Kuivenhoven",
        "nick": null,
        "country": "NL",
-       "ranking": 67
+       "ranking": 61
       },
       "s1": 4,
       "s2": 6,
@@ -1940,7 +1940,7 @@
        "last": "Brooks",
        "nick": "Bam Bam",
        "country": "GB-ENG",
-       "ranking": 51
+       "ranking": 52
       },
       "p2": {
        "id": "156",
@@ -1948,7 +1948,7 @@
        "last": "Huybrechts",
        "nick": "The Hurricane",
        "country": "BE",
-       "ranking": 46
+       "ranking": 44
       },
       "s1": 3,
       "s2": 6,
@@ -1989,7 +1989,7 @@
        "last": "Mansell",
        "nick": "Clonoe Cyclone",
        "country": "IE",
-       "ranking": 53
+       "ranking": 48
       },
       "s1": 5,
       "s2": 6,
@@ -2041,7 +2041,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "s1": 9,
       "s2": 10,
@@ -2074,7 +2074,7 @@
        "last": "Greaves",
        "nick": "Beau & Arrow",
        "country": "GB-ENG",
-       "ranking": 74
+       "ranking": 73
       },
       "p2": {
        "id": "33014",
@@ -2082,7 +2082,7 @@
        "last": "Zonneveld",
        "nick": "Triple Z",
        "country": "NL",
-       "ranking": 28
+       "ranking": 26
       },
       "s1": 6,
       "s2": 10,
@@ -2115,7 +2115,7 @@
        "last": "Bunting",
        "nick": "The Bullet",
        "country": "GB-ENG",
-       "ranking": 11
+       "ranking": 10
       },
       "p2": {
        "id": "36287",
@@ -2123,7 +2123,7 @@
        "last": "Bialecki",
        "nick": "The Bolt",
        "country": "PL",
-       "ranking": 42
+       "ranking": 41
       },
       "s1": 10,
       "s2": 9,
@@ -2156,7 +2156,7 @@
        "last": "Searle",
        "nick": "Heavy Metal",
        "country": "GB-ENG",
-       "ranking": 13
+       "ranking": 14
       },
       "p2": {
        "id": "38498",
@@ -2164,7 +2164,7 @@
        "last": "Morris",
        "nick": "The Gun",
        "country": "GB-ENG",
-       "ranking": 79
+       "ranking": 69
       },
       "s1": 7,
       "s2": 10,
@@ -2197,7 +2197,7 @@
        "last": "Dobey",
        "nick": "Hollywood",
        "country": "GB-ENG",
-       "ranking": 15
+       "ranking": 16
       },
       "p2": {
        "id": "19",
@@ -2205,7 +2205,7 @@
        "last": "van Gerwen",
        "nick": "Mighty Mike",
        "country": "NL",
-       "ranking": 8
+       "ranking": 6
       },
       "s1": 3,
       "s2": 10,
@@ -2279,7 +2279,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "p2": {
        "id": "33630",
@@ -2287,7 +2287,7 @@
        "last": "Kuivenhoven",
        "nick": null,
        "country": "NL",
-       "ranking": 67
+       "ranking": 61
       },
       "s1": 10,
       "s2": 7,
@@ -2320,7 +2320,7 @@
        "last": "Huybrechts",
        "nick": "The Hurricane",
        "country": "BE",
-       "ranking": 46
+       "ranking": 44
       },
       "p2": {
        "id": "162",
@@ -2328,7 +2328,7 @@
        "last": "Mansell",
        "nick": "Clonoe Cyclone",
        "country": "IE",
-       "ranking": 53
+       "ranking": 48
       },
       "s1": 7,
       "s2": 10,
@@ -2372,7 +2372,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "p2": {
        "id": "33014",
@@ -2380,7 +2380,7 @@
        "last": "Zonneveld",
        "nick": "Triple Z",
        "country": "NL",
-       "ranking": 28
+       "ranking": 26
       },
       "s1": 10,
       "s2": 7,
@@ -2413,7 +2413,7 @@
        "last": "Bunting",
        "nick": "The Bullet",
        "country": "GB-ENG",
-       "ranking": 11
+       "ranking": 10
       },
       "p2": {
        "id": "38498",
@@ -2421,7 +2421,7 @@
        "last": "Morris",
        "nick": "The Gun",
        "country": "GB-ENG",
-       "ranking": 79
+       "ranking": 69
       },
       "s1": 6,
       "s2": 10,
@@ -2454,7 +2454,7 @@
        "last": "van Gerwen",
        "nick": "Mighty Mike",
        "country": "NL",
-       "ranking": 8
+       "ranking": 6
       },
       "p2": {
        "id": "30859",
@@ -2495,7 +2495,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "p2": {
        "id": "162",
@@ -2503,7 +2503,7 @@
        "last": "Mansell",
        "nick": "Clonoe Cyclone",
        "country": "IE",
-       "ranking": 53
+       "ranking": 48
       },
       "s1": 10,
       "s2": 5,
@@ -2547,7 +2547,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "p2": {
        "id": "38498",
@@ -2555,7 +2555,7 @@
        "last": "Morris",
        "nick": "The Gun",
        "country": "GB-ENG",
-       "ranking": 79
+       "ranking": 69
       },
       "s1": 11,
       "s2": 8,
@@ -2588,7 +2588,7 @@
        "last": "van Gerwen",
        "nick": "Mighty Mike",
        "country": "NL",
-       "ranking": 8
+       "ranking": 6
       },
       "p2": {
        "id": "32895",
@@ -2596,7 +2596,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "s1": 9,
       "s2": 11,
@@ -2640,7 +2640,7 @@
        "last": "Schindler",
        "nick": "The Wall",
        "country": "DE",
-       "ranking": 20
+       "ranking": 12
       },
       "p2": {
        "id": "32895",
@@ -2648,7 +2648,7 @@
        "last": "Doets",
        "nick": "Hawk Eye",
        "country": "NL",
-       "ranking": 21
+       "ranking": 17
       },
       "s1": 11,
       "s2": 8,
