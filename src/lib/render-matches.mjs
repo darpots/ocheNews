@@ -41,10 +41,12 @@ export function fixtureRow(f, portraits) {
   const live = f.status === 'live';
   const sets = !!(f.fmt?.sets || f.sets);
   // The middle: the state (Result / Live); before a match, its start time.
-  const mid = scored ? '' : `<span class="vs">${f.time ? esc(ukClock(f.time)) : 'vs'}</span>`;
+  // In an announced order of play only the session's first match starts at the session time:
+  // the others show their place in it ("Match 2"); the session heading gives the start.
+  const mid = scored ? '' : `<span class="vs">${f.order > 1 ? `Match ${f.order}` : f.time ? esc(ukClock(f.time)) : 'vs'}</span>`;
   const group = /^group/i.test(f.stage || '') ? `${esc(f.stage)} · ` : '';
   const setLegs = live && sets && f.liveLegs ? ` · Set ${f.liveSet || 1}, legs ${f.liveLegs[0]}–${f.liveLegs[1]}` : '';
-  const state = live ? `<span class="live-dot">Live</span>${esc(setLegs)}${onBreak(f.legNow) ? ' · Break' : ''}` : `<span class="ft">${group}${f.status === 'result' ? 'Result' : f.time ? ukZone(f.date) : 'Time TBC'}</span>`;
+  const state = live ? `<span class="live-dot">Live</span>${esc(setLegs)}${onBreak(f.legNow) ? ' · Break' : ''}` : `<span class="ft">${group}${f.status === 'result' ? 'Result' : f.order > 1 ? 'Order of play' : f.time ? ukZone(f.date) : 'Time TBC'}</span>`;
   const lbl = sets ? 'Sets' : 'Legs';
   return `<li class="fx ${f.status}${live ? ' big' : ''}${st ? ' has-stats' : ''}" data-players="${esc([f.p1?.id, f.p2?.id].filter(Boolean).join(' '))}" data-id="${esc(f.id)}" data-sig="${esc(`${f.s1}-${f.s2}-${f.status}-${st ? st[0]?.avg + '/' + st[1]?.avg : ''}-${(f.proj || []).map(x => x?.player?.id || x?.either?.map(p => p.id).join('/') || '').join(',')}`)}">
     ${side(f.p1, f.s1, w1, decided, portraits, 'l', scored, live, lbl, st?.[0], best === 1, f.proj?.[0])}
@@ -73,7 +75,7 @@ export function renderDay(t, day, portraits) {
   // consecutive matches from the same round share a heading.
   const slots = projectSlots(t);
   const all = t.stages.flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
-    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || a.id.localeCompare(b.id));
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
   if (!all.length) return `<div class="empty"><h3>No matches on this day</h3><p>Pick another day above.</p></div>`;
   // Redrawn events: when each round still to be drawn will be ("Drawn after the Last 32").
   const notes = drawNotes(t);
@@ -118,7 +120,7 @@ export function renderDraw(t) {
   if (ko.length < 2) return '';
   const redrawn = isRedrawn(t);
   const cols = redrawn
-    ? ko.map(s => s.fixtures.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '99').localeCompare(b.time || '99') || a.id.localeCompare(b.id)))
+    ? ko.map(s => s.fixtures.slice().sort((a, b) => (a.date || '').localeCompare(b.date || '') || (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id)))
     : bracketColumns(ko);
   const slots = projectSlots(t);
   // An empty slot is TBC until its player is known (a feeding match already won shows the winner).

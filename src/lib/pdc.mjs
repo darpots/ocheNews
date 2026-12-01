@@ -99,6 +99,25 @@ function slimPlayer(p) {
   };
 }
 
+import { SCHEDULES } from '../data/schedules.mjs';
+
+/**
+ * Lay an announced order of play (src/data/schedules.mjs) over one raw PDC fixture
+ * (its attributes: startDate, startTime) while the feed still shows the round's
+ * placeholder day and time. Mutates and returns the fixture; adds scheduleOrder
+ * (the match's place in its session) when it used the announced schedule.
+ */
+export function withSchedule(tournamentId, f) {
+  const s = SCHEDULES[String(tournamentId)];
+  const id = String(f?.fixtureID ?? f?.id ?? '');
+  const at = s?.fixtures[id];
+  if (!at) return f;
+  const [pd, pt] = s.placeholder;
+  if (f.startDate && !(f.startDate === pd && String(f.startTime || '').slice(0, 5) === pt)) return f; // the PDC's own times are in
+  f.startDate = at[0]; f.startTime = `${at[1]}:00`; f.scheduleOrder = at[2];
+  return f;
+}
+
 /**
  * An event's real dates. The PDC's event dates are occasionally wrong (the 2026/27
  * World Championship was listed as 11-30 November; its matches run 11 December to
@@ -131,7 +150,7 @@ export function normaliseTournament(payload) {
       legsPerSet: s.numberOfLegsPerSet || null,
       twoClear: !!s.twoClearLegsToWin,
       prize: s.compensationValue != null ? Number(s.compensationValue) : null,
-      fixtures: (s.fixtures || []).map(f => {
+      fixtures: (s.fixtures || []).map(f => withSchedule(d.id, f)).map(f => {
         const p1 = slimPlayer(f.participant1);
         const p2 = slimPlayer(f.participant2);
         const done = /result|complete|finished/i.test(f.status || '');
@@ -144,6 +163,7 @@ export function normaliseTournament(payload) {
           s1: f.participant1Score ?? null,
           s2: f.participant2Score ?? null,
           winner: f.winnerParticipantID ? String(f.winnerParticipantID) : null,
+          order: f.scheduleOrder ?? null,
         };
       }),
     }))

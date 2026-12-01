@@ -224,7 +224,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
     </footer>
 
     <script>
-      import { liveScore, onBreak } from '../lib/pdc.mjs';
+      import { liveScore, onBreak, withSchedule } from '../lib/pdc.mjs';
     import { ukTime, scoreHtml } from '../lib/format.mjs';
     import { followed, notifyLive } from '../lib/follow.mjs';
       import { liveFor, watchLive, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../lib/live-client.mjs';
@@ -411,7 +411,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
           try {
             if (!feed || Date.now() - feedAt > 28_000) {
               const a = (await (await fetch(`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${id}`, { cache: 'no-store' })).json()).data.attributes;
-              feed = (a.stages || []).flatMap((s: any) => (s.fixtures || []).map((f: any) => ({ ...f, stage: s.stage?.name, sets: (s.numberOfSets || 0) > 1 })))
+              feed = (a.stages || []).flatMap((s: any) => (s.fixtures || []).map((f: any) => withSchedule(id, { ...f, stage: s.stage?.name, sets: (s.numberOfSets || 0) > 1 })))
                 .filter((f: any) => f.participant1?.lastName && f.participant2?.lastName && !/to be confirmed/i.test(f.participant1.lastName + f.participant2.lastName));
               feedAt = Date.now();
             }
@@ -427,7 +427,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
             // The public feed only updates when a match finishes, so a match counts as
             // "on now" once its start time has passed and it has no result yet.
             const nowLdn = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
-            const pending = fx.filter((f: any) => f.startDate === d && !/result/i.test(f.status)).sort((x: any, y: any) => (x.startTime || '').localeCompare(y.startTime || ''));
+            const pending = fx.filter((f: any) => f.startDate === d && !/result/i.test(f.status)).sort((x: any, y: any) => (x.startTime || '').localeCompare(y.startTime || '') || (x.scheduleOrder ?? 0) - (y.scheduleOrder ?? 0));
             // Only today's matches: the public feed can leave yesterday's match marked live.
             const live = fx.filter((f: any) => /live|progress/i.test(f.status) && (f.startDate === d || lv.get(String(f.fixtureID))?.status === 'live')).concat(pending.filter((f: any) => !/live|progress/i.test(f.status) && (f.startTime || '99').slice(0, 5) <= nowLdn).slice(-1));
             const upcoming = pending.filter((f: any) => !live.includes(f));
