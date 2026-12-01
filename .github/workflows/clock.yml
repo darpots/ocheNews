@@ -1,0 +1,39 @@
+name: Clock
+
+# Starts every scheduled job on time (scripts/clock.mjs). GitHub's own schedules
+# run hours late on this repository, and the old outside scheduler (cron-job.org)
+# needed a personal token that expires. This uses the run's own token instead.
+# Each clock runs just under six hours (GitHub's limit) and starts the next one as
+# it finishes; the schedule below restarts it if the chain ever breaks.
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+# One clock at a time; a second waits and takes over when the first ends.
+concurrency:
+  group: clock
+  cancel-in-progress: false
+
+jobs:
+  clock:
+    runs-on: ubuntu-latest
+    timeout-minutes: 358
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts/clock.mjs
+          sparse-checkout-cone-mode: false
+      - name: Start jobs on time
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/clock.mjs --minutes=350
+      - name: Start the next clock
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run clock.yml --ref main -R "$GITHUB_REPOSITORY"

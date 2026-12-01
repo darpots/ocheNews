@@ -15,6 +15,8 @@ Work on:
 - open issues titled **"Automatic refresh failing: …"**, **"Live race: …"**, **"Ranking ledger: …"** or **"New TV event type: …"**;
 - a workflow whose **last two runs** ended `failure`, `cancelled` or `startup_failure`. A job can be cancelled before it starts (for example, a retired runner image), and then it opens no issue.
 
+- the **Clock** (`clock.yml`): it should always have a run `in_progress` (or one that ended in the last 15 minutes). Clock runs that were `cancelled` without starting are normal (a newer one replaced a waiting one); ignore them. If no clock has run for over an hour, the jobs are not being started on time: find out why and fix it.
+
 If there is nothing to work on, stop: make no changes and reply "All updates healthy".
 
 ## 2. Find the cause
@@ -27,6 +29,7 @@ Reproduce it here; don't guess from the title. `npm ci`, then run the failing jo
 | `refresh-players.yml` | `npm run data:rankings`, `npm run data:elo`, `npm run data:players` (slow: try one player first if the script allows), `npm run data:live-race`, `npm run data:images`, `npm test` |
 | `news.yml` | `npm run news`, `npm test` |
 | `publish-newsdesk.yml` | `npm run news:check` against the branch's stories |
+| `clock.yml` | `node --test tests/clock.test.mjs`; read `scripts/clock.mjs` |
 | `refresh-photos.yml` | needs a Mac: you can only fix the workflow file or script errors visible in the log, not run it |
 
 Run logs need a token to download. When `gh` works here, `gh run view <id> --log-failed -R darpots/theOche`; otherwise reproducing the job is the log.
