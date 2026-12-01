@@ -33,7 +33,11 @@ jobs:
         with:
           message: 'news: remove old reports'
           paths: src/content/news
-      - if: failure()
+      - if: failure() || cancelled()
         uses: ./.github/actions/report-failure
+        with:
+          job: news cleanup
+      - if: success()
+        uses: ./.github/actions/report-recovery
         with:
           job: news cleanup

@@ -47,7 +47,11 @@ jobs:
           paths: src/content/news data/news-facts src/data/news-library.json public/news-img
       - name: Delete the branch
         run: git push origin --delete "${GITHUB_REF_NAME}" || true
-      - if: failure()
+      - if: failure() || cancelled()
         uses: ./.github/actions/report-failure
+        with:
+          job: publish newsdesk branch
+      - if: success()
+        uses: ./.github/actions/report-recovery
         with:
           job: publish newsdesk branch

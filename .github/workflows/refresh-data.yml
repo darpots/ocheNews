@@ -1,9 +1,20 @@
-name: Refresh calendar, rankings & matches
+name: Refresh calendar, matches & live race
 
 on:
   schedule:
-    - cron: '7 * * * *' # hourly
+    # Checks every hour, but scripts/data-plan.mjs decides what is due: the calendar
+    # three times a day, the order of play three times a day (hourly on event days),
+    # the live race hourly only while a ranking event is in play. Rankings, form
+    # and player profiles are daily, in refresh-players.yml.
+    - cron: '7 * * * *'
+  # cron-job.org starts this every hour (GitHub's own schedule runs late); those runs
+  # follow the plan too. Tick "full" when starting it by hand to refresh everything.
   workflow_dispatch:
+    inputs:
+      full:
+        description: Refresh everything now
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -19,17 +30,34 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: What is due this hour
+        id: plan
+        env:
+          FULL: ${{ inputs.full }}
+        run: node scripts/data-plan.mjs >> "$GITHUB_OUTPUT"
+      - if: steps.plan.outputs.any == 'true'
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
-      - run: npm run data:fast
+      - if: steps.plan.outputs.any == 'true'
+        run: npm ci
+      - if: steps.plan.outputs.calendar == 'true'
+        run: npm run data:calendar
+      - if: steps.plan.outputs.tournament == 'true'
+        run: npm run data:tournament
+      - if: steps.plan.outputs.liverace == 'true'
+        name: Live race
+        run: |
+          node scripts/refresh-ranking-ledger.mjs || echo 'ranking ledger failed: the live race uses the PDC feed'
+          npm run data:live-race
       # Unit tests: a failure stops the commit below and opens an issue.
-      - run: npm test
+      - if: steps.plan.outputs.any == 'true'
+        run: npm test
       # A televised event type with no channel mapping is shown with a guessed
       # channel; open one issue (once) so someone can confirm it.
       - name: Flag new TV event types
+        if: steps.plan.outputs.any == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -40,6 +68,7 @@ jobs:
       # The live race checks itself each time the PDC republishes its rankings,
       # and watches for event types it doesn't count: open one issue for each.
       - name: Flag live race problems
+        if: steps.plan.outputs.any == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -51,11 +80,16 @@ jobs:
           flag .live-race-check.txt "Live race: prediction differed from the official rankings"
           flag .unknown-event-types.txt "Live race: new PDC event type to check"
           flag .ranking-ledger-check.txt "Ranking ledger: PDPA breakdowns don't match the official totals"
-      - uses: ./.github/actions/commit
+      - if: steps.plan.outputs.any == 'true'
+        uses: ./.github/actions/commit
         with:
-          message: 'data: refresh calendar, rankings and current tournament'
+          message: 'data: refresh calendar, current tournament and live race'
           paths: src/data
-      - if: failure()
+      - if: failure() || cancelled()
         uses: ./.github/actions/report-failure
         with:
-          job: calendar, rankings & matches
+          job: calendar, matches & live race
+      - if: success()
+        uses: ./.github/actions/report-recovery
+        with:
+          job: calendar, matches & live race

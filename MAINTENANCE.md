@@ -1,0 +1,56 @@
+# Maintenance brief (for the scheduled Claude routine)
+
+You keep The Oche's automatic updates running. The data jobs in `.github/workflows/` are plain scripts. When one fails, it opens a GitHub issue. When it next succeeds, it closes that issue itself, so a one-off failure (a feed down for an hour) needs nobody. **Your job is what is still broken: find the cause, fix it, check the fix, and publish it.** The site owner has asked you to merge your own fixes, so updates aren't held up waiting for them.
+
+## 1. Is anything wrong?
+
+The repository is public, so the GitHub API needs no token for reading:
+
+```sh
+curl -s "https://api.github.com/repos/darpots/theOche/issues?state=open&per_page=50" | jq -r '.[] | select(.pull_request|not) | "\(.number)\t\(.title)\t\(.updated_at)"'
+curl -s "https://api.github.com/repos/darpots/theOche/actions/runs?per_page=40" | jq -r '.workflow_runs[] | "\(.name)\t\(.event)\t\(.conclusion)\t\(.created_at)\t\(.html_url)"'
+```
+
+Work on:
+- open issues titled **"Automatic refresh failing: …"**, **"Live race: …"**, **"Ranking ledger: …"** or **"New TV event type: …"**;
+- a workflow whose **last two runs** ended `failure`, `cancelled` or `startup_failure`. A job can be cancelled before it starts (for example, a retired runner image), and then it opens no issue.
+
+If there is nothing to work on, stop: make no changes and reply "All updates healthy".
+
+## 2. Find the cause
+
+Reproduce it here; don't guess from the title. `npm ci`, then run the failing job's steps from its workflow file. Each workflow says which scripts it runs:
+
+| Workflow | Run |
+|---|---|
+| `refresh-data.yml` | `FULL=true node scripts/data-plan.mjs`, then `npm run data:calendar`, `npm run data:tournament`, `node scripts/refresh-ranking-ledger.mjs`, `npm run data:live-race`, `npm test` |
+| `refresh-players.yml` | `npm run data:rankings`, `npm run data:elo`, `npm run data:players` (slow: try one player first if the script allows), `npm run data:live-race`, `npm run data:images`, `npm test` |
+| `news.yml` | `npm run news`, `npm test` |
+| `publish-newsdesk.yml` | `npm run news:check` against the branch's stories |
+| `refresh-photos.yml` | needs a Mac: you can only fix the workflow file or script errors visible in the log, not run it |
+
+Run logs need a token to download. When `gh` works here, `gh run view <id> --log-failed -R darpots/theOche`; otherwise reproducing the job is the log.
+
+Typical causes and what to do:
+- **A PDC or PDPA feed changed shape** (a renamed field, a new event type): fix the parser in `scripts/` or `src/lib/pdc.mjs`, the smallest change that handles both the old and new shape.
+- **A feed is down or blocking us** (timeouts, 403, 429, 5xx): don't change code. The job retries on its own; leave the issue open with nothing changed and say so in your summary. If the same source has failed for 24 hours or more, say so as well.
+- **A test failed because the data is new**, not because the code is wrong (a new player, a new event type): fix the code or add the mapping, and add a test case for the new shape.
+- **A workflow problem** (retired runner image, action version): fix the workflow file.
+- **"New TV event type"**: check which channel shows that event type (the PDC's own event page or broadcast schedule) and add it to `BROADCASTERS` in `src/lib/pdc.mjs`. If it can't be confirmed, leave it.
+- **"Live race" / "Ranking ledger" mismatch**: compare the projection with the official list, find which player or event differs and why, and fix the rule in `src/lib/pdc.mjs` (for example `WINNER_PRIZE`) or the script. Re-run `npm run data:live-race` to confirm the check passes.
+
+## 3. Check the fix
+
+All of these must pass before you publish:
+1. The failing script now runs cleanly, here.
+2. `npm test`.
+3. `npm run build`.
+4. `git diff --stat` touches only what the fix needs. **Never**: edit or delete news stories (`src/content/news/`), hand-edit generated data (`src/data/*.json`, `public/data/`) to hide a problem, change workflow `permissions`, secrets or tokens, weaken or delete a test or a check to make it pass, or touch `NEWSDESK.md` or this file.
+
+If you can't make all four pass, publish nothing. Reply with the cause you found and what you tried.
+
+## 4. Publish
+
+Commit with a message that says what broke and why, ending with `Fixes #<issue number>` for each issue it fixes (a push to `main` closes them). Push to `main`; the next scheduled run picks the fix up. Commit generated data only if the job itself would have committed it (the same `paths` as the workflow's commit step).
+
+Finish with a one-line summary: what was broken, what you changed (or why you changed nothing), and which issues it closes.

@@ -19,7 +19,7 @@ concurrency:
 
 jobs:
   photos:
-    runs-on: macos-14
+    runs-on: macos-15
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -55,7 +55,11 @@ jobs:
         with:
           message: 'photos: weekly refresh'
           paths: src/data public/portraits public/cutouts public/photos public/news-img public/venues public/avatars
-      - if: failure()
+      - if: failure() || cancelled()
         uses: ./.github/actions/report-failure
+        with:
+          job: photos
+      - if: success()
+        uses: ./.github/actions/report-recovery
         with:
           job: photos

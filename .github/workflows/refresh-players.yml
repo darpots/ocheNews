@@ -24,7 +24,11 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # The Order of Merit and form (Elo) once a day; the hourly job keeps the
+      # live race going while an event is on.
       - run: npm run data:rankings
+      - name: Form ratings
+        run: npm run data:elo || echo 'form ratings failed, keeping the last ones'
       - run: npm run data:players
       - run: npm run data:live-race
       - run: npm run data:images
@@ -34,7 +38,11 @@ jobs:
         with:
           message: 'data: refresh player profiles and tournament history'
           paths: src/data public/data data public/avatars public/cutouts
-      - if: failure()
+      - if: failure() || cancelled()
         uses: ./.github/actions/report-failure
+        with:
+          job: player profiles
+      - if: success()
+        uses: ./.github/actions/report-recovery
         with:
           job: player profiles

@@ -1,0 +1,17 @@
+name: Report recovery
+description: Closes the "Automatic refresh failing" issue for a job once that job succeeds again, so a one-off failure needs nobody.
+inputs:
+  job:
+    description: Job name (the same as given to report-failure)
+    required: true
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        title="Automatic refresh failing: ${{ inputs.job }}"
+        existing=$(gh issue list --state open --search "in:title \"$title\"" --json number,title --jq ".[] | select(.title == \"$title\") | .number" | head -1)
+        [ -n "$existing" ] || exit 0
+        gh issue close "$existing" --comment "Recovered: this run succeeded. ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
