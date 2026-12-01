@@ -29,6 +29,7 @@ Reproduce it here; don't guess from the title. `npm ci`, then run the failing jo
 | `refresh-players.yml` | `npm run data:rankings`, `npm run data:elo`, `npm run data:players` (slow: try one player first if the script allows), `npm run data:live-race`, `npm run data:images`, `npm test` |
 | `news.yml` | `npm run news`, `npm test` |
 | `publish-newsdesk.yml` | `npm run news:check` against the branch's stories |
+| `site-check.yml` | `npm i --no-save playwright && npx playwright install --with-deps chromium`, then `node scripts/site-check.mjs` (the live site) and, after your fix, `npm run build && npx astro preview --port 4321` and `node scripts/site-check.mjs http://localhost:4321` |
 | `clock.yml` | `node --test tests/clock.test.mjs`; read `scripts/clock.mjs` |
 | `refresh-photos.yml` | needs a Mac: you can only fix the workflow file or script errors visible in the log, not run it |
 

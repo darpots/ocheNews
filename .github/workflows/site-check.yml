@@ -1,0 +1,38 @@
+name: Live site check
+
+# Opens the live site in a real browser twice a day (started by the clock) and checks
+# every main page loads, has its content and has no script errors
+# (scripts/site-check.mjs). A failure opens an issue, which the maintenance
+# routine picks up; the next clean check closes it.
+on:
+  schedule:
+    - cron: '15 7 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Install the browser
+        run: npm i --no-save playwright && npx playwright install --with-deps chromium
+      - name: Check the live site
+        run: node scripts/site-check.mjs
+      - if: failure() || cancelled()
+        uses: ./.github/actions/report-failure
+        with:
+          job: live site check
+      - if: success()
+        uses: ./.github/actions/report-recovery
+        with:
+          job: live site check

@@ -36,6 +36,7 @@ GitHub runs scheduled jobs late, or skips them, on quiet repositories (the "hour
 | `news.yml` | 03:30 daily |
 | `refresh-photos.yml` | Mondays 03:15 |
 | `news-quality.yml` | Mondays 08:00 |
+| `site-check.yml` | 07:15 and 19:45 daily: opens the live site in a browser and checks every main page |
 
 If a job fails, it opens a GitHub issue (and comments on it for repeat failures), and closes it itself when the job next succeeds. The site keeps serving the last good data. A Claude routine (claude.ai, every 3 hours) follows [`MAINTENANCE.md`](MAINTENANCE.md): it takes anything still broken, finds the cause, fixes and checks it, and pushes the fix to `main`. All jobs can also be run by hand from the **Actions** tab (**Run workflow**).
 

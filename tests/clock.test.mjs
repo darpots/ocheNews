@@ -19,3 +19,9 @@ test('weekly job: Mondays only', () => {
   // Wednesday 2 December 2026 → Monday 30 November, 03:15 UK
   assert.equal(iso(lastDue(job('refresh-photos.yml'), Date.parse('2026-12-02T12:00:00Z'))), '2026-11-30T03:15:00.000Z');
 });
+
+test('live site check: morning and evening, each its own slot', () => {
+  const [am, pm] = JOBS.filter(j => j.file === 'site-check.yml');
+  assert.equal(iso(lastDue(am, Date.parse('2026-12-02T12:00:00Z'))), '2026-12-02T07:15:00.000Z');
+  assert.equal(iso(lastDue(pm, Date.parse('2026-12-02T20:00:00Z'))), '2026-12-02T19:45:00.000Z');
+});

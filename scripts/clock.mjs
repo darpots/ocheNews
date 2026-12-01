@@ -14,6 +14,9 @@ export const JOBS = [
   { file: 'news.yml', every: 'day', hour: 3, minute: 30 },
   { file: 'refresh-photos.yml', every: 'week', weekday: 1, hour: 3, minute: 15 },
   { file: 'news-quality.yml', every: 'week', weekday: 1, hour: 8, minute: 0 },
+  // The live site, after the morning news and data jobs, and again in the evening.
+  { file: 'site-check.yml', every: 'day', hour: 7, minute: 15 },
+  { file: 'site-check.yml', every: 'day', hour: 19, minute: 45 },
 ];
 const WINDOW_MS = 20 * 60e3;
 
@@ -47,12 +50,13 @@ async function gh(path, init = {}) {
 async function tick(now, done) {
   for (const job of JOBS) {
     const due = lastDue(job, now);
-    if (due == null || now - due > WINDOW_MS || done.get(job.file) === due) continue;
+    const key = `${job.file}@${job.hour ?? ''}`;
+    if (due == null || now - due > WINDOW_MS || done.get(key) === due) continue;
     // Started since it was due (by an earlier clock, GitHub's schedule or a person)? Then it's done.
     const runs = await gh(`/actions/workflows/${job.file}/runs?per_page=5&created=${encodeURIComponent('>=' + new Date(due - 60e3).toISOString())}`);
-    if (runs.total_count > 0) { done.set(job.file, due); continue; }
+    if (runs.total_count > 0) { done.set(key, due); continue; }
     await gh(`/actions/workflows/${job.file}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-    done.set(job.file, due);
+    done.set(key, due);
     console.log(`${new Date(now).toISOString()} started ${job.file} (due ${new Date(due).toISOString()})`);
   }
 }
