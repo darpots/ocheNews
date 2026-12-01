@@ -236,8 +236,10 @@ h1, h2, h3 { text-wrap: balance; hyphens: none; }
 
 /* Rankings / Stats switch */
 .rsw { display: flex; gap: 4px; margin-bottom: 14px; }
-.rsw a { padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; text-decoration: none; color: var(--muted); background: var(--paper-2); }
-.rsw a.on { background: var(--ink); color: var(--volt); }
+.rsw a { padding: 8px 18px; border-radius: 999px; font-weight: 800; font-size: 14px; text-decoration: none; color: var(--fg); background: var(--card); border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); box-shadow: var(--shadow-sm); transition: border-color .2s, transform .2s var(--spring); }
+.rsw a:not(.on):hover { border-color: var(--fg-2); transform: translateY(-1px); }
+.rsw a:not(.on)::after { content: ' →'; color: var(--muted); }
+.rsw a.on { background: var(--ink); color: var(--volt); border-color: var(--ink); box-shadow: none; }
 
 /* Head to head (match centre and player pages): wins either side of a split bar, then the latest meetings */
 .h2h .hh-sum { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 18px; background: var(--card); border-radius: var(--tile) var(--tile) 0 0; padding: 18px 22px; }

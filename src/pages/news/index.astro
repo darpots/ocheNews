@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import NewsArt from '../../components/NewsArt.astro';
 import { newsDate } from '../../lib/format.mjs';
-import { isStale, expiresAt, EXPIRE_SCRIPT } from '../../lib/news';
+import { isStale, expiresAt, EXPIRE_SCRIPT, sectionOf, SECTIONS } from '../../lib/news';
 import calendar from '../../data/calendar.json';
 import rankings from '../../data/rankings.json';
 
@@ -19,33 +19,38 @@ const stories = (await getCollection('news'))
 const live = stories.filter(s => !isStale(s));
 const lead = live.find(s => s.kind !== 'preview') || live[0];
 const rest = live.filter(s => s !== lead);
-// Filter chips: only tournaments and players, with at least two stories, most covered first.
+// Filter chips: the sections that have stories (always in the same order), then
+// the events and players with at least two stories, most covered first.
 const known = new Set([...calendar.events.map(e => e.name.toLowerCase()), 'world championship', 'premier league', 'grand slam of darts', 'players championship', 'players championship finals', 'order of merit', ...rankings.players.map(p => p.name.toLowerCase())]);
+const shown = stories.filter(s => !isStale(s));
+const sections = SECTIONS.filter(sec => shown.some(s => sectionOf(s) === sec));
 const counts = new Map<string, number>();
-for (const s of stories) for (const t of s.tags) if (known.has(t.toLowerCase())) counts.set(t, (counts.get(t) || 0) + 1);
+for (const s of shown) for (const t of new Set([...s.tags, ...s.players.slice(0, 2)])) if (known.has(t.toLowerCase())) counts.set(t, (counts.get(t) || 0) + 1);
 const tags = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 8);
+const tagsOf = (s: (typeof stories)[number]) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
+const pill = (s: (typeof stories)[number]) => (s.kind === 'morning' ? 'Morning Oche' : s.tournament && s.tags[0] ? s.tags[0] : sectionOf(s));
 ---
 <Layout title="News" description="The latest PDC darts news, written by The Oche newsdesk." active="news">
   <section class="hero wrap">
     <span class="eyebrow">Newsdesk</span>
     <h1>The latest from <span class="accent">the tour.</span></h1>
-    <p class="lede">Results, upsets, rows and big numbers from the PDC tour. Fresh editions land at 5am and 5pm, UK time.</p>
+    <p class="lede">Results, upsets, rows and big numbers from the PDC tour. Fresh editions land at 5am, 1pm and 7pm, UK time.</p>
   </section>
 
   {!lead ? (
     <section class="wrap empty"><h3>The newsdesk is warming up</h3><p>New stories will appear here automatically within a few hours.</p></section>
   ) : (
     <section class="wrap">
-      {tags.length > 0 && (
-        <div class="chips" role="group" aria-label="Filter stories" data-reveal>
-          <button class="chip" data-tag="" aria-pressed="true">All stories</button>
-          {tags.map(t => <button class="chip" data-tag={t} aria-pressed="false">{t}</button>)}
-        </div>
-      )}
-      <a href={`/news/${lead.slug}`} class="lead card lift" data-tags={lead.tags.join('|')} data-reveal>
+      <div class="chips" role="group" aria-label="Filter stories" data-reveal>
+        <button class="chip" data-tag="" aria-pressed="true">All stories</button>
+        {sections.map(t => <button class="chip" data-tag={t} aria-pressed="false">{t}</button>)}
+        {tags.length > 0 && <span class="chip-sep" aria-hidden="true"></span>}
+        {tags.map(t => <button class="chip sub" data-tag={t} aria-pressed="false">{t}</button>)}
+      </div>
+      <a href={`/news/${lead.slug}`} class="lead card lift" data-tags={tagsOf(lead)} data-reveal>
         <NewsArt story={lead} class="lead-art" eager />
         <div class="lead-copy">
-          {lead.tags[0] && <span class="tagpill">{lead.tags[0]}</span>}
+          <span class="tagpill">{pill(lead)}</span>
           <time datetime={lead.date}>{newsDate(lead.date)}</time>
           <h2 class="headline" transition:name={`h-${lead.slug}`}>{lead.headline}</h2>
           <p>{lead.standfirst}</p>
@@ -54,10 +59,10 @@ const tags = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).m
       </a>
       <div class="list">
         {rest.map((s, i) => (
-          <a href={`/news/${s.slug}`} class="story card lift" data-tags={s.tags.join('|')} data-expires={expiresAt(s) ?? undefined} data-reveal style={`--d:${(i % 3) * 80}ms`}>
+          <a href={`/news/${s.slug}`} class="story card lift" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined} data-reveal style={`--d:${(i % 3) * 80}ms`}>
             <NewsArt story={s} class="story-art" sizes="(max-width: 760px) 100vw, 380px" />
             <div class="story-copy">
-              {s.tags[0] && <span class="tagpill">{s.tags[0]}</span>}
+              <span class="tagpill">{pill(s)}</span>
               <time datetime={s.date}>{newsDate(s.date)}</time>
               <h3>{s.headline}</h3>
               <p>{s.standfirst}</p>
@@ -86,7 +91,9 @@ const tags = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).m
 </Layout>
 
 <style>
-  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 22px; }
+  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
+  .chip-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
+  .chip.sub { font-weight: 500; font-size: 13px; padding: 6px 12px; }
   a.card { text-decoration: none; display: block; overflow: hidden; }
   time { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red-text); }
   a.card.lead { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; }

@@ -1,6 +1,6 @@
 {
   "name": "the-oche",
-  "description": "The Oche — PDC darts calendar, matches, news and rankings",
+  "description": "The Oche \u2014 PDC darts calendar, matches, news and rankings",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -21,7 +21,8 @@
     "news:check": "node scripts/news/check.mjs",
     "news:quality": "node scripts/news/quality.mjs",
     "data:live-race": "node scripts/refresh-live-race.mjs",
-    "data:images": "node scripts/make-player-images.mjs"
+    "data:images": "node scripts/make-player-images.mjs",
+    "news:image": "node scripts/news/add-image.mjs"
   },
   "type": "module",
   "dependencies": {

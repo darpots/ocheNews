@@ -90,6 +90,13 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 
     const FX = 'https://fixtures.darts.web.gc.pdcservices.co.uk/v2/';
     const C = ['#2b4bff', '#e8362d']; // player 1 blue, player 2 red (validated pair)
+    // Back to the event on the day the visitor was looking at ("All days" if that's
+    // where they came from), not the event's default day.
+    const backHref = (tid: unknown, date?: string) => {
+      let day = date || '';
+      try { if (sessionStorage.getItem(`oche-day:${tid}`) === 'all') day = 'all'; } catch { /* storage blocked */ }
+      return `/tournament/${tid}${day ? `?day=${day}` : ''}`;
+    };
     const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
     const name = (p: any) => [p?.firstName, p?.lastName].filter(Boolean).join(' ');
     // The name for the header: first name and surname in their own spans, so on phones they sit on two lines.
@@ -173,7 +180,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
           return `<div class="who w${k}">${href ? `<a href="${href}">${nameHtml(p)}</a>` : `<span>${nameHtml(p)}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small></div>`; };
         const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live ? `<span class="lbl">Legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
         return `
-        <a class="back" href="/tournament/${tour?.tournamentID}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
+        <a class="back" href="${backHref(tour?.tournamentID, a.startDate)}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
         <p class="stg">${esc(a.tournamentStage?.stage?.name || '')}${fmt ? ` · ${esc(fmt)}` : ''} · Leg ${leg.legNumber} · <span class="live-dot">Live</span></p>
         <div class="board${brk ? ' brk' : ''}">
           <div class="pic p0">${pic(ps[0])}</div><div class="pic p1">${pic(ps[1])}</div>
@@ -182,7 +189,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         </div>`;
       }
       return `
-        <a class="back" href="/tournament/${tour?.tournamentID}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
+        <a class="back" href="${backHref(tour?.tournamentID, a.startDate)}">← ${esc((tour?.name || 'Tournament').replace(/^\d{4}\s+/, ''))}</a>
         <p class="stg">${esc(a.tournamentStage?.stage?.name || '')}${fmt ? ` · ${esc(fmt)}` : ''}${status === 'Live' ? ' · <span class="live-dot">Live</span>' : ` · ${status === 'Result' ? `Result${shareIcon(`${name(ps[0])} ${a.participant1Score ?? 0}–${a.participant2Score ?? 0} ${name(ps[1])} · ${(tour?.name || '').replace(/^\d{4}\s+/, '')}`, f.id ?? a.fixtureID)}` : when}`}</p>
         <div class="duel">${side(0)}
           <div class="score${Math.max(a.participant1Score ?? 0, a.participant2Score ?? 0) >= 10 ? ' wide' : ''}">${status === 'Upcoming' ? '<b class="vs">v</b>' : `<div class="sc-n"><b>${a.participant1Score ?? 0}</b><span>–</span><b>${a.participant2Score ?? 0}</b></div>${sets ? `<p class="sc-sub">Sets${status === 'Live' && live ? ` · Set ${live.set || 1}, legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}</p>` : ''}`}</div>

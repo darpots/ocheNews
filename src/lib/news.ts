@@ -40,3 +40,19 @@ export function isStale(story: Story, now = Date.now()): boolean {
 
 /** Inline script: hide anything whose data-expires has passed (previews between builds). */
 export const EXPIRE_SCRIPT = `(function(){function run(){var n=Date.now();document.querySelectorAll('[data-expires]').forEach(function(e){if(+e.getAttribute('data-expires')<=n)e.hidden=true})}run();document.addEventListener('astro:page-load',run);setInterval(run,60000)})();`;
+
+/** The news page's sections, in the order the filter shows them. */
+export const SECTIONS = ['Results', 'Previews', 'News', 'Interviews', 'Rankings', 'Equipment', 'Features'] as const;
+
+/** Which section a story belongs to, from its kind (and an interview video). */
+export function sectionOf(story: { kind?: string; video?: unknown; tags?: string[] }): (typeof SECTIONS)[number] {
+  if (story.video || story.tags?.includes('Interview')) return 'Interviews';
+  switch (story.kind) {
+    case 'preview': return 'Previews';
+    case 'gear': return 'Equipment';
+    case 'movers': case 'winners-losers': return 'Rankings';
+    case 'feature': case 'analysis': case 'talking-points': case 'numbers': return 'Features';
+    case 'match-report': case 'session': case 'morning': case 'recap': return 'Results';
+    default: return story.tags?.some(t => /^(rankings|order of merit)$/i.test(t)) ? 'Rankings' : 'News';
+  }
+}

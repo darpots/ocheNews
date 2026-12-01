@@ -1,17 +1,16 @@
-// Autonomous news desk.
-//  1. Discover recent darts stories from free RSS feeds.
-//  2. Group feed items that cover the same story, and drop stories already
-//     published (same source URL, or same players + event within a few days).
-//  3. Ask a free-tier LLM to write an ORIGINAL report from the
-//     source material (and to flag anything that duplicates a recent report).
-//  4. Save to src/content/news/*.json and delete old reports (31 days; tournament
-//     round-ups are kept for 200 days so tournament pages can show them).
-//
-// Runs in GitHub Actions using the NEWS_API_KEY repository secret (free
-// Google Gemini key by default). Without a key it only prints what it would write.
+// News research for the newsdesk (the scheduled Claude routine writes the stories;
+// see NEWSDESK.md). This script never writes a story itself. It:
+//  1. Discovers recent darts stories from the PDC newsroom and outlet feeds.
+//  2. Groups items covering the same story and drops ones already published
+//     (same source URL, or same players + event within a few days).
+//  3. Lists the latest player interviews from darts YouTube channels and new
+//     equipment from the makers' feeds.
+//  4. Deletes old reports (31 days; tournament round-ups are kept for 200 days
+//     so tournament pages can show them).
+// Usage: npm run news -- --dump=/tmp/research.json   (also writes -video and -gear files)
 import { readdir, readFile, writeFile, unlink, mkdir } from 'node:fs/promises';
 import { XMLParser } from 'fast-xml-parser';
-import { get, log, sleep } from '../lib.mjs';
+import { get, log } from '../lib.mjs';
 import { keyName } from '../../src/lib/pdc.mjs';
 
 const ROOT = new URL('../../', import.meta.url).pathname;
@@ -19,15 +18,7 @@ const DIR = `${ROOT}src/content/news/`;
 const MAX_AGE_DAYS = 31;
 const RECAP_MAX_AGE_DAYS = 200;
 const LOOKBACK_HOURS = Number(process.env.NEWS_LOOKBACK_HOURS || 48);
-const MAX_NEW = Number(process.env.NEWS_MAX_NEW || 6);
-// Any OpenAI-compatible chat API works. Defaults to Google Gemini's free tier.
-const API_URL = process.env.NEWS_API_URL || 'https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
-const MODEL = process.env.NEWS_MODEL || 'gemini-2.5-flash';
-const TOKEN = process.env.NEWS_API_KEY;
-const DRY = process.argv.includes('--dry') || !TOKEN;
-if (!TOKEN && !process.argv.includes('--dry')) console.warn('NEWS_API_KEY not set: running in dry mode (old reports are still pruned).');
 const DUMP = process.argv.find(a => a.startsWith('--dump='))?.slice(7);
-const dumped = [];
 
 // News: PDC's own newsroom first (official announcements, match reports with
 // post-match quotes), then the outlets. type: rss | atom | sitemap | pdc.
@@ -43,6 +34,14 @@ const FEEDS = [
   { id: 'dartscorner', name: 'Darts Corner', type: 'atom', gear: true, url: 'https://www.dartscorner.co.uk/blogs/news.atom' },
   { id: 'reddragon', name: 'Red Dragon Darts', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/blogs/news.atom' },
   { id: 'reddragon-new', name: 'Red Dragon Darts (new products)', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/collections/new.atom' },
+  { id: 'winmau', name: 'Winmau', type: 'atom', gear: true, url: 'https://www.winmau.com/blogs/news.atom' },
+  { id: 'winmau-new', name: 'Winmau (new products)', type: 'atom', gear: true, url: 'https://www.winmau.com/collections/new.atom' },
+];
+// Player interviews on the day. Quotes from these are credited to the channel
+// and the video is embedded in the story (see NEWSDESK.md, "Interviews").
+const VIDEO = [
+  { name: 'talkSPORT Darts', channel: 'UCPf18MfjKrv3GKW2Ha2D6KQ' },
+  { name: 'Online Darts', channel: 'UCTDL4daMTst8SQr21XUon-g' },
 ];
 // Betting odds, tips and "how to watch" pages are never news for us.
 const NOT_NEWS = /\b(odds|betting tips?|tips|predictions?|how to watch|tv schedule|live stream)\b/i;
@@ -127,15 +126,57 @@ for (const it of items.sort((a, b) => a.date.localeCompare(b.date))) {
   else clusters.push({ items: [it], tok: new Set(it.tok), ents: [...it.ents] });
 }
 const recent = published.filter(a => (now - Date.parse(a.date)) / 864e5 <= 5);
-const fresh = clusters.filter(c => {
-  if (c.items.some(i => usedUrls.has(i.url))) return false;
-  return !recent.some(a => jaccard(tokens(a.headline + ' ' + (a.originalTitles || []).join(' ')), c.tok) >= 0.4);
-});
+// A published story covers a candidate when the headlines are close, or when they
+// share the players (two of them, or one plus some of the same words). Our data-led
+// stories cite PDC match pages, not the outlets, so URLs alone miss them.
+const lastName = n => n.split(' ').slice(-1)[0].toLowerCase();
+function coveredBy(c) {
+  for (const a of recent) {
+    const words = tokens(a.headline + ' ' + a.standfirst + ' ' + (a.originalTitles || []).join(' '));
+    const j = jaccard(words, c.tok);
+    const shared = c.ents.filter(e => (a.players || []).some(p => lastName(p) === lastName(e))).length;
+    if (j >= 0.4 || shared >= 2 || (shared >= 1 && j >= 0.15)) return a.slug;
+  }
+  return null;
+}
+const fresh = clusters.filter(c => !c.items.some(i => usedUrls.has(i.url)));
+for (const c of fresh) c.coveredBy = coveredBy(c);
 // Most-covered stories first.
-fresh.sort((a, b) => b.items.length - a.items.length || b.items[0].date.localeCompare(a.items[0].date));
-log(`${items.length} items -> ${clusters.length} stories -> ${fresh.length} new`);
+fresh.sort((a, b) => !!a.coveredBy - !!b.coveredBy || b.items.length - a.items.length || b.items[0].date.localeCompare(a.items[0].date));
+log(`${items.length} items -> ${clusters.length} stories -> ${fresh.filter(c => !c.coveredBy).length} new, ${fresh.filter(c => c.coveredBy).length} already covered`);
 
-// ---- 3. write ----------------------------------------------------------------
+// ---- 3. interviews --------------------------------------------------------
+const videos = [];
+for (const v of VIDEO) {
+  try {
+    const doc = new XMLParser({ ignoreAttributes: false, attributeNamePrefix: '@_' }).parse(await get(`https://www.youtube.com/feeds/videos.xml?channel_id=${v.channel}`, { as: 'text' }));
+    for (const e of [].concat(doc?.feed?.entry ?? [])) {
+      const date = Date.parse(e.published);
+      if (!Number.isFinite(date) || (now - date) / 36e5 > LOOKBACK_HOURS) continue;
+      const title = strip(e.title);
+      if (/\blive\b|🔴|lounge|podcast|qualifier|reviews?|first look|unboxing/i.test(title)) continue; // shows, streams and gear reviews
+      const used = usedUrls.has(`https://www.youtube.com/watch?v=${e['yt:videoId']}`);
+      videos.push({ channel: v.name, id: e['yt:videoId'], url: `https://www.youtube.com/watch?v=${e['yt:videoId']}`, title, description: strip(e['media:group']?.['media:description']).slice(0, 800), published: new Date(date).toISOString(), players: entities(title), alreadyUsed: used });
+    }
+    log(`${v.name}: ${videos.filter(x => x.channel === v.name).length} recent videos`);
+  } catch (e) { console.warn(`videos ${v.name} failed: ${e.message}`); }
+}
+
+// ---- 4. research files -----------------------------------------------------
+const research = [];
+for (const c of fresh) research.push({ coveredBy: c.coveredBy, players: c.ents, items: c.items.slice(0, 3).map(it => ({ outlet: it.source, url: it.url, title: it.title, published: it.date, summary: it.summary })) });
+for (const c of fresh.slice(0, 12)) log(`${c.coveredBy ? 'covered' : 'NEW'}: ${c.items[0].title} (${c.items.length} source${c.items.length > 1 ? 's' : ''})`);
+if (DUMP) {
+  // Full text for the best-covered stories (the rest keep their summaries).
+  for (const r of research.filter(r => !r.coveredBy).slice(0, 12)) for (const it of r.items) it.text = await sourceText(it.url);
+  await writeFile(DUMP, JSON.stringify(research, null, 1));
+  const base = DUMP.replace(/\.json$/, '');
+  await writeFile(`${base}-video.json`, JSON.stringify(videos, null, 1));
+  await writeFile(`${base}-gear.json`, JSON.stringify(gearItems, null, 1));
+  log(`research: ${research.length} stories, ${videos.length} interviews, ${gearItems.length} equipment items -> ${base}*.json`);
+}
+log(`done: ${fresh.filter(c => !c.coveredBy).length} new candidate stories`);
+
 async function sourceText(url) {
   try {
     let html = await get(url, { as: 'text', tries: 1 });
@@ -144,106 +185,3 @@ async function sourceText(url) {
     return paras.join('\n').slice(0, 5000);
   } catch { return ''; }
 }
-
-async function llm(messages) {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(API_URL, {
-      method: 'POST',
-      headers: { authorization: `Bearer ${TOKEN}`, 'content-type': 'application/json', accept: 'application/json' },
-      body: JSON.stringify({ model: MODEL, messages, temperature: 0.5, response_format: { type: 'json_object' } }),
-    });
-    if (res.status === 429) { await sleep(20_000 * (attempt + 1)); continue; }
-    const raw = await res.text();
-    if (!res.ok) throw new Error(`News model API ${res.status}: ${raw.slice(0, 300)}`);
-    let body;
-    try { body = JSON.parse(raw); } catch { throw new Error(`News model API returned non-JSON: ${raw.slice(0, 120)}`); }
-    const content = body.choices?.[0]?.message?.content || '';
-    return JSON.parse(content.replace(/^```(?:json)?\s*|\s*```$/g, ''));
-  }
-  throw new Error('News model API rate limit');
-}
-
-const SYSTEM = `You are a sports writer for "The Oche", an independent PDC darts site.
-Write ORIGINAL reports in British English, in our house voice: like a mate at the pub who knows every stat.
-Warm, quick, a bit cheeky; short punchy sentences mixed with longer ones; a nickname or a bit of colour
-(the crowd, a walk-on, a missed double that hurt); one clear opinion near the end. Facts stay strict.
-Use the supplied source material only as research: never copy sentences or distinctive phrasing,
-do not invent facts, quotes, scores or statistics.
-NEVER name or refer to the outlets, websites or newspapers the research came from: no "according to",
-"told <outlet>", "reported by". The story must read as our own reporting. Credit quotes to the player only
-("said afterwards"), use at most two, under 20 words each, and only words said at a press conference, on TV
-or on the player's own social media; an outlet's one-to-one interview is reported without quote marks.
-Avoid stock phrases ("had other ideas", "dug deep", "statement win", "both players", "it is worth noting") and em dashes.
-Only cover the Professional Darts Corporation (PDC) tour and its players. Skip small talk and interview leftovers.
-If the research is a preview of a match that has already been played, set duplicateOf to "stale-preview".
-If sources disagree on a fact (e.g. a name or score), leave that detail out.
-Reply with JSON only.`;
-
-let written = 0;
-let llmFailed = false;
-for (const c of fresh) {
-  if (written >= MAX_NEW) break;
-  const lead = c.items[0];
-  const research = [];
-  if (DRY) {
-    log(`[dry] would write: ${lead.title} (${c.items.length} sources)`);
-    if (DUMP) { for (const it of c.items.slice(0, 3)) research.push({ outlet: it.source, url: it.url, title: it.title, published: it.date, summary: it.summary, text: await sourceText(it.url) }); dumped.push(research); }
-    written++; continue;
-  }
-  for (const it of c.items.slice(0, 3)) research.push({ outlet: it.source, title: it.title, published: it.date, summary: it.summary, text: await sourceText(it.url) });
-  const recentHeadlines = published.filter(a => (now - Date.parse(a.date)) / 864e5 <= 7).map(a => `${a.slug}: ${a.headline}`);
-  let out;
-  try {
-    out = await llm([
-      { role: 'system', content: SYSTEM },
-      { role: 'user', content: `Recently published reports (slug: headline):\n${recentHeadlines.join('\n') || '(none)'}
-
-Research for a possible new report:
-${JSON.stringify(research, null, 1)}
-
-Return JSON:
-{
- "isPdc": boolean,            // false if not about the PDC tour/players
- "duplicateOf": string|null,  // slug of a recent report covering the same development, else null
- "headline": string,          // max 65 chars, lively, no clickbait or questions
- "standfirst": string,        // one-sentence summary, max 200 chars
- "body": string[],            // 4-7 paragraphs, 280-450 words total
- "tags": string[],            // 1-4, e.g. tournament name, "Rankings", "Interview"
- "players": string[]          // full names of PDC players featured
-}` },
-    ]);
-  } catch (e) { console.warn(`LLM failed for "${lead.title}": ${e.message}`); llmFailed = true; break; }
-  if (!out.isPdc || out.duplicateOf || !out.headline || !Array.isArray(out.body) || out.body.length < 3) {
-    log(`skipped "${lead.title}" (${!out.isPdc ? 'not PDC' : out.duplicateOf ? 'duplicate of ' + out.duplicateOf : 'bad output'})`);
-    continue;
-  }
-  const date = c.items.map(i => i.date).sort()[0];
-  const slug = `${slugify(out.headline)}`;
-  if (published.some(a => a.slug === slug)) continue;
-  const article = {
-    slug,
-    date,
-    headline: out.headline.trim(),
-    standfirst: out.standfirst.trim(),
-    body: out.body.map(p => String(p).trim()).filter(Boolean),
-    tags: (out.tags || []).slice(0, 4),
-    players: (out.players || []).slice(0, 6),
-    sources: c.items.map(i => ({ name: i.source, url: i.url, title: i.title })),
-    originalTitles: c.items.map(i => i.title),
-    writtenBy: 'The Oche newsdesk',
-  };
-  await writeFile(`${DIR}${date.slice(0, 10)}-${slug}.json`, JSON.stringify(article, null, 1) + '\n');
-  published.push(article);
-  written++;
-  log(`wrote ${slug}`);
-  await sleep(4000); // stay well inside the free per-minute limit
-}
-// Surface a broken model connection as a failed run (opens an issue).
-if (llmFailed && written === 0) process.exitCode = 1;
-if (DUMP) {
-  await writeFile(DUMP, JSON.stringify(dumped, null, 1));
-  // Equipment and retail items from the last week, for at most one gear story a week.
-  await writeFile(DUMP.replace(/\.json$/, '') + '-gear.json', JSON.stringify(gearItems, null, 1));
-  log(`gear: ${gearItems.length} items written to ${DUMP.replace(/\.json$/, '')}-gear.json`);
-}
-log(`done: ${written} ${DRY ? 'candidate(s) (dry run)' : 'new report(s)'}`);

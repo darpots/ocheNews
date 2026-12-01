@@ -9,6 +9,9 @@
 //   - no outlet names or "according to…" (stories read as our own reporting)
 //   - no machine tells (stock AI phrasing, em dashes) and no run of stories that all end on the next fixture
 //   - previews list their matches and give the Oche Verdict
+//   - from 2 Dec 2026: at most one Morning Oche and three other stories a UK day, every
+//     story says what it covers, and no match or topic is reported twice within 48 hours
+//   - a Morning Oche recaps a day of play with pictures (see NEWSDESK.md)
 // Exits 1 with the problems listed when anything fails.
 // Usage: npm run news:check [-- file.json …] [--all] [--warn]
 import { readFile, readdir } from 'node:fs/promises';
@@ -19,6 +22,7 @@ const ROOT = new URL('../../', import.meta.url).pathname;
 const DIR = `${ROOT}src/content/news/`;
 const args = process.argv.slice(2);
 const warnOnly = args.includes('--warn');
+const library = JSON.parse(await readFile(`${ROOT}src/data/news-library.json`, 'utf8'));
 const all = (await readdir(DIR)).filter(f => f.endsWith('.json'));
 const stories = new Map();
 for (const f of all) stories.set(f, JSON.parse(await readFile(DIR + f, 'utf8')));
@@ -43,7 +47,7 @@ const FIXTURE_END = /\b(plays|faces|meets|takes on|will play|will face)\b[^.]*\b
 // Leg-by-leg narration: a few of these are fine, a run of them is a scoreboard, not a story.
 const CHRONO = /\b(won|took|claimed) (the )?(next|following) (two|three|four|five|\w+) legs?\b|\blevell?ed at \d+-\d+\b|\bwent \d+-\d+ (up|ahead)\b|\bto lead \d+-\d+\b/gi;
 // Short is fine when the facts are thin; padding is not. Minimums only catch stubs.
-const LIMITS = { morning: [150, 300], 'winners-losers': [180, 400], feature: [300, 700], 'match-report': [150, 320], report: [130, 450], recap: [130, 600], 'session': [180, 450], numbers: [150, 400], 'talking-points': [200, 500], movers: [150, 400], preview: [180, 450], analysis: [300, 700], gear: [120, 300] };
+const LIMITS = { morning: [300, 700], 'winners-losers': [180, 400], feature: [300, 700], 'match-report': [150, 320], report: [130, 450], recap: [130, 600], 'session': [180, 450], numbers: [150, 400], 'talking-points': [200, 500], movers: [150, 400], preview: [180, 450], analysis: [300, 700], gear: [120, 300] };
 const DATA_LED = new Set(['match-report', 'session', 'numbers', 'preview', 'analysis', 'movers', 'recap', 'morning', 'winners-losers']);
 
 const words = s => s.split(/\s+/).filter(Boolean).length;
@@ -70,6 +74,9 @@ function inFacts(n, factsText) {
 
 const problems = [];
 const now = Date.now();
+// The editions brief of 2 December 2026: daily limits and `covers` apply from then on.
+const POLICY = '2026-12-02';
+const ukDay = iso => new Date(iso).toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
 for (const f of targets) {
   const s = stories.get(f); if (!s) continue;
   const p = msg => problems.push(`${f}: ${msg}`);
@@ -84,7 +91,9 @@ for (const f of targets) {
   for (const b of BANNED) if (text.includes(b)) p(`stock phrase: "${b}"`);
   for (const b of TELLS) if (text.includes(b)) p(`machine-sounding phrase: "${b}"`);
   if (/—/.test(`${s.headline} ${s.standfirst} ${body}`)) p('em dash (—): use a full stop, comma or colon');
-  const outlet = `${s.headline} ${s.standfirst} ${body} ${s.quote?.by || ''}`.match(OUTLETS);
+  // An interview story names the channel it embeds (and only that one).
+  const own = s.video?.channel ? new RegExp(`\\b${s.video.channel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'g') : null;
+  const outlet = `${s.headline} ${s.standfirst} ${body} ${s.quote?.by || ''}`.replace(own || /$^/, '').match(OUTLETS);
   if (outlet) p(`names an outlet or source ("${outlet[0]}"): stories never name or link the outlets used for research`);
   if (s.quote && /,|\bto\b|\bon\b/.test(s.quote.by)) p(`quote credit should be the player's name only ("${s.quote.by}")`);
   // Every story ending on the next fixture reads like a template.
@@ -96,6 +105,28 @@ for (const f of targets) {
     if (!s.matches?.length) p('preview without "matches" (fixture ids): it can\'t drop off the site when they start');
     if (!s.verdict?.pick) p('preview without the Oche Verdict ("verdict": { "pick", "score" })');
   }
+  if (s.date.slice(0, 10) >= POLICY) {
+    if (!s.covers?.length && kind !== 'recap') p('no "covers": list the fixture ids (or a topic key for news) so nothing is reported twice');
+    // Nothing reported twice: no shared match or topic with a story from the 48 hours before or after.
+    for (const [g, o] of stories) {
+      if (g === f || !o.covers?.length || Math.abs(Date.parse(o.date) - Date.parse(s.date)) > 48 * 36e5) continue;
+      const both = (s.covers || []).filter(c => o.covers.includes(c));
+      if (both.length && !(kind === 'recap' || o.kind === 'recap')) p(`covers ${both.join(', ')}, already in ${g}: update that story or link to it instead`);
+    }
+    // At most a Morning Oche and three other stories a day (UK).
+    const day = ukDay(s.date);
+    const same = [...stories.values()].filter(o => o.date.slice(0, 10) >= POLICY && ukDay(o.date) === day);
+    const mornings = same.filter(o => o.kind === 'morning').length;
+    if (mornings > 1) p(`${mornings} Morning Oches on ${day} (one a day)`);
+    if (same.length - mornings > 3) p(`${same.length - mornings} stories besides the Morning Oche on ${day} (max 3): fold the rest into the next Morning Oche`);
+    if (kind === 'morning') {
+      if (!s.day) p('Morning Oche without "day" (the UK date of play it recaps)');
+      if (!s.tournament) p('Morning Oche without "tournament"');
+      if ((s.gallery || []).length < 2) p('Morning Oche needs at least two pictures in "gallery"');
+    }
+    if (s.video && !/^[\w-]{11}$/.test(s.video.id)) p(`video id "${s.video.id}" is not a YouTube id`);
+  }
+  for (const g of s.gallery || []) if (!g.image.startsWith('player:') && !library[g.image]) p(`gallery image "${g.image}" is not in news-library.json`);
   const chrono = (body.match(CHRONO) || []).length;
   if (chrono > 3) p(`reads like leg-by-leg narration (${chrono} "took the next…/levelled at…" phrases): lead with the turning point instead`);
   if (DATA_LED.has(kind) && kind !== 'recap') {

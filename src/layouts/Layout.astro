@@ -51,13 +51,12 @@ const nav: { key: string; href: string; label: string; phone?: string; title?: s
 ];
 // Stats and Records live under Rankings in the menu.
 const act = active === 'stats' ? 'rankings' : active;
-// Phone tab bar: Home, the current event, News, Calendar, Rankings; everything else in More.
+// Phone tab bar: Home, the current event, News, Calendar, Rankings, and Play: a sheet
+// with the same Play menu as the desktop (plus the rest of the site and settings below it).
 const tabs = [nav[0], nav[2], nav[1], nav[3], nav[4]];
+const playMenu = nav.find(n => n.key === 'play')!.menu!;
 const moreGroups: { title: string; links: { href: string; label: string }[] }[] = [
   { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
-  { title: 'Play', links: [{ href: '/play/predictor', label: 'Predictor' }, { href: '/play/guess', label: 'Guess the player' }, { href: '/play/checkout', label: 'Checkout trainer' }] },
-  { title: 'Events', links: [{ href: '/world-championship', label: 'World Championship' }] },
-  { title: 'Yours', links: [{ href: '/my', label: 'My Oche' }] },
   { title: 'The Oche', links: [{ href: '/about', label: 'About & contact' }, { href: '/privacy', label: 'Privacy' }, { href: '/rss.xml', label: 'RSS feed' }] },
 ];
 const inMore = ['play'].includes(active || '') ;
@@ -70,6 +69,7 @@ const icons: Record<string, string> = {
   rankings: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
   play: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="17.5" cy="13.8" r=".9" fill="currentColor"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
+  play: '<path d="M3 21l7.5-7.5"/><path d="M10.5 13.5l2.2-.6 6.8-6.8-1.6-1.6-6.8 6.8z"/><path d="M17.9 4.5 19 2l1 3 3 1-2.5 1.1"/>',
 };
 const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
 ---
@@ -176,15 +176,16 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
         </a>
       ))}
       <button class:list={['tab', { on: inMore }]} type="button" data-tab="more" data-open-more aria-haspopup="dialog" aria-controls="more">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" set:html={icons.more} />
-        <span>More</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.play} />
+        <span>Play</span>
       </button>
     </nav>
 
-    <!-- Phones: everything that isn't a tab, as a sheet from the bottom -->
-    <dialog class="more" id="more" aria-label="More">
+    <!-- Phones: the Play menu (as on the desktop), then everything else that isn't a tab, as a sheet from the bottom -->
+    <dialog class="more" id="more" aria-label="Play">
       <div class="more-in">
-        <div class="more-head"><b>More from The Oche</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <div class="more-head"><b>Play</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <div class="play-links">{playMenu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}</div>
         {moreGroups.map(g => (
           <section><h2>{g.title}</h2><div class="more-links">{g.links.map(l => <a href={l.href}>{l.label}</a>)}</div></section>
         ))}
@@ -273,7 +274,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
       });
       document.addEventListener('astro:page-load', markTheme);
       // ---- Keep the screen on (phones): a screen wake lock while the site is on screen ----
-      // On by default on phones, switchable in the More sheet. The browser drops the lock
+      // On by default on phones, switchable in the Play sheet. The browser drops the lock
       // whenever the page is hidden (another app, the phone locked), so it's asked for
       // again each time the page comes back; Safari may want a tap first, so a tap also asks.
       (() => {
@@ -319,7 +320,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
       // after each swap, starting from where the pill was before navigation.
       let last: { x: number; w: number } | null = null;
       function setOn(key: string) {
-        // Phones: Rankings and Play live in the More sheet, so More lights up for them.
+        // Phones: the Play tab (data-tab="more") lights up on Play pages.
         document.querySelectorAll<HTMLElement>('.tabbar .tab[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === key || (a.dataset.tab === 'rankings' && key === 'stats') || (a.dataset.tab === 'more' && key === 'play')));
         document.querySelectorAll<HTMLAnchorElement>('.top a.nav').forEach(a => {
           const on = a.dataset.nav === key;
@@ -377,7 +378,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
       // A link picked from a dropdown closes it (focus would otherwise hold it open).
       document.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.dd-panel a')) (document.activeElement as HTMLElement)?.blur(); });
 
-      // ---- More sheet (phones) ----
+      // ---- Play sheet (phones) ----
       document.addEventListener('click', e => {
         const t = e.target as HTMLElement;
         const sheet = document.getElementById('more') as HTMLDialogElement | null;
@@ -564,6 +565,11 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
   .more-links { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .more-links a { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .06); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; }
   .more-links a:active { background: rgba(255, 255, 255, .12); }
+  .play-links { display: grid; gap: 6px; padding: 6px 0 14px; }
+  .play-links a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none; }
+  .play-links a:active { background: rgba(255, 255, 255, .14); }
+  .play-links b { font-size: 16px; }
+  .play-links span { font-size: 13px; color: var(--on-ink-2); }
   .theme.big { background: rgba(255, 255, 255, .06); }
   .theme.big button { padding: 8px 18px; font-size: 14px; }
   .awake-note { margin: 8px 0 0; font-size: 12px; color: rgba(255, 255, 255, .55); }

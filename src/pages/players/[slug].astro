@@ -146,7 +146,7 @@ const news = (await getCollection('news'))
     <div class="wrap pb-in">
       <div class="pb-copy">
         <a class="back" href="/rankings">← Rankings</a>
-        <p class="kick"><span class="rk">World #{rank.pos}</span>{p.tourCard && <span class="tc">Tour Card</span>}</p>
+        <p class="kick"><span class="rk"><small>World</small>#{rank.pos}</span></p>
         <h1>{p.name}</h1>
         {p.nick && <p class="nick">“{p.nick}”</p>}
         <p class="where"><Fragment set:html={flag(p.country)} /> {countryName(p.country)}{p.hometown && <> · {p.hometown}</>}</p>
@@ -340,9 +340,11 @@ const news = (await getCollection('news'))
   .pb-copy { padding: 28px 0 36px; align-self: center; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
   .back:hover { color: #fff; transform: translateX(-3px); }
-  .kick { display: flex; gap: 8px; margin: 0 0 10px; }
-  .rk { background: var(--volt); color: var(--ink); font-weight: 800; font-size: 13px; padding: 4px 12px; border-radius: 999px; }
-  .tc { border: 1px solid rgba(255, 255, 255, .3); font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; }
+  .kick { display: flex; gap: 8px; margin: 0 0 12px; }
+  /* The ranking, big enough to read at a glance */
+  .rk { display: inline-flex; align-items: baseline; gap: 8px; background: var(--volt); color: var(--ink); font-family: var(--poster); font-size: 34px; line-height: 1; letter-spacing: .01em; padding: 8px 18px 7px; border-radius: 14px; }
+  .rk small { font-family: var(--body); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+  @media (max-width: 640px) { .rk { font-size: 28px; padding: 7px 14px 6px; } }
   h1 { font-size: clamp(58px, 8vw, 120px); }
   .nick { margin: 10px 0 0; font-size: 20px; color: var(--volt); font-weight: 700; }
   .where { margin: 10px 0 0; color: rgba(255, 255, 255, .75); font-weight: 500; }

@@ -37,6 +37,15 @@ const news = defineCollection({
     keyNumbers: z.array(z.object({ value: z.string(), label: z.string() })).max(5).optional(),
     // A pull quote shown in the article: the words and who said them.
     quote: z.object({ text: z.string(), by: z.string() }).optional(),
+    // What the story covers, so nothing is reported twice: PDC fixture ids, or a short
+    // topic key for news ("tour-card-van-den-bergh"). The checker rejects overlaps.
+    covers: z.array(z.string()).optional(),
+    // Morning Oche: the day of play it recaps (UK date); the page lists that day's results.
+    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    // Extra pictures in the story: keys from news-library.json, with a caption.
+    gallery: z.array(z.object({ image: z.string(), caption: z.string() })).max(6).optional(),
+    // A player interview on YouTube: embedded in the story and credited to the channel.
+    video: z.object({ id: z.string(), channel: z.string(), title: z.string().optional() }).optional(),
   }),
 });
 

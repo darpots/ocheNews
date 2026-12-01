@@ -1,7 +1,7 @@
 name: Publish newsdesk branch
 
 # The Claude newsdesk routine may push to a claude/newsdesk-* branch.
-# This merges news-only changes into main (which triggers a Vercel deploy)
+# This merges news-only changes (stories, facts, and new library pictures) into main (which triggers a Vercel deploy)
 # and deletes the branch. Anything touching other files is left for review.
 on:
   push:
@@ -33,8 +33,8 @@ jobs:
           git fetch origin "${GITHUB_REF_NAME}"
           changed=$(git diff --name-only origin/main...FETCH_HEAD)
           echo "$changed"
-          if echo "$changed" | grep -vqE '^(src/content/news|data/news-facts)/[^/]+\.json$'; then
-            echo "::error::Branch changes files outside src/content/news and data/news-facts — not auto-publishing."
+          if echo "$changed" | grep -vqE '^((src/content/news|data/news-facts)/[^/]+\.json|src/data/news-library\.json|public/news-img/[a-z0-9-]+(-600|-1200)?\.(jpg|webp))$'; then
+            echo "::error::Branch changes files outside the news stories, facts and picture library — not auto-publishing."
             exit 1
           fi
           git checkout FETCH_HEAD -- $changed
@@ -44,7 +44,7 @@ jobs:
       - uses: ./.github/actions/commit
         with:
           message: 'news: publish newsdesk update'
-          paths: src/content/news data/news-facts
+          paths: src/content/news data/news-facts src/data/news-library.json public/news-img
       - name: Delete the branch
         run: git push origin --delete "${GITHUB_REF_NAME}" || true
       - if: failure()

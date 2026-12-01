@@ -160,7 +160,17 @@ const news = (await getCollection('news')).map(n => n.data)
       }
       const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
       let { days, def } = matchDays(t, today);
-      let current = def;
+      // The day in the address (?day=, set as days are picked and by the match page's
+      // back link) wins, so leaving a match returns to the same day.
+      const asked = new URLSearchParams(location.search).get('day');
+      let current = asked && (asked === 'all' ? days.length > 1 : days.includes(asked)) ? asked : def;
+      const remember = () => {
+        const u = new URL(location.href);
+        if (current === def) u.searchParams.delete('day'); else u.searchParams.set('day', current);
+        history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+        try { sessionStorage.setItem(`oche-day:${t.id}`, current); } catch { /* storage blocked */ }
+      };
+      remember();
       const live = t.start <= today && t.end >= today;
       document.getElementById('phase')!.textContent = live ? 'Tournament in progress' : t.end < today ? 'Completed' : 'Coming up';
       const empty = () => t.draw?.matches?.length
@@ -200,6 +210,7 @@ const news = (await getCollection('news')).map(n => n.data)
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
         if (!b) return;
         current = b.dataset.day!;
+        remember();
         paint();
       });
       paint();
@@ -255,10 +266,10 @@ const news = (await getCollection('news')).map(n => n.data)
         tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
         for (const k of ['schedule', 'draw', 'prize', 'news']) document.getElementById(`t${k}`)!.hidden = v !== k;
       };
-      tabs.forEach(b => b.addEventListener('click', () => { show(b.dataset.view!); history.replaceState(null, '', b.dataset.view === 'schedule' ? location.pathname : `#${b.dataset.view}`); }));
+      tabs.forEach(b => b.addEventListener('click', () => { show(b.dataset.view!); history.replaceState(history.state, '', location.pathname + location.search + (b.dataset.view === 'schedule' ? '' : `#${b.dataset.view}`)); }));
       if (['#news', '#draw', '#prize'].includes(location.hash)) show(location.hash.slice(1));
-      board.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-show-draw]')) { e.preventDefault(); show('draw'); history.replaceState(null, '', '#draw'); } });
-      document.querySelector('[data-open-news]')?.addEventListener('click', e => { e.preventDefault(); show('news'); history.replaceState(null, '', '#news'); document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+      board.addEventListener('click', e => { if ((e.target as HTMLElement).closest('[data-show-draw]')) { e.preventDefault(); show('draw'); history.replaceState(history.state, '', location.pathname + location.search + '#draw'); } });
+      document.querySelector('[data-open-news]')?.addEventListener('click', e => { e.preventDefault(); show('news'); history.replaceState(history.state, '', location.pathname + location.search + '#news'); document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 
       clearInterval(poll);
       if (live) {
@@ -287,7 +298,7 @@ const news = (await getCollection('news')).map(n => n.data)
   .b-sky { --glow: rgba(43, 76, 255, .55); }
   .b-itv { --glow: rgba(11, 160, 160, .5); }
   .b-pdctv { --glow: rgba(215, 38, 61, .55); }
-  .brings { position: absolute; z-index: -1; right: -8%; top: 50%; translate: 0 -50%; width: min(620px, 70vw); fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
+  .brings { position: absolute; z-index: -1; /* tied to the 1180px content column, not the window edge, so wide screens don't push it away */ right: max(-8%, calc((100% - 1180px) / 2 - 140px)); top: 50%; translate: 0 -50%; width: min(620px, 70vw); fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
   .brings circle:nth-child(2) { stroke: rgba(14, 138, 95, .4); stroke-width: 6; stroke-dasharray: 13 13; }
   .brings circle:nth-child(4) { stroke: rgba(215, 38, 61, .4); stroke-width: 5; stroke-dasharray: 10 10; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
@@ -310,6 +321,8 @@ const news = (await getCollection('news')).map(n => n.data)
   .viewtabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid var(--line); }
   .vt { border: 0; background: none; padding: 12px 16px; font-weight: 800; font-size: 15px; color: var(--muted); cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 8px; }
   .vt::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--red); transform: scaleX(0); transition: transform .35s var(--spring); }
+  .vt:hover { color: var(--fg); }
+  .vt:not([aria-selected='true']):hover::after { transform: scaleX(.6); background: var(--line); }
   .vt[aria-selected='true'] { color: var(--fg); }
   .vt[aria-selected='true']::after { transform: scaleX(1); }
   .cnt { font-size: 12px; background: var(--paper-2); border-radius: 999px; padding: 1px 8px; color: var(--fg-2); }

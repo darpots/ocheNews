@@ -86,3 +86,9 @@ export function chooseCover(story: { slug: string; headline: string; tags: strin
   if (ok.length) return ok;
   return [topical(story.slug, story.tags)];
 }
+
+/** A picture for a story's gallery: a news-library key, or "player:<Full Name>" for one of their photos. */
+export function galleryImage(key: string, seed = ''): CoverImage | null {
+  if (key.startsWith('player:')) return photoFor(key.slice(7).trim(), seed);
+  return LIB[key] ? libImage(key) : null;
+}

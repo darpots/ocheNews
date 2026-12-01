@@ -9,7 +9,7 @@ A fast, static PDC darts site built with [Astro](https://astro.build) and hosted
 | **Calendar** (`/calendar`) | Every Sky Sports, ITV and PDCTV event, filterable by broadcaster | `calendar.json` |
 | **Match centre** (`/match?id=<fixture>`) | Score, averages, stat comparison, running-average chart, remaining-score chart per leg, leg table; refreshes every 15s while live | PDC fixtures feed + timeline (every visit), in the browser |
 | **Tournament pages** (`/tournament/<id>`) | One page per calendar event with the full schedule, scores and results by day (or all days). The nav's Matches link (and `/matches`) goes to the current event | PDC tournaments feed, refreshed **live in the browser every 30s** during an event; other events load their schedule from the feed in the browser |
-| **News** (`/news`) | Our own dated reports, published in two editions a day (5am and 5pm UK). The page covers the last month; tournament round-ups stay on their tournament page longer. Research feeds are listed in `scripts/news/run.mjs` and are never named on the site | PDC data plus news feeds, written up by the newsdesk routine |
+| **News** (`/news`) | Our own dated reports, published in three editions a day (5am, 1pm and 7pm UK). The page covers the last month; tournament round-ups stay on their tournament page longer. Research feeds are listed in `scripts/news/run.mjs` and are never named on the site | PDC data plus news feeds, written up by the newsdesk routine |
 | **Player pages** (`/players/<slug>`) | A profile page for each of the top 128: season average, first-9 average, 180s, checkout %, record, career titles, tournament history (linked to tournament pages) and the latest news | Generated at build from `public/data/players/*.json` |
 | **Rankings** (`/rankings`) | PDC Order of Merit, plus a **Live race** view while a ranking event is on; click a player for age, country, darts, season average (plus first-9 average, 180s, checkout %), season record and full tournament history | PDC rankings + participants feeds; history built from ~500 tournaments since 2005 |
 
@@ -20,9 +20,9 @@ All automation is in `.github/workflows/`. Each job validates the data by buildi
 | Workflow | Schedule | Does |
 |---|---|---|
 | `refresh-data.yml` | hourly | calendar, rankings, current tournament |
-| Claude routine (claude.ai) | 5am and 5pm UK | follows `NEWSDESK.md`: the 5am and 5pm editions (fires at 04, 05, 16 and 17 UTC and skips the hour that isn't 5 o'clock in London) |
+| Claude routine (claude.ai) | 5am, 1pm and 7pm UK | follows `NEWSDESK.md`: the three editions (fires at 04, 05, 12, 13, 18 and 19 UTC and skips the hours that aren't an edition in London) |
 | `publish-newsdesk.yml` | when the routine pushes a `claude/newsdesk-*` branch | merges news-only changes into `main` |
-| `news.yml` | 5am and 5pm UK | deletes reports older than a month (round-ups after 200 days) (and writes reports via an API if `NEWS_API_KEY` is set) |
+| `news.yml` | daily, 03:30 UTC | deletes reports older than a month (round-ups after 200 days) |
 | `refresh-players.yml` | daily | player profiles, season records, tournament history |
 
 GitHub runs scheduled jobs late, or skips them, on quiet repositories (the "hourly" job was running every 6-8 hours), so an outside scheduler starts them on time. **cron-job.org** calls GitHub's `workflow_dispatch` API with a fine-grained token (this repository only, permission *Actions: read and write*):
@@ -39,10 +39,9 @@ If a job fails, it opens a GitHub issue (and comments on it for repeat failures)
 
 ### Newsdesk and duplicates
 
-Reports are written by a scheduled Claude routine that follows [`NEWSDESK.md`](NEWSDESK.md). As a fallback, the script can also write reports through any OpenAI-compatible API (see below).
+Reports are written only by a scheduled Claude routine that follows [`NEWSDESK.md`](NEWSDESK.md): a Morning Oche and at most three other stories a day.
 
-
-`scripts/news/run.mjs` groups feed items that cover the same story (shared headline words and players), skips anything whose source URL is already used or that overlaps a report from the last few days, and asks the model to reject anything else that duplicates a recent headline or is a stale preview. The model is told to write original copy, never invent facts, and keep quotes short, credited to the player only, and never name the outlets it researched. It calls any OpenAI-compatible chat API. By default that's Google Gemini's free tier, using a key stored as the `NEWS_API_KEY` repository secret. To switch provider, set the repository variables `NEWS_API_URL` and `NEWS_MODEL`. Without a key, the job only prunes old reports. Each run writes up to 6 stories.
+`scripts/news/run.mjs` is research only. It groups feed items that cover the same story (shared headline words and players), marks anything a report from the last few days already covers (`coveredBy`), lists the day's player interviews from darts YouTube channels, and lists new equipment from the makers' feeds. `npm run news:check` then rejects a story that covers a match already reported in the last 48 hours, goes over the daily limit, or breaks the house rules.
 
 ### Known limits
 
@@ -59,11 +58,9 @@ npm install
 npm run dev            # http://localhost:4321
 npm run data:fast      # refresh calendar, rankings, current tournament
 npm run data:players   # refresh player profiles (first run fetches ~500 tournaments)
-npm run news -- --dry  # show which stories the newsdesk would write
+npm run news -- --dump=/tmp/research.json  # the newsdesk's research files
 npm test
 ```
-
-To run the newsdesk locally for real, set `NEWS_API_KEY` (and optionally `NEWS_API_URL` / `NEWS_MODEL`).
 
 ## Design
 

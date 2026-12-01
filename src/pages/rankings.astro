@@ -71,7 +71,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
     <p class="race-note" id="raceNote" hidden></p>
     <div class="table card" role="table" aria-label="PDC World Rankings">
       <div class="tr th" role="row">
-        <span role="columnheader">#</span><span role="columnheader">Player</span><span role="columnheader" class="hide-s">Country</span><span role="columnheader" class="hide-s r" title="Three-dart average over the last 12 months">12-month avg</span><span role="columnheader" class="r lastcol"><span id="evcol" class="hide-s" hidden>This event</span><span id="lastcol">Prize money</span></span>
+        <span role="columnheader">#</span><span role="columnheader">Player</span><span role="columnheader" class="hide-s hide-m">Country</span><span role="columnheader" class="hide-s r" title="Three-dart average over the last 12 months">12-month avg</span><span role="columnheader" class="r lastcol"><span id="evcol" class="hide-s" hidden>This event</span><span id="lastcol">Prize money</span></span>
       </div>
       {rows.map((p: any) => (
         <a class="tr clickable" role="row" hidden={p.eloOnly} href={loadProfile(p.id) ? `/players/${p.slug}` : `https://www.pdc.tv/players/${p.slug}`} data-player={p.id} data-search={`${p.name} ${p.nick || ''} ${countryName(p.country) || ''}`.toLowerCase()}>
@@ -80,9 +80,9 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
           </span>
           <span class="who" role="cell">
             <span class="avatar" style={`--size:38px;${av(p.name)}`}>{pic(p.name) ? <img src={pic(p.name)} alt="" width="38" height="38" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-            <span><b>{p.name}</b>{p.nick && <small>{p.nick}</small>}</span>
+            <span><b>{p.name}</b><small><span class="flag-m"><Fragment set:html={flag(p.country)} /></span>{p.nick}</small></span>
           </span>
-          <span class="hide-s" role="cell"><Fragment set:html={flag(p.country)} /> {countryName(p.country)}</span>
+          <span class="hide-s hide-m" role="cell"><Fragment set:html={flag(p.country)} /> {countryName(p.country)}</span>
           <span class="hide-s tabular r avgcell" role="cell">{trend(p.id) && <Fragment set:html={trend(p.id)} />}<b>{seasonAvg(p.id)?.avg.toFixed(2) ?? '–'}</b></span>
           <span class="r money-cell" role="cell">
             <span class="top"><small class="netslot"></small><span class="tabular" data-money={p.money}>{money(p.money)}</span></span>
@@ -311,9 +311,12 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   /* One line, centred in the row: the round chip on the left, the won/expiring chips and the total on the right */
   .money-cell { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; font-weight: 600; }
   .money-cell :global(.delta) { order: -1; margin-right: auto; }
-  .mode { display: inline-flex; padding: 4px; gap: 2px; background: var(--paper-2); border: 1px solid var(--line); border-radius: 999px; }
-  .seg { border: 0; background: none; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; color: var(--muted); white-space: nowrap; transition: background .25s, color .25s, box-shadow .25s; }
-  .seg[aria-pressed='true'] { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
+  /* View switch: every option looks like a button (raised, outlined); the chosen one is solid */
+  .mode { display: inline-flex; gap: 6px; }
+  .seg { border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); background: var(--card); padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; color: var(--fg); white-space: nowrap; box-shadow: var(--shadow-sm); transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring); }
+  .seg:hover { border-color: var(--fg-2); transform: translateY(-1px); }
+  .seg:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
+  .seg[aria-pressed='true'] { background: var(--ink); color: var(--volt); border-color: var(--ink); box-shadow: none; transform: none; cursor: default; }
   .onlyev { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .onlyev input { accent-color: var(--fg); width: 16px; height: 16px; }
   :global(.spark) { color: var(--fg-2); vertical-align: middle; margin-right: 12px; }
@@ -373,6 +376,16 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   @media (min-width: 721px) {
     .money-cell, .th .lastcol { padding-left: 24px; }
   }
+  /* The flag beside the nickname replaces the Country column on narrower screens */
+  .flag-m { display: none; margin-right: 6px; }
+  /* Tablets: no Country column, and a narrower prize column, so the name keeps its room */
+  @media (min-width: 721px) and (max-width: 1100px) {
+    .hide-m { display: none; }
+    .flag-m { display: inline; }
+    .tr { grid-template-columns: 60px minmax(0, 1fr) 132px minmax(220px, 300px); }
+    .who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  @media (max-width: 720px) { .flag-m { display: inline; } }
   @media (max-width: 900px) {
     .tools { grid-template-columns: auto auto minmax(0, 1fr); }
     .tools .search { grid-column: 1 / -1; }

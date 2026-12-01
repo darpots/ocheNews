@@ -1,0 +1,52 @@
+---
+// Every result from one day of the current event, for the Morning Oche:
+// winner first, the score, the round, and a link to the match centre.
+import data from '../data/tournament.json';
+import { flag } from '../lib/pdc.mjs';
+
+interface Props { tournament?: string; day?: string }
+const { tournament, day } = Astro.props;
+const t = data.tournament as any;
+const rows = t && day && String(t.id) === String(tournament)
+  ? t.stages.flatMap((s: any) => (s.fixtures || []).filter((f: any) => f.date === day && f.winner && f.p1 && f.p2).map((f: any) => ({ ...f, stage: s.name })))
+      .sort((a: any, b: any) => (a.time || '').localeCompare(b.time || ''))
+  : [];
+const side = (f: any) => {
+  const w = String(f.winner) === String(f.p1.id);
+  return { win: w ? f.p1 : f.p2, lose: w ? f.p2 : f.p1, ws: w ? f.s1 : f.s2, ls: w ? f.s2 : f.s1, avg: (w ? f.stats?.[0] : f.stats?.[1])?.avg };
+};
+---
+{rows.length > 0 && (
+  <section class="day-results" aria-label="Results">
+    <h2>Every result</h2>
+    <ol>
+      {rows.map((f: any) => { const r = side(f); return (
+        <li><a href={`/match?id=${f.id}`}>
+          <span class="rd">{f.stage}</span>
+          <span class="w"><span set:html={flag(r.win.country)} /> {r.win.name}</span>
+          <b class="poster-num">{r.ws}–{r.ls}</b>
+          <span class="l">{r.lose.name} <span set:html={flag(r.lose.country)} /></span>
+          {r.avg && <span class="avg">{r.avg.toFixed(2)} avg</span>}
+        </a></li>
+      ); })}
+    </ol>
+  </section>
+)}
+<style>
+  .day-results { margin: 34px 0 10px; }
+  h2 { font-size: 24px; margin: 0 0 12px; }
+  ol { list-style: none; margin: 0; padding: 0; border-radius: 18px; overflow: hidden; background: var(--line); display: grid; gap: 2px; }
+  a { display: grid; grid-template-columns: 110px 1fr auto 1fr 84px; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); text-decoration: none; color: inherit; font-size: 15px; }
+  a:hover { background: var(--card-2, var(--card)); color: var(--red-text); }
+  .rd { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+  .w, .l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+  .w { font-weight: 800; justify-content: flex-end; text-align: right; }
+  .l { color: var(--muted); }
+  b { font-size: 24px; }
+  .avg { font-size: 12px; font-weight: 700; color: var(--muted); text-align: right; }
+  @media (max-width: 640px) {
+    a { grid-template-columns: 1fr auto 1fr; gap: 6px 10px; padding: 10px 12px; font-size: 14px; }
+    .rd { grid-column: 1 / -1; }
+    .avg { display: none; }
+  }
+</style>
