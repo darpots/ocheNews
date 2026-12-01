@@ -68,3 +68,19 @@ test("event dates: the matches' own dates win when the PDC's event dates are wro
   // No match dates: the event's own.
   assert.deepEqual(trueDates('2027-01-14', '2027-01-15', [null]), ['2027-01-14', '2027-01-15']);
 });
+
+test('an announced order of play is used only while the feed shows the placeholder', async () => {
+  const { withSchedule, normaliseTournament } = await import('../src/lib/pdc.mjs');
+  // Littler v Kist: feed placeholder (11 Dec 19:00) -> the announced session.
+  const f = withSchedule('10873', { fixtureID: '518512', startDate: '2026-12-11', startTime: '19:00:00.000000' });
+  assert.equal(f.startDate, '2026-12-11'); assert.equal(f.startTime, '19:00:00'); assert.equal(f.scheduleOrder, 3);
+  // Humphries v Bates is on 16 December, evening.
+  const ids = Object.entries((await import('../src/data/schedules.mjs')).SCHEDULES['10873'].fixtures);
+  const [hid, [hd, ht]] = ids.find(([, v]) => v[0] === '2026-12-16' && v[1] === '19:00' && v[2] === 3);
+  assert.deepEqual([withSchedule('10873', { fixtureID: hid, startDate: '2026-12-11', startTime: '19:00:00' }).startDate, ht], [hd, '19:00']);
+  // Once the PDC's own time differs from the placeholder, the feed wins.
+  assert.equal(withSchedule('10873', { fixtureID: hid, startDate: '2026-12-16', startTime: '20:15:00' }).startTime, '20:15:00');
+  // Other tournaments are untouched.
+  assert.equal(withSchedule('99999', { fixtureID: hid, startDate: '2026-12-11', startTime: '19:00:00' }).startDate, '2026-12-11');
+  assert.equal(typeof normaliseTournament, 'function');
+});

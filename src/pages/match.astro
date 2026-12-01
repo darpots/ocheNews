@@ -60,7 +60,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   </div>
 
   <script>
-    import { onBreak, visitShown, API, flag, keyName, liveScore, liveLegs, cleanName, formatLabel } from '../lib/pdc.mjs';
+    import { onBreak, visitShown, withSchedule, API, flag, keyName, liveScore, liveLegs, cleanName, formatLabel } from '../lib/pdc.mjs';
     import { fetchH2H, h2hSummary, renderH2H } from '../lib/h2h.mjs';
     import { winPercents } from '../lib/win-chance.mjs';
     import { liveFor, watchLive, unwatch, isPushing, pushedLegFor, LIVE_TICK, PUSH_TICK } from '../lib/live-client.mjs';
@@ -373,6 +373,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
         let [f, t] = reuse ? [structuredClone(ftCache.f), structuredClone(ftCache.t)] : await Promise.all([fetch(FX + id, { cache: 'no-store' }).then(r => r.json()), fetch(`${FX}${id}/timeline`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null))]);
         if (!reuse) ftCache = { id, at: Date.now(), f: structuredClone(f), t: structuredClone(t) };
         const a = f.data;
+        // An announced order of play, while the PDC's feed still has a placeholder time.
+        if (a?.attributes) {
+          const at = withSchedule(a.attributes.tournament?.tournamentID ?? a.attributes.tournamentID, { fixtureID: a.attributes.fixtureID ?? a.id, startDate: a.attributes.startDate, startTime: a.attributes.startTime });
+          a.attributes.startDate = at.startDate; a.attributes.startTime = at.startTime;
+        }
         // PDC's live data fills the score and stats until the official feed has them.
         const tid = a.attributes.tournament?.tournamentID;
         const m: any = tid ? (await liveFor(String(tid), [String(id)])).get(String(id)) : null;
