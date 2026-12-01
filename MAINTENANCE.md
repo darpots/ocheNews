@@ -17,7 +17,7 @@ Work on:
 
 - the **Clock** (`clock.yml`): it should always have a run `in_progress` (or one that ended in the last 15 minutes). Clock runs that were `cancelled` without starting are normal (a newer one replaced a waiting one); ignore them. If no clock has run for over an hour, the jobs are not being started on time: find out why and fix it.
 
-If there is nothing to work on, stop: make no changes and reply "All updates healthy".
+If there is nothing to work on, go to section 5 (library updates). If that has nothing due either, stop: make no changes and reply "All updates healthy".
 
 ## 2. Find the cause
 
@@ -56,4 +56,22 @@ If you can't make all four pass, publish nothing. Reply with the cause you found
 
 Commit with a message that says what broke and why, ending with `Fixes #<issue number>` for each issue it fixes (a push to `main` closes them). Push to `main`; the next scheduled run picks the fix up. Commit generated data only if the job itself would have committed it (the same `paths` as the workflow's commit step).
 
-Finish with a one-line summary: what was broken, what you changed (or why you changed nothing), and which issues it closes.
+## 5. Code library updates
+
+Do this **after** sections 1 to 4, and only when nothing is broken. You run every three hours: do this section **only in the Monday run that starts between 06:00 and 08:59 UTC** (`date -u +%u` is 1, `date -u +%H` is 06 to 08), so it happens once.
+
+**Every Monday: security.** Run `npm audit --omit=dev`. If anything is rated high or critical, update just those libraries (`npm audit fix`, never `--force`). Then check them the same way as the monthly update.
+
+**The first Monday of each month: updates.** On a clean `main`:
+1. Install the screenshot tool for this run only: `npm i --no-save playwright && npx playwright install --with-deps chromium`.
+2. Take the "before" shots: `npm run build && node scripts/visual-check.mjs shoot /tmp/before`.
+3. Update:
+   - **Small updates** (bug fixes, minor versions): `npm update`.
+   - **Major versions** (`npm outdated` shows "Latest" ahead of "Wanted"): one library at a time. Read its release notes or migration guide first. Raise the version in `package.json` and make the code changes the guide asks for.
+4. Check, exactly as in section 3: `npm ci`, then `npm test`, then `npm run build` with no new warnings or deprecations, and a full data refresh (`npm run data:calendar && npm run data:tournament && npm run data:live-race`) with no errors. Throw away the refreshed data afterwards: `git checkout -- src/data public/data data`.
+5. Take the "after" shots and compare: `npm i --no-save playwright` (an update can remove it), then `node scripts/visual-check.mjs shoot /tmp/after && node scripts/visual-check.mjs compare /tmp/before /tmp/after`. It must report no visible changes. Look at the before and after shots of any page it lists. If the change is clearly unrelated to the update (a story published in between), take both sets again.
+6. If everything passes, commit `package.json` and `package-lock.json` (and any code the guide required) as `deps: <what was updated>` and push to `main`.
+   - If a major version fails any check, put that library back to its previous version, publish the rest, and say which library was held back and why. Try it again next month.
+   - Never publish an update that changes how a page looks or makes a check fail.
+
+Finish with a one-line summary: what was broken, what you changed (or why you changed nothing), which issues it closes, and any library updates published or held back.
