@@ -63,7 +63,7 @@ npm run data:fast      # refresh calendar, rankings, current tournament
 npm run data:players   # refresh player profiles (first run fetches ~500 tournaments)
 npm run news -- --dump=/tmp/research.json  # the newsdesk's research files
 npm test               # unit tests (node:test, tests/*.test.mjs)
-npm run verify         # tests, type checks, lint and formatting (Vercel runs this before every deploy)
+npm run verify         # tests, type checks, lint and formatting (Vercel runs all but the formatting check before every deploy)
 npm run format         # format scripts, styles and docs (Prettier)
 npm run site-check -- http://localhost:4321   # browser check of a running site (after `npx playwright install chromium`)
 ```

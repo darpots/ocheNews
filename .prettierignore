@@ -8,3 +8,7 @@ dist/
 package-lock.json
 # Page templates: formatting can change the spacing between inline elements on the page.
 *.astro
+
+# Vercel's own files: Vercel rewrites vercel.json during its build.
+vercel.json
+.vercel/

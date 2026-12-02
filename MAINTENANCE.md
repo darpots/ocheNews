@@ -50,7 +50,7 @@ Typical causes and what to do:
 All of these must pass before you publish:
 
 1. The failing script now runs cleanly, here.
-2. `npm run format`, then `npm run verify`: tests, type checks (`check` and `check:js`), lint and formatting. Vercel runs the same before it deploys, so a change that fails it never goes live.
+2. `npm run format`, then `npm run verify`: tests, type checks (`check` and `check:js`), lint and formatting. Vercel runs the same (except formatting) before it deploys, so a change that fails it never goes live.
 3. `npm run build`, then `npx astro preview --port 4321` in the background and `npm run site-check -- http://localhost:4321` (pages load, content present, no script errors, accessibility scan).
 4. `git diff --stat` touches only what the fix needs. **Never**: edit or delete news stories (`src/content/news/`), hand-edit generated data (`src/data/*.json`, `public/data/`) to hide a problem, change workflow `permissions`, secrets or tokens, weaken or delete a test or a check to make it pass, or touch `NEWSDESK.md` or this file.
 
