@@ -35,8 +35,15 @@ const library = JSON.parse(await readFile(`${ROOT}src/data/news-library.json`, '
 for (const [key, x] of Object.entries(library)) {
   const out = `${ROOT}public/news-img/${key}.jpg`;
   if ((only.length && !only.includes(key)) || (!only.length && existsSync(out))) continue;
-  try { await sharp(await fetchCommons(x.file, 1600)).resize({ width: 1600, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toFile(out); console.log('library', key); }
-  catch (e) { console.warn('skip', key, e.message); }
+  try {
+    await sharp(await fetchCommons(x.file, 1600))
+      .resize({ width: 1600, withoutEnlargement: true })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toFile(out);
+    console.log('library', key);
+  } catch (e) {
+    console.warn('skip', key, e.message);
+  }
   await sleep(800);
 }
 
@@ -46,17 +53,24 @@ for (const [key, p] of Object.entries(portraits)) {
   if ((only.length && !only.includes(key)) || (!only.length && existsSync(out))) continue;
   try {
     const file = decodeURIComponent(p.source.split('/wiki/')[1]);
-    await sharp(await fetchCommons(file, 1200)).resize({ width: 1200, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toFile(out);
+    await sharp(await fetchCommons(file, 1200))
+      .resize({ width: 1200, withoutEnlargement: true })
+      .jpeg({ quality: 78, mozjpeg: true })
+      .toFile(out);
     console.log('photo', key);
-  } catch (e) { console.warn('skip', key, e.message); }
+  } catch (e) {
+    console.warn('skip', key, e.message);
+  }
   await sleep(800);
 }
 
-const files = Object.keys(portraits).map(k => `${ROOT}public/photos/${k}.jpg`).filter(existsSync);
+const files = Object.keys(portraits)
+  .map(k => `${ROOT}public/photos/${k}.jpg`)
+  .filter(existsSync);
 const faces = {};
 for (const line of execFileSync(FACES, files, { encoding: 'utf8' }).trim().split('\n')) {
   const [file, x, y, h] = line.split('\t');
-  if (x !== '-') faces[file.split('/').pop().replace('.jpg', '')] = { x: +x, y: +y, h: +h };
+  if (x !== '-') faces[(file.split('/').pop() || '').replace('.jpg', '')] = { x: +x, y: +y, h: +h };
 }
 await writeFile(`${ROOT}src/data/photo-faces.json`, JSON.stringify(faces, null, 1) + '\n');
 console.log(`faces: ${Object.keys(faces).length}/${files.length}`);
@@ -69,7 +83,8 @@ for (const [key, p] of Object.entries(portraits)) {
   if (existsSync(out) || !existsSync(src) || !faces[key]) continue;
   const f = faces[key];
   const meta = await sharp(src).metadata();
-  const h = Math.min(meta.height, Math.round((f.h * meta.height) / 0.38)), w = Math.min(meta.width, Math.round(h * 0.75));
+  const h = Math.min(meta.height, Math.round((f.h * meta.height) / 0.38)),
+    w = Math.min(meta.width, Math.round(h * 0.75));
   const left = Math.max(0, Math.min(meta.width - w, Math.round(f.x * meta.width - w / 2)));
   const top = Math.max(0, Math.min(meta.height - h, Math.round(f.y * meta.height - h * 0.42)));
   await sharp(src).extract({ left, top, width: w, height: h }).resize(300, 400).jpeg({ quality: 80, mozjpeg: true }).toFile(out);

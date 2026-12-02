@@ -1,0 +1,126 @@
+// Site navigation: the sliding pill under the menu, dropdown placement, the phone tab bar
+// and Play sheet, scroll-reveal, and the header height for sticky elements.
+
+const keyFor = (path: string) => {
+  const p = path.replace(/\/$/, '') || '/';
+  if (p === '/') return 'home';
+  const [, a, b] = p.split('/');
+  if (a === 'tournament') return b === document.querySelector<HTMLElement>('.top nav')?.dataset.current ? 'matches' : 'calendar';
+  // Stats and Records sit under Rankings; the extra tools under Play.
+  if (['players', 'stats', 'records', 'h2h'].includes(a)) return 'rankings';
+  if (['my', 'world-championship'].includes(a)) return 'play';
+  return a;
+};
+// The header is persisted across page swaps, and re-inserting it cancels
+// CSS transitions, so the slide is driven with the Web Animations API
+// after each swap, starting from where the pill was before navigation.
+let last: { x: number; w: number } | null = null;
+function setOn(key: string) {
+  // Phones: the Play tab (data-tab="more") lights up on Play pages.
+  document
+    .querySelectorAll<HTMLElement>('.tabbar .tab[data-tab]')
+    .forEach(a =>
+      a.classList.toggle('on', a.dataset.tab === key || (a.dataset.tab === 'rankings' && key === 'stats') || (a.dataset.tab === 'more' && key === 'play')),
+    );
+  document.querySelectorAll<HTMLAnchorElement>('.top a.nav').forEach(a => {
+    const on = a.dataset.nav === key;
+    a.classList.toggle('on', on);
+    if (on) a.setAttribute('aria-current', 'page');
+    else a.removeAttribute('aria-current');
+  });
+}
+function movePill(key: string, animate = true) {
+  const pill = document.querySelector<HTMLElement>('.top nav .pill');
+  const a = document.querySelector<HTMLAnchorElement>(`.top a.nav[data-nav="${key}"]`);
+  setOn(key);
+  if (!pill) return;
+  if (!a) {
+    pill.style.opacity = '0';
+    last = null;
+    return;
+  }
+  const to = { x: a.offsetLeft, w: a.offsetWidth };
+  pill.style.transition = 'none';
+  pill.style.width = to.w + 'px';
+  pill.style.transform = `translateX(${to.x}px)`;
+  const appear = pill.style.opacity !== '1';
+  pill.style.opacity = '1';
+  pill.parentElement?.classList.add('ready');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (animate && !reduce && last && (last.x !== to.x || last.w !== to.w)) {
+    pill.animate(
+      [
+        { transform: `translateX(${last.x}px)`, width: `${last.w}px` },
+        { transform: `translateX(${to.x + (to.x > last.x ? 6 : -6)}px)`, width: `${to.w}px`, offset: 0.7 },
+        { transform: `translateX(${to.x}px)`, width: `${to.w}px` },
+      ],
+      { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' },
+    );
+    pill.animate([{ scale: '1 1' }, { scale: '1.06 .84', offset: 0.35 }, { scale: '1 1' }], { duration: 520, easing: 'ease-out' });
+  } else if (appear && !reduce) {
+    pill.animate(
+      [
+        { opacity: 0, scale: '.9' },
+        { opacity: 1, scale: '1' },
+      ],
+      { duration: 300, easing: 'ease-out' },
+    );
+  }
+  last = to;
+}
+function init() {
+  const io = new IntersectionObserver(
+    entries => {
+      for (const e of entries)
+        if (e.isIntersecting) {
+          e.target.classList.add('in');
+          io.unobserve(e.target);
+        }
+    },
+    { rootMargin: '0px 0px 25% 0px' },
+  );
+  document.querySelectorAll('[data-reveal]:not(.in)').forEach(el => io.observe(el));
+  movePill(keyFor(location.pathname));
+  placeMenus();
+}
+document.addEventListener('astro:page-load', init);
+// Highlight the chosen link straight away; the pill slides once the page swaps.
+document.addEventListener('astro:before-preparation', e => setOn(keyFor((e as any).to.pathname)));
+window.addEventListener('resize', () => {
+  movePill(keyFor(location.pathname), false);
+  placeMenus();
+});
+// Dropdowns sit under their own link, kept inside the menu's width.
+function placeMenus() {
+  const navEl = document.querySelector<HTMLElement>('.top nav');
+  if (!navEl) return;
+  navEl.querySelectorAll<HTMLElement>('.dd').forEach(dd => {
+    const a = dd.querySelector<HTMLElement>('a.nav')!,
+      panel = dd.querySelector<HTMLElement>('.dd-panel')!;
+    panel.style.left = `${Math.max(0, Math.min(a.offsetLeft - 12, navEl.clientWidth - panel.offsetWidth))}px`;
+  });
+}
+// A link picked from a dropdown closes it (focus would otherwise hold it open).
+document.addEventListener('click', e => {
+  if ((e.target as HTMLElement).closest('.dd-panel a')) (document.activeElement as HTMLElement)?.blur();
+});
+
+// ---- Play sheet (phones) ----
+document.addEventListener('click', e => {
+  const t = e.target as HTMLElement;
+  const sheet = document.getElementById('more') as HTMLDialogElement | null;
+  if (!sheet) return;
+  if (t.closest('[data-open-more]')) {
+    e.preventDefault();
+    sheet.showModal();
+    return;
+  }
+  if (t === sheet || t.closest('[data-close-more]') || t.closest('.more-links a')) sheet.close();
+});
+document.addEventListener('astro:before-preparation', () => (document.getElementById('more') as HTMLDialogElement | null)?.close());
+
+// Expose the header height (it grows when the live bar shows) for sticky elements.
+const hdr = document.querySelector<HTMLElement>('header.top');
+if (hdr) new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', `${hdr.offsetHeight}px`)).observe(hdr);
+
+export {}; // a module, so its names stay private to it

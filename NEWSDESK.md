@@ -8,11 +8,11 @@ The routine fires at both GMT and BST hours; first run `TZ=Europe/London date +%
 
 **A day's news, at most:** one **Morning Oche** and **three** other stories (the checker counts by UK day). Fewer is fine. If something else deserves a mention, it waits for the next Morning Oche.
 
-| Edition | What it is for | Typical stories |
-|---|---|---|
-| **5am** | Yesterday, all of it | The **Morning Oche** (after any day with PDC play); a story only for news that broke overnight |
+| Edition | What it is for                                       | Typical stories                                                                                                                                 |
+| ------- | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **5am** | Yesterday, all of it                                 | The **Morning Oche** (after any day with PDC play); a story only for news that broke overnight                                                  |
 | **1pm** | Before the day's play, and news away from the events | The **preview** of today's afternoon and evening sessions (it must go out at 1pm, before the matches start); hard news; an interview; equipment |
-| **7pm** | The afternoon, and the day's news | A story only when the afternoon produced a moment (section 2), else hard news, interviews or equipment. Never a second preview |
+| **7pm** | The afternoon, and the day's news                    | A story only when the afternoon produced a moment (section 2), else hard news, interviews or equipment. Never a second preview                  |
 
 On days with no PDC play, all three editions are for news away from the events: announcements, Tour Cards, injuries, rankings, interviews, equipment, a feature. **Look for these every edition**, not only on quiet days: the research files list them.
 
@@ -90,6 +90,7 @@ Stories read as our own reporting. **Never** name an outlet, website, broadcaste
 - Never invent facts, scores, statistics or quotes. If sources disagree, leave the detail out.
 
 ### Structure: angle first, never chronology
+
 1. **Lead with the angle**, the significance, not the scoreline. The facts rank the angles (`angles`, highest score first).
 2. **The turning point**: the one or two legs that decided it, told as a moment. Never narrate leg by leg; the checker rejects more than three such phrases.
 3. **Numbers in context**: compare with the player's 12-month figure (`form.average`), the opponent or the event (`records`). Say why it mattered.
@@ -98,28 +99,33 @@ Stories read as our own reporting. **Never** name an outlet, website, broadcaste
 **Use only numbers that appear in the facts or a source.** The checker verifies this.
 
 ### Lengths (words in the body; the checker enforces them)
-| kind | words | kind | words |
-|---|---|---|---|
-| match-report | 150–320 | preview | 180–450 |
-| session | 180–450 | analysis | 300–700 |
-| report | 130–450 | numbers / movers | 150–400 |
-| recap | 130–600 | talking-points | 200–500 |
-| morning | 300–700 | winners-losers | 180–400 |
-| feature | 300–700 | gear | 120–300 |
+
+| kind         | words   | kind             | words   |
+| ------------ | ------- | ---------------- | ------- |
+| match-report | 150–320 | preview          | 180–450 |
+| session      | 180–450 | analysis         | 300–700 |
+| report       | 130–450 | numbers / movers | 150–400 |
+| recap        | 130–600 | talking-points   | 200–500 |
+| morning      | 300–700 | winners-losers   | 180–400 |
+| feature      | 300–700 | gear             | 120–300 |
 
 ### Headlines and standfirsts
+
 - **65 characters at most.** The standfirst (max 200 characters) says why it matters, in the same voice.
 
 ### Banned phrases and machine tells
-Stock phrases make every story read the same: *had other ideas, was not done, had the answer, rolled back the years, dug deep, showed his class, in style, sent shockwaves, game on, when it mattered most, proved too strong, never looked back, stormed/cruised into, breezed past, sealed the deal, no stranger to, turned on the style, put on a show, in emphatic fashion, clinical display, statement win*. Also banned: *it is worth noting, notably, both players, a testament to, in the world of darts, all in all, only time will tell, delve, showcase*, and the em dash (—). The full list is in `scripts/news/check.mjs`.
+
+Stock phrases make every story read the same: _had other ideas, was not done, had the answer, rolled back the years, dug deep, showed his class, in style, sent shockwaves, game on, when it mattered most, proved too strong, never looked back, stormed/cruised into, breezed past, sealed the deal, no stranger to, turned on the style, put on a show, in emphatic fashion, clinical display, statement win_. Also banned: _it is worth noting, notably, both players, a testament to, in the world of darts, all in all, only time will tell, delve, showcase_, and the em dash (—). The full list is in `scripts/news/check.mjs`.
 
 ### Other rules
+
 - Full names on first mention (they link to player pages automatically).
 - Reuse existing tag spellings. Set `tournament` whenever the story is about one event.
 
 ## 4. Gold-standard examples
 
 Read these for shape and use of facts (the voice should be livelier than theirs):
+
 - Match report (upset): `src/content/news/2026-11-19-sykes-survives-humphries-fightback-to-win-10-9.json` (facts: `data/news-facts/517019.json`).
 - Match report (big average): `src/content/news/2026-11-27-coates-stuns-nijman-despite-110-56-average.json`.
 - Match report (finishing): `src/content/news/2026-11-19-aspinall-hits-170-finish-to-beat-clemens-10-7.json`.
@@ -130,31 +136,32 @@ Read these for shape and use of facts (the voice should be livelier than theirs)
 
 ```json
 {
- "slug": "kebab-case-from-headline",
- "date": "ISO 8601",
- "headline": "Max 65 characters",
- "standfirst": "One sentence, max 200 characters",
- "body": ["Paragraphs; see the length table"],
- "tags": ["1–4 tags"],
- "players": ["Main subject first, then opponent (the first two appear in the cover)"],
- "sources": [{ "name": "Outlet", "url": "https://…", "title": "Original headline" }],
- "originalTitles": ["Every source headline used"],
- "writtenBy": "The Oche newsdesk",
- "kind": "report | recap | match-report | session | preview | morning | numbers | talking-points | movers | analysis | winners-losers | feature | gear",
- "facts": "<id the facts script saved, e.g. 517019, 10871-2026-11-19, 10871-2026-11-21-preview, stats-2026-11-20>",
- "tournament": "<PDC tournament id, when about one event>",
- "matches": ["<PDC fixture ids a preview covers: the preview drops off the site once they start>"],
- "updated": "<ISO 8601, only when editing an existing story>",
- "image": "<optional: a key from src/data/news-library.json, or 'player'>",
- "keyNumbers": [{ "value": "103.83", "label": "Van Gerwen average" }],
- "quote": { "text": "Exact words as said", "by": "Player name only" },
- "verdict": { "pick": "Player name", "score": "16-12" },
- "covers": ["<fixture ids reported>", "<or a topic key for news, e.g. tour-card-van-den-bergh>"],
- "day": "<Morning Oche: the UK date of play, YYYY-MM-DD>",
- "gallery": [{ "image": "<news-library key, or player:Full Name>", "caption": "What the picture shows" }],
- "video": { "id": "<11-character YouTube id>", "channel": "talkSPORT Darts", "title": "Video title" }
+  "slug": "kebab-case-from-headline",
+  "date": "ISO 8601",
+  "headline": "Max 65 characters",
+  "standfirst": "One sentence, max 200 characters",
+  "body": ["Paragraphs; see the length table"],
+  "tags": ["1–4 tags"],
+  "players": ["Main subject first, then opponent (the first two appear in the cover)"],
+  "sources": [{ "name": "Outlet", "url": "https://…", "title": "Original headline" }],
+  "originalTitles": ["Every source headline used"],
+  "writtenBy": "The Oche newsdesk",
+  "kind": "report | recap | match-report | session | preview | morning | numbers | talking-points | movers | analysis | winners-losers | feature | gear",
+  "facts": "<id the facts script saved, e.g. 517019, 10871-2026-11-19, 10871-2026-11-21-preview, stats-2026-11-20>",
+  "tournament": "<PDC tournament id, when about one event>",
+  "matches": ["<PDC fixture ids a preview covers: the preview drops off the site once they start>"],
+  "updated": "<ISO 8601, only when editing an existing story>",
+  "image": "<optional: a key from src/data/news-library.json, or 'player'>",
+  "keyNumbers": [{ "value": "103.83", "label": "Van Gerwen average" }],
+  "quote": { "text": "Exact words as said", "by": "Player name only" },
+  "verdict": { "pick": "Player name", "score": "16-12" },
+  "covers": ["<fixture ids reported>", "<or a topic key for news, e.g. tour-card-van-den-bergh>"],
+  "day": "<Morning Oche: the UK date of play, YYYY-MM-DD>",
+  "gallery": [{ "image": "<news-library key, or player:Full Name>", "caption": "What the picture shows" }],
+  "video": { "id": "<11-character YouTube id>", "channel": "talkSPORT Darts", "title": "Video title" }
 }
 ```
+
 - `sources` is required (it is never shown; it powers duplicate checks). Data-led stories use `{ "name": "PDC", "url": "https://www.pdc.tv/matches/<id>" }`.
 - `facts` is required for every data-led kind except `recap`.
 - `matches` is required for a `preview`.
@@ -184,6 +191,7 @@ Only pictures we are free to use: the library in `src/data/news-library.json` (C
 Real new products only: new darts, boards, lighting, players' signature ranges, a player moving to a new sponsor. **At most one a week and never more than one in ten stories**; the checker enforces it.
 
 **Where to look** (each edition on a quiet day, at least once a day otherwise):
+
 - `/tmp/research-gear.json`: Winmau (news and new products), Red Dragon and Darts Corner feeds.
 - With WebFetch: Target (`https://www.target-darts.co.uk/`), Unicorn (`https://unicorn.playwiththebest.com/`), DartShopper (`https://www.dartshopper.com/`) and Darts Corner's "new for <year>" collections (`https://www.dartscorner.co.uk/`). Unicorn and DartShopper often refuse automated visits: a page that refuses is skipped, never worked around.
 - Interviews and the news research: a player launching or changing darts often turns up there first.

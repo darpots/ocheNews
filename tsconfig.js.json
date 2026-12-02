@@ -1,0 +1,17 @@
+{
+  // Type-checks the plain JavaScript (shared code in src/lib, the Node scripts and the
+  // tests): real mistakes are errors (wrong property, possibly-missing value, wrong
+  // argument), but parameters don't need a declared type. Run: npm run check:js
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": true,
+    "noEmit": true,
+    "noImplicitAny": false,
+    // import.meta.env (read by src/lib/site.mjs) comes from Astro.
+    "types": ["astro/client"],
+    "useUnknownInCatchVariables": false
+  },
+  "include": ["src/lib/**/*.mjs", "src/data/*.mjs", "scripts/**/*.mjs", "tests/**/*.mjs"],
+  "exclude": ["dist", "node_modules"]
+}

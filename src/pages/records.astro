@@ -23,7 +23,7 @@ for (const p of rankings.players) names.set(String(p.id), p.name);
 
 interface Row { pid: string; opp: string; tid: string; fid: string; avg: number; f9: number | null; t80: number; hi: number; darts: number; date: string; score: string; stage: string }
 const rows: Row[] = [];
-for (const [fid, m] of Object.entries(statsCache as Record<string, { t: string; a: Side; b: Side }>)) {
+for (const [fid, m] of Object.entries(statsCache as unknown as Record<string, { t: string; a: Side; b: Side }>)) {
   const t = R[m.t];
   if (!t || t.s !== season) continue;
   const info = fxInfo.get(fid);

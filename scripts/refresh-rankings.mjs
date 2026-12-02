@@ -26,7 +26,8 @@ let history = prev?.history ?? [];
 const snap = Object.fromEntries(players.filter(p => p.pos <= 150).map(p => [p.id, p.pos]));
 if (!history.length || order(players) !== (prev?.players ? order(prev.players) : '')) {
   if (!history.length && prev?.previous) history.push({ d: prev.changedAt?.slice(0, 10) ?? null, pos: prev.previous });
-  if (!history.length || JSON.stringify(history[history.length - 1].pos) !== JSON.stringify(snap)) history.push({ d: new Date().toISOString().slice(0, 10), pos: snap });
+  if (!history.length || JSON.stringify(history[history.length - 1].pos) !== JSON.stringify(snap))
+    history.push({ d: new Date().toISOString().slice(0, 10), pos: snap });
 }
 history = trimHistory(history, today());
 

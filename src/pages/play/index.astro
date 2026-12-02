@@ -2,8 +2,9 @@
 // Games and tools hub.
 import Layout from '../../layouts/Layout.astro';
 import calendar from '../../data/calendar.json';
+import { ukDate } from '../../lib/html.mjs';
 
-const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+const today = ukDate();
 const wc = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
 const items = [
   { href: '/play/predictor', tone: 'volt', kick: 'Every session', title: 'Predictor', text: 'Call the winners before the darts fly. Points for every right pick, a streak for the brave.' },

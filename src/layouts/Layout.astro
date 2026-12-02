@@ -67,7 +67,6 @@ const icons: Record<string, string> = {
   matches: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
   news: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
   rankings: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
-  play: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11.5" r=".9" fill="currentColor"/><circle cx="17.5" cy="13.8" r=".9" fill="currentColor"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
   play: '<path d="M3 21l7.5-7.5"/><path d="M10.5 13.5l2.2-.6 6.8-6.8-1.6-1.6-6.8 6.8z"/><path d="M17.9 4.5 19 2l1 3 3 1-2.5 1.1"/>',
 };
@@ -83,7 +82,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
     <meta name="theme-color" content="#0b0c10" />
     <script is:inline>
       // Theme before first paint: dark unless the viewer picked light (footer switch).
-      var th = 'dark'; try { if (localStorage.getItem('oche-theme') === 'light') th = 'light'; } catch (e) {}
+      let th = 'dark'; try { if (localStorage.getItem('oche-theme') === 'light') th = 'light'; } catch (e) {}
       document.documentElement.dataset.theme = th;
     </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
@@ -134,9 +133,9 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
           <!-- Shown by the live bar script while a match is in play; goes to that match -->
           <a class="livenav" id="livenav" href="/" hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
         </nav>
-        <button class="searchbtn" type="button" data-open-search aria-label="Search players, events and news">
+        <button class="searchbtn" type="button" data-open-search title="Search players, events and news">
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          <span>Search</span><kbd>⌘K</kbd>
+          <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
         </button>
       </div>
       <!-- Live bar: shown site-wide while the current event has matches on today -->
@@ -160,9 +159,9 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
       <script is:inline>
         // Show the bar before the first paint on event days, so the page doesn't jump when scores arrive.
         (function () {
-          var b = document.getElementById('livebar'); if (!b) return;
-          var p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-          var d = p.year + '-' + p.month + '-' + p.day;
+          const b = document.getElementById('livebar'); if (!b) return;
+          const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+          const d = p.year + '-' + p.month + '-' + p.day;
           if (b.dataset.start <= d && b.dataset.end >= d) b.hidden = false;
         })();
       </script>
@@ -225,301 +224,7 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
     </footer>
 
     <script>
-      import { liveScore, onBreak, withSchedule } from '../lib/pdc.mjs';
-    import { ukTime, scoreHtml } from '../lib/format.mjs';
-    import { followed, notifyLive } from '../lib/follow.mjs';
-      import { liveFor, watchLive, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../lib/live-client.mjs';
-      import { patch } from '../lib/morph.mjs';
-      import { getDelay, setDelay, syncToTv, canSync, onDelayTick } from '../lib/tv-delay.mjs';
-      // ---- TV sync control (in the live bar) ----------------------------------
-      (() => {
-        const btn = document.getElementById('tvs-btn'), pop = document.getElementById('tvs-pop');
-        if (!btn || !pop) return;
-        const tip = document.getElementById('tvs-tip')!, now = document.getElementById('tvs-now')!;
-        const label = () => {
-          const s = Math.round(getDelay() / 1000);
-          btn.textContent = s ? `TV +${s}s` : 'TV sync';
-          btn.classList.toggle('on', !!s);
-          now.textContent = s ? `${s}s behind live` : 'Off';
-          pop.querySelectorAll<HTMLButtonElement>('[data-tvs]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.tvs) === s)));
-        };
-        label();
-        let last = getDelay();
-        onDelayTick(d => { if (d !== last) { last = d; label(); } });
-        const open = (v: boolean) => { pop.hidden = !v; btn.setAttribute('aria-expanded', String(v)); if (v) tip.textContent = canSync() ? 'Tap it the moment you see the last leg won on TV.' : 'Tap it the moment you see a leg won on TV (after the next one finishes here).'; };
-        btn.addEventListener('click', e => { e.stopPropagation(); open(pop.hidden); });
-        document.addEventListener('click', e => { if (!pop.hidden && !pop.contains(e.target as Node) && e.target !== btn) open(false); });
-        pop.addEventListener('click', e => {
-          const t = e.target as HTMLElement;
-          const v = t.closest<HTMLElement>('[data-tvs]'), st = t.closest<HTMLElement>('[data-tvs-step]');
-          if (v) setDelay(Number(v.dataset.tvs) * 1000);
-          else if (st) setDelay(Math.max(0, getDelay() + Number(st.dataset.tvsStep) * 1000));
-          else if (t.closest('#tvs-sync')) {
-            const ms = syncToTv();
-            tip.textContent = ms == null ? 'No leg has finished since you opened the page. Wait for the next one, then tap as it is won on TV.' : `Done: scores now run ${Math.round(ms / 1000)}s behind live. Fine-tune below if needed.`;
-          }
-          label();
-        });
-      })();
-      // ---- Theme switch (footer): dark by default, light if picked ----
-      const themeNow = () => { try { return localStorage.getItem('oche-theme') === 'light' ? 'light' : 'dark'; } catch { return 'dark'; } };
-      const markTheme = () => document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === themeNow())));
-      document.addEventListener('click', e => {
-        const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-theme-set]');
-        if (!b) return;
-        const v = b.dataset.themeSet!;
-        try { localStorage.setItem('oche-theme', v); } catch { /* private mode */ }
-        document.documentElement.dataset.theme = v;
-        markTheme();
-      });
-      document.addEventListener('astro:page-load', markTheme);
-      // ---- Keep the screen on (phones): a screen wake lock while the site is on screen ----
-      // On by default on phones, switchable in the Play sheet. The browser drops the lock
-      // whenever the page is hidden (another app, the phone locked), so it's asked for
-      // again each time the page comes back; Safari may want a tap first, so a tap also asks.
-      (() => {
-        const wl = (navigator as any).wakeLock;
-        const phone = matchMedia('(pointer: coarse) and (hover: none)').matches;
-        const want = () => { try { return localStorage.getItem('oche-awake') !== 'off'; } catch { return true; } };
-        const mark = () => document.querySelectorAll<HTMLButtonElement>('[data-awake-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.awakeSet === (want() ? 'on' : 'off'))));
-        let lock: any = null;
-        const hold = async () => {
-          if (!wl || !phone || !want() || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
-          try { lock = await wl.request('screen'); } catch { lock = null; /* refused (low battery, no tap yet): tried again later */ }
-        };
-        const drop = () => { lock?.release?.().catch(() => {}); lock = null; };
-        document.addEventListener('visibilitychange', hold);
-        document.addEventListener('pointerdown', hold, { passive: true });
-        document.addEventListener('astro:page-load', () => { mark(); hold(); });
-        document.addEventListener('click', e => {
-          const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-awake-set]');
-          if (!b) return;
-          try { localStorage.setItem('oche-awake', b.dataset.awakeSet!); } catch { /* private mode */ }
-          mark();
-          if (want()) hold(); else drop();
-        });
-        // Not supported here (or not a phone): no switch to show.
-        const hide = () => document.querySelectorAll<HTMLElement>('.awake-set').forEach(x => { x.hidden = !wl || !phone; });
-        document.addEventListener('astro:page-load', hide);
-      })();
-      // The router swaps <html> attributes on navigation: keep the chosen theme.
-      document.addEventListener('astro:after-swap', () => { document.documentElement.dataset.theme = themeNow(); });
-      // Scroll-reveal + the sliding nav pill.
-      const keyFor = (path: string) => {
-        const p = path.replace(/\/$/, '') || '/';
-        if (p === '/') return 'home';
-        const [, a, b] = p.split('/');
-        if (a === 'tournament') return b === document.querySelector<HTMLElement>('.top nav')?.dataset.current ? 'matches' : 'calendar';
-        // Stats and Records sit under Rankings; the extra tools under Play.
-        if (['players', 'stats', 'records', 'h2h'].includes(a)) return 'rankings';
-        if (['my', 'world-championship'].includes(a)) return 'play';
-        return a;
-      };
-      // The header is persisted across page swaps, and re-inserting it cancels
-      // CSS transitions, so the slide is driven with the Web Animations API
-      // after each swap, starting from where the pill was before navigation.
-      let last: { x: number; w: number } | null = null;
-      function setOn(key: string) {
-        // Phones: the Play tab (data-tab="more") lights up on Play pages.
-        document.querySelectorAll<HTMLElement>('.tabbar .tab[data-tab]').forEach(a => a.classList.toggle('on', a.dataset.tab === key || (a.dataset.tab === 'rankings' && key === 'stats') || (a.dataset.tab === 'more' && key === 'play')));
-        document.querySelectorAll<HTMLAnchorElement>('.top a.nav').forEach(a => {
-          const on = a.dataset.nav === key;
-          a.classList.toggle('on', on);
-          if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-        });
-      }
-      function movePill(key: string, animate = true) {
-        const pill = document.querySelector<HTMLElement>('.top nav .pill');
-        const a = document.querySelector<HTMLAnchorElement>(`.top a.nav[data-nav="${key}"]`);
-        setOn(key);
-        if (!pill) return;
-        if (!a) { pill.style.opacity = '0'; last = null; return; }
-        const to = { x: a.offsetLeft, w: a.offsetWidth };
-        pill.style.transition = 'none';
-        pill.style.width = to.w + 'px';
-        pill.style.transform = `translateX(${to.x}px)`;
-        const appear = pill.style.opacity !== '1';
-        pill.style.opacity = '1';
-        pill.parentElement?.classList.add('ready');
-        const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        if (animate && !reduce && last && (last.x !== to.x || last.w !== to.w)) {
-          pill.animate([
-            { transform: `translateX(${last.x}px)`, width: `${last.w}px` },
-            { transform: `translateX(${to.x + (to.x > last.x ? 6 : -6)}px)`, width: `${to.w}px`, offset: 0.7 },
-            { transform: `translateX(${to.x}px)`, width: `${to.w}px` },
-          ], { duration: 520, easing: 'cubic-bezier(.2,.8,.2,1)' });
-          pill.animate([{ scale: '1 1' }, { scale: '1.06 .84', offset: 0.35 }, { scale: '1 1' }], { duration: 520, easing: 'ease-out' });
-        } else if (appear && !reduce) {
-          pill.animate([{ opacity: 0, scale: '.9' }, { opacity: 1, scale: '1' }], { duration: 300, easing: 'ease-out' });
-        }
-        last = to;
-      }
-      function init() {
-        const io = new IntersectionObserver(entries => {
-          for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-        }, { rootMargin: '0px 0px 25% 0px' });
-        document.querySelectorAll('[data-reveal]:not(.in)').forEach(el => io.observe(el));
-        movePill(keyFor(location.pathname));
-        placeMenus();
-      }
-      document.addEventListener('astro:page-load', init);
-      // Highlight the chosen link straight away; the pill slides once the page swaps.
-      document.addEventListener('astro:before-preparation', e => setOn(keyFor((e as any).to.pathname)));
-      window.addEventListener('resize', () => { movePill(keyFor(location.pathname), false); placeMenus(); });
-      // Dropdowns sit under their own link, kept inside the menu's width.
-      function placeMenus() {
-        const navEl = document.querySelector<HTMLElement>('.top nav');
-        if (!navEl) return;
-        navEl.querySelectorAll<HTMLElement>('.dd').forEach(dd => {
-          const a = dd.querySelector<HTMLElement>('a.nav')!, panel = dd.querySelector<HTMLElement>('.dd-panel')!;
-          panel.style.left = `${Math.max(0, Math.min(a.offsetLeft - 12, navEl.clientWidth - panel.offsetWidth))}px`;
-        });
-      }
-      // A link picked from a dropdown closes it (focus would otherwise hold it open).
-      document.addEventListener('click', e => { if ((e.target as HTMLElement).closest('.dd-panel a')) (document.activeElement as HTMLElement)?.blur(); });
-
-      // ---- Play sheet (phones) ----
-      document.addEventListener('click', e => {
-        const t = e.target as HTMLElement;
-        const sheet = document.getElementById('more') as HTMLDialogElement | null;
-        if (!sheet) return;
-        if (t.closest('[data-open-more]')) { e.preventDefault(); sheet.showModal(); return; }
-        if (t === sheet || t.closest('[data-close-more]') || t.closest('.more-links a')) sheet.close();
-      });
-      document.addEventListener('astro:before-preparation', () => (document.getElementById('more') as HTMLDialogElement | null)?.close());
-
-      // Expose the header height (it grows when the live bar shows) for sticky elements.
-      const hdr = document.querySelector<HTMLElement>('header.top');
-      if (hdr) new ResizeObserver(() => document.documentElement.style.setProperty('--hdr', `${hdr.offsetHeight}px`)).observe(hdr);
-
-      // ---- Live bar ------------------------------------------------------
-      // While the current event is on, show live scores (or what's next today)
-      // under the menu on every page. The schedule is re-read every 30 seconds;
-      // live scores come from PDC's live data every few seconds.
-      (() => {
-        const bar = document.getElementById('livebar');
-        if (!bar) return;
-        const inner = bar.querySelector<HTMLElement>('.lb-in')!;
-        const { id, start = '', end = '', name = '' } = bar.dataset;
-        const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-        if (!(start <= today() && end >= today())) return;
-        const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-        const surname = (p: any) => p?.lastName || '';
-        let feed: any[] | null = null, feedAt = 0, lastRun = 0;
-        async function tick() {
-          if (document.hidden) return;
-          lastRun = Date.now();
-          try {
-            if (!feed || Date.now() - feedAt > 28_000) {
-              const a = (await (await fetch(`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${id}`, { cache: 'no-store' })).json()).data.attributes;
-              feed = (a.stages || []).flatMap((s: any) => (s.fixtures || []).map((f: any) => withSchedule(id, { ...f, stage: s.stage?.name, sets: (s.numberOfSets || 0) > 1 })))
-                .filter((f: any) => f.participant1?.lastName && f.participant2?.lastName && !/to be confirmed/i.test(f.participant1.lastName + f.participant2.lastName));
-              feedAt = Date.now();
-            }
-            const d = today();
-            // Live scores laid over the schedule (the official result wins once it's in).
-            const lv = await liveFor(id!, feed.filter((f: any) => f.startDate === d).map((f: any) => String(f.fixtureID)));
-            const fx = feed.map((f: any) => {
-              const m = lv.get(String(f.fixtureID));
-              if (!m || m.status === 'upcoming' || /result/i.test(f.status)) return f;
-              const [s1, s2] = liveScore(m, f.sets);
-              return { ...f, participant1Score: s1, participant2Score: s2, status: m.status === 'live' ? 'Live' : 'Result' };
-            });
-            // The public feed only updates when a match finishes, so a match counts as
-            // "on now" once its start time has passed and it has no result yet.
-            const nowLdn = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
-            const pending = fx.filter((f: any) => f.startDate === d && !/result/i.test(f.status)).sort((x: any, y: any) => (x.startTime || '').localeCompare(y.startTime || '') || (x.scheduleOrder ?? 0) - (y.scheduleOrder ?? 0));
-            // Only today's matches: the public feed can leave yesterday's match marked live.
-            const live = fx.filter((f: any) => /live|progress/i.test(f.status) && (f.startDate === d || lv.get(String(f.fixtureID))?.status === 'live')).concat(pending.filter((f: any) => !/live|progress/i.test(f.status) && (f.startTime || '99').slice(0, 5) <= nowLdn).slice(-1));
-            const upcoming = pending.filter((f: any) => !live.includes(f));
-            // Followed players: a star in the bar, and a notification when their match starts.
-            const fav = new Set(followed().map((p: any) => p.id));
-            const starred = (f: any) => fav.has(String(f.participant1?.participantID)) || fav.has(String(f.participant2?.participantID));
-            notifyLive(live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => ({ id: f.fixtureID, p1: { id: f.participant1?.participantID, name: `${f.participant1?.firstName} ${f.participant1?.lastName}` }, p2: { id: f.participant2?.participantID, name: `${f.participant2?.firstName} ${f.participant2?.lastName}` }, label: `${surname(f.participant1)} v ${surname(f.participant2)} · ${name}` })));
-            // Matches under way: PDC pushes every change to us, on every page, over the one
-            // live connection the whole site shares (the page underneath reads the same data).
-            // Direct fetches are only a fallback while that connection is quiet.
-            if (live.filter((f: any) => /live|progress/i.test(f.status)).length) watchLive(id!, live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID)), tick);
-            // Players on a break (no darts for a while at the start of a leg): say so after the score.
-            const onBrk = new Set<string>();
-            await Promise.all(live.slice(0, 3).map(async (f: any) => {
-              const m = lv.get(String(f.fixtureID));
-              if (m?.status !== 'live') return;
-              if (onBreak(await currentLeg(id!, m).catch(() => null))) onBrk.add(String(f.fixtureID));
-            }));
-            // Upcoming: "A v B" then the start time in its own pill, so a time never reads as a score.
-            const chip = (f: any, kind: string) => kind === 'next'
-              ? `<a class="lb-m next" href="/match?id=${f.fixtureID}"><span>${esc(surname(f.participant1))}</span><i class="lb-v">v</i><span>${esc(surname(f.participant2))}</span>${ukTime(f.startTime, f.startDate) ? `<time class="lb-t" aria-label="starts at ${esc(ukTime(f.startTime, f.startDate))}">${esc(ukTime(f.startTime, f.startDate).replace(/ (GMT|BST)$/, ''))}</time>` : ''}</a>`
-              : `<a class="lb-m ${kind}" href="/match?id=${f.fixtureID}">${starred(f) ? '<i class="lb-fav" aria-label="You follow a player in this match">★</i>' : ''}<span>${esc(surname(f.participant1))}</span><b>${kind === 'now' && !/live|progress|result/i.test(f.status) ? 'v' : scoreHtml(f.participant1Score, f.participant2Score)}</b><span>${esc(surname(f.participant2))}</span>${onBrk.has(String(f.fixtureID)) ? '<i class="lb-brk">Break</i>' : ''}</a>`;
-            let html = '';
-            const ln = document.getElementById('livenav') as HTMLAnchorElement | null;
-            if (ln) {
-              if (ln.hidden !== !live.length) ln.hidden = !live.length;
-              if (live.length) {
-                const href = `/match?id=${live[0].fixtureID}`, label = `Live: ${surname(live[0].participant1)} v ${surname(live[0].participant2)}`;
-                if (ln.getAttribute('href') !== href) ln.href = href;
-                if (ln.getAttribute('aria-label') !== label) ln.setAttribute('aria-label', label);
-              }
-            }
-            if (live.length) html = `<span class="lb-tag live">On now</span>${live.slice(0, 3).map((f: any) => chip(f, 'now')).join('')}${upcoming[0] ? `<span class="lb-sep">Next</span>${chip(upcoming[0], 'next')}` : ''}`;
-            // Nothing live: just what's next today. Finished scores don't linger here.
-            else if (upcoming.length) html = `<span class="lb-tag">Next</span>${chip(upcoming[0], 'next')}`;
-            if (!html) { if (!bar.hidden) bar.hidden = true; if (ln && !ln.hidden) ln.hidden = true; return; }
-            // Patched so a score change updates that score only (no redraw of the whole bar).
-            patch(inner, `<a class="lb-ev" href="/tournament/${id}">${esc(name)}</a>${html}`);
-            if (bar.hidden) bar.hidden = false;
-          } catch { /* keep the last state */ }
-        }
-        tick();
-        // Polls only when push isn't running; otherwise a slow safety check.
-        setInterval(() => { if (!isPushing() || Date.now() - lastRun > PUSH_TICK) tick(); }, LIVE_TICK);
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
-      })();
-
-      // ---- Search (⌘K / Ctrl+K) ------------------------------------------
-      let index: any[] | null = null;
-      const kind: Record<string, string> = { p: 'Player', e: 'Event', n: 'News' };
-      function openSearch() {
-        const dlg = document.getElementById('search') as HTMLDialogElement;
-        const q = document.getElementById('sq') as HTMLInputElement;
-        if (!dlg.open) dlg.showModal();
-        q.value = ''; render('');
-        q.focus();
-        if (!index) fetch('/search.json').then(r => r.json()).then(d => { index = d; render(q.value); });
-      }
-      function render(v: string) {
-        const ul = document.getElementById('sr')!;
-        const esc = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
-        const terms = v.trim().toLowerCase().split(/\s+/).filter(Boolean);
-        if (!index) { ul.innerHTML = '<li class="s-empty">Loading…</li>'; return; }
-        if (!terms.length) { ul.innerHTML = '<li class="s-empty">Try a player (“Littler”), an event (“Matchplay”) or a city.</li>'; return; }
-        const hits = index.filter(x => terms.every(t => x.k.includes(t)))
-          .map(x => ({ x, r: 'pen'.indexOf(x.t) * 10 + (x.k.split(/\s+/).some((w: string) => w.startsWith(terms[0])) ? 0 : 5) }))
-          .sort((a, b) => a.r - b.r).map(({ x }) => x).slice(0, 12);
-        ul.innerHTML = hits.length ? hits.map((x, i) => `<li role="option" aria-selected="${i === 0}"><a href="${x.u}"><span class="s-k s-${x.t}">${kind[x.t]}</span><span class="s-t"><span class="s-n">${x.c ? `<img class="flag" src="/flags/${String(x.c).toLowerCase()}.svg" alt="" width="16" height="12"> ` : ''}${esc(x.n)}</span><span class="s-s">${esc(x.s)}</span></span></a></li>`).join('') : '<li class="s-empty">No matches.</li>';
-      }
-      document.addEventListener('click', e => {
-        const t = e.target as HTMLElement;
-        if (t.closest('[data-open-search]')) { e.preventDefault(); openSearch(); }
-        const dlg = document.getElementById('search') as HTMLDialogElement;
-        if (t === dlg || t.closest('[data-close-search]')) dlg.close();
-        if (t.closest('#sr a')) dlg.close();
-      });
-      document.addEventListener('keydown', e => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearch(); }
-        const dlg = document.getElementById('search') as HTMLDialogElement;
-        if (!dlg?.open) return;
-        const items = [...document.querySelectorAll<HTMLElement>('#sr li[role=option]')];
-        const cur = items.findIndex(li => li.getAttribute('aria-selected') === 'true');
-        if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-          e.preventDefault();
-          const n = Math.max(0, Math.min(items.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
-          items.forEach((li, i) => li.setAttribute('aria-selected', String(i === n)));
-          items[n]?.scrollIntoView({ block: 'nearest' });
-        }
-        if (e.key === 'Enter' && items[cur]) { e.preventDefault(); items[cur].querySelector('a')!.click(); }
-      });
-      document.addEventListener('input', e => { if ((e.target as HTMLElement).id === 'sq') render((e.target as HTMLInputElement).value); });
+      import '../scripts/site/index';
     </script>
   </body>
 </html>
@@ -651,7 +356,9 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
     .nav { padding: 10px 11px; white-space: nowrap; }
     .livenav { white-space: nowrap; }
     .searchbtn { padding: 10px; }
-    .searchbtn span, .searchbtn kbd { display: none; }
+    .searchbtn kbd { display: none; }
+    /* Icon only, but the word stays as the button's name for screen readers */
+    .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
   @media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; } .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
   /* Phones and small tablets: compact top bar and the bottom tab bar (the full menu needs ~760px) */
@@ -660,7 +367,9 @@ const fullTitle = title === 'The Oche' ? title : `${title} · The Oche`;
     .bar nav .nav, .bar nav .pill, .bar nav .dd { display: none; }
     /* Search moves from the tab bar to an icon in the top bar */
     .searchbtn { padding: 10px; }
-    .searchbtn span, .searchbtn kbd { display: none; }
+    .searchbtn kbd { display: none; }
+    /* Icon only, but the word stays as the button's name for screen readers */
+    .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
     .bar nav { padding: 0; }
     /* A native-style tab bar: full width on the bottom edge, translucent, clear of the home indicator */
     .tabbar {

@@ -18,7 +18,14 @@ const LIB = library as Lib;
 const FACES = faces as Record<string, { x: number; y: number; h: number }>;
 const PORTRAITS = portraits as Record<string, { name: string }>;
 
-export interface CoverImage { src: string; alt: string; focus: string; cut?: boolean; srcset?: string; tone?: string }
+export interface CoverImage {
+  src: string;
+  alt: string;
+  focus: string;
+  cut?: boolean;
+  srcset?: string;
+  tone?: string;
+}
 
 // Dark, rich panel tones (bright lime washed out the players).
 const TONES = ['ink', 'red', 'green', 'sky'];
@@ -26,7 +33,11 @@ const TONES = ['ink', 'red', 'green', 'sky'];
 const MIN_PHOTO_WIDTH = 640;
 const SIZES = photoSizes as Record<string, number>;
 const sharpEnough = (src: string) => (SIZES[src.replace(/^\/photos\//, '').replace(/\.jpg$/, '')] || 0) >= MIN_PHOTO_WIDTH;
-const hash = (s: string) => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+const hash = (s: string) => {
+  let h = 0;
+  for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h;
+};
 const cutFor = (name: string, tone: string): CoverImage | null => {
   const c = cutout(name, 'pdc');
   return c ? { src: c.src, srcset: c.srcset, alt: name, focus: 'center top', cut: true, tone } : null;
@@ -53,7 +64,24 @@ const POOLS: [RegExp, string[]][] = [
   [/premier league/i, ['premier-league-trophy', 'confetti', 'arena', 'crowd-180s', 'fan-sign-2']],
   [/matchplay|winter gardens/i, ['winter-gardens']],
 ];
-const GENERIC = ['darts-in-board', 'treble-twenty', 'board-close', 'walk-on', 'crowd-signs', 'dartboard', 'crowd-180s', 'fan-sign', 'arena', 'on-stage', 'darts-cluster', 'board-lights', 'referee', 'walk-on-crowd', 'board-darts', 'confetti'];
+const GENERIC = [
+  'darts-in-board',
+  'treble-twenty',
+  'board-close',
+  'walk-on',
+  'crowd-signs',
+  'dartboard',
+  'crowd-180s',
+  'fan-sign',
+  'arena',
+  'on-stage',
+  'darts-cluster',
+  'board-lights',
+  'referee',
+  'walk-on-crowd',
+  'board-darts',
+  'confetti',
+];
 function topical(seed: string, tags: string[]): CoverImage {
   const t = tags.join(' ');
   const pool = (POOLS.find(([re]) => re.test(t))?.[1] || GENERIC).filter(k => LIB[k]);
@@ -75,7 +103,8 @@ export function chooseCover(story: { slug: string; headline: string; tags: strin
   if (!names.length) return [topical(story.slug, story.tags)];
   // Mix photos and colour panels so the same headshot doesn't fill the page:
   // about one story in three gets a panel, and so does anyone without a photo.
-  const h = hash(story.slug), tone = TONES[h % TONES.length];
+  const h = hash(story.slug),
+    tone = TONES[h % TONES.length];
   const photos = names.map(n => photoFor(n, story.slug));
   const panel = h % 3 === 0 || photos.some(p => !p);
   if (panel) {

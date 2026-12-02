@@ -6,7 +6,7 @@
 const seen = new Map(); // fixture id -> { legs: [a, b], sets: [a, b] }
 
 /** How long the leg or set flash stays on screen; the match flash is twice as long (keep in step with .leg-flash in global.css). */
-export const FLASH_MS = 3000;
+const FLASH_MS = 3000;
 export const FLASH_MATCH_MS = 6000;
 
 /** Show the flash now, pinned over `anchor` (a CSS selector for the score); nothing shows without one. kind: 'Leg' | 'Set' | 'Match'. */
@@ -15,7 +15,7 @@ export function flashWin(name, kind = 'Leg', anchor = '') {
 }
 
 /** A 180: '180!' big with the player's name over it, the same zoom and wobble, over their score. */
-export function flash180(name, anchor = '') {
+function flash180(name, anchor = '') {
   show(name, '180!', anchor, ' t180', 'top');
 }
 
@@ -26,39 +26,50 @@ function show(small, big, anchor, variant = '', at = 'centre') {
   el.className = `leg-flash${variant}`;
   el.setAttribute('role', 'status');
   el.innerHTML = '<span></span><b></b>';
-  el.querySelector('span').textContent = small;
-  el.querySelector('b').textContent = big;
+  /** @type {HTMLElement} */ (el.querySelector('span')).textContent = small;
+  /** @type {HTMLElement} */ (el.querySelector('b')).textContent = big;
   // Centre it over the anchor (the legs score, or a player's score) as laid out after
   // the page's redraw: the flash fires just before it, so measure on the next frame.
   el.style.visibility = 'hidden';
   document.body.append(el);
-  requestAnimationFrame(() => requestAnimationFrame(() => {
-    // The name always fits: step the big text down until the whole word shows
-    // (long surnames such as 'van Gerwen' or 'Wattimena' on a phone).
-    const b = el.querySelector('b');
-    let fs = parseFloat(getComputedStyle(b).fontSize);
-    if (b.scrollWidth > b.clientWidth) {
-      // Scale straight to fit, with a little room so no '…' appears, then check.
-      fs = Math.floor(fs * (b.clientWidth / b.scrollWidth) * 0.94);
-      b.style.fontSize = `${fs}px`;
-      while (b.scrollWidth > b.clientWidth && fs > 20) { fs -= 2; b.style.fontSize = `${fs}px`; }
-    }
-    // Pinned to the page over its anchor (the legs score, or a player's score), so it
-    // scrolls with the page: someone scrolled down to the stats doesn't get a sticker
-    // over what they're reading. No anchor on the page, no flash.
-    const a = anchor && document.querySelector(anchor);
-    const r = a?.getBoundingClientRect();
-    if (!r || !r.width) { el.remove(); return; }
-    // Keep the whole sticker inside the page width (a player's score can sit near the edge on a phone).
-    const vw = document.documentElement.clientWidth;
-    const w = el.offsetWidth / 2 + 10, h = el.offsetHeight / 2 + 10;
-    el.style.left = `${Math.min(Math.max(r.left + scrollX + r.width / 2, w), vw - w)}px`;
-    // The 180 sits on the top edge of the player's score; a leg flash covers the legs score.
-    el.style.top = `${Math.max((at === 'top' ? r.top + 4 : r.top + r.height / 2) + scrollY, h)}px`;
-    el.style.visibility = '';
-    // Restart the animation now it's placed.
-    el.style.animation = 'none'; void el.offsetWidth; el.style.animation = '';
-  }));
+  requestAnimationFrame(() =>
+    requestAnimationFrame(() => {
+      // The name always fits: step the big text down until the whole word shows
+      // (long surnames such as 'van Gerwen' or 'Wattimena' on a phone).
+      const b = /** @type {HTMLElement} */ (el.querySelector('b'));
+      let fs = parseFloat(getComputedStyle(b).fontSize);
+      if (b.scrollWidth > b.clientWidth) {
+        // Scale straight to fit, with a little room so no '…' appears, then check.
+        fs = Math.floor(fs * (b.clientWidth / b.scrollWidth) * 0.94);
+        b.style.fontSize = `${fs}px`;
+        while (b.scrollWidth > b.clientWidth && fs > 20) {
+          fs -= 2;
+          b.style.fontSize = `${fs}px`;
+        }
+      }
+      // Pinned to the page over its anchor (the legs score, or a player's score), so it
+      // scrolls with the page: someone scrolled down to the stats doesn't get a sticker
+      // over what they're reading. No anchor on the page, no flash.
+      const a = anchor && document.querySelector(anchor);
+      const r = a?.getBoundingClientRect();
+      if (!r || !r.width) {
+        el.remove();
+        return;
+      }
+      // Keep the whole sticker inside the page width (a player's score can sit near the edge on a phone).
+      const vw = document.documentElement.clientWidth;
+      const w = el.offsetWidth / 2 + 10,
+        h = el.offsetHeight / 2 + 10;
+      el.style.left = `${Math.min(Math.max(r.left + scrollX + r.width / 2, w), vw - w)}px`;
+      // The 180 sits on the top edge of the player's score; a leg flash covers the legs score.
+      el.style.top = `${Math.max((at === 'top' ? r.top + 4 : r.top + r.height / 2) + scrollY, h)}px`;
+      el.style.visibility = '';
+      // Restart the animation now it's placed.
+      el.style.animation = 'none';
+      void el.offsetWidth;
+      el.style.animation = '';
+    }),
+  );
   // Zoom in, wobble, hold, then shrink away: three seconds for a leg, six for the match, 2.4 for a 180.
   setTimeout(() => el.remove(), variant.includes('t180') ? FLASH_180_MS : variant.includes('tmatch') ? FLASH_MATCH_MS : FLASH_MS);
 }
@@ -76,7 +87,10 @@ export function heldThrow(id) {
   const h = held.get(String(id));
   if (!h) return null;
   const left = h.until - Date.now();
-  if (left <= 0) { held.delete(String(id)); return null; }
+  if (left <= 0) {
+    held.delete(String(id));
+    return null;
+  }
   return { k: h.k, left };
 }
 
@@ -88,7 +102,8 @@ export function heldThrow(id) {
 export function watch180(id, set, leg, visits, names, anchors) {
   const v = (visits || []).slice().sort((a, b) => a.order - b.order);
   const last = v[v.length - 1];
-  const key = String(id), now = last ? `${set}.${leg}.${last.order}` : `${set}.${leg}.-`;
+  const key = String(id),
+    now = last ? `${set}.${leg}.${last.order}` : `${set}.${leg}.-`;
   const prev = seen180.get(key);
   seen180.set(key, now);
   if (prev === undefined || prev === now || !last || last.isBust || last.score !== 180) return;
@@ -111,12 +126,14 @@ export function wonMatch(mine, theirs, fmt) {
  * the winning leg flashes "Match" instead of "Leg" or "Set".
  */
 export function watchWins(id, legs, sets, names, anchor = '', opts = {}) {
-  const key = String(id), prev = seen.get(key);
+  const key = String(id),
+    prev = seen.get(key);
   seen.set(key, { legs: [...legs], sets: sets ? [...sets] : null });
   if (!prev) return;
   const score = sets || legs;
   const kind = k => (opts.over || wonMatch(score[k], score[1 - k], opts.fmt) ? 'Match' : null);
   // A set won: the set score goes up (and the legs go back to 0-0).
-  if (sets && prev.sets) for (const k of [0, 1]) if (sets[k] === prev.sets[k] + 1 && sets[1 - k] === prev.sets[1 - k]) return flashWin(names[k], kind(k) || 'Set', anchor);
+  if (sets && prev.sets)
+    for (const k of [0, 1]) if (sets[k] === prev.sets[k] + 1 && sets[1 - k] === prev.sets[1 - k]) return flashWin(names[k], kind(k) || 'Set', anchor);
   for (const k of [0, 1]) if (legs[k] === prev.legs[k] + 1 && legs[1 - k] === prev.legs[1 - k]) return flashWin(names[k], (!sets && kind(k)) || 'Leg', anchor);
 }

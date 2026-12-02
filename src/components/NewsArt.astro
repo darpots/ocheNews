@@ -21,7 +21,7 @@ const photoSizes = sizes || (shots.length > 1 ? '(max-width: 760px) 50vw, 400px'
 <div class:list={['art', cls, { split: shots.length > 1, panel }, panel && `t-${shots[0].tone}`]}>
   {panel ? (
     <>
-      {shots.map((s, i) => (
+      {shots.map(s => (
         <span class="half">
           <img class="cut" src={s.src} srcset={s.srcset} sizes={shots.length > 1 ? '(max-width: 760px) 50vw, 340px' : '(max-width: 760px) 80vw, 520px'}
             alt={s.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />

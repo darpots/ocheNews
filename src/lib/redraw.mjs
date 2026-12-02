@@ -3,9 +3,8 @@
 // Pure functions on a normalised tournament, shared by the draw and schedule views.
 
 /** Knockout rounds, first round first (the most fixtures). */
-export const koRounds = t => t.stages
-  .filter(s => !/^group/i.test(s.name) && s.fixtures.length)
-  .sort((a, b) => b.fixtures.length - a.fixtures.length || (b.round ?? 0) - (a.round ?? 0));
+export const koRounds = t =>
+  t.stages.filter(s => !/^group/i.test(s.name) && s.fixtures.length).sort((a, b) => b.fixtures.length - a.fixtures.length || (b.round ?? 0) - (a.round ?? 0));
 
 // The PDC numbers a round's matches in bracket order; the feed lists them in order of play.
 const byId = (a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true });
@@ -20,7 +19,14 @@ export function bracketColumns(ko) {
   for (let i = 1; i < ko.length; i++) {
     const prev = cols[i - 1];
     const at = id => prev.findIndex(f => f.p1?.id === id || f.p2?.id === id);
-    const pos = f => Math.min(...[f.p1?.id, f.p2?.id].filter(Boolean).map(at).filter(x => x >= 0), 999);
+    const pos = f =>
+      Math.min(
+        ...[f.p1?.id, f.p2?.id]
+          .filter(Boolean)
+          .map(at)
+          .filter(x => x >= 0),
+        999,
+      );
     // Placed by where its players came from; while a round is only partly filled in,
     // by match number (bracket order) so known and unknown slots stay in place.
     const placed = ko[i].fixtures.every(f => pos(f) < 999);
@@ -42,7 +48,8 @@ export function isRedrawn(t) {
     const at = id => prev.findIndex(f => f.p1?.id === id || f.p2?.id === id);
     for (const f of ko[i].fixtures) {
       if (!f.p1 || !f.p2) continue;
-      const a = at(f.p1.id), b = at(f.p2.id);
+      const a = at(f.p1.id),
+        b = at(f.p2.id);
       if (a >= 0 && b >= 0 && Math.floor(a / 2) !== Math.floor(b / 2)) return true;
     }
   }
@@ -84,7 +91,10 @@ export function projectSlots(t) {
   const ko = koRounds(t).map(s => s.fixtures.slice().sort(byId));
   const from = (f, round) => {
     if (!f) return null;
-    if (f.status === 'result' && f.winner) { const p = [f.p1, f.p2].find(p => p?.id === f.winner); return p ? { player: p } : null; }
+    if (f.status === 'result' && f.winner) {
+      const p = [f.p1, f.p2].find(p => p?.id === f.winner);
+      return p ? { player: p } : null;
+    }
     return f.p1 && f.p2 ? { either: [f.p1, f.p2], round } : null;
   };
   const has = (f, id) => f && (f.p1?.id === id || f.p2?.id === id);

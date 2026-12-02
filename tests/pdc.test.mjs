@@ -10,14 +10,47 @@ test('cleanName tidies PDC tournament names', () => {
 });
 
 test('broadcaster map covers the core events', () => {
-  for (const [type, b] of [[1, 'sky'], [3, 'sky'], [4, 'itv'], [14, 'pdctv'], [30, 'itv']]) assert.equal(BROADCASTERS[type], b);
+  for (const [type, b] of [
+    [1, 'sky'],
+    [3, 'sky'],
+    [4, 'itv'],
+    [14, 'pdctv'],
+    [30, 'itv'],
+  ])
+    assert.equal(BROADCASTERS[type], b);
 });
 
 test('normaliseTournament marks winners and hides placeholders', () => {
-  const t = normaliseTournament({ data: { id: '1', attributes: { name: '2026 Grand Slam of Darts', startDate: '2026-11-14', endDate: '2026-11-22', type: { tournamentTypeID: '9' }, stages: [
-    { roundNumber: 1, stage: { name: 'Final' }, fixtures: [{ fixtureID: 9, status: 'Result', startDate: '2026-11-22', startTime: '20:00:00', participant1Score: 16, participant2Score: 10, winnerParticipantID: '1',
-      participant1: { participantID: '1', firstName: 'Luke', lastName: 'Littler' }, participant2: { participantID: '35295', firstName: 'Player 1', lastName: 'to be confirmed' } }] },
-  ] } } });
+  const t = normaliseTournament({
+    data: {
+      id: '1',
+      attributes: {
+        name: '2026 Grand Slam of Darts',
+        startDate: '2026-11-14',
+        endDate: '2026-11-22',
+        type: { tournamentTypeID: '9' },
+        stages: [
+          {
+            roundNumber: 1,
+            stage: { name: 'Final' },
+            fixtures: [
+              {
+                fixtureID: 9,
+                status: 'Result',
+                startDate: '2026-11-22',
+                startTime: '20:00:00',
+                participant1Score: 16,
+                participant2Score: 10,
+                winnerParticipantID: '1',
+                participant1: { participantID: '1', firstName: 'Luke', lastName: 'Littler' },
+                participant2: { participantID: '35295', firstName: 'Player 1', lastName: 'to be confirmed' },
+              },
+            ],
+          },
+        ],
+      },
+    },
+  });
   assert.equal(t.broadcaster, 'sky');
   const f = t.stages[0].fixtures[0];
   assert.equal(f.status, 'result');
@@ -34,7 +67,16 @@ test('helpers', () => {
 
 test('under the throw dot: the running total of the visit when the live data has it, else the last visit', async () => {
   const { legFromTurns, visitShown } = await import('../src/lib/pdc.mjs');
-  const turn = (i, p, after, turnScore, extra = {}) => ({ globalTurnIndex: i, scoringParticipant: p, activeParticipant: 1 - p, score: after, turnScore, dartsThrown: 3, isComplete: true, ...extra });
+  const turn = (i, p, after, turnScore, extra = {}) => ({
+    globalTurnIndex: i,
+    scoringParticipant: p,
+    activeParticipant: 1 - p,
+    score: after,
+    turnScore,
+    dartsThrown: 3,
+    isComplete: true,
+    ...extra,
+  });
   const done = [turn(1, 0, 441, 60), turn(2, 1, 401, 100)];
   // Player 1 has thrown two darts and the scorer has saved the score left (441 → 381): 60 so far.
   const mid = legFromTurns([...done, turn(3, 0, 381, 0, { isComplete: false, dartsThrown: 2 })], 1, 1);
@@ -73,10 +115,14 @@ test('an announced order of play is used only while the feed shows the placehold
   const { withSchedule, normaliseTournament } = await import('../src/lib/pdc.mjs');
   // Littler v Kist: feed placeholder (11 Dec 19:00) -> the announced session.
   const f = withSchedule('10873', { fixtureID: '518512', startDate: '2026-12-11', startTime: '19:00:00.000000' });
-  assert.equal(f.startDate, '2026-12-11'); assert.equal(f.startTime, '19:00:00'); assert.equal(f.scheduleOrder, 3);
+  assert.equal(f.startDate, '2026-12-11');
+  assert.equal(f.startTime, '19:00:00');
+  assert.equal(f.scheduleOrder, 3);
   // Humphries v Bates is on 16 December, evening.
   const ids = Object.entries((await import('../src/data/schedules.mjs')).SCHEDULES['10873'].fixtures);
-  const [hid, [hd, ht]] = ids.find(([, v]) => v[0] === '2026-12-16' && v[1] === '19:00' && v[2] === 3);
+  const hit = ids.find(([, v]) => v[0] === '2026-12-16' && v[1] === '19:00' && v[2] === 3);
+  assert.ok(hit);
+  const [hid, [hd, ht]] = hit;
   assert.deepEqual([withSchedule('10873', { fixtureID: hid, startDate: '2026-12-11', startTime: '19:00:00' }).startDate, ht], [hd, '19:00']);
   // Once the PDC's own time differs from the placeholder, the feed wins.
   assert.equal(withSchedule('10873', { fixtureID: hid, startDate: '2026-12-16', startTime: '20:15:00' }).startTime, '20:15:00');

@@ -11,9 +11,15 @@
 const KEY = 'oche-tv-delay';
 const hist = new Map(); // key -> [{ t, v, s }] oldest first (s = JSON, to skip repeats)
 const listeners = new Set();
-let delayMs = 0, ticker = 0, lastLegAt = 0;
+let delayMs = 0,
+  ticker = 0,
+  lastLegAt = 0;
 
-try { delayMs = Math.max(0, Math.min(180_000, Number(localStorage.getItem(KEY)) || 0)); } catch { /* private mode */ }
+try {
+  delayMs = Math.max(0, Math.min(180_000, Number(localStorage.getItem(KEY)) || 0));
+} catch {
+  /* private mode */
+}
 
 /** Current delay in ms (0 = off). */
 export const getDelay = () => delayMs;
@@ -21,17 +27,43 @@ export const getDelay = () => delayMs;
 /** Set the delay (ms; 0 turns it off), remember it on this device, and tell the pages. */
 export function setDelay(ms) {
   delayMs = Math.max(0, Math.min(180_000, Math.round(ms / 1000) * 1000));
-  try { delayMs ? localStorage.setItem(KEY, String(delayMs)) : localStorage.removeItem(KEY); } catch { /* fine */ }
+  try {
+    if (delayMs) localStorage.setItem(KEY, String(delayMs));
+    else localStorage.removeItem(KEY);
+  } catch {
+    /* fine */
+  }
   tick();
-  listeners.forEach(cb => { try { cb(delayMs); } catch { /* page gone */ } });
+  listeners.forEach(cb => {
+    try {
+      cb(delayMs);
+    } catch {
+      /* page gone */
+    }
+  });
 }
 
 /** Called when the delay changes, and every second while it's on (so delayed values come due). */
-export function onDelayTick(cb) { listeners.add(cb); tick(); return () => listeners.delete(cb); }
+export function onDelayTick(cb) {
+  listeners.add(cb);
+  tick();
+  return () => listeners.delete(cb);
+}
 
 function tick() {
   clearInterval(ticker);
-  if (delayMs && typeof window !== 'undefined') ticker = window.setInterval(() => listeners.forEach(cb => { try { cb(delayMs); } catch { /* fine */ } }), 1000);
+  if (delayMs && typeof window !== 'undefined')
+    ticker = window.setInterval(
+      () =>
+        listeners.forEach(cb => {
+          try {
+            cb(delayMs);
+          } catch {
+            /* fine */
+          }
+        }),
+      1000,
+    );
 }
 
 /** Keep a live value (only when it changed). Returns the value as it should be shown now. */
@@ -60,7 +92,10 @@ export function at(key) {
   if (!delayMs) return list[list.length - 1].v;
   const due = Date.now() - delayMs;
   let pick = list[0];
-  for (const e of list) { if (e.t <= due) pick = e; else break; }
+  for (const e of list) {
+    if (e.t <= due) pick = e;
+    else break;
+  }
   return pick.v;
 }
 

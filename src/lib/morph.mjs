@@ -24,14 +24,23 @@ function syncAttributes(from, to) {
   }
   for (const { name } of [...from.attributes]) {
     if (to.hasAttribute(name)) continue;
-    if (name === 'class') { const keep = KEEP_CLASSES.filter(c => from.classList.contains(c)); if (keep.length) { from.setAttribute('class', keep.join(' ')); continue; } }
+    if (name === 'class') {
+      const keep = KEEP_CLASSES.filter(c => from.classList.contains(c));
+      if (keep.length) {
+        from.setAttribute('class', keep.join(' '));
+        continue;
+      }
+    }
     if (name === 'open' && from.nodeName === 'DETAILS') continue; // opened by the reader
     from.removeAttribute(name);
   }
 }
 
 function morphNode(from, to) {
-  if (from.nodeType !== 1) { if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue; return; }
+  if (from.nodeType !== 1) {
+    if (from.nodeValue !== to.nodeValue) from.nodeValue = to.nodeValue;
+    return;
+  }
   syncAttributes(from, to);
   morphChildren(from, to);
 }
@@ -41,18 +50,31 @@ function morphChildren(from, to) {
   let next = to.firstChild;
   while (next) {
     const after = next.nextSibling;
-    if (cur && sameKind(cur, next)) { morphNode(cur, next); cur = cur.nextSibling; }
-    else {
+    if (cur && sameKind(cur, next)) {
+      morphNode(cur, next);
+      cur = cur.nextSibling;
+    } else {
       // A keyed element further on (a row that moved up): bring it here and patch it.
       const key = keyOf(next);
       let found = null;
-      if (key) for (let c = cur; c; c = c.nextSibling) if (sameKind(c, next)) { found = c; break; }
-      if (found) { from.insertBefore(found, cur); morphNode(found, next); }
-      else from.insertBefore(next, cur); // new: moved over from the parsed HTML
+      if (key)
+        for (let c = cur; c; c = c.nextSibling)
+          if (sameKind(c, next)) {
+            found = c;
+            break;
+          }
+      if (found) {
+        from.insertBefore(found, cur);
+        morphNode(found, next);
+      } else from.insertBefore(next, cur); // new: moved over from the parsed HTML
     }
     next = after;
   }
-  while (cur) { const n = cur.nextSibling; cur.remove(); cur = n; }
+  while (cur) {
+    const n = cur.nextSibling;
+    cur.remove();
+    cur = n;
+  }
 }
 
 /**
@@ -73,7 +95,10 @@ export function patchElement(el, html) {
   t.innerHTML = html.trim();
   const next = t.content.firstElementChild;
   if (!next) return el;
-  if (sameKind(el, next)) { morphNode(el, next); return el; }
+  if (sameKind(el, next)) {
+    morphNode(el, next);
+    return el;
+  }
   el.replaceWith(next);
   return next;
 }
@@ -82,6 +107,7 @@ export function patchElement(el, html) {
 export function setText(el, text) {
   if (!el || el.textContent === text) return;
   const only = el.childNodes.length === 1 && el.firstChild.nodeType === 3 ? el.firstChild : null;
-  if (only) only.nodeValue = text; // edit the text in place rather than replacing the node
+  if (only)
+    only.nodeValue = text; // edit the text in place rather than replacing the node
   else el.textContent = text;
 }

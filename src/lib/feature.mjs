@@ -9,13 +9,23 @@ import { ukTime, scoreHtml } from './format.mjs';
 import { nextTileLabel } from './next-label.mjs';
 import { startDart, dartPips, cardLeft } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
+import { esc } from './html.mjs';
 
-const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const initials = n => n.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase();
+const initials = n =>
+  n
+    .split(/\s+/)
+    .map(w => w[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 
-/** Today's fixtures (normalised), the "on now" match, any others live, the next one and results. */
+/** Today's fixtures (normalised), the "on now" match, any others live, the next one and results.
+ * @returns {{ now: any, next: any, todays: any[], results: any[], also: any[] }}
+ */
 export function matchday(t, today, nowHHMM) {
-  const all = t.stages.flatMap(s => s.fixtures.map(f => ({ ...f, stage: s.name, fmt: { sets: s.sets, bestOf: s.bestOf, twoClear: s.twoClear } }))).filter(f => f.p1 && f.p2);
+  const all = t.stages
+    .flatMap(s => s.fixtures.map(f => ({ ...f, stage: s.name, fmt: { sets: s.sets, bestOf: s.bestOf, twoClear: s.twoClear } })))
+    .filter(f => f.p1 && f.p2);
   const todays = all.filter(f => f.date === today).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
   const pending = todays.filter(f => f.status !== 'result');
   const started = pending.filter(f => f.status === 'live' || (f.time && f.time <= nowHHMM));
@@ -38,7 +48,8 @@ function pic(p, side, prefer) {
 
 /** The name as first name and surname spans (on phones they sit on two lines). */
 function nameLines(p) {
-  const full = p?.name || '', last = p?.last && full.endsWith(p.last) ? p.last : full.split(' ').slice(1).join(' ');
+  const full = p?.name || '',
+    last = p?.last && full.endsWith(p.last) ? p.last : full.split(' ').slice(1).join(' ');
   const first = last ? full.slice(0, full.length - last.length).trim() : full;
   return last ? `<span class="nf">${esc(first)}</span> <span class="nl">${esc(last)}</span>` : esc(full);
 }
@@ -54,7 +65,10 @@ function legParts(l, k, s) {
   // Under the dot: the visit being thrown (running total) or this player's last visit.
   const x0 = l.held ? null : visitShown(l, k);
   // The card goes after three seconds; the next visit (or dart) brings it back.
-  const x = x0 && cardLeft(`ft${k}`, `${l.set}.${l.leg}.${(l.visits || []).length}.${x0.live ? 'r' : 'v'}.${x0.n}`, `#feature .ft-big.${k ? 'r' : 'l'} .ft-vt`) ? x0 : null;
+  const x =
+    x0 && cardLeft(`ft${k}`, `${l.set}.${l.leg}.${(l.visits || []).length}.${x0.live ? 'r' : 'v'}.${x0.n}`, `#feature .ft-big.${k ? 'r' : 'l'} .ft-vt`)
+      ? x0
+      : null;
   const vt = x ? `<i class="ft-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</i>` : '';
   // Big number, and their average under it. (A 180 flashes over it: see leg-flash.mjs.)
   const big = `<div class="ft-big ${k ? 'r' : 'l'}${throwing ? ' on' : ''}">
@@ -68,12 +82,16 @@ function legParts(l, k, s) {
 /** HTML for the feature tile. mode: 'now' | 'next' | 'result'. also: other matches live now. */
 export function featureTile(f, mode, eventName, also = []) {
   const done = f.status === 'result';
-  const w1 = done && f.winner === f.p1.id, w2 = done && f.winner === f.p2.id;
+  const w1 = done && f.winner === f.p1.id,
+    w2 = done && f.winner === f.p2.id;
   const st = f.stats || null;
   const sets = !!f.fmt?.sets;
-  const tag = mode === 'now' ? `<span class="lbl ft-live">● On now · ${esc(eventName)}</span>`
-    : mode === 'next' ? `<span class="lbl ft-next">Next up · ${esc(ukTime(f.time, f.date) || 'TBC')} · ${esc(eventName)}</span>`
-    : `<span class="lbl ft-res">Result · ${esc(eventName)}</span>`;
+  const tag =
+    mode === 'now'
+      ? `<span class="lbl ft-live">● On now · ${esc(eventName)}</span>`
+      : mode === 'next'
+        ? `<span class="lbl ft-next">Next up · ${esc(ukTime(f.time, f.date) || 'TBC')} · ${esc(eventName)}</span>`
+        : `<span class="lbl ft-res">Result · ${esc(eventName)}</span>`;
   const inPlay = mode === 'now' && f.status === 'live';
   const legs = f.liveLegs;
   const setLine = sets && inPlay && legs ? `<div class="ft-set">Set ${f.liveSet || 1} · legs <b>${scoreHtml(legs[0], legs[1])}</b></div>` : '';
@@ -82,10 +100,14 @@ export function featureTile(f, mode, eventName, also = []) {
   // In play the score left is the hero; the match score sits small in the middle, labelled.
   // No darts for a while at the start of a leg: the players are on a break.
   const brk = playing && onBreak(f.legNow);
-  const playCentre = playing ? `<span class="lbl ft-legs-l">${sets ? 'Sets' : 'Legs'}</span><div class="ft-legs poster-num">${scoreHtml(f.s1, f.s2)}</div>${sets && legs ? `<span class="lbl ft-legs-l">Legs <b>${scoreHtml(legs[0], legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}` : '';
-  const centre = playing ? playCentre : done || inPlay || (f.s1 ?? 0) + (f.s2 ?? 0) > 0
-    ? `<div class="ft-score poster-num${Math.max(f.s1 ?? 0, f.s2 ?? 0) >= 10 ? ' wide' : ''}">${f.s1 ?? 0}<span>–</span>${f.s2 ?? 0}</div>${setLine}${inPlay ? (sets ? '<div class="lbl ft-sub">Sets</div>' : '') : `<div class="lbl ft-sub">${mode === 'now' ? 'Latest score' : `Final${sets ? ' · sets' : ''}`}</div>`}`
-    : `<div class="ft-score ft-vs poster-num">V</div>${mode === 'now' ? '<div class="lbl ft-sub">Waiting for the first dart</div>' : ''}`;
+  const playCentre = playing
+    ? `<span class="lbl ft-legs-l">${sets ? 'Sets' : 'Legs'}</span><div class="ft-legs poster-num">${scoreHtml(f.s1, f.s2)}</div>${sets && legs ? `<span class="lbl ft-legs-l">Legs <b>${scoreHtml(legs[0], legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}`
+    : '';
+  const centre = playing
+    ? playCentre
+    : done || inPlay || (f.s1 ?? 0) + (f.s2 ?? 0) > 0
+      ? `<div class="ft-score poster-num${Math.max(f.s1 ?? 0, f.s2 ?? 0) >= 10 ? ' wide' : ''}">${f.s1 ?? 0}<span>–</span>${f.s2 ?? 0}</div>${setLine}${inPlay ? (sets ? '<div class="lbl ft-sub">Sets</div>' : '') : `<div class="lbl ft-sub">${mode === 'now' ? 'Latest score' : `Final${sets ? ' · sets' : ''}`}</div>`}`
+      : `<div class="ft-score ft-vs poster-num">V</div>${mode === 'now' ? '<div class="lbl ft-sub">Waiting for the first dart</div>' : ''}`;
   // Name, flag and ranking sit over the bottom of the player's picture; a result's average goes under it.
   const side = (p, won, s, k) => `<div class="ft-who ${k ? 'r' : 'l'}${won ? ' won' : ''}">
       <div class="ft-id"><b>${nameLines(p)}</b><small>${flag(p.country)} ${p.ranking ? `#${p.ranking}` : ''}</small></div>
@@ -100,12 +122,16 @@ export function featureTile(f, mode, eventName, also = []) {
       <div class="ft-p l">${pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name))}</div>
       <div class="ft-mid">${centre}</div>
       <div class="ft-p r">${pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name))}</div>
-      ${playing ? parts[0].big + parts[1].big : ''}
+      ${playing && parts ? parts[0].big + parts[1].big : ''}
       ${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}
     </div>${others}`;
 }
 
-/** HTML for the volt "Next up" tile (inside its <a>). feature: see nextTileLabel. */
+/** HTML for the volt "Next up" tile (inside its <a>). feature: see nextTileLabel.
+ * @param {any} f
+ * @param {string} eventName
+ * @param {{ f: any, mode: string } | null} [feature]
+ */
 export function nextTileInner(f, eventName, feature = null) {
   return `<span class="lbl">${esc(nextTileLabel(f, feature))}</span>
     <span class="poster nu-names">${esc(surnameOf(f.p1))}<br>v ${esc(surnameOf(f.p2))}</span>

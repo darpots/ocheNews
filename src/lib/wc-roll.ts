@@ -15,7 +15,11 @@ const RETIRED: Record<string, string> = { '332': 'Phil Taylor', '36': 'John Part
 
 const isWorlds = (name = '') => /world (darts )?championship/i.test(name) && !/youth|women|cup|senior|masters|qualif/i.test(name);
 
-export interface Champion { year: number; name: string; slug: string | null }
+export interface Champion {
+  year: number;
+  name: string;
+  slug: string | null;
+}
 
 export function worldsRoll(): Champion[] {
   const R = results as Record<string, any>;

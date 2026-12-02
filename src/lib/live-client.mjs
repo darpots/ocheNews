@@ -23,7 +23,10 @@ const pushed = new Map(); // fixture id -> slim live match, kept current by the 
 const pushedLeg = new Map(); // fixture id -> { set, leg, data: legFromTurns(...), prevFirst }
 const watching = new Map(); // `${tid}:${id}` -> unsubscribe
 const callbacks = new Set();
-let dbPromise = null, pushOk = false, notifyTimer = 0;
+let dbPromise = null,
+  pushOk = false;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let notifyTimer;
 
 // Everything live comes over one connection (the Firestore client multiplexes every
 // listener on it). It can stall without an error (a phone's connection, two boards
@@ -52,15 +55,25 @@ async function check(tid, id) {
     const l = await liveLeg(tid, id, now.set || 1, now.leg).catch(() => null);
     if (l && (l.visits.length !== pl.data.visits.length || l.dartsIn !== pl.data.dartsIn)) late = true;
   }
-  if (!late) { if (behind.delete(id)) notify(); return; }
+  if (!late) {
+    if (behind.delete(id)) notify();
+    return;
+  }
   behind.add(id);
   notify(); // pages fetch it directly now
   // Restart the connection (every listener resumes from the server), at most every 30s.
   if (Date.now() - restartAt > 30_000) {
     restartAt = Date.now();
-    try { const { fs, db: store } = await db(); await fs.disableNetwork(store); await fs.enableNetwork(store); } catch { /* next check tries again */ }
+    try {
+      const { fs, db: store } = await db();
+      await fs.disableNetwork(store);
+      await fs.enableNetwork(store);
+    } catch {
+      /* next check tries again */
+    }
   }
 }
+/** @type {ReturnType<typeof setInterval> | 0} */
 let watchdog = 0;
 function startWatchdog() {
   if (watchdog) return;
@@ -68,7 +81,10 @@ function startWatchdog() {
     if (document.hidden) return;
     for (const key of watching.keys()) {
       const [tid, id] = key.split(':');
-      if (pushed.get(id)?.status !== 'live') { behind.delete(id); continue; }
+      if (pushed.get(id)?.status !== 'live') {
+        behind.delete(id);
+        continue;
+      }
       const quiet = Date.now() - (lastPush.get(id) || 0) > QUIET_MS;
       if ((quiet || behind.has(id)) && Date.now() - (lastCheck.get(id) || 0) > QUIET_MS) check(tid, id);
     }
@@ -78,14 +94,16 @@ function startWatchdog() {
 /** True while push updates are flowing for every match being watched (pages then poll only as a slow safety check). */
 export const isPushing = () => pushOk && watching.size > 0 && !stalled();
 
-
 /** Live documents for these fixtures; served from push data when every one is watched, else one shared request per tick. */
 export function liveFor(tournamentId, ids) {
   // Every live document goes through the TV delay (tv-delay.mjs): pages see each
   // match as it was `delay` ago; the latest raw one is kept for the leg lookups.
   return liveForRaw(tournamentId, ids).then(m => {
     const out = new Map();
-    for (const [id, x] of m) { rawLive.set(String(id), x); out.set(id, record(`m:${id}`, x)); }
+    for (const [id, x] of m) {
+      rawLive.set(String(id), x);
+      out.set(id, record(`m:${id}`, x));
+    }
     return out;
   });
 }
@@ -107,7 +125,11 @@ function liveForRaw(tournamentId, ids) {
     for (const [k, v] of memo) if (Date.now() - v.at > PUSH_TICK * 2) memo.delete(k);
   }
   if (rest.length === list.length) return c.p;
-  return c.p.then(m => { const out = new Map(m); for (const id of list) if (isWatched(id)) out.set(id, pushed.get(id)); return out; });
+  return c.p.then(m => {
+    const out = new Map(m);
+    for (const id of list) if (isWatched(id)) out.set(id, pushed.get(id));
+    return out;
+  });
 }
 
 function db() {
@@ -119,12 +141,26 @@ function db() {
 }
 
 /** Start downloading the push client now (on a page that will need it), so it's ready when the first match is found in play. */
-export function warmPush() { db().catch(() => { dbPromise = null; }); }
+export function warmPush() {
+  db().catch(() => {
+    dbPromise = null;
+  });
+}
 
 const notify = () => {
   clearTimeout(notifyTimer);
   // Batch bursts (score, stats and leg all change together) into one redraw.
-  notifyTimer = setTimeout(() => callbacks.forEach(cb => { try { cb(); } catch { /* page gone */ } }), 120);
+  notifyTimer = setTimeout(
+    () =>
+      callbacks.forEach(cb => {
+        try {
+          cb();
+        } catch {
+          /* page gone */
+        }
+      }),
+    120,
+  );
 };
 
 /**
@@ -142,47 +178,89 @@ export async function watchLive(tournamentId, ids, onChange) {
     for (const id of want) {
       const key = `${tournamentId}:${id}`;
       if (watching.has(key)) continue;
-      let legOff = null, legKey = '';
+      let legOff = null,
+        legKey = '';
       lastPush.set(id, Date.now()); // listening from now: give it time to deliver
-      const off = fs.onSnapshot(fs.doc(store, `tournaments/${tournamentId}/matches/${id}`), snap => {
-        pushOk = true;
-        lastPush.set(id, Date.now());
-        if (!snap.metadata.fromCache && behind.delete(id)) notify(); // fresh from the server again
-        const m = slimLiveData(id, snap.data());
-        if (m) pushed.set(id, m);
-        // Follow the current leg's visits too (each one changes the score left).
-        const lk = m && m.status === 'live' && m.leg ? `${m.set || 1}/${m.leg}` : '';
-        // The match moved on (a visit changed the stats) but the leg listener has said nothing
-        // for a while: it has stalled, so listen to the leg again from scratch.
-        if (lk && lk === legKey && !legFresh(id)) { legOff?.(); legOff = null; legKey = ''; }
-        if (lk !== legKey) {
-          legOff?.(); legOff = null; legKey = lk;
-          // Who threw first in the leg just finished: they don't throw first in the next one.
-          const before = pushedLeg.get(id);
-          const prevFirst = before?.data.visits[0] ? (before.data.visits[0].isParticipant1 ? 0 : 1) : before?.prevFirst ?? null;
-          const prevLastAt = before?.data.lastAt ?? before?.prevLastAt ?? null;
-          const prevResult = before ? legResult(before.data) : null;
-          if (lk) {
-            const set = m.set || 1, leg = m.leg;
-            const follows = before && before.leg === leg - 1;
-            const same = before && before.leg === leg && before.set === set; // listening again to the same leg
-            pushedLeg.set(id, same ? { ...before, ready: before.ready } : { set, leg, data: legFromTurns([], set, leg), prevFirst: follows ? prevFirst : null, prevLastAt: follows ? prevLastAt : null, prevResult: follows ? prevResult : null, ready: false });
-            lastLegPush.set(id, Date.now());
-            legOff = fs.onSnapshot(fs.collection(store, `tournaments/${tournamentId}/matches/${id}/sets/${set}/legs/${leg}/turns`), q => {
-              lastPush.set(id, Date.now()); lastLegPush.set(id, Date.now());
-              const cur = pushedLeg.get(id);
-              const data = legFromTurns(q.docs.map(d => d.data()), set, leg);
-              pushedLeg.set(id, { ...cur, data, ready: true });
-              record(`pl:${id}`, { set, leg, data });
-              notify();
-            }, () => {});
+      const off = fs.onSnapshot(
+        fs.doc(store, `tournaments/${tournamentId}/matches/${id}`),
+        snap => {
+          pushOk = true;
+          lastPush.set(id, Date.now());
+          if (!snap.metadata.fromCache && behind.delete(id)) notify(); // fresh from the server again
+          const m = slimLiveData(id, snap.data());
+          if (m) pushed.set(id, m);
+          // Follow the current leg's visits too (each one changes the score left).
+          const lk = m && m.status === 'live' && m.leg ? `${m.set || 1}/${m.leg}` : '';
+          // The match moved on (a visit changed the stats) but the leg listener has said nothing
+          // for a while: it has stalled, so listen to the leg again from scratch.
+          if (lk && lk === legKey && !legFresh(id)) {
+            legOff?.();
+            legOff = null;
+            legKey = '';
           }
-        }
-        notify();
-      }, () => { pushOk = false; watching.delete(key); });
-      watching.set(key, () => { off(); legOff?.(); });
+          if (lk !== legKey) {
+            legOff?.();
+            legOff = null;
+            legKey = lk;
+            // Who threw first in the leg just finished: they don't throw first in the next one.
+            const before = pushedLeg.get(id);
+            const prevFirst = before?.data.visits[0] ? (before.data.visits[0].isParticipant1 ? 0 : 1) : (before?.prevFirst ?? null);
+            const prevLastAt = before?.data.lastAt ?? before?.prevLastAt ?? null;
+            const prevResult = before ? legResult(before.data) : null;
+            if (lk && m) {
+              const set = m.set || 1,
+                leg = m.leg;
+              const follows = before && before.leg === leg - 1;
+              const same = before && before.leg === leg && before.set === set; // listening again to the same leg
+              pushedLeg.set(
+                id,
+                same
+                  ? { ...before, ready: before.ready }
+                  : {
+                      set,
+                      leg,
+                      data: legFromTurns([], set, leg),
+                      prevFirst: follows ? prevFirst : null,
+                      prevLastAt: follows ? prevLastAt : null,
+                      prevResult: follows ? prevResult : null,
+                      ready: false,
+                    },
+              );
+              lastLegPush.set(id, Date.now());
+              legOff = fs.onSnapshot(
+                fs.collection(store, `tournaments/${tournamentId}/matches/${id}/sets/${set}/legs/${leg}/turns`),
+                q => {
+                  lastPush.set(id, Date.now());
+                  lastLegPush.set(id, Date.now());
+                  const cur = pushedLeg.get(id);
+                  const data = legFromTurns(
+                    q.docs.map(d => d.data()),
+                    set,
+                    leg,
+                  );
+                  pushedLeg.set(id, { ...cur, data, ready: true });
+                  record(`pl:${id}`, { set, leg, data });
+                  notify();
+                },
+                () => {},
+              );
+            }
+          }
+          notify();
+        },
+        () => {
+          pushOk = false;
+          watching.delete(key);
+        },
+      );
+      watching.set(key, () => {
+        off();
+        legOff?.();
+      });
     }
-  } catch { pushOk = false; }
+  } catch {
+    pushOk = false;
+  }
   return isPushing();
 }
 
@@ -208,7 +286,8 @@ async function currentLegRaw(tournamentId, m) {
     if (!p.data.visits.length && (p.prevFirst == null || p.prevLastAt == null) && m.leg > 1) return liveCurrentLeg(tournamentId, m);
     return legSummary(p.data, m, p.prevFirst, p.prevLastAt, p.prevResult);
   }
-  const key = `${m.set}/${m.leg}`, c = legMemo.get(String(m.id));
+  const key = `${m.set}/${m.leg}`,
+    c = legMemo.get(String(m.id));
   if (c && c.key === key && Date.now() - c.at < 3_000) return c.p;
   const p2 = liveCurrentLeg(tournamentId, m);
   legMemo.set(String(m.id), { at: Date.now(), key, p: p2 });
@@ -225,4 +304,6 @@ export function pushedLegFor(id, set, leg) {
 onDelayTick(() => notify());
 
 /** Remove a page's callback (on navigation). */
-export function unwatch(onChange) { callbacks.delete(onChange); }
+export function unwatch(onChange) {
+  callbacks.delete(onChange);
+}

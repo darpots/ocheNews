@@ -6,10 +6,20 @@ const KEY = 'oche:follow';
 
 /** [{ id, name }] */
 export function followed() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch { return []; }
+  try {
+    return JSON.parse(localStorage.getItem(KEY) || '[]');
+  } catch {
+    return [];
+  }
 }
-const save = list => { try { localStorage.setItem(KEY, JSON.stringify(list)); } catch { /* private mode */ } };
-export const isFollowed = id => followed().some(p => p.id === String(id));
+const save = list => {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  } catch {
+    /* private mode */
+  }
+};
+const isFollowed = id => followed().some(p => p.id === String(id));
 
 export function toggleFollow(id, name) {
   const list = followed();
@@ -20,7 +30,7 @@ export function toggleFollow(id, name) {
 
 /** Wire every [data-follow] button on the page, and highlight followed players' matches. */
 export function initFollow() {
-  document.querySelectorAll('[data-follow]').forEach(b => {
+  /** @type {NodeListOf<HTMLElement>} */ (document.querySelectorAll('[data-follow]')).forEach(b => {
     b.setAttribute('aria-pressed', String(isFollowed(b.dataset.follow)));
     if (b.dataset.wired) return;
     b.dataset.wired = '1';
@@ -34,10 +44,17 @@ export function initFollow() {
   markFollowed();
 }
 
-/** Add .fav to anything carrying data-players="id1 id2" with a followed player in it. */
+/** Add .fav to anything carrying data-players="id1 id2" with a followed player in it.
+ * @param {ParentNode} [root]
+ */
 export function markFollowed(root = document) {
   const ids = new Set(followed().map(p => p.id));
-  root.querySelectorAll('[data-players]').forEach(el => el.classList.toggle('fav', el.dataset.players.split(' ').some(id => ids.has(id))));
+  /** @type {NodeListOf<HTMLElement>} */ (root.querySelectorAll('[data-players]')).forEach(el =>
+    el.classList.toggle(
+      'fav',
+      (el.dataset.players || '').split(' ').some(id => ids.has(id)),
+    ),
+  );
 }
 
 /** Notify (once per match per browser session) when a followed player's match is live. fixtures: [{ id, p1: {id,name}, p2: {id,name}, label }] */
@@ -48,7 +65,19 @@ export function notifyLive(fixtures) {
     const who = [f.p1, f.p2].find(p => p && ids.has(String(p.id)));
     if (!who) continue;
     const k = `oche:told:${f.id}`;
-    try { if (sessionStorage.getItem(k)) continue; sessionStorage.setItem(k, '1'); } catch { continue; }
-    try { new Notification(`${who.name} is on now`, { body: f.label, icon: '/icon-192.png', tag: `match-${f.id}` }).onclick = () => { window.focus(); location.href = `/match?id=${f.id}`; }; } catch { /* some mobiles need a service worker */ }
+    try {
+      if (sessionStorage.getItem(k)) continue;
+      sessionStorage.setItem(k, '1');
+    } catch {
+      continue;
+    }
+    try {
+      new Notification(`${who.name} is on now`, { body: f.label, icon: '/icon-192.png', tag: `match-${f.id}` }).onclick = () => {
+        window.focus();
+        location.href = `/match?id=${f.id}`;
+      };
+    } catch {
+      /* some mobiles need a service worker */
+    }
   }
 }

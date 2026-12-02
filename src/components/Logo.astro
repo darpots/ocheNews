@@ -45,7 +45,7 @@ const arc = (r: number, a0: number, a1: number) => {
   .logo:hover .dart { animation: wobble .6s var(--ease); }
   @keyframes wobble { 30% { transform: rotate(4deg); } 60% { transform: rotate(-2deg); } }
   .word { display: inline-flex; flex-direction: column; justify-content: center; }
-  .the { font-family: var(--body); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red); margin-bottom: calc(var(--h) * .02); padding-left: .1em; }
+  .the { font-family: var(--body); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-bottom: calc(var(--h) * .02); padding-left: .1em; }
   .oche {
     position: relative; font-family: var(--display); font-weight: 800; font-size: calc(var(--h) * .74); letter-spacing: -.045em;
     color: var(--fg); padding-bottom: calc(var(--h) * .12);
@@ -56,5 +56,7 @@ const arc = (r: number, a0: number, a1: number) => {
     background: linear-gradient(90deg, var(--ink) 0 82%, var(--red) 82% 100%);
   }
   .light .oche { color: #fff; }
+  /* The small red word on a dark background: a lighter red so it passes 4.5:1 contrast */
+  .light .the { color: #ff6b61; }
   .light .oche::after { background: linear-gradient(90deg, #fff 0 82%, var(--red) 82% 100%); }
 </style>

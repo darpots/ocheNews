@@ -13,9 +13,19 @@
 import { readFileSync } from 'node:fs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const read = f => { try { return JSON.parse(readFileSync(ROOT + f, 'utf8')); } catch { return null; } };
+const read = f => {
+  try {
+    return JSON.parse(readFileSync(ROOT + f, 'utf8'));
+  } catch {
+    return null;
+  }
+};
 const now = new Date(process.env.PLAN_NOW || Date.now());
-const parts = Object.fromEntries(new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' }).formatToParts(now).map(p => [p.type, p.value]));
+const parts = Object.fromEntries(
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' })
+    .formatToParts(now)
+    .map(p => [p.type, p.value]),
+);
 const today = `${parts.year}-${parts.month}-${parts.day}`;
 const hour = Number(parts.hour);
 
@@ -28,7 +38,14 @@ export function plan({ today, hour, manual, calendar, tournament, liveRace }) {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const p = plan({ today, hour, manual: process.env.FULL === 'true', calendar: read('src/data/calendar.json'), tournament: read('src/data/tournament.json'), liveRace: read('src/data/live-race.json') });
+  const p = plan({
+    today,
+    hour,
+    manual: process.env.FULL === 'true',
+    calendar: read('src/data/calendar.json'),
+    tournament: read('src/data/tournament.json'),
+    liveRace: read('src/data/live-race.json'),
+  });
   console.error(`UK ${today} ${hour}:00 · event day: ${p.eventDay} · live race pending: ${p.racing}`);
   const any = p.calendar || p.tournament || p.liveRace;
   console.log([`calendar=${p.calendar}`, `tournament=${p.tournament}`, `liverace=${p.liveRace}`, `any=${any}`].join('\n'));

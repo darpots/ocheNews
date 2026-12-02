@@ -26,7 +26,7 @@ export async function get(url, { tries = 3, as = 'json', headers = {} } = {}) {
 export async function getAll(base, params = {}, size = 200) {
   const out = [];
   for (let page = 1; page < 100; page++) {
-    const qs = new URLSearchParams({ ...params, 'page.size': size, 'page.number': page });
+    const qs = new URLSearchParams({ ...params, 'page.size': String(size), 'page.number': String(page) });
     const body = await get(`${base}?${qs}`);
     const rows = Array.isArray(body.data) ? body.data : [];
     out.push(...rows);
@@ -35,8 +35,18 @@ export async function getAll(base, params = {}, size = 200) {
   return out;
 }
 
+/**
+ * A JSON file's contents, or `fallback` when it doesn't exist.
+ * @param {string} path
+ * @param {any} [fallback]
+ * @returns {Promise<any>}
+ */
 export async function readJson(path, fallback = null) {
-  try { return JSON.parse(await readFile(path, 'utf8')); } catch { return fallback; }
+  try {
+    return JSON.parse(await readFile(path, 'utf8'));
+  } catch {
+    return fallback;
+  }
 }
 
 /**
@@ -44,6 +54,7 @@ export async function readJson(path, fallback = null) {
  * create no-op commits (and needless Vercel deploys).
  * `stamp` is a key whose value is ignored for the comparison (e.g. updatedAt).
  */
+/** @param {string} path @param {any} data @param {{ stamp?: string }} [opts] */
 export async function writeJsonIfChanged(path, data, { stamp } = {}) {
   const prev = await readJson(path);
   const strip = o => (o && stamp ? { ...o, [stamp]: undefined } : o);
@@ -56,9 +67,14 @@ export async function writeJsonIfChanged(path, data, { stamp } = {}) {
 export async function pool(items, n, fn) {
   const results = new Array(items.length);
   let i = 0;
-  await Promise.all(Array.from({ length: n }, async () => {
-    while (i < items.length) { const k = i++; results[k] = await fn(items[k], k); }
-  }));
+  await Promise.all(
+    Array.from({ length: n }, async () => {
+      while (i < items.length) {
+        const k = i++;
+        results[k] = await fn(items[k], k);
+      }
+    }),
+  );
   return results;
 }
 
@@ -78,21 +94,35 @@ export async function withTrueDates(rows) {
   const cache = await readJson(FILE, {});
   const plus = n => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
   const attrs = r => r.attributes || r;
-  const near = rows.filter(r => { const a = attrs(r); return a.fixtureCount > 0 && a.endDate >= plus(-60) && a.startDate <= plus(120); });
+  const near = rows.filter(r => {
+    const a = attrs(r);
+    return a.fixtureCount > 0 && a.endDate >= plus(-60) && a.startDate <= plus(120);
+  });
   const ids = [...new Set(near.map(r => String(r.id)))];
   const stale = ids.filter(id => !cache[id] || Date.now() - Date.parse(cache[id].at) > 6 * 3600e3);
   await pool(stale, 4, async id => {
     try {
-      const d = fixtureDates((await get(API.tournaments + id)).data.attributes).filter(Boolean).map(x => String(x).slice(0, 10)).sort();
+      const d = fixtureDates((await get(API.tournaments + id)).data.attributes)
+        .filter(Boolean)
+        .map(x => String(x).slice(0, 10))
+        .sort();
       cache[id] = { at: new Date().toISOString(), first: d[0] || null, last: d[d.length - 1] || null };
-    } catch { /* keep the feed's dates this time */ }
+    } catch {
+      /* keep the feed's dates this time */
+    }
   });
   let fixed = 0;
   for (const r of near) {
-    const a = attrs(r), c = cache[String(r.id)];
+    const a = attrs(r),
+      c = cache[String(r.id)];
     if (!c?.first) continue;
     const [s, e] = trueDates(a.startDate, a.endDate, [c.first, c.last]);
-    if (s !== a.startDate || e !== a.endDate) { log(`dates: ${a.name} ${a.startDate}..${a.endDate} in the feed, ${s}..${e} by its matches`); a.startDate = s; a.endDate = e; fixed++; }
+    if (s !== a.startDate || e !== a.endDate) {
+      log(`dates: ${a.name} ${a.startDate}..${a.endDate} in the feed, ${s}..${e} by its matches`);
+      a.startDate = s;
+      a.endDate = e;
+      fixed++;
+    }
   }
   for (const id of Object.keys(cache)) if (!ids.includes(id) && Date.now() - Date.parse(cache[id].at) > 7 * 864e5) delete cache[id];
   await writeJsonIfChanged(FILE, cache);

@@ -5,9 +5,9 @@
 //   node scripts/site-check.mjs [base URL]     (default: the live site)
 //
 // For each page, at desktop and phone width: it loads (HTTP 200), no script errors
-// from our own code, and the content that should be there is there. Exits 1 with
-// the problems listed. Needs Playwright (installed for the run, not a site dependency):
-//   npm i --no-save playwright && npx playwright install --with-deps chromium
+// from our own code, the content that should be there is there, and an automatic
+// accessibility scan (axe, WCAG 2.2 A and AA rules) finds no serious or critical problems. Exits 1 with
+// the problems listed. Needs Playwright's browser: npx playwright install --with-deps chromium
 import { readFile } from 'node:fs/promises';
 
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -16,37 +16,103 @@ const host = new URL(BASE).hostname;
 const t = JSON.parse(await readFile(`${ROOT}src/data/tournament.json`, 'utf8')).tournament;
 
 // What each page must show once its scripts have run: [selector, minimum count, what it means].
+/** @type {[name: string, path: string, wants: [selector: string, min: number, what: string][]][]} */
 const PAGES = [
-  ['home', '/', [['main h1, main h2', 1, 'headings'], ['a[href^="/news/"]', 1, 'links to news stories'], ['a[href^="/tournament/"]', 1, 'a link to the current event']]],
-  ['event', `/tournament/${t.id}`, [['#board .fx, #board .empty:not(#loading)', 1, 'the schedule (matches or a message), not stuck loading'], ['#days button, #board .empty', 1, 'the day picker']]],
-  ['rankings', '/rankings', [['.table .tr[data-player]', 100, 'at least 100 ranked players'], ['.seg', 3, 'the Live race / Official / Form buttons']]],
-  ['player', '/players/luke-littler', [['h1', 1, 'the player name'], ['.kpis dd', 4, 'the headline numbers']]],
-  ['news', '/news', [['a.lead, a.story', 3, 'at least three stories'], ['.chips .chip', 2, 'the filter']]],
+  [
+    'home',
+    '/',
+    [
+      ['main h1, main h2', 1, 'headings'],
+      ['a[href^="/news/"]', 1, 'links to news stories'],
+      ['a[href^="/tournament/"]', 1, 'a link to the current event'],
+    ],
+  ],
+  [
+    'event',
+    `/tournament/${t.id}`,
+    [
+      ['#board .fx, #board .empty:not(#loading)', 1, 'the schedule (matches or a message), not stuck loading'],
+      ['#days button, #board .empty', 1, 'the day picker'],
+    ],
+  ],
+  [
+    'rankings',
+    '/rankings',
+    [
+      ['.table .tr[data-player]', 100, 'at least 100 ranked players'],
+      ['.seg', 3, 'the Live race / Official / Form buttons'],
+    ],
+  ],
+  [
+    'player',
+    '/players/luke-littler',
+    [
+      ['h1', 1, 'the player name'],
+      ['.kpis dd', 4, 'the headline numbers'],
+    ],
+  ],
+  [
+    'news',
+    '/news',
+    [
+      ['a.lead, a.story', 3, 'at least three stories'],
+      ['.chips .chip', 2, 'the filter'],
+    ],
+  ],
   ['calendar', '/calendar', [['main a[href^="/tournament/"]', 5, 'events in the calendar']]],
 ];
 
 const { chromium } = await import('playwright');
+const { default: AxeBuilder } = await import('@axe-core/playwright');
 const browser = await chromium.launch();
 const problems = [];
 let storyHref = null;
-for (const [w, h, size] of [[1280, 900, 'desktop'], [390, 844, 'phone']]) {
+for (const [w, h, size] of /** @type {[number, number, string][]} */ ([
+  [1280, 900, 'desktop'],
+  [390, 844, 'phone'],
+])) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: size === 'phone' });
   const page = await ctx.newPage();
   let errors = [];
   // Only our own script errors count (third-party widgets and blocked trackers don't).
   page.on('pageerror', e => errors.push(e.message.split('\n')[0]));
-  page.on('console', m => { if (m.type() === 'error' && (m.location().url || '').includes(host)) errors.push(m.text().slice(0, 160)); });
+  // Files our own site fails to serve. Vercel's analytics scripts only exist on Vercel, so
+  // they're expected to be missing when checking a local copy.
+  page.on('response', r => {
+    const u = new URL(r.url());
+    if (r.status() >= 400 && u.hostname === new URL(BASE).hostname && !u.pathname.startsWith('/_vercel/'))
+      errors.push(`missing file ${u.pathname} (HTTP ${r.status()})`);
+  });
+  page.on('console', m => {
+    if (/^Failed to load resource/.test(m.text())) return; // reported with its address by the response check above
+    if (m.type() === 'error' && (m.location().url || '').includes(host)) errors.push(m.text().slice(0, 160));
+  });
   for (const [name, path, wants] of PAGES) {
     errors = [];
-    const res = await page.goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45_000 }).catch(e => ({ status: () => `failed (${e.message.split('\n')[0]})` }));
-    if (res?.status() !== 200) { problems.push(`${name} (${size}): HTTP ${res?.status()}`); continue; }
+    const res = await page
+      .goto(BASE + path, { waitUntil: 'domcontentloaded', timeout: 45_000 })
+      .catch(e => ({ status: () => `failed (${e.message.split('\n')[0]})` }));
+    if (res?.status() !== 200) {
+      problems.push(`${name} (${size}): HTTP ${res?.status()}`);
+      continue;
+    }
     await page.waitForLoadState('networkidle', { timeout: 20_000 }).catch(() => {});
     await page.waitForTimeout(1500);
     for (const [sel, min, what] of wants) {
       const n = await page.locator(sel).count();
       if (n < min) problems.push(`${name} (${size}): expected ${what} (${sel}: found ${n}, want ${min}+)`);
     }
-    if (name === 'news' && !storyHref) storyHref = await page.locator('a.lead').first().getAttribute('href').catch(() => null);
+    // Accessibility: serious and critical problems only (the scan finds about a third of
+    // real issues; a keyboard-only pass by a person finds the rest).
+    const axe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa']).analyze();
+    for (const v of axe.violations.filter(v => v.impact === 'serious' || v.impact === 'critical'))
+      problems.push(`${name} (${size}): accessibility: ${v.help} (${v.id}, ${v.nodes.length}× e.g. ${v.nodes[0]?.target.join(' ')})`);
+    if (name === 'news' && !storyHref)
+      storyHref = await page
+        .locator('a.lead')
+        .first()
+        .getAttribute('href')
+        .catch(() => null);
     for (const e of [...new Set(errors)]) problems.push(`${name} (${size}): script error: ${e}`);
     console.log(`${name} (${size}): checked`);
   }
@@ -62,5 +128,8 @@ if (storyHref) {
 }
 await browser.close();
 
-if (problems.length) { console.log(`\nsite-check: ${problems.length} problem(s) on ${BASE}\n- ${problems.join('\n- ')}`); process.exit(1); }
+if (problems.length) {
+  console.log(`\nsite-check: ${problems.length} problem(s) on ${BASE}\n- ${problems.join('\n- ')}`);
+  process.exit(1);
+}
 console.log(`\nsite-check: ${BASE} looks right`);

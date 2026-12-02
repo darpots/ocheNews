@@ -1,0 +1,39 @@
+name: Check
+
+# Every push and pull request: tests, type checks (Astro/TypeScript and the plain
+# JavaScript), lint, formatting, the build, and the browser check of the built site
+# (pages load, content present, no script errors, accessibility scan).
+# Vercel runs the same checks (npm run vercel-build) before it deploys, so a change
+# that fails them never goes live.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Tests, types, lint and formatting
+        run: npm run verify
+      - run: npm run build
+      - name: Browser check of the built site
+        run: |
+          npx playwright install --with-deps chromium
+          npx astro preview --port 4321 &
+          for i in $(seq 60); do curl -sf http://localhost:4321 >/dev/null && break; sleep 1; done
+          node scripts/site-check.mjs http://localhost:4321

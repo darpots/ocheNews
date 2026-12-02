@@ -12,12 +12,15 @@ test('quiet day: only the three daily slots run', () => {
 
 test('event day: order of play and live race every hour, calendar still three times', () => {
   const p = plan({ ...base, today: '2026-12-15', hour: 21 });
-  assert.equal(p.calendar, false); assert.equal(p.tournament, true); assert.equal(p.liveRace, true);
+  assert.equal(p.calendar, false);
+  assert.equal(p.tournament, true);
+  assert.equal(p.liveRace, true);
 });
 
 test('event finished but not yet official: live race keeps running hourly', () => {
   const p = plan({ ...base, today: '2026-12-02', hour: 21, liveRace: { pending: ['10872'] } });
-  assert.equal(p.liveRace, true); assert.equal(p.tournament, false);
+  assert.equal(p.liveRace, true);
+  assert.equal(p.tournament, false);
 });
 
 test('a manual run refreshes everything', () => {

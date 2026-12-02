@@ -9,10 +9,16 @@ import { SITE } from '../../lib/site.mjs';
 
 export function getStaticPaths() {
   const seen = new Set<string>();
-  return [data.tournament, ...calendar.events].filter((e: any) => e && !seen.has(e.id) && seen.add(e.id)).map((e: any) => ({ params: { id: e.id }, props: { ev: e } }));
+  return [data.tournament, ...calendar.events]
+    .filter((e: any) => e && !seen.has(e.id) && seen.add(e.id))
+    .map((e: any) => ({ params: { id: e.id }, props: { ev: e } }));
 }
 
-const esc = (s: string) => String(s).replace(/\\/g, '\\\\').replace(/[,;]/g, m => `\\${m}`).replace(/\n/g, '\\n');
+const icsText = (s: string) =>
+  String(s)
+    .replace(/\\/g, '\\\\')
+    .replace(/[,;]/g, m => `\\${m}`)
+    .replace(/\n/g, '\\n');
 const day = (d: string) => d.replace(/-/g, '');
 const next = (d: string) => new Date(Date.parse(d + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10).replace(/-/g, '');
 /** UK local date + time to UTC "YYYYMMDDTHHMMSSZ". */
@@ -31,16 +37,39 @@ export const GET: APIRoute = ({ props, site }) => {
   const tv = (BROADCASTER_INFO as any)[t.broadcaster]?.label;
   const url = new URL(`/tournament/${t.id}`, site).href;
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
-  const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//${SITE.name}//Darts calendar//EN`, 'CALSCALE:GREGORIAN', `X-WR-CALNAME:${esc(t.name)}`,
-    'BEGIN:VEVENT', `UID:event-${t.id}@oche`, `DTSTAMP:${stamp}`, `DTSTART;VALUE=DATE:${day(t.start)}`, `DTEND;VALUE=DATE:${next(t.end)}`,
-    `SUMMARY:${esc(t.name)}${t.tag ? esc(` (${t.tag})`) : ''}`, where ? `LOCATION:${esc(where)}` : '', `DESCRIPTION:${esc(`${tv ? `Live on ${tv}. ` : ''}Schedule and live scores: ${url}`)}`, `URL:${url}`, 'END:VEVENT'];
+  const lines = [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    `PRODID:-//${SITE.name}//Darts calendar//EN`,
+    'CALSCALE:GREGORIAN',
+    `X-WR-CALNAME:${icsText(t.name)}`,
+    'BEGIN:VEVENT',
+    `UID:event-${t.id}@oche`,
+    `DTSTAMP:${stamp}`,
+    `DTSTART;VALUE=DATE:${day(t.start)}`,
+    `DTEND;VALUE=DATE:${next(t.end)}`,
+    `SUMMARY:${icsText(t.name)}${t.tag ? icsText(` (${t.tag})`) : ''}`,
+    where ? `LOCATION:${icsText(where)}` : '',
+    `DESCRIPTION:${icsText(`${tv ? `Live on ${tv}. ` : ''}Schedule and live scores: ${url}`)}`,
+    `URL:${url}`,
+    'END:VEVENT',
+  ];
   if (isCurrent) {
-    for (const s of t.stages) for (const f of s.fixtures) {
-      if (!f.p1 || !f.p2 || !f.time || !f.date) continue;
-      lines.push('BEGIN:VEVENT', `UID:match-${f.id}@oche`, `DTSTAMP:${stamp}`, `DTSTART:${utc(f.date, f.time)}`, 'DURATION:PT1H',
-        `SUMMARY:${esc(`${f.p1.name} v ${f.p2.name}`)}`, `DESCRIPTION:${esc(`${t.name}, ${s.name}${tv ? ` · ${tv}` : ''}. Live: ${new URL(`/match?id=${f.id}`, site).href}`)}`,
-        where ? `LOCATION:${esc(where)}` : '', 'END:VEVENT');
-    }
+    for (const s of t.stages)
+      for (const f of s.fixtures) {
+        if (!f.p1 || !f.p2 || !f.time || !f.date) continue;
+        lines.push(
+          'BEGIN:VEVENT',
+          `UID:match-${f.id}@oche`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART:${utc(f.date, f.time)}`,
+          'DURATION:PT1H',
+          `SUMMARY:${icsText(`${f.p1.name} v ${f.p2.name}`)}`,
+          `DESCRIPTION:${icsText(`${t.name}, ${s.name}${tv ? ` · ${tv}` : ''}. Live: ${new URL(`/match?id=${f.id}`, site).href}`)}`,
+          where ? `LOCATION:${icsText(where)}` : '',
+          'END:VEVENT',
+        );
+      }
   }
   lines.push('END:VCALENDAR');
   return new Response(lines.filter(Boolean).map(fold).join('\r\n') + '\r\n', { headers: { 'Content-Type': 'text/calendar; charset=utf-8' } });

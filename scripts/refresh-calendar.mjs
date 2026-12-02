@@ -1,7 +1,7 @@
 // Builds src/data/calendar.json: PDC events shown on Sky Sports, ITV or
 // (European Tour) PDCTV, from two years ago (shown under "Show completed") to 15 months ahead.
 import { appendFile, writeFile } from 'node:fs/promises';
-import { API, BROADCASTERS, broadcasterFor, eventWinner, cleanName, playerName, isPlaceholder, isMajor } from '../src/lib/pdc.mjs';
+import { API, BROADCASTERS, broadcasterFor, eventWinner, cleanName, isMajor } from '../src/lib/pdc.mjs';
 import { getAll, writeJsonIfChanged, withTrueDates, log } from './lib.mjs';
 
 const OUT = new URL('../src/data/calendar.json', import.meta.url).pathname;
@@ -9,8 +9,10 @@ const ROOT = new URL('../', import.meta.url).pathname;
 
 const now = new Date();
 const year = now.getUTCFullYear();
-const from = new Date(now); from.setUTCMonth(from.getUTCMonth() - 24);
-const to = new Date(now); to.setUTCMonth(to.getUTCMonth() + 15);
+const from = new Date(now);
+from.setUTCMonth(from.getUTCMonth() - 24);
+const to = new Date(now);
+to.setUTCMonth(to.getUTCMonth() + 15);
 const iso = d => d.toISOString().slice(0, 10);
 
 const rows = [];
@@ -35,7 +37,8 @@ for (const r of rows) {
   const { name, tag } = cleanName(a.name);
   events.push({
     id: r.id,
-    name, tag,
+    name,
+    tag,
     start: a.startDate,
     end: a.endDate,
     venue: a.venue || null,

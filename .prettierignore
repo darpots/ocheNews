@@ -1,0 +1,10 @@
+# Generated or downloaded data: written by the refresh scripts in their own format.
+src/data/
+data/
+public/
+src/content/
+dist/
+.astro/
+package-lock.json
+# Page templates: formatting can change the spacing between inline elements on the page.
+*.astro

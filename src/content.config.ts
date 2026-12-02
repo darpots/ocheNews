@@ -19,7 +19,23 @@ const news = defineCollection({
     // Data-led formats: 'match-report' (notable TV match), 'session' (results round-up of a
     // session), 'numbers' (numbers of the day), 'preview', 'analysis', 'movers' (weekly rankings);
     // 'talking-points' after a session; 'gear' = equipment launches (kept to a small share).
-    kind: z.enum(['report', 'recap', 'match-report', 'session', 'numbers', 'talking-points', 'movers', 'preview', 'analysis', 'gear', 'morning', 'winners-losers', 'feature']).default('report'),
+    kind: z
+      .enum([
+        'report',
+        'recap',
+        'match-report',
+        'session',
+        'numbers',
+        'talking-points',
+        'movers',
+        'preview',
+        'analysis',
+        'gear',
+        'morning',
+        'winners-losers',
+        'feature',
+      ])
+      .default('report'),
     // Fixture ids a preview covers: it drops off the site once the first starts.
     matches: z.array(z.string()).optional(),
     // A preview's "Oche Verdict": our pick for the headline tie.
@@ -34,16 +50,25 @@ const news = defineCollection({
     image: z.string().optional(),
     // Up to five headline numbers for the story ("10–8" / "Final score"). Match reports in
     // the current event get these from PDC's stats automatically when left out.
-    keyNumbers: z.array(z.object({ value: z.string(), label: z.string() })).max(5).optional(),
+    keyNumbers: z
+      .array(z.object({ value: z.string(), label: z.string() }))
+      .max(5)
+      .optional(),
     // A pull quote shown in the article: the words and who said them.
     quote: z.object({ text: z.string(), by: z.string() }).optional(),
     // What the story covers, so nothing is reported twice: PDC fixture ids, or a short
     // topic key for news ("tour-card-van-den-bergh"). The checker rejects overlaps.
     covers: z.array(z.string()).optional(),
     // Morning Oche: the day of play it recaps (UK date); the page lists that day's results.
-    day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    day: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .optional(),
     // Extra pictures in the story: keys from news-library.json, with a caption.
-    gallery: z.array(z.object({ image: z.string(), caption: z.string() })).max(6).optional(),
+    gallery: z
+      .array(z.object({ image: z.string(), caption: z.string() }))
+      .max(6)
+      .optional(),
     // A player interview on YouTube: embedded in the story and credited to the channel.
     video: z.object({ id: z.string(), channel: z.string(), title: z.string().optional() }).optional(),
   }),

@@ -9,8 +9,9 @@ import { tvBadge } from '../lib/pdc.mjs';
 import { worldsRoll } from '../lib/wc-roll';
 import { dateRange } from '../lib/format.mjs';
 import NewsArt from '../components/NewsArt.astro';
+import { ukDate } from '../lib/html.mjs';
 
-const today = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+const today = ukDate();
 const wcs = calendar.events.filter(e => /world championship/i.test(e.name));
 const wc = wcs.find(e => e.end >= today) || wcs[wcs.length - 1];
 const players = playPlayers(128);
@@ -95,7 +96,7 @@ const champLine = latest ? (decided ? `${latest.name} is the new world champion.
         if (times.length) { start = Math.min(...times); tick(); }
       }).catch(() => {});
       const tick = () => {
-        let s = Math.max(0, Math.floor((start - Date.now()) / 1000));
+        const s = Math.max(0, Math.floor((start - Date.now()) / 1000));
         const v = { d: Math.floor(s / 86400), h: Math.floor((s % 86400) / 3600), m: Math.floor((s % 3600) / 60), s: s % 60 };
         // Only the digits that changed are written (the seconds, most ticks).
         box.querySelectorAll<HTMLElement>('[data-u]').forEach(b => setText(b, String(v[b.dataset.u as 'd']).padStart(2, '0')));

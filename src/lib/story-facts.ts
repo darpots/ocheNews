@@ -7,30 +7,50 @@
 import data from '../data/tournament.json';
 import rankings from '../data/rankings.json';
 import { keyName, surnameOf } from './pdc.mjs';
+import { esc } from './html.mjs';
 
-type Story = { slug: string; date: string; tournament?: string; players: string[]; body: string[]; keyNumbers?: { value: string; label: string }[]; quote?: { text: string; by: string } };
-export interface KeyNumber { value: string; label: string; hi?: boolean }
+type Story = {
+  slug: string;
+  date: string;
+  tournament?: string;
+  players: string[];
+  body: string[];
+  keyNumbers?: { value: string; label: string }[];
+  quote?: { text: string; by: string };
+};
+export interface KeyNumber {
+  value: string;
+  label: string;
+  hi?: boolean;
+}
 
-const esc = (s: string) => s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
 const slugs = new Map(rankings.players.map(p => [keyName(p.name), p.slug]));
 
 /** The match a story is about: both lead players met in the story's event, on or before its date. */
-export function storyMatch(story: Story) {
+function storyMatch(story: Story) {
   const t = data.tournament as any;
   if (story.tournament !== t.id || story.players.length < 2) return null;
   const [a, b] = story.players.slice(0, 2).map(keyName);
   const day = story.date.slice(0, 10);
   const all = t.stages.flatMap((s: any) => s.fixtures.map((f: any) => ({ ...f, stage: s.name })));
-  return all.filter((f: any) => f.p1 && f.p2 && f.status === 'result' && f.date <= day && [keyName(f.p1.name), keyName(f.p2.name)].sort().join() === [a, b].sort().join())
-    .sort((x: any, y: any) => y.date.localeCompare(x.date))[0] || null;
+  return (
+    all
+      .filter(
+        (f: any) => f.p1 && f.p2 && f.status === 'result' && f.date <= day && [keyName(f.p1.name), keyName(f.p2.name)].sort().join() === [a, b].sort().join(),
+      )
+      .sort((x: any, y: any) => y.date.localeCompare(x.date))[0] || null
+  );
 }
 
 export function keyNumbers(story: Story): { numbers: KeyNumber[]; matchId: string | null } {
   if (story.keyNumbers?.length) return { numbers: story.keyNumbers, matchId: null };
   const f = storyMatch(story);
   if (!f) return { numbers: [], matchId: null };
-  const w = f.winner === f.p2.id ? 1 : 0, l = 1 - w;
-  const p = [f.p1, f.p2], sc = [f.s1, f.s2], st = f.stats || [];
+  const w = f.winner === f.p2.id ? 1 : 0,
+    l = 1 - w;
+  const p = [f.p1, f.p2],
+    sc = [f.s1, f.s2],
+    st = f.stats || [];
   const nums: KeyNumber[] = [{ value: `${sc[w]}–${sc[l]}`, label: `${surnameOf(p[w])} beat ${surnameOf(p[l])} · ${f.stage}`, hi: true }];
   if (st[w]?.avg) nums.push({ value: st[w].avg.toFixed(2), label: `${surnameOf(p[w])} average` });
   if (st[l]?.avg) nums.push({ value: st[l].avg.toFixed(2), label: `${surnameOf(p[l])} average` });
@@ -58,10 +78,14 @@ export function linkedBody(story: Story): string[] {
   return story.body.map(p => {
     let html = esc(p);
     for (const name of story.players) {
-      const k = keyName(name), slug = slugs.get(k);
+      const k = keyName(name),
+        slug = slugs.get(k);
       if (!slug || done.has(k)) continue;
       const re = new RegExp(`\\b${esc(name).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`);
-      if (re.test(html)) { html = html.replace(re, m => `<a href="/players/${slug}">${m}</a>`); done.add(k); }
+      if (re.test(html)) {
+        html = html.replace(re, m => `<a href="/players/${slug}">${m}</a>`);
+        done.add(k);
+      }
     }
     return html;
   });

@@ -28,10 +28,15 @@ test('Elo: matches before the window set the starting rating but not the record'
 
 test('Elo table: 20 matches to be listed, best first, movement since the latest event began', () => {
   const rows = [];
-  for (let i = 0; i < 20; i++) { rows.push(m('2026-03-01', 'a', 'b', String(i).padStart(3, '0'))); }
+  for (let i = 0; i < 20; i++) {
+    rows.push(m('2026-03-01', 'a', 'b', String(i).padStart(3, '0')));
+  }
   const late = [m('2026-04-01', 'b', 'a', '1'), m('2026-04-01', 'b', 'a', '2'), m('2026-04-01', 'c', 'a', '3')];
   const table = eloTable(computeElo([ev('e1', rows), ev('e2', late)], '2026-01-01'));
-  assert.deepEqual(table.map(p => p.id), ['a', 'b']); // c has 1 match: not listed
+  assert.deepEqual(
+    table.map(p => p.id),
+    ['a', 'b'],
+  ); // c has 1 match: not listed
   assert.equal(table[0].pos, 1);
   assert.equal(table[0].last.id, 'e2');
   assert.ok(table[0].last.delta < 0);

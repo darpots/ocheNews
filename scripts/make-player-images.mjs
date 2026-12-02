@@ -31,7 +31,12 @@ for (const d of ['public/avatars', 'public/cutouts']) await mkdir(ROOT + d, { re
 
 async function json(url) {
   for (let i = 0; i < 3; i++) {
-    try { const r = await fetch(url); if (r.ok) return r.json(); } catch { /* retry */ }
+    try {
+      const r = await fetch(url);
+      if (r.ok) return r.json();
+    } catch {
+      /* retry */
+    }
     await new Promise(r => setTimeout(r, 800 * (i + 1)));
   }
   return null;
@@ -41,66 +46,89 @@ async function json(url) {
 async function headSquare(buf, size) {
   const img = sharp(buf).ensureAlpha();
   const { data, info } = await img.clone().raw().toBuffer({ resolveWithObject: true });
-  const W = info.width, H = info.height, a = (x, y) => data[(y * W + x) * 4 + 3];
+  const W = info.width,
+    H = info.height,
+    a = (x, y) => data[(y * W + x) * 4 + 3];
   let top = 0;
   outer: for (; top < H; top++) for (let x = 0; x < W; x += 2) if (a(x, top) > 40) break outer;
   // Head width from the opaque span a little below the top of the head.
   const band = Math.min(H - 1, top + Math.round(H * 0.08));
-  let l = W, r = 0;
-  for (let y = top; y <= band; y++) for (let x = 0; x < W; x++) if (a(x, y) > 40) { if (x < l) l = x; if (x > r) r = x; }
-  const cx = Math.round((l + r) / 2), headW = Math.max(r - l, W * 0.18);
+  let l = W,
+    r = 0;
+  for (let y = top; y <= band; y++)
+    for (let x = 0; x < W; x++)
+      if (a(x, y) > 40) {
+        if (x < l) l = x;
+        if (x > r) r = x;
+      }
+  const cx = Math.round((l + r) / 2),
+    headW = Math.max(r - l, W * 0.18);
   const side = Math.min(W, H, Math.round(headW * 2.1));
   const left = Math.max(0, Math.min(W - side, cx - Math.round(side / 2)));
   const y0 = Math.max(0, Math.min(H - side, top - Math.round(side * 0.08)));
   return sharp(buf).extract({ left, top: y0, width: side, height: side }).resize(size, size).webp({ quality: 78 }).toBuffer();
 }
 
-let fetched = 0, made = 0;
+let fetched = 0,
+  made = 0;
 const out = {};
 const ids = [...people.entries()];
 for (let i = 0; i < ids.length; i += 6) {
-  await Promise.all(ids.slice(i, i + 6).map(async ([id, name]) => {
-    const key = keyName(name);
-    const flags = new Set(String(prev[key] || '').split('').filter(Boolean));
-    // PDC headshot (only re-processed when its file name changes).
-    const pa = await json(`${API.participants}${id}`);
-    const file = pa?.data?.attributes?.media?.find(m => m.type === 'profile')?.image || null;
-    if (file && (cache[key] !== file || !existsSync(`${ROOT}public/avatars/${key}.webp`) || !existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`))) {
-      const res = await fetch(`${API.images}fit-in/900x900/${file}`).catch(() => null);
-      if (res?.ok) {
-        const buf = Buffer.from(await res.arrayBuffer());
-        const trimmed = await sharp(buf).trim({ threshold: 1 }).png().toBuffer();
-        await sharp(await headSquare(trimmed, 112)).toFile(`${ROOT}public/avatars/${key}.webp`);
-        // PDC cut-outs for everyone with a headshot: news panels use them (sharp, consistent studio shots).
-        for (const w of [400, 800]) await sharp(trimmed).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${ROOT}public/cutouts/${key}-pdc-${w}.webp`);
-        cache[key] = file; fetched++;
+  await Promise.all(
+    ids.slice(i, i + 6).map(async ([id, name]) => {
+      const key = keyName(name);
+      const flags = new Set(
+        String(prev[key] || '')
+          .split('')
+          .filter(Boolean),
+      );
+      // PDC headshot (only re-processed when its file name changes).
+      const pa = await json(`${API.participants}${id}`);
+      const file = pa?.data?.attributes?.media?.find(m => m.type === 'profile')?.image || null;
+      if (file && (cache[key] !== file || !existsSync(`${ROOT}public/avatars/${key}.webp`) || !existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`))) {
+        const res = await fetch(`${API.images}fit-in/900x900/${file}`).catch(() => null);
+        if (res?.ok) {
+          const buf = Buffer.from(await res.arrayBuffer());
+          const trimmed = await sharp(buf).trim({ threshold: 1 }).png().toBuffer();
+          await sharp(await headSquare(trimmed, 112)).toFile(`${ROOT}public/avatars/${key}.webp`);
+          // PDC cut-outs for everyone with a headshot: news panels use them (sharp, consistent studio shots).
+          for (const w of [400, 800])
+            await sharp(trimmed).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${ROOT}public/cutouts/${key}-pdc-${w}.webp`);
+          cache[key] = file;
+          fetched++;
+        }
       }
-    }
-    if (file) flags.add('h');
-    // Avatar fallback: our CC portrait, cropped to the face.
-    if (!existsSync(`${ROOT}public/avatars/${key}.webp`) && portraits[key]) {
-      const src = ROOT + 'public' + portraits[key].image;
-      const meta = await sharp(src).metadata();
-      const f = faces[key];
-      const side = Math.round(Math.min(meta.width, meta.height, f ? f.h * meta.height * 1.9 : Math.min(meta.width, meta.height)));
-      const cx = f ? f.x * meta.width : meta.width / 2, cy = f ? f.y * meta.height : meta.height * 0.4;
-      const left = Math.round(Math.max(0, Math.min(meta.width - side, cx - side / 2)));
-      const top = Math.round(Math.max(0, Math.min(meta.height - side, cy - side / 2)));
-      await sharp(src).extract({ left, top, width: side, height: side }).resize(112, 112).webp({ quality: 78 }).toFile(`${ROOT}public/avatars/${key}.webp`);
-      made++;
-    }
-    if (existsSync(`${ROOT}public/avatars/${key}.webp`)) flags.add('a');
-    // Cut-outs: CC first (with smaller copies), else PDC.
-    if (existsSync(`${ROOT}public/cutouts/${key}.webp`)) {
-      for (const w of [400, 800]) {
-        const o = `${ROOT}public/cutouts/${key}-${w}.webp`;
-        if (!existsSync(o)) { await sharp(`${ROOT}public/cutouts/${key}.webp`).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(o); made++; }
+      if (file) flags.add('h');
+      // Avatar fallback: our CC portrait, cropped to the face.
+      if (!existsSync(`${ROOT}public/avatars/${key}.webp`) && portraits[key]) {
+        const src = ROOT + 'public' + portraits[key].image;
+        const meta = await sharp(src).metadata();
+        const f = faces[key];
+        const side = Math.round(Math.min(meta.width, meta.height, f ? f.h * meta.height * 1.9 : Math.min(meta.width, meta.height)));
+        const cx = f ? f.x * meta.width : meta.width / 2,
+          cy = f ? f.y * meta.height : meta.height * 0.4;
+        const left = Math.round(Math.max(0, Math.min(meta.width - side, cx - side / 2)));
+        const top = Math.round(Math.max(0, Math.min(meta.height - side, cy - side / 2)));
+        await sharp(src).extract({ left, top, width: side, height: side }).resize(112, 112).webp({ quality: 78 }).toFile(`${ROOT}public/avatars/${key}.webp`);
+        made++;
       }
-      flags.add('c');
-    }
-    if (existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`)) flags.add('p'); else flags.delete('p');
-    if (flags.has('a') || flags.has('c') || flags.has('p')) out[key] = [...flags].sort().join('');
-  }));
+      if (existsSync(`${ROOT}public/avatars/${key}.webp`)) flags.add('a');
+      // Cut-outs: CC first (with smaller copies), else PDC.
+      if (existsSync(`${ROOT}public/cutouts/${key}.webp`)) {
+        for (const w of [400, 800]) {
+          const o = `${ROOT}public/cutouts/${key}-${w}.webp`;
+          if (!existsSync(o)) {
+            await sharp(`${ROOT}public/cutouts/${key}.webp`).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(o);
+            made++;
+          }
+        }
+        flags.add('c');
+      }
+      if (existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`)) flags.add('p');
+      else flags.delete('p');
+      if (flags.has('a') || flags.has('c') || flags.has('p')) out[key] = [...flags].sort().join('');
+    }),
+  );
 }
 
 // Keep entries for players who dropped out of the lists this run (files are still there).

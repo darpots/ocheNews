@@ -2,41 +2,41 @@
 
 A fast, static PDC darts site built with [Astro](https://astro.build) and hosted on Vercel. It keeps itself up to date through GitHub Actions, and uses free data sources only.
 
-| Page | What it shows | Where the data comes from |
-|---|---|---|
-| **Calendar** (`/`) | PDC events on Sky Sports, ITV (incl. World Series) and PDCTV (European Tour), plus every Premier League night | PDC tournaments feed, filtered by the broadcaster map in `src/lib/pdc.mjs` |
-| **Home** (`/`) | Matchday page: hero, today's order of play (live scores), latest news, live race or rankings, what's coming up | Build-time data, refreshed in the browser |
-| **Calendar** (`/calendar`) | Every Sky Sports, ITV and PDCTV event, filterable by broadcaster | `calendar.json` |
-| **Match centre** (`/match?id=<fixture>`) | Score, averages, stat comparison, running-average chart, remaining-score chart per leg, leg table; refreshes every 15s while live | PDC fixtures feed + timeline (every visit), in the browser |
-| **Tournament pages** (`/tournament/<id>`) | One page per calendar event with the full schedule, scores and results by day (or all days). The nav's Matches link (and `/matches`) goes to the current event | PDC tournaments feed, refreshed **live in the browser every 30s** during an event; other events load their schedule from the feed in the browser |
-| **News** (`/news`) | Our own dated reports, published in three editions a day (5am, 1pm and 7pm UK). The page covers the last month; tournament round-ups stay on their tournament page longer. Research feeds are listed in `scripts/news/run.mjs` and are never named on the site | PDC data plus news feeds, written up by the newsdesk routine |
-| **Player pages** (`/players/<slug>`) | A profile page for each of the top 128: season average, first-9 average, 180s, checkout %, record, career titles, tournament history (linked to tournament pages) and the latest news | Generated at build from `public/data/players/*.json` |
-| **Rankings** (`/rankings`) | PDC Order of Merit, plus a **Live race** view while a ranking event is on; click a player for age, country, darts, season average (plus first-9 average, 180s, checkout %), season record and full tournament history | PDC rankings + participants feeds; history built from ~500 tournaments since 2005 |
+| Page                                      | What it shows                                                                                                                                                                                                                                                  | Where the data comes from                                                                                                                        |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Calendar** (`/`)                        | PDC events on Sky Sports, ITV (incl. World Series) and PDCTV (European Tour), plus every Premier League night                                                                                                                                                  | PDC tournaments feed, filtered by the broadcaster map in `src/lib/pdc.mjs`                                                                       |
+| **Home** (`/`)                            | Matchday page: hero, today's order of play (live scores), latest news, live race or rankings, what's coming up                                                                                                                                                 | Build-time data, refreshed in the browser                                                                                                        |
+| **Calendar** (`/calendar`)                | Every Sky Sports, ITV and PDCTV event, filterable by broadcaster                                                                                                                                                                                               | `calendar.json`                                                                                                                                  |
+| **Match centre** (`/match?id=<fixture>`)  | Score, averages, stat comparison, running-average chart, remaining-score chart per leg, leg table; refreshes every 15s while live                                                                                                                              | PDC fixtures feed + timeline (every visit), in the browser                                                                                       |
+| **Tournament pages** (`/tournament/<id>`) | One page per calendar event with the full schedule, scores and results by day (or all days). The nav's Matches link (and `/matches`) goes to the current event                                                                                                 | PDC tournaments feed, refreshed **live in the browser every 30s** during an event; other events load their schedule from the feed in the browser |
+| **News** (`/news`)                        | Our own dated reports, published in three editions a day (5am, 1pm and 7pm UK). The page covers the last month; tournament round-ups stay on their tournament page longer. Research feeds are listed in `scripts/news/run.mjs` and are never named on the site | PDC data plus news feeds, written up by the newsdesk routine                                                                                     |
+| **Player pages** (`/players/<slug>`)      | A profile page for each of the top 128: season average, first-9 average, 180s, checkout %, record, career titles, tournament history (linked to tournament pages) and the latest news                                                                          | Generated at build from `public/data/players/*.json`                                                                                             |
+| **Rankings** (`/rankings`)                | PDC Order of Merit, plus a **Live race** view while a ranking event is on; click a player for age, country, darts, season average (plus first-9 average, 180s, checkout %), season record and full tournament history                                          | PDC rankings + participants feeds; history built from ~500 tournaments since 2005                                                                |
 
 ## How it stays up to date
 
 All automation is in `.github/workflows/`. Each job validates the data by building the site, and only commits when something actually changed. Every commit to `main` triggers a Vercel deploy.
 
-| Workflow | Schedule | Does |
-|---|---|---|
-| `clock.yml` | always running | starts the jobs below on time |
-| `refresh-data.yml` | checks hourly; `scripts/data-plan.mjs` decides what's due | calendar 3 times a day (06, 12, 18 UK); current tournament (order of play, draw) 3 times a day, hourly on event days; live race hourly only while a ranking event is in play or awaiting the official list. Tick "full" when starting it by hand to refresh everything |
-| Claude routine (claude.ai) | 5am, 1pm and 7pm UK | follows `NEWSDESK.md`: the three editions (fires at 04, 05, 12, 13, 18 and 19 UTC and skips the hours that aren't an edition in London) |
-| `publish-newsdesk.yml` | when the routine pushes a `claude/newsdesk-*` branch | merges news-only changes into `main` |
-| `news.yml` | daily, 03:30 UTC | deletes reports older than a month (round-ups after 200 days) |
-| Claude maintenance routine (claude.ai) | every 3 hours | follows `MAINTENANCE.md`: fixes jobs that are still failing |
-| `refresh-players.yml` | daily, 04:30 UTC | Order of Merit, form (Elo), player profiles, season records, tournament history, player images |
+| Workflow                               | Schedule                                                  | Does                                                                                                                                                                                                                                                                   |
+| -------------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `clock.yml`                            | always running                                            | starts the jobs below on time                                                                                                                                                                                                                                          |
+| `refresh-data.yml`                     | checks hourly; `scripts/data-plan.mjs` decides what's due | calendar 3 times a day (06, 12, 18 UK); current tournament (order of play, draw) 3 times a day, hourly on event days; live race hourly only while a ranking event is in play or awaiting the official list. Tick "full" when starting it by hand to refresh everything |
+| Claude routine (claude.ai)             | 5am, 1pm and 7pm UK                                       | follows `NEWSDESK.md`: the three editions (fires at 04, 05, 12, 13, 18 and 19 UTC and skips the hours that aren't an edition in London)                                                                                                                                |
+| `publish-newsdesk.yml`                 | when the routine pushes a `claude/newsdesk-*` branch      | merges news-only changes into `main`                                                                                                                                                                                                                                   |
+| `news.yml`                             | daily, 03:30 UTC                                          | deletes reports older than a month (round-ups after 200 days)                                                                                                                                                                                                          |
+| Claude maintenance routine (claude.ai) | every 3 hours                                             | follows `MAINTENANCE.md`: fixes jobs that are still failing                                                                                                                                                                                                            |
+| `refresh-players.yml`                  | daily, 04:30 UTC                                          | Order of Merit, form (Elo), player profiles, season records, tournament history, player images                                                                                                                                                                         |
 
 GitHub runs scheduled jobs late, or skips them, on quiet repositories (the "hourly" job ran every 8 to 14 hours, the daily one about 10 hours late). So **`clock.yml`** starts them on time (`scripts/clock.mjs`): it runs inside GitHub Actions for just under six hours at a time, starts each job when it is due (UK time), and starts the next clock as it ends. It uses the run's own token, so there is nothing to renew. Each job's own `schedule` stays as a backup, and a slot is never run twice (the clock checks whether the job has already started since it was due).
 
-| Job | Started by the clock at (UK time) |
-|---|---|
-| `refresh-data.yml` | every hour at :07 (it then decides what's due) |
-| `refresh-players.yml` | 04:40 daily |
-| `news.yml` | 03:30 daily |
-| `refresh-photos.yml` | Mondays 03:15 |
-| `news-quality.yml` | Mondays 08:00 |
-| `site-check.yml` | 07:15 and 19:45 daily: opens the live site in a browser and checks every main page |
+| Job                   | Started by the clock at (UK time)                                                  |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `refresh-data.yml`    | every hour at :07 (it then decides what's due)                                     |
+| `refresh-players.yml` | 04:40 daily                                                                        |
+| `news.yml`            | 03:30 daily                                                                        |
+| `refresh-photos.yml`  | Mondays 03:15                                                                      |
+| `news-quality.yml`    | Mondays 08:00                                                                      |
+| `site-check.yml`      | 07:15 and 19:45 daily: opens the live site in a browser and checks every main page |
 
 If a job fails, it opens a GitHub issue (and comments on it for repeat failures), and closes it itself when the job next succeeds. The site keeps serving the last good data. A Claude routine (claude.ai, every 3 hours) follows [`MAINTENANCE.md`](MAINTENANCE.md): it takes anything still broken, finds the cause, fixes and checks it, and pushes the fix to `main`. All jobs can also be run by hand from the **Actions** tab (**Run workflow**).
 
@@ -62,8 +62,36 @@ npm run dev            # http://localhost:4321
 npm run data:fast      # refresh calendar, rankings, current tournament
 npm run data:players   # refresh player profiles (first run fetches ~500 tournaments)
 npm run news -- --dump=/tmp/research.json  # the newsdesk's research files
-npm test
+npm test               # unit tests (node:test, tests/*.test.mjs)
+npm run verify         # tests, type checks, lint and formatting (Vercel runs this before every deploy)
+npm run format         # format scripts, styles and docs (Prettier)
+npm run site-check -- http://localhost:4321   # browser check of a running site (after `npx playwright install chromium`)
 ```
+
+### How the code is organised
+
+| Where                                      | What goes there                                                                                                                                                                                       |
+| ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/pages/`                               | One file per route. Markup and the page's own styles; any browser script is a one-line import of a module in `src/scripts/`                                                                           |
+| `src/layouts/Layout.astro`                 | The frame every page shares: head, menu, live bar, phone tab bar, Play sheet, search dialog, footer                                                                                                   |
+| `src/components/`                          | Pieces used on more than one page (`NewsArt`, `DayResults`, `CalendarMonths`, `Logo`…)                                                                                                                |
+| `src/scripts/site/`                        | Browser code every page runs: live bar, search, TV sync, settings, navigation                                                                                                                         |
+| `src/scripts/match/`, `src/scripts/pages/` | Browser code for one page (the match centre is split into header, charts, form and the loader)                                                                                                        |
+| `src/lib/`                                 | Shared code used at build time, in the browser and by the Node scripts. Plain JavaScript (`.mjs`, so Node runs it directly) type-checked with `npm run check:js`; TypeScript where only Astro uses it |
+| `src/lib/pdc/`                             | The PDC's feeds (`feed`), the live race (`live-race`), the PDPA ledger (`ledger`) and the live layer (`live`); `src/lib/pdc.mjs` re-exports them all                                                  |
+| `src/lib/pdc-types.ts`                     | The shapes of the PDC data the site reads. Add to it rather than using `any`                                                                                                                          |
+| `src/lib/html.mjs`                         | `esc()` (make text safe for HTML) and `ukDate()`: use these, never a local copy                                                                                                                       |
+| `src/data/`                                | Data the refresh jobs write (don't edit by hand)                                                                                                                                                      |
+| `scripts/`                                 | Node scripts: data refreshes, news research and checks, photos, the clock                                                                                                                             |
+| `tests/`                                   | Unit tests for `src/lib` and the scripts' pure logic                                                                                                                                                  |
+
+**Adding a page:** create `src/pages/<route>.astro` using `Layout`, put browser code in `src/scripts/pages/<route>.ts`, reuse helpers from `src/lib`, add the page to `PAGES` in `scripts/site-check.mjs` if it matters, and run `npm run verify`.
+
+**Adding shared logic:** put it in `src/lib` with a test in `tests/`. Escape anything from a feed with `esc()` before it goes into HTML.
+
+**Security headers** (content security policy and others) are in `vercel.json`. A new outside service (an API the browser calls, an embed) must be added to the policy there, or the browser will block it; `npm run site-check` reports any block as a script error.
+
+**Repository size:** the repository holds about 70 MB of images and every data refresh adds a little history. That's fine for now; if it passes a few hundred MB, move the photos to Vercel Blob storage and keep only code and small data in git.
 
 ## Design
 

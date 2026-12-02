@@ -14,4 +14,3 @@ export function nextTileLabel(f, feature) {
   }
   return `Next up · ${time || 'TBC'}`;
 }
-

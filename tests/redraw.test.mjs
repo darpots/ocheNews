@@ -53,8 +53,14 @@ test('a partly drawn round stays in bracket order', () => {
   // Only the second semi-final is known so far (5 v 7); it must stay second.
   const semis = { name: 'Semi-Final', fixtures: [m(202, 5, 7, 'upcoming'), m(201, null, null, 'upcoming')] };
   const cols = bracketColumns([first, semis]);
-  assert.deepEqual(cols[0].map(f => f.id), ['101', '102', '103', '104']);
-  assert.deepEqual(cols[1].map(f => f.id), ['201', '202']);
+  assert.deepEqual(
+    cols[0].map(f => f.id),
+    ['101', '102', '103', '104'],
+  );
+  assert.deepEqual(
+    cols[1].map(f => f.id),
+    ['201', '202'],
+  );
 });
 
 test('empty slots in a fixed bracket show who can fill them', () => {
@@ -64,11 +70,17 @@ test('empty slots in a fixed bracket show who can fill them', () => {
   const semis = { name: 'Semi-Final', fixtures: [m(201, null, null, 'upcoming'), m(202, null, 8, 'upcoming')] };
   const slots = projectSlots({ stages: [first, semis] });
   // 201: both feeders finished -> the two winners.
-  assert.deepEqual(slots.get('201').map(x => x.player.id), ['2', '3']);
+  assert.deepEqual(
+    slots.get('201').map(x => x.player.id),
+    ['2', '3'],
+  );
   // 202: player 8 is already placed (from 104), so the empty side is 103's winner: 5 or 6.
   const s202 = slots.get('202');
   assert.equal(s202[1], null);
-  assert.deepEqual(s202[0].either.map(p => p.id), ['5', '6']);
+  assert.deepEqual(
+    s202[0].either.map(p => p.id),
+    ['5', '6'],
+  );
   assert.equal(s202[0].round, 'Last 8');
 });
 
