@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://the-oche-mocha.vercel.app/sitemap.xml
+Sitemap: https://ochenews.com/sitemap.xml
+Sitemap: https://ochenews.com/news-sitemap.xml

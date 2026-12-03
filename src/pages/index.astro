@@ -72,8 +72,11 @@ const playCards = [
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>' },
 ];
 ---
-<Layout title="The Oche" description="PDC darts today: the match on now, results, news, the live rankings race and every event on Sky Sports, ITV and PDCTV." active="home"
-  jsonld={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'The Oche', url: Astro.site?.href }}>
+<Layout title="Oche News: PDC darts news, live scores and results" description="PDC darts news and live scores: the match on now, results, the live rankings race and every event on Sky Sports, ITV and PDCTV." active="home"
+  jsonld={[
+    { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Oche News', url: Astro.site?.href },
+    { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: 'Oche News', url: Astro.site?.href, logo: new URL('/icon-512.png', Astro.site).href },
+  ]}>
   <div class="wrap bento-wrap">
     <div class="bento">
 

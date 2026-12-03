@@ -1,6 +1,6 @@
 ---
-// The Oche brand: a dartboard roundel with a dart in the bull, and a
-// wordmark underlined by the oche itself (the throw line).
+// Oche News brand: a dartboard roundel with a dart in the bull, and a
+// wordmark underlined by the oche itself (the throw line), with NEWS beneath.
 interface Props { size?: number; tone?: 'ink' | 'light'; markOnly?: boolean }
 const { size = 36, tone = 'ink', markOnly = false } = Astro.props;
 const segs = Array.from({ length: 20 }, (_, i) => i);
@@ -31,8 +31,8 @@ const arc = (r: number, a0: number, a1: number) => {
   </svg>
   {!markOnly && (
     <span class="word">
-      <span class="the">The</span>
       <span class="oche">Oche</span>
+      <span class="the">News</span>
     </span>
   )}
 </span>
@@ -45,7 +45,7 @@ const arc = (r: number, a0: number, a1: number) => {
   .logo:hover .dart { animation: wobble .6s var(--ease); }
   @keyframes wobble { 30% { transform: rotate(4deg); } 60% { transform: rotate(-2deg); } }
   .word { display: inline-flex; flex-direction: column; justify-content: center; }
-  .the { font-family: var(--body); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-bottom: calc(var(--h) * .02); padding-left: .1em; }
+  .the { font-family: var(--body); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-top: calc(var(--h) * .1); padding-left: .1em; }
   .oche {
     position: relative; font-family: var(--display); font-weight: 800; font-size: calc(var(--h) * .74); letter-spacing: -.045em;
     color: var(--fg); padding-bottom: calc(var(--h) * .12);

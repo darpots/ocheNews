@@ -11,7 +11,7 @@
 import { readFile } from 'node:fs/promises';
 
 const ROOT = new URL('..', import.meta.url).pathname;
-const BASE = (process.argv[2] || 'https://the-oche-mocha.vercel.app').replace(/\/$/, '');
+const BASE = (process.argv[2] || 'https://ochenews.com').replace(/\/$/, '');
 const host = new URL(BASE).hostname;
 const t = JSON.parse(await readFile(`${ROOT}src/data/tournament.json`, 'utf8')).tournament;
 

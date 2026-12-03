@@ -127,7 +127,7 @@ async function load() {
         over: m.status === 'result',
       });
     }
-    document.title = `${fullName(a.participant1)} v ${fullName(a.participant2)} · The Oche`;
+    document.title = `${fullName(a.participant1)} v ${fullName(a.participant2)} · Oche News`;
 
     const allLegs = t?.data?.attributes?.legs || [];
     const playing = m?.status === 'live' ? (allLegs.find(l => (l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg) ?? null) : null;

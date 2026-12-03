@@ -78,6 +78,12 @@
   ],
   "redirects": [
     {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "the-oche-mocha.vercel.app" }],
+      "destination": "https://ochenews.com/:path*",
+      "permanent": true
+    },
+    {
       "source": "/news/humphries-confirms-injury-after-sykes-defeat-at-grand-slam",
       "destination": "/news/sykes-survives-humphries-fightback-to-win-10-9/",
       "permanent": true

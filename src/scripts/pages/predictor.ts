@@ -139,7 +139,7 @@ function init() {
   };
   document.getElementById('ps-share')!.onclick = async () => {
     const s = score();
-    const text = `I've called ${s.hit} of ${s.settled} at the ${t.name} on The Oche (${s.pts} pts). Can you beat it?`;
+    const text = `I've called ${s.hit} of ${s.settled} at the ${t.name} on Oche News (${s.pts} pts). Can you beat it?`;
     const url = `${location.origin}/play/predictor`;
     try {
       if (navigator.share) await navigator.share({ text, url });

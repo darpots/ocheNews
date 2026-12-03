@@ -8,7 +8,7 @@
 //   - equipment ('gear') stories kept to a small share of the news
 //   - no outlet names or "according to…" (stories read as our own reporting)
 //   - no machine tells (stock AI phrasing, em dashes) and no run of stories that all end on the next fixture
-//   - previews list their matches and give the Oche Verdict
+//   - previews list their matches and give the Oche News Verdict
 //   - from 2 Dec 2026: at most one Morning Oche and three other stories a UK day, every
 //     story says what it covers, and no match or topic is reported twice within 48 hours
 //   - a Morning Oche recaps a day of play with pictures (see NEWSDESK.md)
@@ -203,7 +203,7 @@ for (const f of targets) {
   }
   if (kind === 'preview' && s.date >= '2026-11-23') {
     if (!s.matches?.length) p('preview without "matches" (fixture ids): it can\'t drop off the site when they start');
-    if (!s.verdict?.pick) p('preview without the Oche Verdict ("verdict": { "pick", "score" })');
+    if (!s.verdict?.pick) p('preview without the Oche News Verdict ("verdict": { "pick", "score" })');
   }
   if (s.date.slice(0, 10) >= POLICY) {
     if (!s.covers?.length && kind !== 'recap') p('no "covers": list the fixture ids (or a topic key for news) so nothing is reported twice');

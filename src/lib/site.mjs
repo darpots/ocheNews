@@ -1,8 +1,8 @@
 // Site-wide settings. Renaming the site or adding a contact address happens here.
 export const SITE = {
-  name: 'The Oche',
+  name: 'Oche News',
   tagline: 'PDC darts: live scores, results, news and rankings',
-  url: 'https://the-oche-mocha.vercel.app',
+  url: 'https://ochenews.com',
   // Shown on /about when set. Leave empty: the contact form (below) keeps the address private.
   contactEmail: '',
   // Contact form: messages go through Web3Forms (web3forms.com), which emails them to the

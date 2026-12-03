@@ -62,7 +62,7 @@ import { SITE } from '../lib/site.mjs';
         if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { status.textContent = 'That email address doesn’t look right.'; return; }
         // Bots submit instantly: anything under three seconds is quietly ignored.
         if (Date.now() - opened < 3000 || data.get('botcheck')) { form.reset(); status.textContent = 'Thanks, your message has been sent.'; return; }
-        data.set('subject', `The Oche: ${data.get('topic')}`);
+        data.set('subject', `Oche News: ${data.get('topic')}`);
         if (!email) data.delete('email');
         btn.disabled = true; status.textContent = 'Sending…';
         try {
