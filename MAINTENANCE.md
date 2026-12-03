@@ -7,8 +7,8 @@ You keep Oche News's automatic updates running. The data jobs in `.github/workfl
 The repository is public, so the GitHub API needs no token for reading:
 
 ```sh
-curl -s "https://api.github.com/repos/darpots/theOche/issues?state=open&per_page=50" | jq -r '.[] | select(.pull_request|not) | "\(.number)\t\(.title)\t\(.updated_at)"'
-curl -s "https://api.github.com/repos/darpots/theOche/actions/runs?per_page=40" | jq -r '.workflow_runs[] | "\(.name)\t\(.event)\t\(.conclusion)\t\(.created_at)\t\(.html_url)"'
+curl -s "https://api.github.com/repos/darpots/ocheNews/issues?state=open&per_page=50" | jq -r '.[] | select(.pull_request|not) | "\(.number)\t\(.title)\t\(.updated_at)"'
+curl -s "https://api.github.com/repos/darpots/ocheNews/actions/runs?per_page=40" | jq -r '.workflow_runs[] | "\(.name)\t\(.event)\t\(.conclusion)\t\(.created_at)\t\(.html_url)"'
 ```
 
 Work on:
@@ -34,7 +34,7 @@ Reproduce it here; don't guess from the title. `npm ci`, then run the failing jo
 | `clock.yml`            | `node --test tests/clock.test.mjs`; read `scripts/clock.mjs`                                                                                                                                                     |
 | `refresh-photos.yml`   | needs a Mac: you can only fix the workflow file or script errors visible in the log, not run it                                                                                                                  |
 
-Run logs need a token to download. When `gh` works here, `gh run view <id> --log-failed -R darpots/theOche`; otherwise reproducing the job is the log.
+Run logs need a token to download. When `gh` works here, `gh run view <id> --log-failed -R darpots/ocheNews`; otherwise reproducing the job is the log.
 
 Typical causes and what to do:
 
