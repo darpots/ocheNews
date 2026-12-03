@@ -1,4 +1,4 @@
-# The Oche
+# Oche News
 
 A fast, static PDC darts site built with [Astro](https://astro.build) and hosted on Vercel. It keeps itself up to date through GitHub Actions, and uses free data sources only.
 

@@ -30,7 +30,7 @@ const tags = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).m
 const tagsOf = (s: (typeof stories)[number]) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
 const pill = (s: (typeof stories)[number]) => (s.kind === 'morning' ? 'Morning Oche' : s.tournament && s.tags[0] ? s.tags[0] : sectionOf(s));
 ---
-<Layout title="News" description="The latest PDC darts news, written by The Oche newsdesk." active="news">
+<Layout title="News" description="The latest PDC darts news, written by the Oche News newsdesk." active="news">
   <section class="hero wrap">
     <span class="eyebrow">Newsdesk</span>
     <h1>The latest from <span class="accent">the tour.</span></h1>

@@ -38,7 +38,7 @@ const news = defineCollection({
       .default('report'),
     // Fixture ids a preview covers: it drops off the site once the first starts.
     matches: z.array(z.string()).optional(),
-    // A preview's "Oche Verdict": our pick for the headline tie.
+    // A preview's "Oche News Verdict": our pick for the headline tie.
     verdict: z.object({ pick: z.string(), score: z.string().optional() }).optional(),
     // Facts file the story was written from (data/news-facts/<facts>.json); the checker verifies its numbers.
     facts: z.string().optional(),

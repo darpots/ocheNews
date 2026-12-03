@@ -44,7 +44,7 @@ const jsonld = {
       <div class="tags"><span class="ed">{story.kind === 'morning' ? 'Morning Oche' : section}</span>{story.tags.filter(t => t !== section).map(t => <span>{t}</span>)}</div>
       <h1 class="headline" transition:name={`h-${story.slug}`}>{story.headline}</h1>
       <p class="stand">{story.standfirst}</p>
-      <p class="byline muted">By The Oche newsdesk · <time datetime={story.date}>{published}</time>{story.updated && <> · Updated <time datetime={story.updated}>{new Date(story.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })}</time></>}</p>
+      <p class="byline muted">By the Oche News newsdesk · <time datetime={story.date}>{published}</time>{story.updated && <> · Updated <time datetime={story.updated}>{new Date(story.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })}</time></>}</p>
     </header>
     <NewsArt story={story} class="cover" eager />
     {keys.numbers.length > 0 && (
@@ -73,8 +73,8 @@ const jsonld = {
     </div>
     {story.kind === 'morning' && <DayResults tournament={story.tournament} day={story.day} />}
     {story.verdict && (
-      <aside class="verdict" aria-label="Oche Verdict">
-        <span class="lbl">The Oche Verdict</span>
+      <aside class="verdict" aria-label="Oche News Verdict">
+        <span class="lbl">The Oche News Verdict</span>
         <p><b>{story.verdict.pick}</b>{story.verdict.score && <> to win <span class="poster-num">{story.verdict.score}</span></>}</p>
       </aside>
     )}

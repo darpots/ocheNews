@@ -70,7 +70,7 @@ function init() {
         <div class="row"><a class="btn" href="/players/${esc(p.slug)}">Their profile →</a><button class="btn share" type="button">Share ${grid}</button></div>
         <p class="muted small">A new player at midnight, UK time.</p>`;
       done.querySelector<HTMLButtonElement>('.share')!.onclick = async () => {
-        const text = `The Oche · Guess the player ${day}\n${grid} ${state.won ? `${state.tries.length}/6` : 'X/6'}`;
+        const text = `Oche News · Guess the player ${day}\n${grid} ${state.won ? `${state.tries.length}/6` : 'X/6'}`;
         try {
           if (navigator.share) await navigator.share({ text, url: location.href });
           else await navigator.clipboard.writeText(`${text}\n${location.href}`);

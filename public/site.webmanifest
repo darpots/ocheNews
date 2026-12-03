@@ -1,6 +1,6 @@
 {
-  "name": "The Oche",
-  "short_name": "The Oche",
+  "name": "Oche News",
+  "short_name": "Oche News",
   "description": "PDC darts calendar, live scores, news and rankings",
   "start_url": "/",
   "display": "standalone",

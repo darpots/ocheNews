@@ -46,7 +46,7 @@ function pruneUnusedImages() {
 // Fully static site. Live data (scores, rankings) is fetched in the browser
 // straight from the PDC's public, CORS-enabled feeds.
 export default defineConfig({
-  site: 'https://the-oche-mocha.vercel.app',
+  site: 'https://ochenews.com',
   trailingSlash: 'ignore',
   prefetch: { prefetchAll: true },
   integrations: [pruneUnusedImages()],

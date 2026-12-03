@@ -15,7 +15,7 @@ const list = Object.values(portraits as Record<string, any>).sort((a, b) => a.na
 const nameFor = (k: string) => (portraits as any)[k]?.name || k;
 const extras = Object.entries(extraPhotos as Record<string, any[]>).flatMap(([k, xs]) => xs.map(x => ({ ...x, name: nameFor(k) }))).sort((a, b) => a.name.localeCompare(b.name));
 ---
-<Layout title="Credits" description="Photo credits and data sources for The Oche.">
+<Layout title="Credits" description="Photo credits and data sources for Oche News.">
   <section class="hero wrap">
     <span class="eyebrow">Credits</span>
     <h1>Photo credits</h1>

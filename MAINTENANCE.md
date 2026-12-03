@@ -1,6 +1,6 @@
 # Maintenance brief (for the scheduled Claude routine)
 
-You keep The Oche's automatic updates running. The data jobs in `.github/workflows/` are plain scripts. When one fails, it opens a GitHub issue. When it next succeeds, it closes that issue itself, so a one-off failure (a feed down for an hour) needs nobody. **Your job is what is still broken: find the cause, fix it, check the fix, and publish it.** The site owner has asked you to merge your own fixes, so updates aren't held up waiting for them.
+You keep Oche News's automatic updates running. The data jobs in `.github/workflows/` are plain scripts. When one fails, it opens a GitHub issue. When it next succeeds, it closes that issue itself, so a one-off failure (a feed down for an hour) needs nobody. **Your job is what is still broken: find the cause, fix it, check the fix, and publish it.** The site owner has asked you to merge your own fixes, so updates aren't held up waiting for them.
 
 ## 1. Is anything wrong?
 
