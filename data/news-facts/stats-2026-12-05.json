@@ -1,0 +1,600 @@
+{
+ "date": "2026-12-05",
+ "window": "last 12 months",
+ "minimumMatches": 20,
+ "players": 141,
+ "averageLeaders": [
+  {
+   "name": "Luke Littler",
+   "worldRank": 1,
+   "value": 101.26
+  },
+  {
+   "name": "Luke Humphries",
+   "worldRank": 4,
+   "value": 99.88
+  },
+  {
+   "name": "Gerwyn Price",
+   "worldRank": 3,
+   "value": 98.63
+  },
+  {
+   "name": "Gary Anderson",
+   "worldRank": 18,
+   "value": 98.13
+  },
+  {
+   "name": "Wessel Nijman",
+   "worldRank": 11,
+   "value": 97.36
+  },
+  {
+   "name": "Chris Dobey",
+   "worldRank": 16,
+   "value": 97.12
+  },
+  {
+   "name": "Kevin Doets",
+   "worldRank": 17,
+   "value": 96.47
+  },
+  {
+   "name": "Nathan Aspinall",
+   "worldRank": 9,
+   "value": 96.46
+  },
+  {
+   "name": "Michael van Gerwen",
+   "worldRank": 6,
+   "value": 96.33
+  },
+  {
+   "name": "Rob Cross",
+   "worldRank": 24,
+   "value": 96.18
+  }
+ ],
+ "checkoutLeaders": [
+  {
+   "name": "Maximilian Czerwinski",
+   "worldRank": 126,
+   "value": 75
+  },
+  {
+   "name": "Martijn Dragt",
+   "worldRank": 109,
+   "value": 47.7
+  },
+  {
+   "name": "Marvin van Velzen",
+   "worldRank": 95,
+   "value": 45.5
+  },
+  {
+   "name": "Nathan Potter",
+   "worldRank": 130,
+   "value": 44.7
+  },
+  {
+   "name": "David Sharp",
+   "worldRank": 104,
+   "value": 44.4
+  },
+  {
+   "name": "Wessel Nijman",
+   "worldRank": 11,
+   "value": 43.8
+  },
+  {
+   "name": "Jack Tweddell",
+   "worldRank": 124,
+   "value": 43.3
+  },
+  {
+   "name": "Ryan Joyce",
+   "worldRank": 27,
+   "value": 43.2
+  },
+  {
+   "name": "Gerwyn Price",
+   "worldRank": 3,
+   "value": 43
+  },
+  {
+   "name": "James Hurrell",
+   "worldRank": 45,
+   "value": 42.8
+  }
+ ],
+ "t80PerMatchLeaders": [
+  {
+   "name": "Luke Littler",
+   "worldRank": 1,
+   "value": 5.37
+  },
+  {
+   "name": "Gary Anderson",
+   "worldRank": 18,
+   "value": 4.22
+  },
+  {
+   "name": "Nathan Aspinall",
+   "worldRank": 9,
+   "value": 3.86
+  },
+  {
+   "name": "Luke Humphries",
+   "worldRank": 4,
+   "value": 3.68
+  },
+  {
+   "name": "Gerwyn Price",
+   "worldRank": 3,
+   "value": 3.61
+  },
+  {
+   "name": "Ross Smith",
+   "worldRank": 7,
+   "value": 3.51
+  },
+  {
+   "name": "Kevin Doets",
+   "worldRank": 17,
+   "value": 3.46
+  },
+  {
+   "name": "Niels Zonneveld",
+   "worldRank": 26,
+   "value": 3.45
+  },
+  {
+   "name": "Dirk van Duijvenbode",
+   "worldRank": 23,
+   "value": 3.43
+  },
+  {
+   "name": "Chris Dobey",
+   "worldRank": 16,
+   "value": 3.32
+  }
+ ],
+ "finishes170": [
+  {
+   "name": "Rob Cross",
+   "worldRank": 24,
+   "value": 9
+  },
+  {
+   "name": "Luke Littler",
+   "worldRank": 1,
+   "value": 8
+  },
+  {
+   "name": "Kevin Doets",
+   "worldRank": 17,
+   "value": 7
+  },
+  {
+   "name": "Nathan Aspinall",
+   "worldRank": 9,
+   "value": 5
+  },
+  {
+   "name": "Cameron Menzies",
+   "worldRank": 25,
+   "value": 4
+  },
+  {
+   "name": "Krzysztof Ratajski",
+   "worldRank": 21,
+   "value": 4
+  },
+  {
+   "name": "Dirk van Duijvenbode",
+   "worldRank": 23,
+   "value": 4
+  },
+  {
+   "name": "Danny Noppert",
+   "worldRank": 15,
+   "value": 4
+  },
+  {
+   "name": "Ryan Searle",
+   "worldRank": 14,
+   "value": 4
+  },
+  {
+   "name": "Gian van Veen",
+   "worldRank": 2,
+   "value": 4
+  }
+ ],
+ "winRateLeaders": [
+  {
+   "name": "Luke Littler",
+   "worldRank": 1,
+   "value": 80.19
+  },
+  {
+   "name": "Wessel Nijman",
+   "worldRank": 11,
+   "value": 73.8
+  },
+  {
+   "name": "Luke Humphries",
+   "worldRank": 4,
+   "value": 73.76
+  },
+  {
+   "name": "Kevin Doets",
+   "worldRank": 17,
+   "value": 71.12
+  },
+  {
+   "name": "Gerwyn Price",
+   "worldRank": 3,
+   "value": 68.38
+  },
+  {
+   "name": "Ross Smith",
+   "worldRank": 7,
+   "value": 68.28
+  },
+  {
+   "name": "Jonny Clayton",
+   "worldRank": 5,
+   "value": 67.48
+  },
+  {
+   "name": "Chris Dobey",
+   "worldRank": 16,
+   "value": 67.07
+  },
+  {
+   "name": "James Wade",
+   "worldRank": 8,
+   "value": 64.75
+  },
+  {
+   "name": "Luke Woodhouse",
+   "worldRank": 19,
+   "value": 64.63
+  }
+ ],
+ "hot": [
+  {
+   "name": "Mensur Suljovic",
+   "worldRank": 53,
+   "recent": 96.02,
+   "twelveMonths": 92.04,
+   "events": [
+    "Players Championship Finals 102.45",
+    "Swiss Darts Trophy 92.95",
+    "Austrian Darts Open 92.66"
+   ],
+   "change": 3.98
+  },
+  {
+   "name": "Stephen Burton",
+   "worldRank": 105,
+   "recent": 93.36,
+   "twelveMonths": 89.56,
+   "events": [
+    "Dutch Darts Championship 92.89",
+    "Flanders Darts Trophy 96.11",
+    "Czech Darts Open 91.09"
+   ],
+   "change": 3.8
+  },
+  {
+   "name": "Ritchie Edhouse",
+   "worldRank": 58,
+   "recent": 95.09,
+   "twelveMonths": 91.36,
+   "events": [
+    "Players Championship Finals 99.16",
+    "Hungarian Darts Trophy 90.04",
+    "German Darts Grand Prix 96.08"
+   ],
+   "change": 3.73
+  },
+  {
+   "name": "Cameron Menzies",
+   "worldRank": 25,
+   "recent": 96.37,
+   "twelveMonths": 92.8,
+   "events": [
+    "Players Championship Finals 99.52",
+    "Grand Slam of Darts 95.3",
+    "European Championship 94.3"
+   ],
+   "change": 3.57
+  },
+  {
+   "name": "Shane McGuirk",
+   "worldRank": 94,
+   "recent": 94.91,
+   "twelveMonths": 91.59,
+   "events": [
+    "European Darts Trophy 96.27",
+    "UK Open 87.97",
+    "Winmau World Masters 100.5"
+   ],
+   "change": 3.32
+  },
+  {
+   "name": "Ryan Searle",
+   "worldRank": 14,
+   "recent": 98.02,
+   "twelveMonths": 94.8,
+   "events": [
+    "Players Championship Finals 97.93",
+    "Grand Slam of Darts 97.55",
+    "European Championship 98.59"
+   ],
+   "change": 3.22
+  },
+  {
+   "name": "Michael Smith",
+   "worldRank": 37,
+   "recent": 93.37,
+   "twelveMonths": 90.21,
+   "events": [
+    "Players Championship Finals 94.93",
+    "Dutch Darts Championship 89.66",
+    "Swiss Darts Trophy 95.53"
+   ],
+   "change": 3.16
+  },
+  {
+   "name": "Krzysztof Ratajski",
+   "worldRank": 21,
+   "recent": 97.72,
+   "twelveMonths": 94.71,
+   "events": [
+    "Players Championship Finals 102.92",
+    "Grand Slam of Darts 94.14",
+    "European Championship 96.09"
+   ],
+   "change": 3.01
+  }
+ ],
+ "cold": [
+  {
+   "name": "Gary Anderson",
+   "worldRank": 18,
+   "recent": 90.3,
+   "twelveMonths": 98.13,
+   "events": [
+    "Players Championship Finals 89.11",
+    "World Grand Prix 97.15",
+    "Czech Darts Open 84.63"
+   ],
+   "change": -7.83
+  },
+  {
+   "name": "Raymond van Barneveld",
+   "worldRank": 50,
+   "recent": 82.41,
+   "twelveMonths": 89.41,
+   "events": [
+    "Swiss Darts Trophy 87.4",
+    "Flanders Darts Trophy 82.04",
+    "Austrian Darts Open 77.79"
+   ],
+   "change": -7
+  },
+  {
+   "name": "Nick Kenny",
+   "worldRank": 66,
+   "recent": 80.61,
+   "twelveMonths": 87.41,
+   "events": [
+    "Dutch Darts Championship 78.78",
+    "Swiss Darts Trophy 85.61",
+    "Austrian Darts Open 77.43"
+   ],
+   "change": -6.8
+  },
+  {
+   "name": "Mervyn King",
+   "worldRank": 107,
+   "recent": 83.4,
+   "twelveMonths": 89.57,
+   "events": [
+    "Slovak Darts Open 90.51",
+    "UK Open 89.86",
+    "World Championship 69.83"
+   ],
+   "change": -6.17
+  },
+  {
+   "name": "Connor Scutt",
+   "worldRank": 55,
+   "recent": 86.48,
+   "twelveMonths": 92.58,
+   "events": [
+    "Players Championship Finals 86.16",
+    "Czech Darts Open 97.4",
+    "Hungarian Darts Trophy 75.89"
+   ],
+   "change": -6.1
+  },
+  {
+   "name": "Richard Veenstra",
+   "worldRank": 57,
+   "recent": 86.15,
+   "twelveMonths": 91.64,
+   "events": [
+    "Players Championship Finals 88.21",
+    "Dutch Darts Championship 87.69",
+    "Baltic Sea Darts Open 82.56"
+   ],
+   "change": -5.49
+  },
+  {
+   "name": "James Hurrell",
+   "worldRank": 45,
+   "recent": 85.42,
+   "twelveMonths": 90.73,
+   "events": [
+    "Players Championship Finals 94.81",
+    "Dutch Darts Championship 85.95",
+    "Flanders Darts Trophy 75.5"
+   ],
+   "change": -5.31
+  },
+  {
+   "name": "Dirk van Duijvenbode",
+   "worldRank": 23,
+   "recent": 90.18,
+   "twelveMonths": 95.13,
+   "events": [
+    "Players Championship Finals 90.19",
+    "European Championship 84.82",
+    "Dutch Darts Championship 95.52"
+   ],
+   "change": -4.95
+  }
+ ],
+ "aboveTheirRanking": [
+  {
+   "name": "Justin Hood",
+   "worldRank": 39,
+   "average": 95.57
+  },
+  {
+   "name": "Henry Coates",
+   "worldRank": 85,
+   "average": 94.35
+  },
+  {
+   "name": "Beau Greaves",
+   "worldRank": 73,
+   "average": 94.16
+  },
+  {
+   "name": "Cristo Reyes",
+   "worldRank": 62,
+   "average": 94.15
+  },
+  {
+   "name": "Tom Sykes",
+   "worldRank": 74,
+   "average": 94.08
+  },
+  {
+   "name": "Kim Huybrechts",
+   "worldRank": 44,
+   "average": 93.49
+  }
+ ],
+ "belowTheirRanking": [
+  {
+   "name": "Ryan Joyce",
+   "worldRank": 27,
+   "average": 90.7
+  },
+  {
+   "name": "Daryl Gurney",
+   "worldRank": 31,
+   "average": 91.42
+  },
+  {
+   "name": "Niko Springer",
+   "worldRank": 30,
+   "average": 92.01
+  },
+  {
+   "name": "Andrew Gilding",
+   "worldRank": 28,
+   "average": 92.67
+  },
+  {
+   "name": "Cameron Menzies",
+   "worldRank": 25,
+   "average": 92.8
+  },
+  {
+   "name": "Joe Cullen",
+   "worldRank": 32,
+   "average": 93.28
+  }
+ ],
+ "rankingMovers": [
+  {
+   "name": "Tommy Morris",
+   "from": 79,
+   "to": 69,
+   "change": 10
+  },
+  {
+   "name": "Martin Schindler",
+   "from": 20,
+   "to": 12,
+   "change": 8
+  },
+  {
+   "name": "Maik Kuivenhoven",
+   "from": 67,
+   "to": 61,
+   "change": 6
+  },
+  {
+   "name": "Mickey Mansell",
+   "from": 53,
+   "to": 48,
+   "change": 5
+  },
+  {
+   "name": "Kevin Doets",
+   "from": 21,
+   "to": 17,
+   "change": 4
+  },
+  {
+   "name": "Alexander Merkx",
+   "from": 95,
+   "to": 91,
+   "change": 4
+  },
+  {
+   "name": "Dimitri Van den Bergh",
+   "from": 61,
+   "to": 64,
+   "change": -3
+  },
+  {
+   "name": "Lukas Wenig",
+   "from": 62,
+   "to": 65,
+   "change": -3
+  },
+  {
+   "name": "Michael van Gerwen",
+   "from": 8,
+   "to": 6,
+   "change": 2
+  },
+  {
+   "name": "Gary Anderson",
+   "from": 16,
+   "to": 18,
+   "change": -2
+  },
+  {
+   "name": "Luke Woodhouse",
+   "from": 17,
+   "to": 19,
+   "change": -2
+  },
+  {
+   "name": "Jermaine Wattimena",
+   "from": 18,
+   "to": 20,
+   "change": -2
+  }
+ ]
+}
