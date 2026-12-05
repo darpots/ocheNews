@@ -1,14 +1,13 @@
 name: Refresh calendar, matches & live race
 
 on:
-  schedule:
-    # Checks every hour, but scripts/data-plan.mjs decides what is due: the calendar
-    # three times a day, the order of play three times a day (hourly on event days),
-    # the live race hourly only while a ranking event is in play. Rankings, form
-    # and player profiles are daily, in refresh-players.yml.
-    - cron: '7 * * * *'
-  # cron-job.org starts this every hour (GitHub's own schedule runs late); those runs
-  # follow the plan too. Tick "full" when starting it by hand to refresh everything.
+  # Every hour at :07, started by the clock (clock.yml, scripts/clock.mjs).
+  # scripts/data-plan.mjs decides what is due: the calendar three times a day, the
+  # order of play three times a day (hourly on event days), the live race hourly only
+  # while a ranking event is in play. Rankings, form and player profiles are daily, in
+  # refresh-players.yml. No GitHub schedule as well: it only added late duplicate runs,
+  # and a duplicate joining the data-commit queue (which holds one waiting run) cancels
+  # the run already waiting. Tick "full" when starting it by hand to refresh everything.
   workflow_dispatch:
     inputs:
       full:

@@ -5,8 +5,9 @@ name: Live site check
 # (scripts/site-check.mjs). A failure opens an issue, which the maintenance
 # routine picks up; the next clean check closes it.
 on:
-  schedule:
-    - cron: '15 7 * * *'
+  # Started on time by the clock (clock.yml, scripts/clock.mjs). A GitHub schedule here
+  # as well only added late duplicate runs, and a duplicate joining the data-commit
+  # queue (which holds one waiting run) cancels the run already waiting.
   workflow_dispatch:
 
 permissions:
