@@ -5,8 +5,9 @@ name: Refresh player and venue photos
 # who don't have one, makes their cut-outs and cover photos, adds extra photos
 # for the most-covered players and photos for new venues, then commits.
 on:
-  schedule:
-    - cron: '15 3 * * 1' # Mondays, 03:15 UTC
+  # Started on time by the clock (clock.yml, scripts/clock.mjs). A GitHub schedule here
+  # as well only added late duplicate runs, and a duplicate joining the data-commit
+  # queue (which holds one waiting run) cancels the run already waiting.
   workflow_dispatch:
 
 permissions:

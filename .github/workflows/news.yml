@@ -3,8 +3,9 @@ name: News cleanup
 # The newsdesk (a scheduled Claude routine, see NEWSDESK.md) writes the stories.
 # This only deletes old reports once a day (31 days; tournament round-ups 200 days).
 on:
-  schedule:
-    - cron: '30 3 * * *'
+  # Started on time by the clock (clock.yml, scripts/clock.mjs). A GitHub schedule here
+  # as well only added late duplicate runs, and a duplicate joining the data-commit
+  # queue (which holds one waiting run) cancels the run already waiting.
   workflow_dispatch:
 
 permissions:

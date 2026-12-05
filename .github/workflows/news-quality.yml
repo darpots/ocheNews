@@ -1,8 +1,9 @@
 name: Newsdesk quality report
 # Weekly: what the newsdesk published, how much is our own, what fails the checker.
 on:
-  schedule:
-    - cron: '0 8 * * 1' # Mondays, 08:00 UTC
+  # Started on time by the clock (clock.yml, scripts/clock.mjs). A GitHub schedule here
+  # as well only added late duplicate runs, and a duplicate joining the data-commit
+  # queue (which holds one waiting run) cancels the run already waiting.
   workflow_dispatch:
 jobs:
   report:
