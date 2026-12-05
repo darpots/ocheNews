@@ -1,0 +1,37 @@
+{
+  "slug": "van-gerwen-faces-ally-pally-cliff-edge-on-the-order-of-merit",
+  "date": "2026-12-05T19:05:00.000Z",
+  "headline": "Van Gerwen faces an Ally Pally cliff edge on the Order of Merit",
+  "standfirst": "The money from the 2025 Worlds comes off the rankings this month. Before a dart is thrown, Mighty Mike slides from sixth to 18th and Chris Dobey drops out of the top 16.",
+  "body": [
+    "Every World Championship is really two tournaments. One is played at Alexandra Palace. The other is played on the Order of Merit, where the prize money from two years ago quietly falls off the books once the new event finishes. This time it is the 2025 Worlds that disappears, and for Michael van Gerwen that is a frightening amount of money.",
+    "Mighty Mike reached the final that year and banked £200,000 for it. He sits sixth on the Order of Merit today with £684,500. Take the runner-up money away and he is left on £484,500, which on our sums would put him 18th if nobody else earned a penny. A three-time world champion outside the top 16 would mean no automatic places in the biggest events, and that is not a sentence anyone in Dutch darts wants to read.",
+    "He is not alone. Chris Dobey and Stephen Bunting both reached the last four in 2025 and have £100,000 each coming off. Bunting has enough in the bank to survive it, dropping from tenth to 14th on paper. Dobey does not. He is 16th now, and the drop alone would leave him 21st, behind Jermaine Wattimena, Luke Woodhouse and Krzysztof Ratajski.",
+    "The biggest sum belongs to Luke Littler, who loses the £500,000 from his first world title. It barely matters. The Nuke would still sit on £2,447,500, more than double Gian van Veen in second, and the £1,000,000 from last January stays on his ledger for another year.",
+    "Of course, nobody stands still at the Palace. Everyone in the field earns something, and a decent run changes the sums quickly. But that is the point. For most of the top 16, the Worlds is a chance to climb. For Van Gerwen and Dobey, it is a fight to stay where they are, and the best way to protect a ranking has always been to keep winning matches.",
+    "Our view: Van Gerwen still has the game to go deep, as his run to the last 16 last year showed. Dobey is the one who should be nervous. He needs wins at the Palace or he drops out of the top 16."
+  ],
+  "tags": ["World Championship", "Alexandra Palace"],
+  "players": ["Michael van Gerwen", "Chris Dobey", "Stephen Bunting", "Luke Littler"],
+  "sources": [
+    { "name": "PDC", "url": "https://www.pdc.tv/order-of-merit" },
+    {
+      "name": "Dartsnews",
+      "url": "https://dartsnews.com/pdc/who-has-the-most-prize-money-to-defend-at-world-darts-championship-littler-with-500000-on-the-line-as-van-gerwen-risks-top-16-exit",
+      "title": "Who has the most prize money to defend at World Darts Championship: Littler with £500,000 on the line as van Gerwen risks top 16 exit"
+    }
+  ],
+  "originalTitles": [
+    "Who has the most prize money to defend at World Darts Championship: Littler with £500,000 on the line as van Gerwen risks top 16 exit"
+  ],
+  "writtenBy": "Oche News newsdesk",
+  "kind": "report",
+  "tournament": "10873",
+  "image": "player",
+  "keyNumbers": [
+    { "value": "£200,000", "label": "Van Gerwen coming off" },
+    { "value": "6th to 18th", "label": "Van Gerwen on the drop" },
+    { "value": "16th to 21st", "label": "Dobey on the drop" }
+  ],
+  "covers": ["worlds-2027-prize-money-defence"]
+}
