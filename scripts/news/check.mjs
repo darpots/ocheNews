@@ -105,7 +105,7 @@ const TELLS = [
 ];
 // Outlets never appear in a story: research stays in `sources`, which the site never shows.
 const OUTLETS =
-  /\b(Dartsnews|DartsNews|Darts World|BBC|Guardian|Mirror|talkSPORT|Press Association|PA Media|Sporting Life|Daily Mail|Telegraph|The Independent|Daily Express|Daily Star|Online Darts)\b|\b[Aa]ccording to\b|\breported by\b|\b(told|speaking to|said to|in an interview with) (the )?(Sky Sports|ITV|PDC|PDCTV)\b/;
+  /\b(Dartsnews|DartsNews|Darts World|BBC|Guardian|Mirror|talkSPORT|Press Association|PA Media|Sporting Life|Daily Mail|Telegraph|The Independent|Daily Express|Daily Star|Online Darts|ESPN)\b|\b[Aa]ccording to\b|\breported by\b|\b(told|speaking to|said to|in an interview with) (the )?(Sky Sports|ITV|PDC|PDCTV)\b/;
 // The next fixture as the last sentence: fine now and then, a habit when every story does it.
 const FIXTURE_END =
   /\b(plays|faces|meets|takes on|will play|will face)\b[^.]*\b(on|at|in the)\b[^.]*(\d(:\d\d)?\s?(am|pm)|monday|tuesday|wednesday|thursday|friday|saturday|sunday|final|semi-finals?|quarter-finals?)[^.]*\.?\s*$/i;
