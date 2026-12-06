@@ -52,7 +52,8 @@ const VIDEO = [
 const NOT_NEWS = /\b(odds|betting tips?|tips|predictions?|how to watch|tv schedule|live stream)\b/i;
 
 // Non-PDC circuits to leave out.
-const EXCLUDE = /\b(wdf|bdo|lakeside|winmau world masters|modus|mardle|women'?s world matchplay qualifier)\b/i;
+// (The Winmau World Masters is a PDC event since 2025, so it is not excluded.)
+const EXCLUDE = /\b(wdf|bdo|lakeside|modus|mardle|women'?s world matchplay qualifier)\b/i;
 const STOP = new Set(
   'the a an and or of to in on at for with from by as is are was were be been his her their its after before over into than this that it he she they we you vs v darts dart pdc says say said will can could has have had not but out up new first win wins won beat beats into how why what who when where just more'.split(
     ' ',

@@ -38,6 +38,17 @@ On days with no PDC play, all three editions are for news away from the events: 
 
 **Everything else goes in the Morning Oche**: routine wins, sessions, the numbers, the talking points. There are no separate session round-ups.
 
+### Beyond the TV events
+
+These are PDC tours too. The calendar lists only televised events, so watch the research (the PDC newsroom reports all of them) and cover them in proportion:
+
+- **Winmau World Masters** (late January, televised from 2027): a major. Treat it like any other TV event: preview, Morning Oche, a `match-report` for the final.
+- **Q-School** (UK & Ireland and European stages, early January): Tour Cards won each day are hard news (item 3). At most one story a day naming who won cards and any well-known players who missed out, then a closing story with the full list. Use a topic key per day (`qschool-2027-uk-day-1`).
+- **Women's Series**: after each weekend, one story on the winners, leading with what it means for qualification (Women's World Matchplay, World Championship, Grand Slam). A first title or a run of wins is worth a story; otherwise the winners go in the Morning Oche.
+- **Development Tour, Challenge Tour and World Youth Championship**: only notable winners get a story (a new world youth champion, a Tour Card secured on the Order of Merit, a former tour player back winning). Everyone else is a line in the Morning Oche.
+
+They count towards the daily limit, and a TV title or a moment still comes first.
+
 **Skip:** small talk and interview leftovers (who was lazy once, a new hobby), "player looks forward to…", anything not about the PDC tour or its players.
 
 ### Never the same story twice
