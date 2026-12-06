@@ -1,0 +1,97 @@
+---
+// Qualification races: who is in the field for the big ranking-list events,
+// from the World, ProTour, European Tour, Players Championship and Women's
+// Series lists (src/data/lists.json). Rules: PDC Tour rules 2026, section 6.
+import Layout from '../layouts/Layout.astro';
+import RankList, { type Row } from '../components/RankList.astro';
+import ListNav from '../components/ListNav.astro';
+import lists from '../data/lists.json';
+import rankings from '../data/rankings.json';
+import calendar from '../data/calendar.json';
+import { money, dateRange } from '../lib/format.mjs';
+import { ukDate } from '../lib/html.mjs';
+
+const today = ukDate();
+type P = { pos: number; id: string; name: string; country: string | null; money: number };
+const row = (p: P, extra: Partial<Row> = {}): Row => ({ pos: p.pos, id: p.id, name: p.name, country: p.country, value: money(p.money), ...extra });
+const editions = (re: RegExp) => calendar.events.filter(e => re.test(e.name)).sort((a, b) => a.start.localeCompare(b.start));
+const nextOf = (re: RegExp) => editions(re).find(e => e.end >= today) ?? null;
+const ofSeason = (re: RegExp, season: number | null) => editions(re).find(e => e.start.startsWith(String(season))) ?? null;
+
+// World Matchplay and World Grand Prix: the world's top 16, then the top 16 on
+// the ProTour list not already in.
+const world = rankings.players as P[];
+const top16 = world.slice(0, 16);
+const inTop = new Set(top16.map(p => p.id));
+const proTour = ((lists.protour?.players ?? []) as P[]).filter(p => !inTop.has(p.id));
+const matchplayRows: Row[] = [
+  ...top16.map(p => row(p, { mark: 'seed', value: `World no. ${p.pos}` })),
+  ...proTour.slice(0, 16).map((p, i) => row(p, { pos: 17 + i, mark: 'in', value: `ProTour no. ${p.pos}`, note: money(p.money) })),
+  ...proTour.slice(16, 20).map((p, i) => row(p, { pos: 33 + i, value: `ProTour no. ${p.pos}`, note: money(p.money) })),
+];
+const wm = nextOf(/^world matchplay$/i);
+const gp = nextOf(/^world grand prix$/i);
+
+// Season lists: European Championship (top 32 of the European Tour list) and
+// Players Championship Finals (top 64 of the Players Championship list).
+function seasonRace(list: { season: number | null; players: P[] } | null, re: RegExp, size: number) {
+  const ev = list ? ofSeason(re, list.season) : null;
+  const closed = !!ev && ev.start <= today;
+  const rows = (list?.players ?? []).slice(0, size + 4).map((p, i) => row(p, { mark: i < size ? 'in' : null }));
+  return { season: list?.season ?? null, ev, closed, rows, next: nextOf(re) };
+}
+const euro = seasonRace(lists.et as any, /^european championship$/i, 32);
+const pcf = seasonRace(lists.pc as any, /^players championship finals$/i, 64);
+const women = ((lists.women?.players ?? []) as P[]).slice(0, 12).map((p, i) => row(p, { mark: i < 8 ? 'in' : null }));
+const wwm = nextOf(/women'?s world matchplay/i);
+const when = (e: { start: string; end: string } | null) => (e ? dateRange(e.start, e.end) : 'dates to come');
+---
+<Layout title="PDC qualification races: who's in the World Matchplay, Grand Prix, European Championship and PC Finals" description="Who is qualifying for the PDC's big ranking-list events: the World Matchplay, World Grand Prix, European Championship, Players Championship Finals and the Women's World Matchplay." active="rankings" crumbs={[['Rankings', '/rankings'], ['Qualification races', '/races']]}>
+  <section class="hero wrap">
+    <span class="eyebrow">The road to the big stages</span>
+    <h1>Qualification <span class="accent">races.</span></h1>
+    <p class="lede">Most TV events don't have qualifiers. They pick their fields from the ranking lists on a cut-off date. Here's who is in and who is chasing, straight from the PDC lists.</p>
+    <ListNav here="/races" />
+  </section>
+
+  <section class="wrap races">
+    <article class="tile tile-card race" id="matchplay">
+      <span class="lbl">World Matchplay {wm && `· ${when(wm)}`} &amp; World Grand Prix {gp && `· ${when(gp)}`}</span>
+      <h2>If they started today</h2>
+      <p class="rule">32 players: the world's top 16 are seeded, then the 16 highest on the <a href="/rankings/protour">ProTour Order of Merit</a> who aren't already in. The lists are frozen after the last ProTour event before each tournament (8 July and 14 September in 2026).</p>
+      <RankList rows={matchplayRows} cut={32} cutLabel="Last place in · chasing below" head={['Player', 'Route in']} />
+    </article>
+
+    <div class="col">
+      <article class="tile tile-card race" id="european-championship">
+        <span class="lbl">European Championship {euro.ev && `· ${when(euro.ev)}`}</span>
+        <h2>{euro.closed ? `${euro.season} field: race closed` : `${euro.season} race`}</h2>
+        <p class="rule">The top 32 on the {euro.season} European Tour Order of Merit, prize money from the season's European Tour events.{euro.closed && euro.next && ` The ${euro.next.start.slice(0, 4)} race starts with the first European Tour event of the year.`}</p>
+        <RankList rows={euro.rows} cut={32} cutLabel="Top 32 qualify" />
+      </article>
+
+      <article class="tile tile-card race" id="womens-world-matchplay">
+        <span class="lbl">Women's World Matchplay {wwm && `· ${when(wwm)}`}</span>
+        <h2>The top eight</h2>
+        <p class="rule">Eight places, filled from the Women's World Matchplay rankings: Women's Series prize money over a rolling 52 weeks, with up to eight top-ranked Tour Card holders taking priority. This is the {lists.women?.season} Women's Series list, the closest public guide. <a href="/women">More on the Women's Series →</a></p>
+        <RankList rows={women} cut={8} cutLabel="Top eight" />
+      </article>
+    </div>
+
+    <article class="tile tile-card race" id="players-championship-finals">
+      <span class="lbl">Players Championship Finals {pcf.ev && `· ${when(pcf.ev)}`}</span>
+      <h2>{pcf.closed ? `${pcf.season} field: race closed` : `${pcf.season} race`}</h2>
+      <p class="rule">The top 64 on the {pcf.season} Players Championship Order of Merit, prize money from the season's Players Championship events.{pcf.closed && pcf.next && ` The ${pcf.next.start.slice(0, 4)} race starts with Players Championship 1 in February.`}</p>
+      <RankList rows={pcf.rows} cut={64} cutLabel="Top 64 qualify" />
+    </article>
+  </section>
+</Layout>
+
+<style>
+  .races { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .col { display: grid; gap: 16px; }
+  .race { padding: 22px 22px 14px; }
+  .race h2 { font-size: 28px; margin: 6px 0 8px; }
+  .rule { font-size: 14px; margin: 0 0 14px; opacity: .85; }
+  @media (max-width: 960px) { .races { grid-template-columns: 1fr; } }
+</style>

@@ -15,7 +15,7 @@ import { shortEvent } from '../lib/pdc.mjs';
 interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'play';
+  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'play' | 'women';
   /** Share image path (1200×630), defaults to the site card. */
   image?: string;
   /** 'article' for news stories. */
@@ -49,10 +49,14 @@ const nav: { key: string; href: string; label: string; phone?: string; title?: s
   { key: 'calendar', href: '/calendar', label: 'Calendar' },
   { key: 'rankings', href: '/rankings', label: 'Rankings', menu: [
     { href: '/rankings', label: 'World rankings', text: 'The Order of Merit and the live race' },
+    { href: '/rankings/protour', label: 'ProTour Order of Merit', text: 'Floor-event prize money, last 12 months' },
+    { href: '/races', label: 'Qualification races', text: "Who's in for the Matchplay, Grand Prix and more" },
+    { href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' },
     { href: '/stats', label: 'Stats leaders', text: 'Averages, 180s and checkouts, last 12 months' },
     { href: '/records', label: 'Records', text: 'The best single-match numbers of the season' },
     { href: '/h2h', label: 'Head to head', text: 'Any two players, side by side' },
   ] },
+  { key: 'women', href: '/women', label: 'Women', title: "Women's Series: rankings, results and the Women's World Matchplay" },
   { key: 'play', href: '/play', label: 'Play', menu: [
     { href: '/play/predictor', label: 'Predictor', text: 'Pick the winners before they throw' },
     { href: '/play/guess', label: 'Guess the player', text: 'A mystery player every day, six clues' },
@@ -68,10 +72,11 @@ const act = active === 'stats' ? 'rankings' : active;
 const tabs = [nav[0], nav[2], nav[1], nav[3], nav[4]];
 const playMenu = nav.find(n => n.key === 'play')!.menu!;
 const moreGroups: { title: string; links: { href: string; label: string }[] }[] = [
-  { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
+  { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/rankings/protour', label: 'ProTour Order of Merit' }, { href: '/races', label: 'Qualification races' }, { href: '/q-school', label: 'Q-School' }, { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
+  { title: 'Women\'s darts', links: [{ href: '/women', label: "Women's Series" }, { href: '/races#womens-world-matchplay', label: "Women's World Matchplay race" }] },
   { title: SITE.name, links: [{ href: '/about', label: 'About & contact' }, { href: '/privacy', label: 'Privacy' }, { href: '/rss.xml', label: 'RSS feed' }] },
 ];
-const inMore = ['play'].includes(active || '') ;
+const inMore = ['play', 'women'].includes(active || '') ;
 const t = current.tournament;
 const icons: Record<string, string> = {
   home: '<path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2h-3v-6H9v6H6a2 2 0 0 1-2-2z"/>',

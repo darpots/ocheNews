@@ -1,0 +1,21 @@
+---
+// Switcher between the ranking lists and trackers.
+interface Props { here: string }
+const { here } = Astro.props;
+const links = [
+  ['/rankings', 'World rankings'],
+  ['/rankings/protour', 'ProTour'],
+  ['/races', 'Qualification races'],
+  ['/q-school', 'Q-School'],
+  ['/women', "Women's Series"],
+];
+---
+<nav class="sw" aria-label="Ranking lists">
+  {links.map(([href, label]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{label}</a>)}
+</nav>
+
+<style>
+  .sw { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .sw a { border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .sw a[aria-current] { background: var(--volt); color: #0b0c10; border-color: var(--volt); }
+</style>

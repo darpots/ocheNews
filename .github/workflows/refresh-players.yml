@@ -28,6 +28,9 @@ jobs:
       # The Order of Merit and form (Elo) once a day; the hourly job keeps the
       # live race going while an event is on.
       - run: npm run data:rankings
+      # ProTour, Players Championship, European Tour and Women's lists, and Q-School.
+      - name: Other ranking lists
+        run: npm run data:lists || echo 'ranking lists failed, keeping the last ones'
       - name: Form ratings
         run: npm run data:elo || echo 'form ratings failed, keeping the last ones'
       - run: npm run data:players

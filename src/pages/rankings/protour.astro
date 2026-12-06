@@ -1,0 +1,34 @@
+---
+// The ProTour Order of Merit: prize money from the floor events (Players
+// Championships and European Tour) over the last 12 months.
+import Layout from '../../layouts/Layout.astro';
+import RankList from '../../components/RankList.astro';
+import ListNav from '../../components/ListNav.astro';
+import lists from '../../data/lists.json';
+import { money } from '../../lib/format.mjs';
+import { worldPos } from '../../lib/lists';
+
+const players = (lists.protour?.players ?? []).filter(p => p.money > 0);
+const rows = players.map(p => {
+  const w = worldPos(p.id);
+  return { pos: p.pos, id: p.id, name: p.name, country: p.country, value: money(p.money), note: w ? `World no. ${w}` : 'Outside the world rankings' };
+});
+const updated = new Date(lists.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<Layout title="PDC ProTour Order of Merit" description="The PDC ProTour Order of Merit: prize money from Players Championship and European Tour events over the last 12 months, the list that fills the World Matchplay and World Grand Prix." active="rankings" crumbs={[['Rankings', '/rankings'], ['ProTour', '/rankings/protour']]}>
+  <section class="hero wrap">
+    <span class="eyebrow">Rolling 12 months · updated {updated}</span>
+    <h1>ProTour <span class="accent">Order of Merit.</span></h1>
+    <p class="lede">Prize money from the floor: every Players Championship and European Tour event of the last 12 months. It's the second way into the big TV events. After the world's top 16, the next 16 players on this list go to the World Matchplay and the World Grand Prix.</p>
+    <ListNav here="/rankings/protour" />
+  </section>
+  <section class="wrap">
+    <article class="tile tile-card box">
+      {rows.length ? <RankList rows={rows} /> : <p>The ProTour list isn't available right now.</p>}
+    </article>
+  </section>
+</Layout>
+
+<style>
+  .box { padding: 18px 20px; max-width: 760px; }
+</style>
