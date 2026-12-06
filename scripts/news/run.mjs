@@ -32,10 +32,14 @@ const FEEDS = [
   { id: 'guardian', name: 'The Guardian', url: 'https://www.theguardian.com/sport/darts/rss' },
   { id: 'skysports', name: 'Sky Sports', url: 'https://www.skysports.com/rss/12288' },
   { id: 'espn', name: 'ESPN', url: 'https://www.espn.com/espn/rss/darts/news' },
+  { id: 'onlinedarts', name: 'Online Darts', url: 'https://onlinedarts.com/feed/' },
+  { id: 'dartsplanet', name: 'Darts Planet TV', url: 'https://dartsplanet.tv/feed/' },
   { id: 'dartscorner', name: 'Darts Corner', type: 'atom', gear: true, url: 'https://www.dartscorner.co.uk/blogs/news.atom' },
   { id: 'reddragon', name: 'Red Dragon Darts', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/blogs/news.atom' },
   { id: 'reddragon-new', name: 'Red Dragon Darts (new products)', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/collections/new.atom' },
   { id: 'winmau', name: 'Winmau', type: 'atom', gear: true, url: 'https://winmau.com/blogs/news.atom' },
+  { id: 'harrows', name: 'Harrows', type: 'atom', gear: true, url: 'https://www.harrowsdarts.com/blogs/news.atom' },
+  { id: 'mission', name: 'Mission Darts', type: 'atom', gear: true, url: 'https://missiondarts.com/blogs/news.atom' },
   { id: 'winmau-new', name: 'Winmau (new products)', type: 'atom', gear: true, url: 'https://winmau.com/collections/new.atom' },
 ];
 // Player interviews on the day. Quotes from these are credited to the channel
