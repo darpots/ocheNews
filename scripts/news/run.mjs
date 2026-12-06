@@ -32,7 +32,6 @@ const FEEDS = [
   { id: 'guardian', name: 'The Guardian', url: 'https://www.theguardian.com/sport/darts/rss' },
   { id: 'skysports', name: 'Sky Sports', url: 'https://www.skysports.com/rss/12288' },
   { id: 'espn', name: 'ESPN', url: 'https://www.espn.com/espn/rss/darts/news' },
-  { id: 'mirror', name: 'The Mirror', url: 'https://www.mirror.co.uk/sport/other-sports/darts/?service=rss' },
   { id: 'dartscorner', name: 'Darts Corner', type: 'atom', gear: true, url: 'https://www.dartscorner.co.uk/blogs/news.atom' },
   { id: 'reddragon', name: 'Red Dragon Darts', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/blogs/news.atom' },
   { id: 'reddragon-new', name: 'Red Dragon Darts (new products)', type: 'atom', gear: true, url: 'https://www.reddragondarts.com/collections/new.atom' },
