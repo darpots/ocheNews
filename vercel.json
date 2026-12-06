@@ -78,8 +78,24 @@
   ],
   "redirects": [
     {
+      "source": "/",
+      "has": [
+        {
+          "type": "host",
+          "value": "the-oche-mocha.vercel.app"
+        }
+      ],
+      "destination": "https://ochenews.com/",
+      "permanent": true
+    },
+    {
       "source": "/:path*",
-      "has": [{ "type": "host", "value": "the-oche-mocha.vercel.app" }],
+      "has": [
+        {
+          "type": "host",
+          "value": "the-oche-mocha.vercel.app"
+        }
+      ],
       "destination": "https://ochenews.com/:path*",
       "permanent": true
     },
