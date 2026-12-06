@@ -24,7 +24,7 @@ const day = (date, ids) => ({
 });
 
 test('Q-School: the last two each day win cards and leave the points list', () => {
-  const s = qschoolSummary(2027, [day('2027-01-08', ['1', '2', '3', '4', '5', '6', '7', '8'])]).schools.find(x => x.key === 'uk');
+  const s = qschoolSummary(2027, [day('2027-01-08', ['1', '2', '3', '4', '5', '6', '7', '8'])]).schools[0]; // UK & Ireland comes first
   assert.deepEqual(
     s.days[0].cards.map(c => c.id),
     ['1', '5'],
@@ -39,6 +39,7 @@ test('Q-School: the last two each day win cards and leave the points list', () =
 });
 
 test('Q-School: a single school event uses its last four match days', () => {
+  /** @type {{ id: string; fullName: string; stages: any[] }} */
   const ev = { id: 'x', fullName: 'UK & Ire Qualifying School', stages: [] };
   for (const d of ['04', '05', '06', '07', '08', '09', '10'])
     ev.stages.push({
