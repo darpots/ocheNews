@@ -1,6 +1,5 @@
 // Browser script for /calendar (moved out of the page so it can be checked and tested on its own).
 
-let pastHtml: Promise<string> | null = null;
 function init() {
   const root = document.getElementById('months');
   if (!root) return;
@@ -54,10 +53,14 @@ function init() {
   // lay out and paint two years of cards: above all when leaving the page, as the
   // page transition paints the whole page. Each keeps the height it was measured at,
   // so nothing moves when it comes back on screen (Safari has no scroll anchoring).
+  // Months on screen are left alone: Chrome counts their cards being drawn again as the
+  // page moving (a layout shift, which Google's page-speed score penalises).
   const rest = (ms: HTMLElement[]) => {
     const hs = ms.map(m => m.offsetHeight);
+    const rects = ms.map(m => m.getBoundingClientRect());
     ms.forEach((m, i) => {
-      if (hs[i]) {
+      const near = rects[i].bottom > -innerHeight && rects[i].top < innerHeight * 2;
+      if (hs[i] && !near) {
         m.style.containIntrinsicSize = `auto ${hs[i]}px`;
         m.style.contentVisibility = 'auto';
       }
@@ -68,59 +71,20 @@ function init() {
       m.style.contentVisibility = '';
     });
   const later = (window as any).requestIdleCallback || ((f: (d?: any) => void) => setTimeout(f, 50));
-  // The two years before load in once the page has painted, above what's on screen,
-  // without moving it: the view stays on the previous, current and next tournaments.
-  const loadPast = async () => {
-    if (root.querySelector('#past-months')) return;
-    pastHtml ||= fetch('/calendar/past').then(r => r.text());
-    const doc = new DOMParser().parseFromString(await pastHtml, 'text/html');
-    const block = doc.getElementById('past-months');
-    if (!block || root.querySelector('#past-months') || !document.body.contains(root)) return;
-    // Its images wait until they come near the screen (inserted far above it, the
-    // browser would otherwise fetch them straight away).
-    for (const img of block.querySelectorAll('img')) {
-      const src = img.getAttribute('src');
-      if (src) {
-        img.setAttribute('data-src', src);
-        img.removeAttribute('src');
-      }
-    }
-    const io = new IntersectionObserver(
-      es =>
-        es.forEach(e => {
-          if (!e.isIntersecting) return;
-          const i = e.target as HTMLImageElement;
-          i.src = i.dataset.src!;
-          i.removeAttribute('data-src');
-          io.unobserve(i);
-        }),
-      { rootMargin: '900px 0px' },
-    );
-    const holder = document.createElement('div');
-    holder.id = 'past-months';
-    root.prepend(holder);
-    // A month at a time, newest first, each in its own idle moment, so no single task is long.
-    const months = [...block.querySelectorAll<HTMLElement>(':scope > .month')].reverse();
-    const step = (deadline?: { timeRemaining(): number }) => {
-      do {
-        const m = months.shift();
-        if (!m || !document.body.contains(root)) return;
-        const node = document.importNode(m, true) as HTMLElement;
-        node.querySelectorAll('img[data-src]').forEach(i => io.observe(i));
-        status([...node.querySelectorAll<HTMLElement>('.ev')]);
-        apply(node);
-        // Keep what's on screen exactly where it is (Safari doesn't do this by itself).
-        const anchor = (holder.nextElementSibling as HTMLElement) || root;
-        const before = anchor.getBoundingClientRect().top;
-        holder.prepend(node);
-        const moved = anchor.getBoundingClientRect().top - before;
-        if (moved) window.scrollBy({ top: moved, behavior: 'instant' }); // never animated: the view mustn't move
-        rest([node]);
-      } while (deadline && deadline.timeRemaining() > 8);
-      if (months.length) later(step, { timeout: 1000 });
-    };
-    later(step, { timeout: 1000 });
-  };
+  // The past months' pictures load as they come near the screen (they're in the page
+  // without a src, so they don't compete with the opening view's pictures).
+  const io = new IntersectionObserver(
+    es =>
+      es.forEach(e => {
+        if (!e.isIntersecting) return;
+        const i = e.target as HTMLImageElement;
+        i.src = i.dataset.src!;
+        i.removeAttribute('data-src');
+        io.unobserve(i);
+      }),
+    { rootMargin: '900px 0px' },
+  );
+  root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach(i => io.observe(i));
   document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b =>
     b.addEventListener('click', () => {
       filter = b.dataset.filter!;
@@ -132,7 +96,7 @@ function init() {
   );
   apply();
   // Arrived by an in-site link (the inline script above ran before the router's scroll reset).
-  if (!location.hash && window.scrollY < 40 && !root.querySelector('#past-months')) {
+  if (!location.hash && window.scrollY < 40) {
     const m = root.querySelector<HTMLElement>('.month'),
       c = document.querySelector<HTMLElement>('.controls');
     const hdr = document.querySelector('header')?.getBoundingClientRect().bottom || 68;
@@ -143,15 +107,7 @@ function init() {
       });
   }
   // After the first paint, while the reader looks at what's here.
-  requestAnimationFrame(() =>
-    later(
-      () => {
-        rest([...root.querySelectorAll<HTMLElement>(':scope > .month')]);
-        loadPast().catch(() => {});
-      },
-      { timeout: 1500 },
-    ),
-  );
+  requestAnimationFrame(() => later(() => rest([...root.querySelectorAll<HTMLElement>('.month')]), { timeout: 1500 }));
 }
 document.addEventListener('astro:page-load', init);
 

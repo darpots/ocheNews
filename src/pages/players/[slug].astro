@@ -127,10 +127,18 @@ const news = (await getCollection('news'))
   })
   .sort((a, b) => b.data.date.localeCompare(a.data.date))
   .slice(0, 4);
+// What search results show under the title: this player's own numbers, so no two pages read the same.
+const seoDescription = [
+  `${p.name}${p.nick ? ` "${p.nick}"` : ''} is world number ${rank.pos}`,
+  st?.avg ? ` with a 12-month average of ${st.avg.toFixed(2)}` : '',
+  s.titles.length ? ` and ${s.titles.length} title${s.titles.length === 1 ? '' : 's'} in the last year` : '',
+  '. Results, form, darts and full PDC tournament history.',
+].join('');
 ---
-<Layout title={p.name} description={`${p.name}: world ranking, average over the last 12 months, darts, titles and full PDC tournament history.`} active="rankings" type="profile"
+<Layout title={`${p.name}: stats, world ranking and results`} description={seoDescription} active="rankings" type="profile"
   image={cut ? `/og/players/${p.slug}.jpg` : undefined}
-  jsonld={{ '@context': 'https://schema.org', '@type': 'Person', name: p.name, alternateName: p.nick || undefined, birthDate: p.dob || undefined, nationality: countryName(p.country) || undefined, jobTitle: 'Professional darts player', url: new URL(`/players/${p.slug}`, Astro.site).href }}>
+  crumbs={[['World rankings', '/rankings'], [p.name, `/players/${p.slug}`]]}
+  jsonld={{ '@context': 'https://schema.org', '@type': 'Person', name: p.name, alternateName: p.nick || undefined, birthDate: p.dob || undefined, nationality: countryName(p.country) ? { '@type': 'Country', name: countryName(p.country) } : undefined, jobTitle: 'Professional darts player', image: cut ? new URL(`/og/players/${p.slug}.jpg`, Astro.site).href : undefined, url: new URL(`/players/${p.slug}`, Astro.site).href }}>
   <section class="pbanner">
     <svg class="pboard" viewBox="-680 -680 1360 1360" aria-hidden="true">
       <circle r="560" class="b-base" />

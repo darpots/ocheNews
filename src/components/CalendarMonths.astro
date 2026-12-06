@@ -1,6 +1,6 @@
 ---
 // The month sections of the calendar: used by /calendar (this season) and
-// /calendar/past (the two years before, loaded in after the page's first paint).
+// the two years before it, above the months the page opens on.
 import { tvBadge } from '../lib/pdc.mjs';
 import { dayNum, monthShort, monthLong, weekday, dateRange, initials } from '../lib/format.mjs';
 import { type Ev, pic, av, days, place, kind, isPast, isLive, badges, featured, bgFor, champCut, builtOn } from '../lib/calendar-cards';
@@ -8,8 +8,19 @@ import { type Ev, pic, av, days, place, kind, isPast, isLive, badges, featured, 
 const daysTo = (e: Ev) => Math.round((Date.parse(e.start) - Date.parse(builtOn)) / 864e5);
 const statusOf = (e: Ev) => isLive(e) ? ['status live-dot', 'On now'] : isPast(e) ? ['status done', 'Completed'] : ['status soon', daysTo(e) === 1 ? 'Tomorrow' : `In ${daysTo(e)} days`];
 
-interface Props { entries: [string, Ev[]][] }
-const { entries } = Astro.props;
+interface Props {
+  entries: [string, Ev[]][];
+  /** The months above the opening view: card pictures wait (data-src) until the page script sees them coming near the screen, so they don't hold up the ones on screen. */
+  defer?: boolean;
+  /** The months the page opens on: the first cards' pictures load straight away (they're the largest thing on screen). */
+  opening?: boolean;
+}
+const { entries, defer = false, opening = false } = Astro.props;
+const firstIds = new Set(opening ? entries.flatMap(([, list]) => list).slice(0, 2).map(e => e.id) : []);
+const pic_ = (e: Ev, src: string): Record<string, string> => {
+  if (defer) return { 'data-src': src };
+  return firstIds.has(e.id) ? { src, loading: 'eager', fetchpriority: 'high' } : { src, loading: 'lazy' };
+};
 ---
     {entries.map(([k, list]) => (
       <div class="month" data-month={k}>
@@ -20,8 +31,8 @@ const { entries } = Astro.props;
               data-kind={kind(e)} data-start={e.start} data-end={e.end}>
               {(
                 <span class="ev-art" aria-hidden="true">
-                  <img src={bgFor(e)} alt="" loading="lazy" decoding="async" />
-                  {champCut(e) && <img class="champ" src={champCut(e)!.src} alt="" loading="lazy" decoding="async" />}
+                  <img {...pic_(e, bgFor(e))} alt="" decoding="async" />
+                  {champCut(e) && <img class="champ" {...pic_(e, champCut(e)!.src)} alt="" decoding="async" />}
                 </span>
               )}
               <span class="ev-date" aria-hidden="true">

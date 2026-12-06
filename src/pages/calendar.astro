@@ -1,13 +1,15 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import CalendarMonths from '../components/CalendarMonths.astro';
-import { focusMonths } from '../lib/calendar-cards';
+import { focusMonths, pastMonths } from '../lib/calendar-cards';
 
 // The page opens on the previous, current and next tournaments (from the month of the
-// latest finished event onwards); the two years before load in after the first paint.
+// latest finished event onwards), scrolled past the two years before, which are in the
+// page from the start: loading them in afterwards above the view counted as the page
+// jumping (layout shift) in Google's page-speed measures.
 const current = focusMonths;
 ---
-<Layout title="Calendar" description="Every PDC darts event on Sky Sports, ITV and PDCTV: dates, venues, broadcasters and winners." active="calendar">
+<Layout title="PDC darts calendar and TV schedule" description="Every PDC darts event on Sky Sports, ITV and PDCTV: dates, venues, broadcasters and winners." active="calendar">
 
   <section class="hero wrap">
     <span class="eyebrow">Sky Sports · ITV · PDCTV</span>
@@ -25,7 +27,8 @@ const current = focusMonths;
   </section>
 
   <section class="wrap months" id="months">
-    <CalendarMonths entries={current} />
+    <div id="past-months"><CalendarMonths entries={pastMonths} defer /></div>
+    <CalendarMonths entries={current} opening />
     <p class="empty" id="none" hidden>No events match this filter.</p>
   </section>
   <!-- Open on the previous, current and next tournaments: scrolled there while the page

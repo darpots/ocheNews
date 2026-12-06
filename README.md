@@ -116,5 +116,5 @@ npm run site-check -- http://localhost:4321   # browser check of a running site 
 - **World Championship hub** (`/world-championship`): countdown, seeds (top 32 in the rankings), form players, roll of honour and Ally Pally news. The roll of honour and "defending champion" are built from PDC results (`src/lib/wc-roll.ts`), so a new champion appears within the hour of the final.
 - **Share result card**: finished matches in the match centre can be shared as a 1200×630 image drawn in the browser (`src/lib/share-card.mjs`).
 - **Dark mode**: follows the device, with an Auto / Light / Dark switch in the footer (saved per browser). Text uses `--fg` / `--fg-2`; `--ink` stays the dark tile colour in both themes.
-- **Calendar**: past seasons load from `/calendar/past` only when "Include past 2 years" is ticked.
+- **Calendar**: the two years before are in the page above this season's months; it opens scrolled to the current events.
 - **News previews** drop off the homepage and news page once their matches start (`matches` in the story, `src/lib/news.ts`).

@@ -6,7 +6,7 @@ import DayResults from '../../components/DayResults.astro';
 import { galleryImage } from '../../lib/covers';
 import { sectionOf } from '../../lib/news';
 import { SITE } from '../../lib/site.mjs';
-import { keyNumbers, pullQuote, linkedBody } from '../../lib/story-facts';
+import { keyNumbers, pullQuote, linkedBody, playerPath } from '../../lib/story-facts';
 
 export async function getStaticPaths() {
   const all = (await getCollection('news')).map(s => s.data).sort((a, b) => b.date.localeCompare(a.date));
@@ -30,14 +30,21 @@ const section = sectionOf(story);
 const jsonld = {
   '@context': 'https://schema.org', '@type': 'NewsArticle',
   headline: story.headline, description: story.standfirst, datePublished: story.date, dateModified: story.updated || story.date,
-  image: [new URL(shareImage, Astro.site).href],
-  author: { '@type': 'Organization', name: SITE.name, url: Astro.site?.href },
-  publisher: { '@type': 'Organization', name: SITE.name, logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', Astro.site).href } },
+  // Wide, 4:3 and square: the shapes Google uses for news results and Discover.
+  image: ['', '-4x3', '-square'].map(end => new URL(`/og/news/${story.slug}${end}.jpg`, Astro.site).href),
+  author: { '@type': 'Organization', name: `${SITE.name} newsdesk`, url: new URL('/about', Astro.site).href },
+  publisher: { '@type': 'NewsMediaOrganization', name: SITE.name, url: Astro.site?.href, logo: { '@type': 'ImageObject', url: new URL('/icon-512.png', Astro.site).href } },
   mainEntityOfPage: new URL(`/news/${story.slug}`, Astro.site).href,
-  about: story.players.map(name => ({ '@type': 'Person', name })),
+  articleSection: story.kind === 'morning' ? 'Morning Oche' : section,
+  keywords: story.tags.join(', ') || undefined,
+  about: story.players.map(name => {
+    const path = playerPath(name);
+    return { '@type': 'Person', name, ...(path ? { url: new URL(path, Astro.site).href } : {}) };
+  }),
+  ...(story.video ? { video: { '@type': 'VideoObject', name: story.video.title || story.headline, embedUrl: `https://www.youtube-nocookie.com/embed/${story.video.id}`, thumbnailUrl: `https://i.ytimg.com/vi/${story.video.id}/hqdefault.jpg`, uploadDate: story.date, description: story.standfirst } } : {}),
 };
 ---
-<Layout title={story.headline} description={story.standfirst} active="news" type="article" image={shareImage} jsonld={jsonld}>
+<Layout title={story.headline} description={story.standfirst} active="news" type="article" image={shareImage} jsonld={jsonld} crumbs={[['News', '/news'], [story.headline, `/news/${story.slug}`]]}>
   <article class="wrap article">
     <a href="/news" class="back">← All news</a>
     <header>

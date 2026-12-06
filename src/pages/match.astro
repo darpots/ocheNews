@@ -7,7 +7,7 @@ import eloData from '../data/elo.json';
 // Elo ratings for the win chance: { playerId: [rating, Elo ranking] } (players with 20+ matches).
 const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
-<Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match.">
+<Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." noindex>
   <section class="mhead" aria-live="polite">
     <div class="wrap mh-in" id="mh"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
   </section>

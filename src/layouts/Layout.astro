@@ -22,8 +22,20 @@ interface Props {
   type?: 'website' | 'article' | 'profile';
   /** Structured data for search engines (JSON-LD object or list). */
   jsonld?: object | object[];
+  /** The trail above this page for search results ("Home › News › …"): [name, path] pairs after Home. */
+  crumbs?: [name: string, path: string][];
+  /** Keep the page out of search results (pages that are empty until a script fills them, or personal to each visitor). */
+  noindex?: boolean;
 }
-const { title, description = 'PDC darts on TV, live matches, news and world rankings.', active, image = '/og/default.jpg', type = 'website', jsonld } = Astro.props;
+const { title, description = 'PDC darts on TV, live matches, news and world rankings.', active, image = '/og/default.jpg', type = 'website', jsonld, crumbs, noindex } = Astro.props;
+const breadcrumbs = crumbs?.length
+  ? {
+      '@context': 'https://schema.org',
+      '@type': 'BreadcrumbList',
+      itemListElement: [['Home', '/'] as [string, string], ...crumbs].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(path, Astro.site).href })),
+    }
+  : null;
+const structured = [...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : []), ...(breadcrumbs ? [breadcrumbs] : [])];
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
 const shareImage = new URL(image, Astro.site).href;
 // Desktop menu. Rankings and Play open a dropdown (the link itself still goes to the page).
@@ -79,6 +91,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
+    <!-- Large pictures in Google Discover and image results; full-length snippets. -->
+    <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="theme-color" content="#0b0c10" />
     <script is:inline>
       // Theme before first paint: dark unless the viewer picked light (footer switch).
@@ -107,7 +121,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
-    {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
+    {structured.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(structured.length === 1 ? structured[0] : structured).replace(/</g, "\\u003c")} />}
     <ClientRouter />
     <!-- Vercel Web Analytics (cookie-free visitor counts) and Speed Insights (real-visitor load times); both only report on the Vercel deployment -->
     <Analytics />

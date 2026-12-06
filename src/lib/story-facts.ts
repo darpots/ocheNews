@@ -73,6 +73,12 @@ export function pullQuote(story: Story): { text: string; by: string; after: numb
 }
 
 /** Paragraphs as HTML, linking each ranked player's first full-name mention to their page. */
+/** A player's page address on the site, if they have one ("Luke Littler" → /players/luke-littler). */
+export function playerPath(name: string): string | null {
+  const slug = slugs.get(keyName(name));
+  return slug ? `/players/${slug}` : null;
+}
+
 export function linkedBody(story: Story): string[] {
   const done = new Set<string>();
   return story.body.map(p => {

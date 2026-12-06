@@ -1,4 +1,4 @@
-// Shared by /calendar and /calendar/past (the past seasons, loaded on demand).
+// The calendar page's event cards: this season and the two years before.
 
 import calendar from '../data/calendar.json';
 import { avatarSrc, cutout } from '../lib/images.mjs';
@@ -33,9 +33,8 @@ export const builtOn = ukDate();
 export const isPast = (e: Ev) => e.end < builtOn;
 export const isLive = (e: Ev) => e.start <= builtOn && e.end >= builtOn;
 
-// The calendar opens on the previous, current and next tournaments: the page's own
-// HTML starts at the month of the latest event to have finished, and the two years
-// before it (/calendar/past) load in after the first paint.
+// The calendar opens on the previous, current and next tournaments: scrolled to the
+// month of the latest event to have finished, with the two years before above it.
 const lastDone = events
   .filter(isPast)
   .map(e => e.start.slice(0, 7))
