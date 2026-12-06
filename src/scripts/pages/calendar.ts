@@ -95,20 +95,20 @@ function init() {
     }),
   );
   apply();
-  // Arrived by an in-site link (the inline script above ran before the router's scroll reset).
-  if (!location.hash && window.scrollY < 40) {
-    const m = root.querySelector<HTMLElement>('.month'),
-      c = document.querySelector<HTMLElement>('.controls');
-    const hdr = document.querySelector('header')?.getBoundingClientRect().bottom || 68;
-    if (m)
-      window.scrollTo({
-        top: m.getBoundingClientRect().top + window.scrollY - hdr - (c && getComputedStyle(c).position === 'sticky' ? c.offsetHeight : 0) - 14,
-        behavior: 'instant',
-      });
-  }
+  // Placed again now the page's styles are in: arriving by an in-site link, the inline
+  // script ran while the page was being swapped in, before the cards had their sizes.
+  // Not when going back or forward, where the browser puts the reader back where they were.
+  const w = window as any;
+  if (w.calendarOpening && lastNav !== 'traverse') w.calendarOpen?.();
+  w.calendarOpening = false;
   // After the first paint, while the reader looks at what's here.
   requestAnimationFrame(() => later(() => rest([...root.querySelectorAll<HTMLElement>('.month')]), { timeout: 1500 }));
 }
+// How the reader arrived: 'traverse' is the back or forward button.
+let lastNav = '';
+document.addEventListener('astro:before-preparation', e => {
+  lastNav = (e as any).navigationType || '';
+});
 document.addEventListener('astro:page-load', init);
 
 export {}; // a module, so its names stay private to it

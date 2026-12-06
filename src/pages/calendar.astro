@@ -32,15 +32,27 @@ const current = focusMonths;
     <p class="empty" id="none" hidden>No events match this filter.</p>
   </section>
   <!-- Open on the previous, current and next tournaments: scrolled there while the page
-       is still loading, so the top of the page is never painted first. -->
-  <script is:inline>
-    (function () {
-      if (location.hash || window.scrollY > 40) return;
-      const m = document.querySelector('#months > .month'); if (!m) return;
-      const c = document.querySelector('.controls'), sticky = c && getComputedStyle(c).position === 'sticky';
+       is still loading, so the top of the page is never painted first. On phones, where
+       only a card or two fits, the next event (or the one on now) sits just below the
+       page header instead. The page script uses the same function when arriving by an
+       in-site link. -->
+  <!-- data-astro-rerun: runs on every visit, not just the first (in-site links swap pages without reloading). -->
+  <script is:inline data-astro-rerun>
+    window.calendarOpen = function () {
       const h = document.querySelector('header'), hdr = h ? h.getBoundingClientRect().bottom : 68;
-      window.scrollTo({ top: m.getBoundingClientRect().top + window.scrollY - hdr - (sticky ? c.offsetHeight : 0) - 14, behavior: 'instant' });
-    })();
+      const c = document.querySelector('.controls'), sticky = c && getComputedStyle(c).position === 'sticky';
+      let target = document.querySelector('#months > .month'), gap = 14;
+      if (matchMedia('(max-width: 640px)').matches) {
+        const today = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+        const next = [...document.querySelectorAll('#months > .month .ev')].find(e => (e.dataset.end || '') >= today);
+        if (next) { target = next; gap = 10; }
+      }
+      if (!target) return;
+      window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY - hdr - (sticky ? c.offsetHeight : 0) - gap, behavior: 'instant' });
+    };
+    // Remembered so the page script can place it again once styles are in (arriving by an in-site link).
+    window.calendarOpening = !location.hash && window.scrollY <= 40;
+    if (window.calendarOpening) window.calendarOpen();
   </script>
 
 
