@@ -13,6 +13,13 @@ A fast, static PDC darts site built with [Astro](https://astro.build) and hosted
 | **Player pages** (`/players/<slug>`)      | A profile page for each of the top 128: season average, first-9 average, 180s, checkout %, record, career titles, tournament history (linked to tournament pages) and the latest news                                                                          | Generated at build from `public/data/players/*.json`                                                                                             |
 | **Rankings** (`/rankings`)                | PDC Order of Merit, plus a **Live race** view while a ranking event is on; click a player for age, country, darts, season average (plus first-9 average, 180s, checkout %), season record and full tournament history                                          | PDC rankings + participants feeds; history built from ~500 tournaments since 2005                                                                |
 
+## Preview before going live
+
+Changes that alter how the site looks are pushed to the **`preview` branch** first. Vercel builds it at **https://preview.ochenews.com**, which only people signed in to the Vercel account can open and which search engines are told not to index (`X-Robots-Tag` in `vercel.json`). Once it has been checked there, the branch is merged into `main`, which deploys to ochenews.com.
+
+- Before pushing a change to `preview`, bring the branch up to date with `main` (`git checkout preview && git merge main`): the data jobs and the newsdesk only update `main`, so the preview's scores and news are otherwise stale.
+- Automatic work (data refreshes, the newsdesk, maintenance fixes) keeps going straight to `main`.
+
 ## How it stays up to date
 
 All automation is in `.github/workflows/`. Each job validates the data by building the site, and only commits when something actually changed. Every commit to `main` triggers a Vercel deploy.
