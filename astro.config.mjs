@@ -48,6 +48,9 @@ function pruneUnusedImages() {
 export default defineConfig({
   site: 'https://ochenews.com',
   trailingSlash: 'ignore',
+  // Astro 7 defaults to JSX whitespace rules, which drop the space between inline
+  // elements (the logo would read "OcheNews"). Keep HTML-aware compression.
+  compressHTML: true,
   prefetch: { prefetchAll: true },
   integrations: [pruneUnusedImages()],
 });

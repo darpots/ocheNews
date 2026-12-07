@@ -1,4 +1,5 @@
-import { defineCollection, z } from 'astro:content';
+import { defineCollection } from 'astro:content';
+import { z } from 'astro/zod';
 import { glob } from 'astro/loaders';
 
 const news = defineCollection({
@@ -12,7 +13,7 @@ const news = defineCollection({
     tags: z.array(z.string()).default([]),
     players: z.array(z.string()).default([]),
     // Research only: never shown on the site (it powers duplicate checks).
-    sources: z.array(z.object({ name: z.string(), url: z.string().url(), title: z.string().optional() })).min(1),
+    sources: z.array(z.object({ name: z.string(), url: z.url(), title: z.string().optional() })).min(1),
     originalTitles: z.array(z.string()).optional(),
     writtenBy: z.string().optional(),
     // 'recap' = a tournament round-up; kept while the event is on the calendar.

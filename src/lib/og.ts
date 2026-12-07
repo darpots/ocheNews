@@ -1,7 +1,7 @@
 // Share images (1200×630 JPEG, plus 4:3 and square copies of story pictures for
 // Google) built with sharp at build time. Pictures only, no text, so they look the
 // same wherever the site is built.
-import sharp from 'sharp';
+import sharp, { type Sharp } from 'sharp';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -28,7 +28,7 @@ function panel(tone: string, W: number, H: number) {
     <g fill="none" stroke="${ring}" stroke-width="2">${[560, 420, 280, 140, 40].map(r => `<circle cx="${W / 2}" cy="${H / 2}" r="${r}"/>`).join('')}</g></svg>`);
 }
 
-async function withMark(base: sharp.Sharp, W: number) {
+async function withMark(base: Sharp, W: number) {
   const m = await sharp(mark).resize(96, 96).png().toBuffer();
   // Flatten first: sharp keeps only the last composite() call.
   const flat = await base.png().toBuffer();
