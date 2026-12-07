@@ -174,7 +174,11 @@ function renderPublishedDraw(t) {
   return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
 }
 
-/** Prize money for each finish. The PDC feed gives only the loser's prize per round; the winner's comes from the Order of Merit ledger ({ amount, note }). */
+/**
+ * Prize money for each finish. The PDC feed gives only the loser's prize per round; the winner's comes from the Order of Merit ledger ({ amount, note }).
+ * @param {any} t
+ * @param {{ amount: number, note: string } | null} [winner]
+ */
 export function renderPrize(t, winner = null) {
   const rows = [];
   if (winner?.amount)
