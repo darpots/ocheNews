@@ -110,7 +110,6 @@ function init() {
   };
   remember();
   const live = t.start <= today && t.end >= today;
-  document.getElementById('phase')!.textContent = live ? 'Tournament in progress' : t.end < today ? 'Completed' : 'Coming up';
   const empty = () =>
     t.draw?.matches?.length
       ? `<div class="empty"><h3>The draw is out</h3><p>The order of play appears here as soon as the PDC publishes it. <a href="#draw" data-show-draw>See the full draw</a>.</p></div>`
@@ -333,6 +332,14 @@ function init() {
       show('draw');
       history.replaceState(history.state, '', location.pathname + location.search + '#draw');
     }
+  });
+  // The hero's Follow a player button: open the draw at its player picker.
+  document.querySelector('[data-follow-draw]')?.addEventListener('click', e => {
+    e.preventDefault();
+    show('draw');
+    history.replaceState(history.state, '', location.pathname + location.search + '#draw');
+    document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    (document.getElementById('drfollow') as HTMLSelectElement | null)?.focus({ preventScroll: true });
   });
   document.querySelector('[data-open-news]')?.addEventListener('click', e => {
     e.preventDefault();
