@@ -1,6 +1,6 @@
 // Builds src/data/lists.json: the other PDC ranking lists (ProTour, Players
 // Championship, European Tour) and the Q-School Tour Card tracker. Feeds
-// /rankings/protour, /races and /q-school.
+// /races and /q-school.
 import { API, normaliseRankings, normaliseTournament } from '../src/lib/pdc.mjs';
 import { get, getAll, readJson, writeJsonIfChanged, today, log } from './lib.mjs';
 import { qschoolSummary } from './qschool.mjs';

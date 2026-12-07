@@ -50,8 +50,7 @@ const nav: { key: string; href: string; label: string; phone?: string; title?: s
   { key: 'calendar', href: '/calendar', label: 'Calendar' },
   { key: 'rankings', href: '/rankings', label: 'Rankings', menu: [
     { href: '/rankings', label: 'World rankings', text: 'The Order of Merit and the live race' },
-    { href: '/rankings/protour', label: 'ProTour Order of Merit', text: 'Floor-event prize money, last 12 months' },
-    { href: '/races', label: 'Qualification races', text: "Who's in for the Matchplay, Grand Prix and more" },
+    { href: '/races', label: 'Qualification races', text: "Who's in for the Masters, Matchplay and more" },
     ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' }] : []),
     { href: '/stats', label: 'Stats leaders', text: 'Averages, 180s and checkouts, last 12 months' },
     { href: '/records', label: 'Records', text: 'The best single-match numbers of the season' },
@@ -72,7 +71,7 @@ const act = active === 'stats' ? 'rankings' : active;
 const tabs = [nav[0], nav[2], nav[1], nav[3], nav[4]];
 const playMenu = nav.find(n => n.key === 'play')!.menu!;
 const moreGroups: { title: string; links: { href: string; label: string }[] }[] = [
-  { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/rankings/protour', label: 'ProTour Order of Merit' }, { href: '/races', label: 'Qualification races' }, ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School' }] : []), { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
+  { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/races', label: 'Qualification races' }, ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School' }] : []), { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
   { title: SITE.name, links: [{ href: '/about', label: 'About & contact' }, { href: '/privacy', label: 'Privacy' }, { href: '/rss.xml', label: 'RSS feed' }] },
 ];
 const inMore = ['play'].includes(active || '') ;

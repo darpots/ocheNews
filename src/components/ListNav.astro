@@ -5,7 +5,6 @@ import { qschoolInSeason } from '../lib/lists';
 const { here } = Astro.props;
 const links = [
   ['/rankings', 'World rankings'],
-  ['/rankings/protour', 'ProTour'],
   ['/races', 'Qualification races'],
   ...(qschoolInSeason() || here === '/q-school' ? [['/q-school', 'Q-School']] : []),
 ];
