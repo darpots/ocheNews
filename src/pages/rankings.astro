@@ -144,6 +144,10 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   .seg:hover { border-color: var(--fg-2); transform: translateY(-1px); }
   .seg:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
   .seg[aria-pressed='true'] { background: var(--ink); color: var(--volt); border-color: var(--ink); box-shadow: none; transform: none; cursor: default; }
+  /* The chosen view gets the same tick as the calendar's channel filter */
+  .seg { position: relative; }
+  .seg[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--volt); }
+  .seg[aria-pressed='true']::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--volt); color: #0b0c10; font-size: 11px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--paper, #fff); }
   .onlyev { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .onlyev input { accent-color: var(--fg); width: 16px; height: 16px; }
   :global(.spark) { color: var(--fg-2); vertical-align: middle; margin-right: 12px; }
