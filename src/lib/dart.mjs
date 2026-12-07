@@ -35,9 +35,6 @@ export const dartParts = () =>
   `<path d="${DART.flight}" fill="#c8ff2e" stroke="#0b0c10" stroke-width="1" stroke-linejoin="round"/>` +
   `<path d="${DART.vane}" stroke="#0b0c10" stroke-width=".9" opacity=".55"/>`;
 
-/** The full-colour dart as a standalone SVG. */
-export const dartColour = (cls = '') => `<svg class="${cls}" viewBox="-1 -1 102 26" aria-hidden="true">${dartParts()}</svg>`;
-
 /** The dart as a 24 x 24 menu icon (filled, currentColor), flying up to the right. */
 export const dartIcon = () =>
   '<g transform="translate(12 12) rotate(-40) scale(.235) translate(-50 -12)" fill="currentColor" stroke="none">' +
