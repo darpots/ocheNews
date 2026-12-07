@@ -130,8 +130,8 @@ function init() {
     patch(
       document.getElementById('days'),
       (days.length > 1
-        ? `<button class="day all${current === 'all' ? ' on' : ''}" data-day="all" aria-pressed="${current === 'all'}"><span>Every</span><b>All days</b></button>`
-        : '') + renderTabs(days, current),
+        ? `<button class="day all${current === 'all' ? ' on' : ''}" data-day="all" aria-pressed="${current === 'all'}"><span>All days</span><b>Every match</b></button>`
+        : '') + renderTabs(days, current, today),
     );
     patch(
       board,

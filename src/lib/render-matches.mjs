@@ -189,11 +189,13 @@ export function renderPrize(t) {
     : '';
 }
 
-export function renderTabs(days, active) {
+/** The day picker: played days, the picked day and the last day (the final) are marked for their bar colours. */
+export function renderTabs(days, active, today = '') {
+  const last = days[days.length - 1];
   return days
     .map(
       d =>
-        `<button class="day${d === active ? ' on' : ''}" data-day="${d}" aria-pressed="${d === active}"><span>${esc(longDate(d).split(' ')[0])}</span><b>${esc(shortDate(d))}</b></button>`,
+        `<button class="day${d === active ? ' on' : ''}${today && d < today ? ' past' : ''}${d === last && days.length > 1 ? ' fin' : ''}" data-day="${d}" aria-pressed="${d === active}"><span>${esc(longDate(d).split(' ')[0])}</span><b>${esc(shortDate(d))}</b></button>`,
     )
     .join('');
 }
