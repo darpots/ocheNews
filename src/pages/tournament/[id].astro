@@ -9,7 +9,7 @@ import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { tvBadge } from '../../lib/pdc.mjs';
 import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
-import { avatarSrc } from '../../lib/images.mjs';
+import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
@@ -35,6 +35,8 @@ const portraits = {};
 // The champion's photo and profile link (when the player has a page here).
 const champHref = t.winner ? playerLink(t.winner.id) : null;
 const champPic = t.winner ? avatarSrc(t.winner.name) : null;
+// The champion's full cut-out, standing in the banner as on their profile page.
+const champCut = t.winner ? cutout(t.winner.name) : null;
 const av = (name: string) => {
   const [c1, c2] = avatarColours(name);
   return `--c1:${c1};--c2:${c2}`;
@@ -64,8 +66,13 @@ const news = (await getCollection('news')).map(n => n.data)
     image: new URL(bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t), Astro.site).href,
     organizer: { '@type': 'SportsOrganization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv' },
     location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined }, url: new URL(`/tournament/${t.id}`, Astro.site).href }}>
-  <section class={`banner b-${t.broadcaster || 'none'}`}>
+  <section class:list={['banner', `b-${t.broadcaster || 'none'}`, { 'has-champ': champCut }]}>
     <svg class="brings" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" /><circle r="80" /><circle r="58" /><circle r="40" /><circle r="12" /></svg>
+    {champCut && (
+      <div class="champ-cut" aria-hidden="true">
+        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" />}
+      </div>
+    )}
     <div class="wrap banner-in">
       <a class="back" href="/calendar">← Calendar</a>
       <span class="eyebrow" id="phase">{isCurrent ? 'Current tournament' : 'Tournament'}</span>
@@ -142,6 +149,18 @@ const news = (await getCollection('news')).map(n => n.data)
   .b-itv { --glow: rgba(11, 160, 160, .5); }
   .b-pdctv { --glow: rgba(215, 38, 61, .55); }
   .brings { position: absolute; z-index: -1; /* tied to the 1180px content column, not the window edge, so wide screens don't push it away */ right: max(-8%, calc((100% - 1180px) / 2 - 140px)); top: 50%; translate: 0 -50%; width: min(620px, 70vw); fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
+  /* The champion stands in the dartboard rings, feet running off the bottom of the banner */
+  .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - 1180px) / 2 + 40px)); bottom: -34px; height: calc(100% + 10px); pointer-events: none; }
+  .champ-cut a { pointer-events: auto; display: block; height: 100%; }
+  .champ-cut img { height: 100%; min-height: 380px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .55)); animation: champrise 1s var(--ease) both; }
+  @keyframes champrise { from { opacity: 0; transform: translateY(40px); } }
+  .banner-in { position: relative; z-index: 1; pointer-events: none; }
+  .banner-in a, .banner-in button, .banner-in [id] { pointer-events: auto; }
+  @media (max-width: 900px) {
+    .champ-cut { right: -30px; opacity: .45; }
+    .champ-cut img { min-height: 300px; }
+  }
+  @media (max-width: 560px) { .champ-cut { opacity: .28; } }
   .brings circle:nth-child(2) { stroke: rgba(14, 138, 95, .4); stroke-width: 6; stroke-dasharray: 13 13; }
   .brings circle:nth-child(4) { stroke: rgba(215, 38, 61, .4); stroke-width: 5; stroke-dasharray: 10 10; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
