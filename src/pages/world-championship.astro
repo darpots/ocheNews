@@ -27,7 +27,7 @@ const latest = roll[0];
 const decided = !!(wc && latest && latest.year === Number(wc.end.slice(0, 4)) && today >= wc.start);
 const champLine = latest ? (decided ? `${latest.name} is the new world champion.` : `${latest.name} is the defending champion.`) : '';
 ---
-<Layout title="PDC World Darts Championship: dates, seeds and favourites" description="The PDC World Championship at Alexandra Palace: dates, countdown, seeds, favourites, roll of honour and the latest news." active="play">
+<Layout title="PDC World Darts Championship: dates, seeds and favourites" description="The PDC World Championship at Alexandra Palace: dates, countdown, seeds, favourites, roll of honour and the latest news." active="calendar">
   <section class="wc-hero">
     <div class="wrap">
       <span class="eyebrow">Alexandra Palace · {wc && dateRange(wc.start, wc.end)}</span>

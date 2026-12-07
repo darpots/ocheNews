@@ -24,7 +24,8 @@ function init() {
   let full: any[] = [];
   let race: any[] | null = null;
   let event: any = null;
-  let mode: 'live' | 'official' | 'elo' = 'live';
+  type Mode = 'live' | 'official' | 'elo';
+  let mode: Mode = 'live' as Mode;
   const eloInfo = JSON.parse(document.getElementById('elo-data')!.textContent || 'null');
   let refreshedAt: string | null = null;
   const k = (n: number) => '£' + (n / 1000).toLocaleString('en-GB', { maximumFractionDigits: 2 }) + 'k';
@@ -140,7 +141,7 @@ function init() {
     } else if (live && !event) {
       patch(
         note,
-        `<span class="live-dot">Live</span> No ranking event is being played right now, so the live race matches the official list. It starts moving on the first day of the next ranking event.`,
+        `<span class="live-dot">Live</span> No ranking event is being played right now, so the Live Order of Merit matches the official list. It starts moving on the first day of the next ranking event.`,
       );
     } else if (live) {
       const drops: string[] = found?.dropNames || [];
@@ -156,7 +157,7 @@ function init() {
       const also = earlier.length ? ` Also includes ${earlier.map(n => `<b>${esc(n)}</b>`).join(' and ')}, not in the official list yet.` : '';
       patch(
         note,
-        `<span class="live-dot">Live</span> ${lead}.${also} <details class="how"><summary>How the live race works</summary>The PDC drops prize money 104 weeks after it was won, so money from the ${list} is <span class="minus">▼ expiring</span>, and money players have guaranteed since the official list was last published counts as <span class="plus">▲ won</span>. Money a player earned before losing their Tour Card is not in their total, so it isn't taken off again. The red or green chip shows each player's net change (hover “expiring” to see which events); the volt chip shows how far they've got in the ${evName}. Positions settle when the PDC publishes the official list.</details>`,
+        `<span class="live-dot">Live</span> ${lead}.${also} <details class="how"><summary>How the Live Order of Merit works</summary>The PDC drops prize money 104 weeks after it was won, so money from the ${list} is <span class="minus">▼ expiring</span>, and money players have guaranteed since the official list was last published counts as <span class="plus">▲ won</span>. Money a player earned before losing their Tour Card is not in their total, so it isn't taken off again. The red or green chip shows each player's net change (hover “expiring” to see which events); the volt chip shows how far they've got in the ${evName}. Positions settle when the PDC publishes the official list.</details>`,
       );
     }
     setText(
@@ -175,15 +176,35 @@ function init() {
     setTimeout(() => table.classList.remove('shuffle'), 500);
     paint();
   });
+  // Each view has its own link (/rankings#official, #live, #form), used by the menus.
+  const HASH: Record<string, Mode> = { official: 'official', live: 'live', form: 'elo' };
+  const hashFor = (m: Mode) => (m === 'elo' ? 'form' : m);
+  const setMode = (m: Mode, animate = true) => {
+    mode = m;
+    modeBox.querySelectorAll<HTMLElement>('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.mode === m)));
+    if (animate) {
+      table.classList.add('shuffle');
+      setTimeout(() => table.classList.remove('shuffle'), 500);
+    }
+  };
+  const fromHash = HASH[location.hash.slice(1)];
+  if (fromHash) setMode(fromHash, false);
   modeBox.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLElement>('[data-mode]');
     if (!b) return;
-    mode = b.dataset.mode as any;
-    modeBox.querySelectorAll('[data-mode]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
-    table.classList.add('shuffle');
-    setTimeout(() => table.classList.remove('shuffle'), 500);
+    setMode(b.dataset.mode as Mode);
+    history.replaceState(history.state, '', `#${hashFor(mode)}`);
     paint();
   });
+  // A menu link to another view of this page while it is open.
+  const onHash = () => {
+    const m = HASH[location.hash.slice(1)];
+    if (!m || m === mode || !document.querySelector('.table')) return;
+    setMode(m);
+    paint();
+  };
+  window.addEventListener('hashchange', onHash);
+  document.addEventListener('astro:before-swap', () => window.removeEventListener('hashchange', onHash), { once: true });
 
   const json = (u: string) => fetch(u).then(r => (r.ok ? r.json() : null));
   const todayLdn = ukDate();

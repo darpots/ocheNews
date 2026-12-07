@@ -161,7 +161,7 @@ const playCards = [
       </div>
 
       <section class="tile tile-card race">
-        <div class="th"><h2>{liveOn ? 'Live race' : 'World rankings'}</h2><a href="/rankings">Full rankings →</a></div>
+        <div class="th"><h2>{liveOn ? 'Live Order of Merit' : 'Order of Merit'}</h2><a href={liveOn ? '/rankings#live' : '/rankings#official'}>Full list →</a></div>
         <ol>
           {liveOn ? [...raceTop.map((p: any) => ({ p, hi: false })), ...(raceMover ? [{ p: raceMover, hi: true }] : [])].map(({ p, hi }) => (
             <li class:list={{ hi }}><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.live}</span><b>{p.name}{p.move ? <i class={p.move > 0 ? 'up' : 'down'}>{p.move > 0 ? '▲' : '▼'} {Math.abs(p.move)}</i> : null}</b><span class="rm">{money(p.money)}</span></a></li>

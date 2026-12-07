@@ -8,7 +8,7 @@ type ListKey = 'et' | 'pc';
 type RaceDef = { key: string; re: RegExp; rule: string; list?: ListKey };
 
 export const RACE_DEFS: RaceDef[] = [
-  { key: 'masters', re: /world masters/i, rule: 'Top 24 in the world rankings' },
+  { key: 'masters', re: /world masters/i, rule: 'Top 24 on the Order of Merit' },
   { key: 'matchplay', re: /^world matchplay$/i, rule: "World's top 16, then the next 16 on the ProTour list" },
   { key: 'matchplay', re: /^world grand prix$/i, rule: "World's top 16, then the next 16 on the ProTour list" },
   { key: 'european-championship', re: /^european championship$/i, rule: 'Top 32 on the European Tour list', list: 'et' },

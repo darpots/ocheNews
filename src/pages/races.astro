@@ -62,7 +62,7 @@ const mastersRace: Race = {
   live: true,
   status: masters ? `Live race · ${daysTo(masters.start)} days to go` : 'Live race',
   how: "The world's top 24 on the cut-off date go straight in, with the top 16 seeded. Eight more come through preliminary rounds on the day before. The cut-off is mid-January (12 January in 2026), so the World Championship can still shake this up.",
-  list: 'World Rankings: prize money over two years',
+  list: 'the PDC Order of Merit: prize money over two years',
   rows: fromList(world, 24, 16, p => `World no. ${p.pos}`),
   size: 24,
 };
@@ -92,7 +92,7 @@ const matchplayRace: Race = {
   live: true,
   status: 'Live race · if they started today',
   how: "Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before each tournament (8 July for the Matchplay and 14 September for the Grand Prix in 2026).",
-  list: 'World Rankings, then the ProTour Order of Merit: floor-event prize money over 12 months',
+  list: 'the PDC Order of Merit, then the ProTour Order of Merit: floor-event prize money over 12 months',
   rows: matchplayRows,
   size: 32,
   when: [wm && `Matchplay ${dateRange(wm.start, wm.end)}`, gp && `Grand Prix ${dateRange(gp.start, gp.end)}`].filter(Boolean).join(' · '),
@@ -135,7 +135,7 @@ const av = (name: string) => {
 const groupLabel = { seed: 'Seeded', in: 'Qualified', out: 'Chasing' } as const;
 const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3), ...r.rows.filter(x => x.group === 'out').slice(0, 3)];
 ---
-<Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="rankings" crumbs={[['Rankings', '/rankings'], ['Qualification races', '/races']]}>
+<Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="calendar" crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]}>
   <section class="hero wrap">
     <span class="eyebrow">The road to the big stages</span>
     <h1>Qualification <span class="accent">races.</span></h1>
@@ -238,7 +238,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
       </>
     )}
 
-    <p class="also">Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the World Rankings to decide which round they start in; the World Cup picks each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World Championship mix the lists with qualifiers.</p>
+    <p class="also">Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the Order of Merit to decide which round they start in; the World Cup picks each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World Championship mix the lists with qualifiers.</p>
   </section>
 
   <script>

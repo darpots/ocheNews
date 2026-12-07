@@ -1,5 +1,7 @@
 ---
 import { qschoolInSeason } from '../lib/lists';
+import { dartIcon } from '../lib/dart.mjs';
+import calendar from '../data/calendar.json';
 import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -28,7 +30,7 @@ interface Props {
   /** Keep the page out of search results (pages that are empty until a script fills them, or personal to each visitor). */
   noindex?: boolean;
 }
-const { title, description = 'PDC darts on TV, live matches, news and world rankings.', active, image = '/og/default.jpg', type = 'website', jsonld, crumbs, noindex } = Astro.props;
+const { title, description = 'PDC darts on TV, live matches, news and the Order of Merit.', active, image = '/og/default.jpg', type = 'website', jsonld, crumbs, noindex } = Astro.props;
 const breadcrumbs = crumbs?.length
   ? {
       '@context': 'https://schema.org',
@@ -39,29 +41,42 @@ const breadcrumbs = crumbs?.length
 const structured = [...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : []), ...(breadcrumbs ? [breadcrumbs] : [])];
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
 const shareImage = new URL(image, Astro.site).href;
-// Desktop menu. Rankings and Play open a dropdown (the link itself still goes to the page).
+// Desktop menu. Events, Rankings and Play open a dropdown (the link itself still goes to the page).
 // Home is left out of the top menu (the logo goes home) but kept for the phone tab bar.
 type Sub = { href: string; label: string; text: string };
+// Seasonal links: the World Championship hub from 1 November until the final; Q-School in December and January.
+const ukToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+const worlds = (calendar.events as { name: string; start: string; end: string }[]).filter(e => /world championship/i.test(e.name) && e.end >= ukToday).sort((x, y) => x.start.localeCompare(y.start))[0];
+const worldsInSeason = !!worlds && ukToday >= `${worlds.start.slice(0, 4)}-11-01`;
+const eventsMenu: Sub[] = [
+  { href: '/calendar', label: 'Calendar', text: 'Every PDC event on TV, and who won' },
+  ...(worldsInSeason ? [{ href: '/world-championship', label: 'World Championship', text: 'Countdown, seeds and the road to Ally Pally' }] : []),
+  { href: '/races', label: 'Qualification races', text: "Who's in for the Masters, Matchplay and more" },
+  ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' }] : []),
+];
+
 const nav: { key: string; href: string; label: string; phone?: string; title?: string; menu?: Sub[] }[] = [
   { key: 'home', href: '/', label: 'Home' },
   { key: 'news', href: '/news', label: 'News' },
   // The current or next event, by name: "Grand Slam", "Worlds"…
   { key: 'matches', href: `/tournament/${current.tournament.id}`, label: shortEvent(current.tournament.name).desk, phone: shortEvent(current.tournament.name).phone, title: `${current.tournament.name}: schedule, live scores, draw and results` },
-  { key: 'calendar', href: '/calendar', label: 'Calendar' },
+  // Events: what's on and how players get there. The link itself still opens the calendar.
+  { key: 'calendar', href: '/calendar', label: 'Events', phone: 'Calendar', menu: eventsMenu },
+  // Rankings: the player numbers. The three Order of Merit links open the rankings page on that view.
   { key: 'rankings', href: '/rankings', label: 'Rankings', menu: [
-    { href: '/rankings', label: 'World rankings', text: 'The Order of Merit and the live race' },
-    { href: '/races', label: 'Qualification races', text: "Who's in for the Masters, Matchplay and more" },
-    ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' }] : []),
+    { href: '/rankings#official', label: 'Order of Merit', text: 'The official PDC list: prize money over two years' },
+    { href: '/rankings#live', label: 'Live Order of Merit', text: 'How the list moves with every match of a ranking event' },
+    { href: '/rankings#form', label: 'Form guide', text: "Who's playing best right now, last 12 months" },
     { href: '/stats', label: 'Stats leaders', text: 'Averages, 180s and checkouts, last 12 months' },
     { href: '/records', label: 'Records', text: 'The best single-match numbers of the season' },
     { href: '/h2h', label: 'Head to head', text: 'Any two players, side by side' },
   ] },
+  // Play: games and personal things.
   { key: 'play', href: '/play', label: 'Play', menu: [
     { href: '/play/predictor', label: 'Predictor', text: 'Pick the winners before they throw' },
     { href: '/play/guess', label: 'Guess the player', text: 'A mystery player every day, six clues' },
     { href: '/play/checkout', label: 'Checkout trainer', text: '60 seconds: how many can you take out?' },
     { href: '/my', label: 'My Oche', text: 'Your followed players in one place' },
-    { href: '/world-championship', label: 'World Championship', text: 'Countdown, seeds and the road to Ally Pally' },
   ] },
 ];
 // Stats and Records live under Rankings in the menu.
@@ -71,7 +86,8 @@ const act = active === 'stats' ? 'rankings' : active;
 const tabs = [nav[0], nav[2], nav[1], nav[3], nav[4]];
 const playMenu = nav.find(n => n.key === 'play')!.menu!;
 const moreGroups: { title: string; links: { href: string; label: string }[] }[] = [
-  { title: 'Rankings & numbers', links: [{ href: '/rankings', label: 'World rankings' }, { href: '/races', label: 'Qualification races' }, ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School' }] : []), { href: '/stats', label: 'Stats leaders' }, { href: '/records', label: 'Records' }, { href: '/h2h', label: 'Head to head' }] },
+  { title: 'Events', links: eventsMenu.map(({ href, label }) => ({ href, label })) },
+  { title: 'Rankings', links: nav.find(n => n.key === 'rankings')!.menu!.map(({ href, label }) => ({ href, label })) },
   { title: SITE.name, links: [{ href: '/about', label: 'About & contact' }, { href: '/privacy', label: 'Privacy' }, { href: '/rss.xml', label: 'RSS feed' }] },
 ];
 const inMore = ['play'].includes(active || '') ;
@@ -83,7 +99,8 @@ const icons: Record<string, string> = {
   news: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
   rankings: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
   more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
-  play: '<path d="M3 21l7.5-7.5"/><path d="M10.5 13.5l2.2-.6 6.8-6.8-1.6-1.6-6.8 6.8z"/><path d="M17.9 4.5 19 2l1 3 3 1-2.5 1.1"/>',
+  // The site's dart (src/lib/dart.mjs), flying up to the right.
+  play: dartIcon(),
 };
 const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name}`;
 ---
@@ -198,9 +215,10 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     </nav>
 
     <!-- Phones: the Play menu (as on the desktop), then everything else that isn't a tab, as a sheet from the bottom -->
-    <dialog class="more" id="more" aria-label="Play">
+    <dialog class="more" id="more" aria-label="Menu">
       <div class="more-in">
-        <div class="more-head"><b>Play</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <div class="more-head"><b>Menu</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <h2 class="play-h">Play</h2>
         <div class="play-links">{playMenu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}</div>
         {moreGroups.map(g => (
           <section><h2>{g.title}</h2><div class="more-links">{g.links.map(l => <a href={l.href}>{l.label}</a>)}</div></section>
@@ -274,12 +292,15 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .dd-panel span { font-size: 12.5px; color: var(--on-ink); line-height: 1.35; }
 
   /* More sheet (phones) */
-  .more { margin: auto 0 0; width: 100%; max-width: 100%; max-height: 85vh; border: 0; padding: 0; border-radius: 24px 24px 0 0; background: var(--ink-2); color: #fff; }
+  /* Phones: the menu covers the whole screen, and the page behind it can't scroll */
+  .more { margin: 0; inset: 0; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; border-radius: 0; background: var(--ink-2); color: #fff; overflow-y: auto; overscroll-behavior: contain; }
+  :global(html:has(dialog.more[open])) { overflow: hidden; }
   .more::backdrop { background: rgba(0, 0, 0, .55); }
   .more[open] { animation: sheet-up .28s var(--ease); }
   @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
-  .more-in { padding: 10px 18px calc(22px + env(safe-area-inset-bottom)); }
-  .more-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 0 6px; }
+  .more-in { padding: calc(10px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)); }
+  .more-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 8px 0 10px; background: var(--ink-2); }
+  .more .play-h { margin-top: 6px; }
   .more-head b { font-family: var(--display); font-size: 20px; }
   .more-x { border: 0; background: rgba(255, 255, 255, .1); color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 14px; cursor: pointer; }
   .more section { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .08); }

@@ -4,12 +4,12 @@ interface Props { here: string }
 import { qschoolInSeason } from '../lib/lists';
 const { here } = Astro.props;
 const links = [
-  ['/rankings', 'World rankings'],
+  ['/calendar', 'Calendar'],
   ['/races', 'Qualification races'],
   ...(qschoolInSeason() || here === '/q-school' ? [['/q-school', 'Q-School']] : []),
 ];
 ---
-<nav class="sw" aria-label="Ranking lists">
+<nav class="sw" aria-label="Events">
   {links.map(([href, label]) => <a href={href} aria-current={href === here ? 'page' : undefined}>{label}</a>)}
 </nav>
 

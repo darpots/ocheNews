@@ -13,7 +13,7 @@ const next = q?.next as { season: number; start: string } | null;
 const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const pointsRows = (s: any): Row[] => s.ranking.slice(0, 40).map((r: any) => ({ pos: r.pos, id: r.id, name: r.name, country: r.country, value: `${r.pts} pt${r.pts === 1 ? '' : 's'}` }));
 ---
-<Layout title={`PDC Q-School ${q?.season ?? ''}: Tour Card tracker`} description="PDC Qualifying School: who has won a Tour Card each day at the UK & Ireland and European schools, and the Q-School points list for the rest." active="rankings" crumbs={[['Rankings', '/rankings'], ['Q-School', '/q-school']]}>
+<Layout title={`PDC Q-School ${q?.season ?? ''}: Tour Card tracker`} description="PDC Qualifying School: who has won a Tour Card each day at the UK & Ireland and European schools, and the Q-School points list for the rest." active="calendar" crumbs={[['Calendar', '/calendar'], ['Q-School', '/q-school']]}>
   <section class="hero wrap">
     <span class="eyebrow">Tour Card tracker</span>
     <h1>Q-<span class="accent">School.</span></h1>

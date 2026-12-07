@@ -30,6 +30,7 @@ const routes = [
   { score: 'T20', href: `/tournament/${t.id}`, label: t.name, text: 'Schedule, results and the draw' },
   { score: 'D16', href: '/news', label: 'Latest news', text: 'Reports, previews and interviews' },
 ];
+import { dartParts } from '../lib/dart.mjs';
 ---
 <Layout title="Page not found" description="That page isn't on the board.">
   <section class="stage">
@@ -60,13 +61,7 @@ const routes = [
             <defs>
               <!-- A dart seen from the front and a little to the side: tip at 0,0. -->
               <g id="dart">
-                <g transform="rotate(-38) scale(1.55)">
-                  <line x1="0" y1="0" x2="16" y2="0" class="d-tip" />
-                  <rect x="16" y="-4.2" width="30" height="8.4" rx="2.5" class="d-barrel" />
-                  <path d="M22 -4.2v8.4M27 -4.2v8.4M32 -4.2v8.4M37 -4.2v8.4" class="d-grip" />
-                  <rect x="46" y="-1.8" width="26" height="3.6" rx="1.5" class="d-shaft" />
-                  <path d="M64 0 L92 -17 L96 -15 L84 0 L96 15 L92 17 Z" class="d-flight" />
-                </g>
+                <g transform="rotate(-38) scale(1.5) translate(0 -12)" set:html={dartParts()} />
               </g>
             </defs>
           </svg>
@@ -129,11 +124,6 @@ const routes = [
   .ring-g { fill: var(--green); }
   .wire { fill: none; stroke: #9aa0aa; stroke-width: .8; opacity: .6; }
   .num { fill: #fff; font: 700 22px var(--body); text-anchor: middle; dominant-baseline: central; }
-  .d-tip { stroke: #c9ccd3; stroke-width: 2.2; stroke-linecap: round; }
-  .d-barrel { fill: #aab0bb; stroke: #6e737e; stroke-width: 1; }
-  .d-grip { stroke: #6e737e; stroke-width: 1.2; }
-  .d-shaft { fill: #2b2d33; }
-  .d-flight { fill: var(--volt); stroke: #0b0c10; stroke-width: 1.2; stroke-linejoin: round; }
   :global(.dart) { pointer-events: none; }
   :global(.dart > use) { filter: drop-shadow(-3px 4px 2px rgba(0, 0, 0, .45)); }
   .miss { animation: thud .9s .25s var(--ease) both; transform-origin: 0 0; }
