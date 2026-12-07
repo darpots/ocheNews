@@ -300,7 +300,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .row { display: grid; grid-template-columns: 40px 38px minmax(0, 1fr) auto 96px; gap: 12px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); text-decoration: none; }
   .gh + .row { border-top: 0; }
   a.row[href]:hover { background: rgba(127, 127, 127, .08); }
-  .row.g-out { opacity: .75; }
+  .row.g-out .who b { color: var(--muted); }
   .seat { font-size: 20px; opacity: .7; }
   .who { min-width: 0; }
   .who b { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

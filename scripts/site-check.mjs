@@ -60,6 +60,16 @@ const PAGES = [
     ],
   ],
   ['calendar', '/calendar', [['main a[href^="/tournament/"]', 5, 'events in the calendar']]],
+  [
+    'races',
+    '/races',
+    [
+      ['.tabs [role=tab]', 5, 'all five qualification races'],
+      ['.panel:not([hidden]) .table .row', 20, 'the chosen race table'],
+    ],
+  ],
+  ['world-championship', '/world-championship', [['.sg', 32, 'all 32 seeds']]],
+  ['q-school', '/q-school', [['main h1', 1, 'the Q-School page']]],
 ];
 
 const { chromium } = await import('playwright');
