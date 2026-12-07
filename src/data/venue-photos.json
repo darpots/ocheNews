@@ -389,5 +389,13 @@
   "license": "CC BY-SA 3.0",
   "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
   "source": "https://commons.wikimedia.org/wiki/File:Grazer_Stadthalle.jpg"
+ },
+ "salzburg-arena-austria": {
+  "venue": "Salzburg Arena, Austria",
+  "file": "File:Red Bull Arena(Salzburg).jpg",
+  "credit": "Werner100359, Wikimedia Commons",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Red_Bull_Arena(Salzburg).jpg"
  }
 }

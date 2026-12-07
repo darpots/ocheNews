@@ -871,5 +871,29 @@
   "license": "CC BY 4.0",
   "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
   "source": "https://commons.wikimedia.org/wiki/File:Ron_Meulenkamp.png"
+ },
+ "tommymorris": {
+  "name": "Tommy Morris",
+  "image": "/portraits/player-tommymorris.jpg",
+  "credit": "Oche180, Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tommy_Morris.png"
+ },
+ "tomsykes": {
+  "name": "Tom Sykes",
+  "image": "/portraits/player-tomsykes.jpg",
+  "credit": "Oche180, Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tom_Sykes.png"
+ },
+ "paulkrohne": {
+  "name": "Paul Krohne",
+  "image": "/portraits/player-paulkrohne.jpg",
+  "credit": "Darts Actueel, Wikimedia Commons",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Paul_Krohne_(Dutch_Open_2026).png"
  }
 }
