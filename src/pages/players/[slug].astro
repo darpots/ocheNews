@@ -31,6 +31,13 @@ const s = p.season;
 const st = s.stats;
 // The figures cover a rolling 12 months (s.from to s.to); older profiles used a calendar year.
 const inWindow = (h: any) => (s.from ? (h.date || '') >= s.from : h.season === s.year);
+// Where this 12-month average sits among ranked players with at least 10 matches.
+const tourAvgs = rankedProfiles().map(x => x.profile.season?.stats).filter((x: any) => x?.avg && x.matches >= 10).map((x: any) => x.avg as number).sort((a, b) => b - a);
+const avgPlace = st?.avg && st.matches >= 10 ? tourAvgs.findIndex(a => a <= st.avg) + 1 : 0;
+const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
+const tourLo = tourAvgs.at(-1) ?? 0, tourHi = tourAvgs[0] ?? 0;
+const tourMid = tourAvgs.length ? tourAvgs[Math.floor(tourAvgs.length / 2)] : 0;
+const pos = (v: number) => (tourHi > tourLo ? Math.max(0, Math.min(100, ((v - tourLo) / (tourHi - tourLo)) * 100)) : 50).toFixed(1);
 const winPct = s.played ? Math.round((s.won / s.played) * 100) : 0;
 const legPct = s.legsFor + s.legsAgainst ? Math.round((s.legsFor / (s.legsFor + s.legsAgainst)) * 100) : 0;
 // Career PDC titles: the official total, else the sum of its parts.
@@ -187,7 +194,17 @@ const seoDescription = [
         <h2>Last 12 months</h2>
         {st ? (
           <div class="avgcard">
-            <div class="big"><span>Average · 12 months</span><b data-count={st.avg}>{st.avg.toFixed(2)}</b><small>across {st.matches} matches, weighted by darts thrown</small></div>
+            <div class="big">
+              <div class="big-top"><span>Three-dart average</span>{avgPlace > 0 && <em>{ord(avgPlace)} of {tourAvgs.length}</em>}</div>
+              <b data-count={st.avg}>{st.avg.toFixed(2)}</b>
+              {avgPlace > 0 && (
+                <div class="spread" role="img" aria-label={`${st.avg.toFixed(2)}, ${ord(avgPlace)} best of ${tourAvgs.length} tour players. Range ${tourLo.toFixed(1)} to ${tourHi.toFixed(1)}, middle ${tourMid.toFixed(1)}.`}>
+                  <i class="bar"><i class="mid" style={`left:${pos(tourMid)}%`}></i><i class="me" style={`left:${pos(st.avg)}%`}></i></i>
+                  <span class="ends"><span>{tourLo.toFixed(1)}</span><span>Tour middle {tourMid.toFixed(1)}</span><span>{tourHi.toFixed(1)}</span></span>
+                </div>
+              )}
+              <small>Last 12 months · {st.matches} matches · darts-weighted</small>
+            </div>
             <div class="minis">
               <div><b>{st.f9 != null ? st.f9.toFixed(2) : '–'}</b><span>First 9 avg</span></div>
               <div><b>{st.t80}</b><span>180s</span></div>
@@ -393,11 +410,19 @@ const seoDescription = [
   .card.block h2 { font-size: 19px; }
 
   .avgcard { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; margin-bottom: 12px; }
-  .big { background: var(--ink); color: #fff; border-radius: var(--tile); padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; position: relative; overflow: hidden; }
-  .big::after { content: ''; position: absolute; right: -64px; top: -64px; width: 124px; height: 124px; border-radius: 50%; border: 14px solid var(--red); box-shadow: 0 0 0 14px #14161f, 0 0 0 26px var(--green); }
-  .big span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--on-ink); }
-  .big b { font-family: var(--poster); font-size: 96px; font-weight: 400; line-height: .86; margin: 10px 0 8px; color: var(--volt); font-variant-numeric: tabular-nums; }
-  .big small { color: rgba(255, 255, 255, .65); font-size: 12px; font-weight: 600; }
+  .big { background: var(--card); border-radius: var(--tile); padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; position: relative; overflow: hidden; isolation: isolate; }
+  /* A soft wash of the accent colour from one corner: modern, quiet, on-brand */
+  .big::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--volt-text) 16%, transparent), transparent 60%); }
+  .big-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .big-top span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .big-top em { font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: var(--volt-text); background: color-mix(in srgb, var(--volt-text) 14%, transparent); white-space: nowrap; }
+  .big > b { font-family: var(--poster); font-size: 88px; font-weight: 400; line-height: .86; color: var(--volt-text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
+  .spread { display: flex; flex-direction: column; gap: 6px; }
+  .spread .bar { position: relative; display: block; height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--paper-2), color-mix(in srgb, var(--volt-text) 55%, var(--paper-2))); }
+  .spread .mid { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--muted); }
+  .spread .me { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--volt-text); box-shadow: 0 0 0 3px var(--card), 0 0 14px color-mix(in srgb, var(--volt-text) 60%, transparent); }
+  .spread .ends { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .big small { color: var(--muted); font-size: 12px; font-weight: 600; }
   .minis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .minis div, .ring, .num { background: var(--card); border: 0; border-radius: 22px; padding: 16px 18px; }
   .minis div { display: flex; flex-direction: column; justify-content: center; }
