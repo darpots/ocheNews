@@ -54,7 +54,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 
     <section class="block">
       <h2>Leg table</h2>
-      <p class="muted lt-hint">Tap a leg to see every throw.</p>
+      <p class="muted lt-hint">Tap a leg number to see every throw in that leg.</p>
       <div class="tablewrap"><table class="lt" id="lt"></table></div>
     </section>
   </div>
@@ -295,11 +295,14 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .lt :global(.n) { text-align: right; }
   .lt :global(.dot) { margin-right: 8px; vertical-align: -1px; }
   .lt :global(.brk) { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--volt); border-radius: 6px; padding: 2px 6px; margin-left: 8px; vertical-align: 1px; }
-  .lt :global(.lg-n) { width: 48px; color: var(--muted); font-weight: 700; }
+  .lt :global(.lg-n) { width: 64px; color: var(--muted); font-weight: 700; }
   .lt-hint { margin: -6px 0 12px; font-size: 14px; }
   .lt :global(tr.lg-row) { cursor: pointer; }
   .lt :global(tr.lg-row:hover td) { background: var(--paper-2); }
-  .lt :global(.lg-tog) { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 700; cursor: pointer; }
+  /* The leg number is a visible button (number + arrow in a pill), so it reads as something to open */
+  .lt :global(.lg-tog) { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; transition: border-color .2s, background .2s; }
+  .lt :global(tr.lg-row:hover .lg-tog), .lt :global(.lg-tog[aria-expanded='true']) { border-color: var(--volt-text); }
+  .lt :global(.lg-tog svg) { width: 12px; height: 12px; color: var(--volt-text); }
   .lt :global(.lg-tog svg) { transition: rotate .2s; }
   .lt :global(.lg-tog[aria-expanded='true'] svg) { rotate: 180deg; }
   .lt :global(tr.lg-more td) { border-top: 0; padding-top: 2px; padding-bottom: 12px; white-space: normal; background: var(--paper-2); }
@@ -326,7 +329,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .lt :global(th), .lt :global(td) { padding: 8px 6px; }
     .lt :global(th:first-child), .lt :global(td:first-child) { padding-left: 12px; }
     .lt :global(th:last-child), .lt :global(td:last-child) { padding-right: 12px; }
-    .lt :global(.lg-n) { width: 24px; }
+    .lt :global(.lg-n) { width: 44px; }
+    .lt :global(.lg-tog) { padding: 0 6px 0 8px; gap: 3px; }
     .lt :global(.dot) { margin-right: 5px; width: 8px; height: 8px; }
     .lt :global(.brk) { font-size: 9px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
     .lt :global(.sc) { font-size: 16px; }
@@ -363,7 +367,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .cmp :global(.cr) { grid-template-columns: 72px minmax(0, 1fr) 72px; }
     .cmp :global(.v.l), .cmp :global(.v.r) { text-align: center; }
     .lt :global(th), .lt :global(td) { padding-left: 10px; padding-right: 10px; }
-    .lt :global(.lg-n) { width: 32px; }
+    .lt :global(.lg-n) { width: 52px; }
               }
   .mh-in :global(.share-ic) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 30px; height: 30px; margin: -6px 0 -4px 6px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .2s, color .2s; }
   .mh-in :global(.share-ic:hover), .mh-in :global(.share-ic:focus-visible) { background: rgba(255, 255, 255, .12); color: var(--volt); }

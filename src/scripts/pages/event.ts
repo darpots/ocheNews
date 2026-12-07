@@ -193,15 +193,14 @@ function init() {
     const box = document.getElementById('tdrawin');
     const draw = box?.querySelector<HTMLElement>('.draw');
     if (!box || !draw || !pick) return;
-    // The list of players, alphabetical by surname, rebuilt only when the draw gains names.
+    // The list of players, alphabetical by first name, rebuilt only when the draw gains names.
     const names = new Map<string, string>();
     box.querySelectorAll<HTMLElement>('.dr-p[data-pid]').forEach(el => names.set(el.dataset.pid!, el.dataset.pname!));
     if (pick.options.length - 1 !== names.size) {
-      const last = (n: string) => n.split(' ').slice(-1)[0];
       pick.innerHTML =
         '<option value="">Pick a player</option>' +
         [...names]
-          .sort((a, b) => last(a[1]).localeCompare(last(b[1])) || a[1].localeCompare(b[1]))
+          .sort((a, b) => a[1].localeCompare(b[1]))
           .map(([id, n]) => `<option value="${id}">${n.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}</option>`)
           .join('');
     }
