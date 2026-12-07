@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-11-30T18:40:13.537Z",
+ "updatedAt": "2026-12-07T06:07:29.453Z",
  "events": [
   {
    "id": "10268",
@@ -1849,6 +1849,22 @@
    "end": "2027-01-15",
    "venue": "The Dome, Manama",
    "city": "Manama",
+   "broadcaster": "itv",
+   "ranked": false,
+   "major": false,
+   "winner": null,
+   "fixtures": 0,
+   "image": null,
+   "logo": null
+  },
+  {
+   "id": "11074",
+   "name": "Dubai Darts Masters",
+   "tag": null,
+   "start": "2027-01-22",
+   "end": "2027-01-23",
+   "venue": "Coca-Cola Arena",
+   "city": "Dubai",
    "broadcaster": "itv",
    "ranked": false,
    "major": false,
