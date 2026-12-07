@@ -365,9 +365,11 @@ const news = (await getCollection('news')).map(n => n.data)
     .banner .meta { font-size: 14px; gap: 6px; }
     .bactions { margin-top: 10px; }
     .newsbtn { display: none; }
+    /* The day strip scrolls: fade its edges so a part-hidden day reads as 'more this way' */
+    .days { mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); scroll-padding-inline: 28px; }
     .viewtabs { overflow-x: auto; scrollbar-width: none; gap: 0; }
     .vt { white-space: nowrap; padding: 12px 12px; font-size: 14px; }
-    .banner .meta > span:nth-of-type(2) { display: none; }
+    .banner .meta :global(.tvb) { flex: none; }
     .banner .progress { margin-top: 12px; }
     .brings { width: 90vw; right: -30%; }
     .board :global(.session .s-tv) { margin-left: 0; }

@@ -148,6 +148,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <SpeedInsights />
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <header class="top" transition:persist transition:name="site-header" transition:animate="none">
       <div class="wrap bar">
         <a href="/" class="brand" aria-label={`${SITE.name} home`}><Logo size={40} tone="light" /></a>
@@ -237,7 +238,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
       <ul id="sr" class="s-res" role="listbox"></ul>
     </dialog>
 
-    <main transition:animate="fade">
+    <main id="main" tabindex="-1" transition:animate="fade">
       <slot />
     </main>
 
@@ -248,7 +249,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
           <p>{SITE.tagline}. An independent fan site, not affiliated with the PDC, Sky Sports or ITV.</p>
         </div>
         <nav class="foot-links" aria-label="Site">
-          <div><b>Follow the darts</b><a href="/">Today</a><a href={`/tournament/${t.id}`}>{shortEvent(t.name).desk}</a><a href="/calendar">Calendar</a><a href="/stats">Stats</a><a href="/rankings">Rankings</a><a href="/records">Records</a><a href="/h2h">Head to head</a><a href="/world-championship">World Championship</a></div>
+          <div><b>Events</b><a href="/">Today</a><a href={`/tournament/${t.id}`}>{shortEvent(t.name).desk}</a><a href="/calendar">Calendar</a><a href="/world-championship">World Championship</a><a href="/races">Qualification races</a><a href="/q-school">Q-School</a></div>
+          <div><b>Rankings</b><a href="/rankings#official">Order of Merit</a><a href="/rankings#live">Live Order of Merit</a><a href="/rankings#form">Form guide</a><a href="/stats">Stats leaders</a><a href="/records">Records</a><a href="/h2h">Head to head</a></div>
           <div><b>Play</b><a href="/play/predictor">Predictor</a><a href="/play/guess">Guess the player</a><a href="/play/checkout">Checkout trainer</a><a href="/my">My Oche</a></div>
           <div><b>News</b><a href="/news">Latest news</a><a href="/rss.xml">RSS feed</a></div>
           <div><b>About</b><a href="/about">About &amp; contact</a><a href="/privacy">Privacy &amp; cookies</a><a href="/credits">Photo credits &amp; data</a></div>
@@ -265,6 +267,10 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
 </html>
 
 <style>
+  /* Keyboard: the first Tab offers a jump past the menus */
+  .skip { position: fixed; z-index: 100; left: 12px; top: 10px; padding: 10px 16px; border-radius: 999px; background: var(--volt); color: #0b0c10; font-weight: 800; text-decoration: none; transform: translateY(-160%); transition: transform .2s; }
+  .skip:focus { transform: none; }
+  main:focus { outline: none; }
   .top { position: sticky; top: 0; z-index: 50; background: var(--ink); color: #fff; }
   .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
   .brand { display: inline-flex; text-decoration: none; }
@@ -376,7 +382,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .foot { margin-top: 96px; padding: 40px 0 32px; border-top: 1px solid var(--line); font-size: 14px; background: var(--paper-2); }
   .foot-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; }
   .foot-brand p { margin: 12px 0 0; max-width: 380px; color: var(--muted); }
-  .foot-links { display: flex; gap: 48px; flex-wrap: wrap; }
+  .foot-links { display: flex; gap: 40px; flex-wrap: wrap; }
   .foot-links div { display: flex; flex-direction: column; gap: 8px; }
   .foot-links b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-links a { text-decoration: none; font-weight: 600; }

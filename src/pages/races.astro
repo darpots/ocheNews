@@ -256,7 +256,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
 <style>
   .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
   .step { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
-  .step b { font-size: 38px; line-height: 1; color: var(--volt); -webkit-text-stroke: 1px rgba(0, 0, 0, .15); }
+  .step b { font-size: 38px; line-height: 1; color: var(--volt-text); -webkit-text-stroke: 1px rgba(0, 0, 0, .15); }
   .step strong { display: block; font-size: 16px; margin-bottom: 4px; }
   .step span { font-size: 14px; opacity: .8; }
 
@@ -272,7 +272,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .tt strong { font-size: 15px; line-height: 1.2; }
   .tstate { font-size: 12px; font-weight: 800; color: var(--muted); }
   .tstate.live { color: inherit; display: inline-flex; align-items: center; gap: 6px; }
-  .tstate.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 2px rgba(200, 255, 46, .3); animation: pulse 1.6s infinite; }
+  .tstate.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--volt-text); box-shadow: 0 0 0 2px rgba(200, 255, 46, .3); animation: pulse 1.6s infinite; }
   .note { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(127, 127, 127, .12); font-size: 14px; font-weight: 600; max-width: 720px; }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }

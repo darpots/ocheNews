@@ -41,7 +41,7 @@ const pic_ = (e: Ev, src: string): Record<string, string> => {
                 <span class="mo">{monthShort(e.start)}</span>
               </span>
               <span class="ev-main">
-                <span class="ev-top"><span class="ev-tags"><Fragment set:html={tvBadge(e.broadcaster)} />{featured(e) && <span class="major-tag">Major</span>}</span>{days(e) > 1 && <span class="len">{days(e)} days</span>}</span>
+                <span class="ev-top"><span class="ev-tags"><Fragment set:html={tvBadge(e.broadcaster)} />{featured(e) && <span class="major-tag">Major</span>}</span>{days(e) > 1 && <span class="len" title="How long the event runs">{days(e)}-day event</span>}</span>
                 <h3 class="headline">{e.name}{e.tag && <small>{e.tag}</small>}</h3>
                 <span class="where">{place(e) || 'Venue to be announced'}</span>
                 {badges(e).length > 0 && <span class="badges">{badges(e).map(b => <i class={`bd ${b.cls}`}>{b.text}</i>)}</span>}

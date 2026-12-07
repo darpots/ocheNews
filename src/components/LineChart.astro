@@ -10,7 +10,9 @@ let lo = Math.min(...ys), hi = Math.max(...ys);
 if (fmt === 'avg') { lo = Math.floor((lo - 2) / 5) * 5; hi = Math.ceil((hi + 2) / 5) * 5; } else { lo = Math.max(1, lo - 2); hi = hi + 2; }
 const x = (i: number) => L + (points.length === 1 ? (W - L - R) / 2 : (i / (points.length - 1)) * (W - L - R));
 const y = (v: number) => { const k = (v - lo) / (hi - lo || 1); return T + (invert ? k : 1 - k) * (H - T - B); };
-const ticks = Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
+// Rankings are whole places: one label per place, never the same place twice.
+const rankStep = Math.max(1, Math.ceil((hi - lo) / 4));
+const ticks = fmt === 'rank' ? Array.from({ length: Math.floor((hi - lo) / rankStep) + 1 }, (_, i) => lo + i * rankStep) : Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
 const step = Math.max(1, Math.ceil(points.length / 10));
 const band = (W - L - R) / Math.max(points.length, 1);
 ---
