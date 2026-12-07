@@ -14,7 +14,9 @@ import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
-import { matchDays, renderDay, renderTabs, progress, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
+import ledger from '../../data/ranking-ledger.json';
+import { existsSync } from 'node:fs';
+import { matchDays, matchRounds, renderRound, renderTabs, progress, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
 
 export function getStaticPaths() {
   const seen = new Set<string>();
@@ -43,12 +45,35 @@ const av = (name: string) => {
   return `--c1:${c1};--c2:${c2}`;
 };
 const buildDay = new Date().toISOString().slice(0, 10);
+// Each event's own venue photo fills the banner (the large version when there is one).
+const heroBg = (() => {
+  const small = bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t);
+  const big = small.replace(/-600\.webp$/, '.jpg');
+  return existsSync(`public${big}`) ? big : small;
+})();
 // Events picked from a ranking list link to their qualification race.
 const race = raceFor({ name: t.name, start: t.start }, buildDay);
 const { days, def } = matchDays(t, buildDay);
+const { rounds, def: defRound } = matchRounds(t, buildDay);
 const prog = progress(t);
 const drawHtml = renderDraw(t);
-const prizeHtml = renderPrize(t);
+// The winner's prize isn't in the PDC feed: take it from the Order of Merit ledger. Before the
+// final, show last year's winner's prize when last year's runner-up got the same as this year's.
+const winnerPrize = (() => {
+  const rows = Object.values((ledger as any).byPlayer).flatMap((pl: any) => pl.rows as any[]);
+  const paid = (id: string, pos: number) => rows.find(r => r[0] === id && r[3] === pos)?.[4] as number | undefined;
+  const now = paid(String(t.id), 1);
+  if (now) return { amount: now, note: '' };
+  const base = (n: string) => n.replace(/^\d{4}(\/\d{2,4})?\s+/, '');
+  const prev = Object.entries((ledger as any).events as Record<string, string>)
+    .filter(([id, n]) => id !== String(t.id) && base(n) === base(t.fullName || t.name))
+    .sort((a, b) => Number(b[0]) - Number(a[0]))[0];
+  const final = t.stages.find((s: any) => /^final$/i.test(s.name))?.prize;
+  if (!prev || !final || paid(prev[0], 2) !== final) return null;
+  const amount = paid(prev[0], 1);
+  return amount ? { amount, note: '(as last year: confirmed after the final)' } : null;
+})();
+const prizeHtml = renderPrize(t, winnerPrize);
 
 // Stories about this event: tagged with its id, or (older reports) carrying the
 // event's name as a tag and dated around it.
@@ -70,7 +95,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     organizer: { '@type': 'SportsOrganization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv' },
     location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined }, url: new URL(`/tournament/${t.id}`, Astro.site).href }}>
   <section class:list={['banner', `b-${t.broadcaster || 'none'}`, { 'has-champ': champCut }]}>
-    <svg class="brings" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" /><circle r="80" /><circle r="58" /><circle r="40" /><circle r="12" /></svg>
+    <img class="hero-bg" src={heroBg} alt="" fetchpriority="high" decoding="async" />
     {champCut && (
       <div class="champ-cut" aria-hidden="true">
         {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" />}
@@ -86,6 +111,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
         {t.broadcaster && <Fragment set:html={tvBadge(t.broadcaster)} />}
         <span>{dateRange(t.start, t.end)}</span>
         {place && <span>· {place}</span>}
+        <a class="calbtn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>＋ Add to calendar</a>
         <span class="live-dot" id="liveflag" hidden>Live updates</span>
       </div>
       <div class="bactions">
@@ -98,7 +124,6 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
             <span><b>{race.live ? "Who's qualifying" : race.days ? `Qualification race opens in ${race.days} days` : 'Qualification race opens soon'}</b><small>{race.rule}</small></span>
           </a>
         )}
-        <a class="calbtn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>＋ Add to calendar</a>
       </div>
       <div class="progress" id="prog" hidden={!prog.total}>
         <div class="pbar"><span id="pfill" style={`width:${prog.pct}%`}></span></div>
@@ -140,8 +165,8 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   <section class="wrap tblog" id="tblog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
 
   <section class="wrap" id="tschedule">
-    <div class="days" id="days" role="group" aria-label="Choose a day" set:html={days.length ? renderTabs(days, def) : ''} />
-    <div id="board" class="board" data-day={def} set:html={days.length ? renderDay(t, def, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
+    <div class="days" id="days" role="group" aria-label="Choose a round" set:html={rounds.length ? (rounds.length > 1 ? `<button class="day all" data-round="all" aria-pressed="false"><span>All rounds</span><b>Every match</b></button>` : '') + renderTabs(rounds, defRound) : ''} />
+    <div id="board" class="board" data-day={def} set:html={rounds.length ? renderRound(t, rounds, defRound, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
   </section>
 
   <script is:inline type="application/json" id="t-data" set:html={JSON.stringify({ t, portraits, blogNews })}></script>
@@ -156,11 +181,12 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     position: relative; color: #fff; overflow: hidden; isolation: isolate; padding: 28px 0 34px;
     background: var(--ink); border-top: 1px solid var(--ink-2);
   }
-  .banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: radial-gradient(70% 120% at 85% 120%, var(--glow, rgba(215, 38, 61, .5)), transparent 60%), radial-gradient(60% 90% at 0% -20%, rgba(14, 138, 95, .35), transparent 60%); }
+  /* The venue behind, darkened to the left where the words sit */
+  .hero-bg { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
+  .banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(7, 8, 11, .96) 0%, rgba(7, 8, 11, .85) 45%, rgba(7, 8, 11, .55) 100%), linear-gradient(0deg, rgba(7, 8, 11, .9) 0%, rgba(7, 8, 11, 0) 55%); }
   .b-sky { --glow: rgba(43, 76, 255, .55); }
   .b-itv { --glow: rgba(11, 160, 160, .5); }
   .b-pdctv { --glow: rgba(215, 38, 61, .55); }
-  .brings { position: absolute; z-index: -1; /* tied to the 1180px content column, not the window edge, so wide screens don't push it away */ right: max(-8%, calc((100% - 1180px) / 2 - 140px)); top: 50%; translate: 0 -50%; width: min(620px, 70vw); fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
   /* The champion stands in the dartboard rings, feet running off the bottom of the banner */
   .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - 1180px) / 2 + 40px)); bottom: -34px; height: calc(100% + 10px); pointer-events: none; }
   .champ-cut a { pointer-events: auto; display: block; height: 100%; }
@@ -179,8 +205,6 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     .banner.has-champ .progress { max-width: calc(100% - 118px); }
   }
   @keyframes champfade { from { opacity: 0; } }
-  .brings circle:nth-child(2) { stroke: rgba(14, 138, 95, .4); stroke-width: 6; stroke-dasharray: 13 13; }
-  .brings circle:nth-child(4) { stroke: rgba(215, 38, 61, .4); stroke-width: 5; stroke-dasharray: 10 10; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
   .back:hover { color: #fff; transform: translateX(-3px); }
   .banner .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ff6b7d; }
@@ -311,6 +335,9 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .tprize :global(th) { font-size: 12px; color: var(--muted); border-top: 0; }
   .tprize :global(.n) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
   .tprize :global(.prize-note) { font-size: 13px; margin-top: 10px; }
+  .tprize :global(.win td) { font-weight: 800; }
+  .tprize :global(.win .n) { color: var(--gold); }
+  .tprize :global(.win small) { display: block; font-size: 12px; font-weight: 600; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
   .meta .live-dot { margin-left: 6px; }
   .progress { padding: 0; }
@@ -318,13 +345,17 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .pbar { height: 10px; background: var(--paper-2); border-radius: 99px; overflow: hidden; }
   .pbar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), #3fbf8a); transition: width 1.2s var(--ease); }
 
-  .days { display: flex; gap: 8px; overflow-x: auto; padding: 8px 2px 14px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-  .days :global(.day) { scroll-snap-align: center; flex: none; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); cursor: pointer; transition: transform .3s var(--spring), background .2s, color .2s; }
-  .days :global(.day span) { font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); font-weight: 700; }
-  .days :global(.day b) { font-family: var(--display); font-size: 17px; }
-  .days :global(.day:hover) { transform: translateY(-2px); }
-  .days :global(.day.on) { background: var(--ink); color: var(--volt); border-color: var(--ink); }
-  .days :global(.day.on span) { color: rgba(255, 255, 255, .7); }
+  .days { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  /* Days as a timeline: a bar over each day (played, picked, still to come), then the day and its date */
+  .days :global(.day) { scroll-snap-align: center; flex: 1 0 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 2px 6px; border: 0; border-top: 4px solid var(--line); border-radius: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; transition: border-color .2s, color .2s; }
+  .days :global(.day span) { font-size: 15px; font-weight: 800; color: var(--fg); white-space: nowrap; }
+  .days :global(.day b) { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
+  .days :global(.day.past) { border-top-color: color-mix(in srgb, var(--volt-text) 50%, transparent); }
+  .days :global(.day.fin) { border-top-color: var(--gold); }
+  .days :global(.day.fin span) { color: var(--gold); }
+  .days :global(.day:hover span) { text-decoration: underline; }
+  .days :global(.day.on) { border-top-color: var(--volt-text); }
+  .days :global(.day.on span) { color: var(--volt-text); }
 
   .board :global(.stage) { margin-top: 22px; opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease) var(--d), transform .6s var(--ease) var(--d); }
   .board :global(.stage.in) { opacity: 1; transform: none; }
@@ -407,25 +438,24 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .board :global(.st) { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   .board :global(.dayhead) { font-size: 15px; font-family: var(--body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 14px; margin-top: 34px; }
   .board :global(.dayhead::after) { content: ''; flex: 1; height: 1px; background: var(--line); }
-  .days :global(.day.all) { background: var(--paper-2); }
-  .days :global(.day.all.on) { background: var(--ink); }
 
   @media (max-width: 640px) {
     /* Phones: a short banner so the schedule is near the top */
     .banner { padding: 16px 0 18px; }
     .banner h1 { font-size: 42px; }
+    .days :global(.day) { flex-basis: 82px; }
+    .days :global(.day span) { font-size: 14px; }
     .back { margin-bottom: 8px; }
     .title-row { margin: 4px 0 6px; }
     .banner .meta { font-size: 14px; gap: 6px; }
     .bactions { margin-top: 10px; }
     .newsbtn { display: none; }
-    /* The day strip scrolls: fade its edges so a part-hidden day reads as 'more this way' */
-    .days { mask-image: linear-gradient(90deg, transparent, #000 28px, #000 calc(100% - 28px), transparent); scroll-padding-inline: 28px; }
+    /* The round strip scrolls: fade its right edge so a part-hidden round reads as 'more this way' */
+    .days { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); scroll-padding-inline: 28px; }
     .viewtabs { overflow-x: auto; scrollbar-width: none; gap: 0; }
     .vt { white-space: nowrap; padding: 12px 12px; font-size: 14px; }
     .banner .meta :global(.tvb) { flex: none; }
     .banner .progress { margin-top: 12px; }
-    .brings { width: 90vw; right: -30%; }
     .board :global(.session .s-tv) { margin-left: 0; }
     .board :global(.fx) { grid-template-columns: 1fr; gap: 4px; padding: 10px; }
     .board :global(.pl.r) { flex-direction: row; text-align: left; }

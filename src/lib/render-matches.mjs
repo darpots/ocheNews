@@ -71,12 +71,29 @@ export function matchDays(t, today) {
 /** Afternoon or evening session, from a UK start time. */
 const sessionOf = time => (time && time < '17:00' ? 'Afternoon session' : 'Evening session');
 
-export function renderDay(t, day, portraits) {
+/**
+ * Matches with nothing to show yet: neither player known, in a round with no order of play
+ * (the PDC parks every match of such a round on one day at one time). Hidden until they fill in.
+ */
+export function unknownMatches(t) {
+  const byRound = new Map();
+  for (const st of t.stages) byRound.set(roundLabel(st.name), [...(byRound.get(roundLabel(st.name)) || []), ...st.fixtures]);
+  const ids = new Set();
+  for (const fs of byRound.values()) {
+    if (new Set(fs.map(f => `${f.date}|${f.time || ''}`)).size !== 1) continue;
+    for (const f of fs) if (!f.p1 && !f.p2) ids.add(f.id);
+  }
+  return ids;
+}
+
+export function renderDay(t, day, portraits, round = '') {
   // Chronological order of play, in sessions (afternoon / evening, with who's showing it);
   // consecutive matches from the same round share a heading.
   const slots = projectSlots(t);
+  const hide = unknownMatches(t);
   const all = t.stages
-    .flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
+    .filter(s => !round || roundLabel(s.name) === round)
+    .flatMap(s => s.fixtures.filter(f => f.date === day && !hide.has(f.id)).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
   if (!all.length) return `<div class="empty"><h3>No matches on this day</h3><p>Pick another day above.</p></div>`;
   // Redrawn events: when each round still to be drawn will be ("Drawn after the Last 32").
@@ -138,8 +155,8 @@ export function renderDraw(t) {
       )
     : bracketColumns(ko);
   const slots = projectSlots(t);
-  // An empty slot is TBC until its player is known (a feeding match already won shows the winner).
-  const tbc = pr => (pr?.player ? `${flag(pr.player.country)} ${esc(surnameOf(pr.player))}` : '<em>TBC</em>');
+  // An empty slot stays blank until its player is known (a feeding match already won shows the winner).
+  const tbc = pr => (pr?.player ? `${flag(pr.player.country)} ${esc(surnameOf(pr.player))}` : '&nbsp;');
   const side = (p, s, won, done, pr) =>
     `<div class="dr-p${won ? ' w' : done ? ' l' : ''}"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${flag(p.country)} ${esc(surnameOf(p))}` : tbc(pr)}</span><b>${s ?? ''}</b></div>`;
   const cell = f => {
@@ -154,7 +171,7 @@ export function renderDraw(t) {
   return `${note}<div class="draw${redrawn ? ' redraw' : ''}" style="--cols:${cols.length}">${cols.map((c, i) => `<div class="dr-col"><h3>${esc(ko[i].name)}</h3><div class="dr-list">${redrawn ? c.map(cell).join('') : pairUp(c.map(cell))}</div></div>`).join('')}</div>`;
 }
 
-/** The published draw (no fixtures in the feed yet): the first round, then TBC slots for each later round. */
+/** The published draw (no fixtures in the feed yet): the first round, then blank slots for each later round. */
 function renderPublishedDraw(t) {
   const first = t.draw.matches;
   const later = t.stages
@@ -162,7 +179,7 @@ function renderPublishedDraw(t) {
     .sort((a, b) => (b.round ?? 0) - (a.round ?? 0))
     .slice(1);
   const side = p =>
-    `<div class="dr-p"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${flag(p.country)} ${p.seed ? `<small>(${p.seed})</small> ` : ''}${esc(surnameOf(p))}` : '<em>TBC</em>'}</span><b></b></div>`;
+    `<div class="dr-p"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${flag(p.country)} ${p.seed ? `<small>(${p.seed})</small> ` : ''}${esc(surnameOf(p))}` : '&nbsp;'}</span><b></b></div>`;
   const cell = m => `<div class="dr-m upcoming">${side(m[0])}${side(m[1])}</div>`;
   const cols = [{ name: t.draw.stage, cells: first.map(cell) }];
   let n = first.length;
@@ -173,9 +190,17 @@ function renderPublishedDraw(t) {
   return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
 }
 
-/** Prize money for losing in each round (the PDC feed doesn't give the winner's prize). */
-export function renderPrize(t) {
+/**
+ * Prize money for each finish. The PDC feed gives only the loser's prize per round; the winner's comes from the Order of Merit ledger ({ amount, note }).
+ * @param {any} t
+ * @param {{ amount: number, note: string } | null} [winner]
+ */
+export function renderPrize(t, winner = null) {
   const rows = [];
+  if (winner?.amount)
+    rows.push(
+      `<tr class="win"><td>Winner${winner.note ? ` <small class="muted">${esc(winner.note)}</small>` : ''}</td><td class="n">${money(winner.amount)}</td></tr>`,
+    );
   const seen = new Set();
   for (const s of t.stages.slice().sort((a, b) => (b.prize || 0) - (a.prize || 0))) {
     const label = /^group/i.test(s.name) ? 'Group stage' : s.name;
@@ -189,13 +214,67 @@ export function renderPrize(t) {
     : '';
 }
 
-export function renderTabs(days, active) {
-  return days
+/** A round's name as the schedule shows it: every group is one "Group stage"; "Quarter-finals", "Semi-finals". */
+export const roundLabel = name =>
+  /^group/i.test(name) ? 'Group stage' : name.replace(/^(quarter|semi)[- ]final$/i, (_, w) => `${w[0].toUpperCase()}${w.slice(1).toLowerCase()}-finals`);
+
+/** The rounds with fixtures, in playing order, each with its dates, plus the round for "now" (from the default day). */
+export function matchRounds(t, today) {
+  const byKey = new Map();
+  for (const st of t.stages) {
+    const dated = st.fixtures.filter(f => f.date);
+    if (!dated.length) continue;
+    const key = roundLabel(st.name);
+    const r = byKey.get(key) || { key, round: st.round ?? 0, fixtures: [] };
+    r.fixtures.push(...dated);
+    byKey.set(key, r);
+  }
+  const rounds = [...byKey.values()]
+    .map(r => {
+      const dates = [...new Set(r.fixtures.map(f => f.date))].sort();
+      // Not scheduled yet: the PDC parks a whole round on its first day at one time ("From 20 Dec").
+      const parked = dates.length === 1 && r.fixtures.length > 4 && new Set(r.fixtures.map(f => f.time || '')).size === 1;
+      const a = dates[0],
+        z = dates[dates.length - 1];
+      const when = parked
+        ? `From ${shortDate(a)}`
+        : a === z
+          ? shortDate(a)
+          : a.slice(0, 7) === z.slice(0, 7)
+            ? `${Number(a.slice(8))}–${shortDate(z)}`
+            : `${shortDate(a)} – ${shortDate(z)}`;
+      return { key: r.key, round: r.round, fixtures: r.fixtures, dates, first: dates[0], parked, when, done: r.fixtures.every(f => f.status === 'result') };
+    })
+    .sort((a, b) => a.first.localeCompare(b.first) || b.round - a.round);
+  return { rounds, def: roundFor(rounds, matchDays(t, today).def) };
+}
+
+/** The round to show for a day: the first round that day still to finish, else the last one played that day. */
+export function roundFor(rounds, day) {
+  const on = rounds.filter(r => r.dates.includes(day));
+  return (on.find(r => !r.done) || on[on.length - 1] || rounds[0])?.key ?? '';
+}
+
+/** The round picker: finished rounds, the picked round and the final get their bar colours. */
+export function renderTabs(rounds, active) {
+  const last = rounds[rounds.length - 1];
+  return rounds
     .map(
-      d =>
-        `<button class="day${d === active ? ' on' : ''}" data-day="${d}" aria-pressed="${d === active}"><span>${esc(longDate(d).split(' ')[0])}</span><b>${esc(shortDate(d))}</b></button>`,
+      r =>
+        `<button class="day${r.key === active ? ' on' : ''}${r.done ? ' past' : ''}${r === last && rounds.length > 1 && /final$/i.test(r.key) ? ' fin' : ''}" data-round="${esc(r.key)}" aria-pressed="${r.key === active}"><span>${esc(r.key)}</span><b>${esc(r.when)}</b></button>`,
     )
     .join('');
+}
+
+/** One round's matches: a single day as usual, or each of its days under a date heading. */
+export function renderRound(t, rounds, key, portraits) {
+  const r = rounds.find(x => x.key === key);
+  if (!r) return renderDay(t, '', portraits);
+  const hide = unknownMatches(t);
+  if (r.fixtures.every(f => hide.has(f.id)))
+    return `<div class="empty"><h3>${esc(key)}: ${esc(r.when)}</h3><p>The matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
+  if (r.dates.length === 1) return renderDay(t, r.dates[0], portraits, key);
+  return r.dates.map(d => `<div class="dayblock"><h2 class="dayhead">${esc(longDate(d))}</h2>${renderDay(t, d, portraits, key)}</div>`).join('');
 }
 
 export function progress(t) {
