@@ -5,6 +5,7 @@ import { liveFor, watchLive, unwatch, isPushing, currentLeg, warmPush, LIVE_TICK
 import {
   matchDays,
   matchRounds,
+  unknownMatches,
   roundFor,
   renderRound,
   renderDay,
@@ -174,6 +175,10 @@ function init() {
       board,
       current === 'all'
         ? days
+            .filter(d => {
+              const hide = unknownMatches(t);
+              return t.stages.some((s: any) => s.fixtures.some((f: any) => f.date === d && !hide.has(f.id)));
+            })
             .map(
               d =>
                 `<div class="dayblock"><h2 class="dayhead">${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${renderDay(t, d, portraits)}</div>`,
