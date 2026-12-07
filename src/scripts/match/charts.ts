@@ -115,6 +115,23 @@ export function runAvg(legs: LegSummary[], names: string[]) {
 }
 
 /** One row per leg: who won it (and whether it was a break of throw), how, and the score after it. */
+// Legs opened to show every throw: kept between live updates (the table is redrawn each time).
+const openLegs = new Set<string>();
+
+/** One player's throws in a leg: each visit's score, 180s and the checkout picked out. */
+function throwsLine(side: LegSummary['a'], name: string, colour: string, won: boolean) {
+  const avg = side.darts ? ((side.pts / side.darts) * 3).toFixed(2) : '–';
+  const t80 = side.visits.filter(v => v.score === 180).length;
+  const chips = side.visits
+    .map((v, i) => {
+      const out = won && i === side.visits.length - 1;
+      const cls = v.bust ? 'bust' : out ? 'out' : v.score === 180 ? 'max' : v.score >= 140 ? 'big' : '';
+      return `<span class="v${cls ? ` ${cls}` : ''}" title="${v.bust ? 'Bust' : out ? `Checkout ${v.score}` : `${v.score} scored`}">${v.bust ? 'Bust' : v.score}</span>`;
+    })
+    .join('');
+  return `<div class="th-line"><span class="th-who"><i class="dot" style="background:${colour}"></i>${esc(name)}<small>${avg} avg${t80 ? ` · ${t80}×180` : ''}</small></span><span class="th-v">${chips || '<span class="muted">No darts yet</span>'}</span></div>`;
+}
+
 export function legTable(legs: LegSummary[], names: string[]) {
   const multiSet = legs.some(x => x.set > 1);
   const tally = [0, 0];
@@ -123,13 +140,37 @@ export function legTable(legs: LegSummary[], names: string[]) {
       const w = l.winner,
         ws = w == null ? null : w ? l.b : l.a;
       if (w != null) tally[w]++;
+      const key = `${l.set}.${l.n}`,
+        open = openLegs.has(key);
       const who =
         w == null
           ? `<span class="ip">In play</span>`
           : `<i class="dot" style="background:${COLOURS[w]}"></i>${esc(names[w])}${w !== l.starter ? ' <span class="brk">Break</span>' : ''}`;
-      return `<tr${w == null ? ' class="open"' : ''}><td class="lg-n">${multiSet ? `${l.set}.` : ''}${l.n}</td><td class="lg-w">${who}</td><td class="n">${ws?.darts ?? '–'}</td><td class="n">${ws?.checkout ?? '–'}</td><td class="n sc">${w == null ? '' : scoreHtml(tally[0], tally[1])}</td></tr>`;
+      const first = l.starter === 0 ? [0, 1] : [1, 0];
+      const sides = [l.a, l.b];
+      const detail = `<tr class="lg-more" id="lg-${key.replace('.', '-')}"${open ? '' : ' hidden'}><td colspan="5">${first.map(k => throwsLine(sides[k], names[k], COLOURS[k], w === k)).join('')}</td></tr>`;
+      return `<tr class="lg-row${w == null ? ' open' : ''}${open ? ' shown' : ''}"><td class="lg-n"><button type="button" class="lg-tog" data-leg="${key}" aria-expanded="${open}" aria-controls="lg-${key.replace('.', '-')}" aria-label="Leg ${multiSet ? `${l.set}.` : ''}${l.n}: show every throw">${multiSet ? `${l.set}.` : ''}${l.n}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td><td class="lg-w">${who}</td><td class="n">${ws?.darts ?? '–'}</td><td class="n">${ws?.checkout ?? '–'}</td><td class="n sc">${w == null ? '' : scoreHtml(tally[0], tally[1])}</td></tr>${detail}`;
     })
     .join('')}</tbody>`;
+}
+
+/** Open and close a leg's throws (the whole row is the target, the number is the button). */
+export function wireLegs() {
+  const lt = document.getElementById('lt');
+  if (!lt || lt.dataset.wired) return;
+  lt.dataset.wired = '1';
+  lt.addEventListener('click', e => {
+    const row = (e.target as HTMLElement).closest<HTMLElement>('tr.lg-row');
+    const b = row?.querySelector<HTMLButtonElement>('[data-leg]');
+    if (!b) return;
+    const key = b.dataset.leg!;
+    const open = !openLegs.has(key);
+    if (open) openLegs.add(key);
+    else openLegs.delete(key);
+    b.setAttribute('aria-expanded', String(open));
+    row!.classList.toggle('shown', open);
+    document.getElementById(`lg-${key.replace('.', '-')}`)!.hidden = !open;
+  });
 }
 
 // ---- Chart tooltip ---------------------------------------------------------

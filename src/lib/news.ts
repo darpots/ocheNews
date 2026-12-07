@@ -47,4 +47,4 @@ export function isStale(story: Story, now = Date.now()): boolean {
 /** Inline script: hide anything whose data-expires has passed (previews between builds). */
 export const EXPIRE_SCRIPT = `(function(){function run(){var n=Date.now();document.querySelectorAll('[data-expires]').forEach(function(e){if(+e.getAttribute('data-expires')<=n)e.hidden=true})}run();document.addEventListener('astro:page-load',run);setInterval(run,60000)})();`;
 
-export { SECTIONS, sectionOf } from './news-sections.mjs';
+export { SECTIONS, sectionOf, kindLabel } from './news-sections.mjs';

@@ -101,6 +101,8 @@ const showQSchool = qschoolInSeason(ukDate());
     .fjump { position: fixed; z-index: 30; left: 50%; translate: -50% 0; bottom: calc(76px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); cursor: pointer; transition: opacity .25s, translate .25s; }
     .fjump[hidden] { display: inline-flex; opacity: 0; translate: -50% 20px; pointer-events: none; }
     .fjump span { color: var(--volt); font-weight: 700; }
+    /* Room under the last card so the floating Filter button never covers it */
+    :global(main) { padding-bottom: 72px; }
   }
   .fstatus { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
   .fstatus b { color: var(--fg); }

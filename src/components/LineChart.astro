@@ -15,14 +15,19 @@ const rankStep = Math.max(1, Math.ceil((hi - lo) / 4));
 const ticks = fmt === 'rank' ? Array.from({ length: Math.floor((hi - lo) / rankStep) + 1 }, (_, i) => lo + i * rankStep) : Array.from({ length: 5 }, (_, i) => lo + ((hi - lo) * i) / 4);
 const step = Math.max(1, Math.ceil(points.length / 10));
 const band = (W - L - R) / Math.max(points.length, 1);
+// Put the reference label on whichever side of its line the right-hand end of the chart line isn't
+const tail = points.slice(-Math.max(2, Math.ceil(points.length / 4)));
+const tailAbove = refY != null && tail.filter(p => y(p.y) < y(refY)).length > tail.length / 2;
+const refTextY = refY == null ? 0 : tailAbove ? Math.min(y(refY) + 15, H - B - 4) : Math.max(y(refY) - 6, T + 10);
 ---
 <div class="lc" data-lc>
   <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
     {ticks.map(v => <g><line x1={L} x2={W - R} y1={y(v)} y2={y(v)} class="g" /><text x={L - 8} y={y(v) + 4} class="a" text-anchor="end">{fmt === 'rank' ? `#${Math.round(v)}` : Math.round(v)}</text></g>)}
     {points.map((p, i) => i % step === 0 && <text x={x(i)} y={H - 6} class="a" text-anchor="middle">{p.x}</text>)}
-    {refY != null && <g><line x1={L} x2={W - R} y1={y(refY)} y2={y(refY)} class="ref" /><text x={W - R} y={y(refY) - 6} class="a rl" text-anchor="end">{refLabel}</text></g>}
+    {refY != null && <line x1={L} x2={W - R} y1={y(refY)} y2={y(refY)} class="ref" />}
     <polyline points={points.map((p, i) => `${x(i)},${y(p.y)}`).join(' ')} fill="none" stroke={color} stroke-width="2" stroke-linejoin="round" stroke-linecap="round" />
     {points.map((p, i) => <circle cx={x(i)} cy={y(p.y)} r="4" fill={color} stroke="#fff" stroke-width="2" />)}
+    {refY != null && refLabel && <text x={W - R} y={refTextY} class="a rl" text-anchor="end">{refLabel}</text>}
     {points.map((p, i) => <rect x={x(i) - band / 2} y={T} width={band} height={H - T - B} fill="transparent" data-tip={p.tip} data-x={((x(i) / W) * 100).toFixed(2)} />)}
   </svg>
   <div class="tip" hidden></div>
@@ -43,7 +48,8 @@ const band = (W - L - R) / Math.max(points.length, 1);
   svg { width: 100%; height: auto; display: block; }
   .g { stroke: var(--line); stroke-width: 1; }
   .a { fill: var(--muted); font-size: 12px; font-family: var(--body); }
-  .rl { font-weight: 700; }
+  /* A halo in the card colour keeps the label readable where the line passes behind it */
+  .rl { font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
   .ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; }
   .tip { position: absolute; top: 6px; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
 </style>

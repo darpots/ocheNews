@@ -13,6 +13,7 @@ import tournament from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { ukTime } from '../../lib/format.mjs';
 import { money, avatarColours, initials, newsDate } from '../../lib/format.mjs';
+import { kindLabel } from '../../lib/news';
 
 export function getStaticPaths() {
   const list = rankedProfiles();
@@ -298,7 +299,7 @@ const seoDescription = [
         <section class="block card" data-reveal>
           <h2>In the news</h2>
           <ul class="pnews">
-            {news.map(n => <li><a href={`/news/${n.data.slug}`}><time>{newsDate(n.data.date)}</time><span>{n.data.headline}</span></a></li>)}
+            {news.map(n => <li><a href={`/news/${n.data.slug}`}><time>{kindLabel(n.data)} · {newsDate(n.data.date)}</time><span>{n.data.headline}</span></a></li>)}
           </ul>
         </section>
       )}

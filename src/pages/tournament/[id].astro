@@ -9,11 +9,12 @@ import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { tvBadge } from '../../lib/pdc.mjs';
 import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
+import { kindLabel } from '../../lib/news';
 import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
-import { matchDays, renderDay, renderTabs, progress, renderDraw, renderPrize } from '../../lib/render-matches.mjs';
+import { matchDays, renderDay, renderTabs, progress, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
 
 export function getStaticPaths() {
   const seen = new Set<string>();
@@ -58,6 +59,8 @@ const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toIS
 const news = (await getCollection('news')).map(n => n.data)
   .filter(n => n.tournament ? n.tournament === t.id : n.tags.some(tag => tag.toLowerCase() === String(t.name).toLowerCase()) && n.date.slice(0, 10) >= shift(t.start, -7) && n.date.slice(0, 10) <= shift(t.end, 3))
   .sort((a, b) => (b.kind === 'recap' ? 1 : 0) - (a.kind === 'recap' ? 1 : 0) || b.date.localeCompare(a.date));
+// The live blog's newsdesk entries: the event's stories, newest first.
+const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n => ({ slug: n.slug, headline: n.headline, date: n.date, label: kindLabel(n) }));
 ---
 <Layout title={`${t.fullName || t.name}: schedule, results and live scores`} description={seoDescription} active={isCurrent ? 'matches' : 'calendar'}
   crumbs={[['Calendar', '/calendar'], [t.fullName || t.name, `/tournament/${t.id}`]]}
@@ -106,6 +109,7 @@ const news = (await getCollection('news')).map(n => n.data)
 
   <div class="wrap viewtabs" role="tablist" aria-label="Tournament sections">
     <button class="vt" role="tab" data-view="schedule" aria-selected="true">Schedule</button>
+    <button class="vt" role="tab" data-view="blog" aria-selected="false" hidden={!days.length} id="vt-blog">{t.start <= buildDay && t.end >= buildDay ? 'Live blog' : 'Day blog'}</button>
     <button class="vt" role="tab" data-view="draw" aria-selected="false" hidden={!drawHtml}>Draw</button>
     <button class="vt" role="tab" data-view="prize" aria-selected="false" hidden={!prizeHtml}>Prize money</button>
     <button class="vt" role="tab" data-view="news" aria-selected="false">News <span class="cnt">{news.length}</span></button>
@@ -117,22 +121,30 @@ const news = (await getCollection('news')).map(n => n.data)
         {news.map(n => (
           <a class="tn card lift" href={`/news/${n.slug}`}>
             <NewsArt story={n} class="tn-art" sizes="(max-width: 760px) 100vw, 380px" label={n.kind === 'recap' ? 'Round-up' : undefined} />
-            <div class="tn-copy"><time datetime={n.date}>{newsDate(n.date)}</time><h3>{n.headline}</h3><p>{n.standfirst}</p></div>
+            <div class="tn-copy"><time datetime={n.date}>{kindLabel(n)} · {newsDate(n.date)}</time><h3>{n.headline}</h3><p>{n.standfirst}</p></div>
           </a>
         ))}
       </div>
     ) : <div class="empty"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them.</p></div>}
   </section>
 
-  <section class="wrap tdraw" id="tdraw" hidden set:html={drawHtml} />
+  <section class="wrap tdraw" id="tdraw" hidden>
+    <div class="dr-follow">
+      <label for="drfollow">Follow a player through the draw</label>
+      <select id="drfollow"><option value="">Pick a player</option></select>
+      <button type="button" id="drclear" hidden>Clear</button>
+    </div>
+    <div class="dr-scroll" id="tdrawin" set:html={drawHtml} />
+  </section>
   <section class="wrap tprize" id="tprize" hidden set:html={prizeHtml} />
+  <section class="wrap tblog" id="tblog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
 
   <section class="wrap" id="tschedule">
     <div class="days" id="days" role="group" aria-label="Choose a day" set:html={days.length ? renderTabs(days, def) : ''} />
     <div id="board" class="board" data-day={def} set:html={days.length ? renderDay(t, def, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
   </section>
 
-  <script is:inline type="application/json" id="t-data" set:html={JSON.stringify({ t, portraits })}></script>
+  <script is:inline type="application/json" id="t-data" set:html={JSON.stringify({ t, portraits, blogNews })}></script>
 
   <script>
     import '../../scripts/pages/event';
@@ -160,7 +172,13 @@ const news = (await getCollection('news')).map(n => n.data)
     .champ-cut { right: -30px; opacity: .45; }
     .champ-cut img { min-height: 300px; }
   }
-  @media (max-width: 560px) { .champ-cut { opacity: .28; } }
+  /* Phones: a smaller, fully sharp photo in the bottom-right corner instead of a faded one behind the title */
+  @media (max-width: 560px) {
+    .champ-cut { opacity: 1; right: 0; bottom: 0; height: 150px; -webkit-mask-image: linear-gradient(to top, transparent, #000 22%); mask-image: linear-gradient(to top, transparent, #000 22%); }
+    .champ-cut img { min-height: 0; animation-name: champfade; }
+    .banner.has-champ .progress { max-width: calc(100% - 118px); }
+  }
+  @keyframes champfade { from { opacity: 0; } }
   .brings circle:nth-child(2) { stroke: rgba(14, 138, 95, .4); stroke-width: 6; stroke-dasharray: 13 13; }
   .brings circle:nth-child(4) { stroke: rgba(215, 38, 61, .4); stroke-width: 5; stroke-dasharray: 10 10; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
@@ -220,7 +238,40 @@ const news = (await getCollection('news')).map(n => n.data)
   .board :global(.session span) { color: var(--muted); font-weight: 600; }
   .board :global(.session .s-tv) { margin-left: auto; }
   /* Knockout draw */
-  .tdraw { padding-top: 22px; overflow-x: auto; }
+  .tdraw { padding-top: 22px; }
+  /* Live blog: a timeline down the left, newest at the top */
+  .tblog { padding-top: 22px; max-width: 820px; }
+  .tblog :global(.bl-intro) { margin: 0 0 18px; font-size: 14px; }
+  .tblog :global(.bl-s) { margin-bottom: 26px; }
+  .tblog :global(.bl-s h3) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 22px; margin-bottom: 10px; }
+  .tblog :global(.bl-s h3 small) { font-family: var(--body); font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; }
+  .tblog :global(.bl-st) { margin-left: auto; font-family: var(--body); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  .tblog :global(ol) { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
+  .tblog :global(.bl-top) { margin-bottom: 22px; }
+  .tblog :global(.bl) { position: relative; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0 12px 20px; }
+  .tblog :global(.bl + .bl) { border-top: 1px solid var(--line); }
+  .tblog :global(.bl::before) { content: ''; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); }
+  .tblog :global(.bl.live::before) { background: var(--red); border-color: var(--red); }
+  .tblog :global(.bl.next::before) { border-style: dashed; }
+  .tblog :global(.bl.story::before) { background: var(--volt-text); border-color: var(--volt-text); }
+  .tblog :global(.bl-t) { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
+  .tblog :global(.bl p) { margin: 0 0 4px; font-size: 15px; color: var(--fg-2, var(--muted)); }
+  .tblog :global(.bl .bl-h) { font-size: 16px; color: var(--fg); font-weight: 600; }
+  .tblog :global(.bl a) { font-size: 14px; font-weight: 700; color: var(--fg); }
+  .tblog :global(.bl-h a) { font-size: 16px; text-decoration: none; }
+  .tblog :global(.bl-h a:hover) { text-decoration: underline; }
+  .tblog :global(.bl-h small) { display: inline-block; margin-right: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--red-text); }
+  @media (max-width: 640px) { .tblog :global(.bl) { grid-template-columns: 1fr; } }
+  .dr-scroll { overflow-x: auto; }
+  .dr-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; font-size: 14px; font-weight: 700; }
+  .dr-follow select { min-height: 44px; min-width: 220px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); font: inherit; font-weight: 600; }
+  .dr-follow button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--red-text); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+  /* Following a player: their matches stay bright and outlined, everything else fades back */
+  .tdraw :global(.draw.following .dr-m:not(.path)) { opacity: .32; }
+  .tdraw :global(.draw.following .dr-m.path) { box-shadow: 0 0 0 2px var(--volt-text), var(--shadow); }
+  .tdraw :global(.draw.following .dr-p.me) { background: var(--volt); color: #0b0c10; }
+  .tdraw :global(.draw.following .dr-p.me.l) { background: rgba(200, 255, 46, .25); color: var(--fg); }
+  .tdraw :global(.dr-m) { transition: opacity .25s, box-shadow .25s; }
   .tdraw :global(.draw) { display: grid; grid-template-columns: repeat(var(--cols), minmax(190px, 1fr)); --dr-gap: 44px; column-gap: var(--dr-gap); row-gap: 18px; min-width: calc(var(--cols) * 234px); }
   .tdraw :global(.dr-col) { display: flex; flex-direction: column; }
   .tdraw :global(.dr-col h3) { font-size: 13px; font-family: var(--body); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
@@ -350,6 +401,9 @@ const news = (await getCollection('news')).map(n => n.data)
   .board :global(.sc.w) { color: var(--fg); }
   .board :global(.dash) { margin: 0 6px; color: var(--line); font-size: 24px; }
   .board :global(.vs) { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--fg-2); }
+  /* Upcoming matches open on the head to head and form: say so on the row */
+  .board :global(.pv) { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--volt-text); white-space: nowrap; }
+  .board :global(.pv)::after { content: ' →'; }
   .board :global(.st) { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
   .board :global(.dayhead) { font-size: 15px; font-family: var(--body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 14px; margin-top: 34px; }
   .board :global(.dayhead::after) { content: ''; flex: 1; height: 1px; background: var(--line); }

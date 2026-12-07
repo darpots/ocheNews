@@ -10,7 +10,7 @@ import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, PlayerStats, Timeline } from '../../lib/pdc-types';
 import { fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
-import { compare, legend, runAvg, legTable, wireTip } from './charts';
+import { compare, legend, runAvg, legTable, wireTip, wireLegs } from './charts';
 import { winChanceBox, headToHead, formTape } from './form';
 
 const FX = 'https://fixtures.darts.web.gc.pdcservices.co.uk/v2/';
@@ -203,6 +203,7 @@ async function load() {
       );
       patch(document.getElementById('lt'), legTable(legs, names));
       wireTip();
+      wireLegs();
     }
     clearTimeout(timer);
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.

@@ -4,7 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import NewsArt from '../../components/NewsArt.astro';
 import DayResults from '../../components/DayResults.astro';
 import { galleryImage } from '../../lib/covers';
-import { sectionOf } from '../../lib/news';
+import { sectionOf, kindLabel } from '../../lib/news';
 import { SITE } from '../../lib/site.mjs';
 import { keyNumbers, pullQuote, linkedBody, playerPath } from '../../lib/story-facts';
 
@@ -48,7 +48,7 @@ const jsonld = {
   <article class="wrap article">
     <a href="/news" class="back">← All news</a>
     <header>
-      <div class="tags"><span class="ed">{story.kind === 'morning' ? 'Morning Oche' : section}</span>{story.tags.filter(t => t !== section).map(t => <span>{t}</span>)}</div>
+      <div class="tags"><span class="ed">{kindLabel(story)}</span>{story.tags.filter(t => t !== section && t !== kindLabel(story)).map(t => <span>{t}</span>)}</div>
       <h1 class="headline" transition:name={`h-${story.slug}`}>{story.headline}</h1>
       <p class="stand">{story.standfirst}</p>
       <p class="byline muted">By the Oche News newsdesk · <time datetime={story.date}>{published}</time>{story.updated && <> · Updated <time datetime={story.updated}>{new Date(story.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })}</time></>}</p>

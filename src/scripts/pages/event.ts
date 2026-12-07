@@ -2,7 +2,7 @@
 import { API, normaliseTournament, fixtureStatsUrl, slimStats, applyLive, onBreak } from '../../lib/pdc.mjs';
 import { patch, patchElement, setText } from '../../lib/morph.mjs';
 import { liveFor, watchLive, unwatch, isPushing, currentLeg, warmPush, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { matchDays, renderDay, renderTabs, progress, fixtureRow, renderDraw } from '../../lib/render-matches.mjs';
+import { matchDays, renderDay, renderTabs, progress, fixtureRow, renderDraw, renderBlog } from '../../lib/render-matches.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
 
@@ -13,7 +13,7 @@ function init() {
     clearInterval(poll);
     return;
   }
-  const { t: initial, portraits } = JSON.parse(document.getElementById('t-data')!.textContent!);
+  const { t: initial, portraits, blogNews } = JSON.parse(document.getElementById('t-data')!.textContent!);
   const isComplete = initial.stages.length > 0 && initial.stages.every((s: any) => s.fixtures.every((f: any) => f.status === 'result'));
   let t = initial;
   // Averages and 180s come from each match's timeline; finished matches are fetched once.
@@ -155,9 +155,12 @@ function init() {
           li.classList.add('flash');
         }
       });
+    // The blog follows the day picked on the schedule (the latest day when showing every day).
+    patch(document.getElementById('tblog'), renderBlog(t, current === 'all' ? def : current, blogNews || [], live));
     const draw = renderDraw(t);
     if (draw) {
-      patch(document.getElementById('tdraw'), draw);
+      patch(document.getElementById('tdrawin'), draw);
+      followPath();
       (document.querySelector('.vt[data-view="draw"]') as HTMLElement).hidden = false;
     }
     const p = progress(t);
@@ -177,6 +180,59 @@ function init() {
       });
     loadStats();
   };
+  // Follow a player through the draw: their matches stay lit, the rest fade back.
+  const pick = document.getElementById('drfollow') as HTMLSelectElement | null;
+  const clear = document.getElementById('drclear') as HTMLButtonElement | null;
+  let following = '';
+  try {
+    following = sessionStorage.getItem(`oche-path:${t.id}`) || '';
+  } catch {
+    /* storage blocked */
+  }
+  function followPath(scroll = false) {
+    const box = document.getElementById('tdrawin');
+    const draw = box?.querySelector<HTMLElement>('.draw');
+    if (!box || !draw || !pick) return;
+    // The list of players, alphabetical by surname, rebuilt only when the draw gains names.
+    const names = new Map<string, string>();
+    box.querySelectorAll<HTMLElement>('.dr-p[data-pid]').forEach(el => names.set(el.dataset.pid!, el.dataset.pname!));
+    if (pick.options.length - 1 !== names.size) {
+      const last = (n: string) => n.split(' ').slice(-1)[0];
+      pick.innerHTML =
+        '<option value="">Pick a player</option>' +
+        [...names]
+          .sort((a, b) => last(a[1]).localeCompare(last(b[1])) || a[1].localeCompare(b[1]))
+          .map(([id, n]) => `<option value="${id}">${n.replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`)}</option>`)
+          .join('');
+    }
+    const bar = pick.closest<HTMLElement>('.dr-follow')!;
+    if (bar.hidden !== !names.size) bar.hidden = !names.size;
+    if (following && !names.has(following)) following = '';
+    pick.value = following;
+    if (clear) clear.hidden = !following;
+    draw.classList.toggle('following', !!following);
+    let furthest: HTMLElement | null = null;
+    draw.querySelectorAll<HTMLElement>('.dr-m').forEach(m => {
+      const mine = !!following && !!m.querySelector(`.dr-p[data-pid="${following}"]`);
+      m.classList.toggle('path', mine);
+      m.querySelectorAll<HTMLElement>('.dr-p').forEach(p => p.classList.toggle('me', mine && p.dataset.pid === following));
+      if (mine) furthest = m;
+    });
+    // Bring their latest match into view (down the page and across the draw).
+    if (scroll && furthest) (furthest as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+  }
+  const setFollow = (id: string) => {
+    following = id;
+    try {
+      if (id) sessionStorage.setItem(`oche-path:${t.id}`, id);
+      else sessionStorage.removeItem(`oche-path:${t.id}`);
+    } catch {
+      /* storage blocked */
+    }
+    followPath(true);
+  };
+  pick?.addEventListener('change', () => setFollow(pick.value));
+  clear?.addEventListener('click', () => setFollow(''));
   document.getElementById('days')!.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
     if (!b) return;
@@ -263,7 +319,7 @@ function init() {
   const tabs = document.querySelectorAll<HTMLButtonElement>('.vt');
   const show = (v: string) => {
     tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    for (const k of ['schedule', 'draw', 'prize', 'news']) document.getElementById(`t${k}`)!.hidden = v !== k;
+    for (const k of ['schedule', 'blog', 'draw', 'prize', 'news']) document.getElementById(`t${k}`)!.hidden = v !== k;
   };
   tabs.forEach(b =>
     b.addEventListener('click', () => {
@@ -271,7 +327,7 @@ function init() {
       history.replaceState(history.state, '', location.pathname + location.search + (b.dataset.view === 'schedule' ? '' : `#${b.dataset.view}`));
     }),
   );
-  if (['#news', '#draw', '#prize'].includes(location.hash)) show(location.hash.slice(1));
+  if (['#news', '#draw', '#prize', '#blog'].includes(location.hash)) show(location.hash.slice(1));
   board.addEventListener('click', e => {
     if ((e.target as HTMLElement).closest('[data-show-draw]')) {
       e.preventDefault();
