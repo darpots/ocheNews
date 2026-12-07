@@ -10,6 +10,10 @@ import { worldsRoll } from '../lib/wc-roll';
 import { dateRange } from '../lib/format.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import { ukDate } from '../lib/html.mjs';
+import { flag, countryName } from '../lib/pdc.mjs';
+import { avatarSrc, cutout } from '../lib/images.mjs';
+import { avatarColours, initials } from '../lib/format.mjs';
+import { loadProfile } from '../lib/players';
 
 const today = ukDate();
 const wcs = calendar.events.filter(e => /world championship/i.test(e.name));
@@ -25,11 +29,29 @@ const news = (await getCollection('news')).map(n => n.data)
 // The latest champion: "defending" until this edition's final has a winner.
 const latest = roll[0];
 const decided = !!(wc && latest && latest.year === Number(wc.end.slice(0, 4)) && today >= wc.start);
+// Photos: the champion's cut-out in the hero, cut-outs for the top four seeds, faces everywhere else.
+const av = (name: string) => {
+  const [c1, c2] = avatarColours(name);
+  return `--c1:${c1};--c2:${c2}`;
+};
+const face = (name: string) => avatarSrc(name);
+const champCut = latest ? cutout(latest.name) : null;
+const champHref = latest?.slug && players.some(p => p.slug === latest.slug) ? `/players/${latest.slug}` : null;
+const topFour = seeds.slice(0, 4).map(p => ({ ...p, big: cutout(p.name) }));
+const nickOf = (id: string) => loadProfile(id)?.nick ?? null;
+const formMax = form[0]?.avg ?? 100;
+const formMin = Math.min(...form.map(p => p.avg!)) - 1;
 const champLine = latest ? (decided ? `${latest.name} is the new world champion.` : `${latest.name} is the defending champion.`) : '';
 ---
 <Layout title="PDC World Darts Championship: dates, seeds and favourites" description="The PDC World Championship at Alexandra Palace: dates, countdown, seeds, favourites, roll of honour and the latest news." active="calendar">
   <section class="wc-hero">
-    <div class="wrap">
+    {champCut && (
+      <div class="hero-cut" aria-hidden="true">
+        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 360px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 360px" alt="" fetchpriority="high" />}
+        <span class="cut-tag">{decided ? 'World champion' : 'Defending champion'}<b>{latest!.name}</b></span>
+      </div>
+    )}
+    <div class="wrap hero-in">
       <span class="eyebrow">Alexandra Palace · {wc && dateRange(wc.start, wc.end)}</span>
       <h1>World <span class="accent">Championship</span></h1>
       <p class="lede">Three weeks, the best players on the planet and one Sid Waddell Trophy. {champLine}</p>
@@ -46,24 +68,59 @@ const champLine = latest ? (decided ? `${latest.name} is the new world champion.
     </div>
   </section>
 
-  <section class="wrap grid">
-    <article class="tile tile-card">
-      <h2 class="lbl">The seeds · top 32 in the world</h2>
-      <ol class="seeds">
-        {seeds.map(p => <li><span class="poster-num">{p.pos}</span><a href={`/players/${p.slug}`}>{p.name}</a></li>)}
-      </ol>
-    </article>
-    <article class="tile tile-ink">
+  <section class="wrap">
+    <h2 class="sec">The top seeds</h2>
+    <div class="top4">
+      {topFour.map(p => (
+        <a class="seed-card" href={`/players/${p.slug}`}>
+          <span class="sc-n poster-num">{p.pos}</span>
+          {p.big ? <img class="sc-cut" src={p.big.src} srcset={p.big.srcset} sizes="220px" alt="" loading="lazy" decoding="async" /> : <span class="avatar sc-av" style={`--size:120px;${av(p.name)}`}>{face(p.name) ? <img src={face(p.name)} alt="" /> : initials(p.name)}</span>}
+          <span class="sc-txt">
+            <b>{p.name}</b>
+            <small><span set:html={flag(p.country)} /> {nickOf(p.id) ? `"${nickOf(p.id)}"` : countryName(p.country)}</small>
+            {p.avg && <small class="sc-avg">{p.avg.toFixed(2)} average, last 12 months</small>}
+          </span>
+        </a>
+      ))}
+    </div>
+
+    <h2 class="sec">All 32 seeds <small>The top 32 on the Order of Merit, straight into round two</small></h2>
+    <div class="seed-grid">
+      {seeds.map(p => (
+        <a class="sg" href={`/players/${p.slug}`}>
+          <span class="sg-n poster-num">{p.pos}</span>
+          <span class="avatar" style={`--size:40px;${av(p.name)}`}>{face(p.name) ? <img src={face(p.name)} alt="" width="40" height="40" loading="lazy" decoding="async" /> : initials(p.name)}</span>
+          <span class="sg-t"><b>{p.name}</b><small><span set:html={flag(p.country)} /> {countryName(p.country)}</small></span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap duo">
+    <article class="panel">
       <h2 class="lbl">In form · last 12 months</h2>
       <ol class="formlist">
-        {form.map((p, i) => <li><span class="poster-num">{i + 1}</span><a href={`/players/${p.slug}`}>{p.name}</a><b class="poster-num">{p.avg!.toFixed(2)}</b></li>)}
+        {form.map((p, i) => (
+          <li>
+            <span class="poster-num fn">{i + 1}</span>
+            <span class="avatar" style={`--size:40px;${av(p.name)}`}>{face(p.name) ? <img src={face(p.name)} alt="" width="40" height="40" loading="lazy" decoding="async" /> : initials(p.name)}</span>
+            <span class="ft"><a href={`/players/${p.slug}`}>{p.name}</a><i class="bar"><i style={`width:${Math.round(((p.avg! - formMin) / (formMax - formMin)) * 100)}%`} /></i></span>
+            <b class="poster-num">{p.avg!.toFixed(2)}</b>
+          </li>
+        ))}
       </ol>
       <p class="note">Three-dart average across every main-tour match with stats.</p>
     </article>
-    <article class="tile tile-volt">
+    <article class="panel">
       <h2 class="lbl">Roll of honour</h2>
       <ol class="roll">
-        {roll.map(c => <li><span class="poster-num">{c.year}</span>{c.slug ? <a href={`/players/${c.slug}`}>{c.name}</a> : <span>{c.name}</span>}</li>)}
+        {roll.map(c => (
+          <li>
+            <span class="poster-num ry">{c.year}</span>
+            <span class="avatar" style={`--size:32px;${av(c.name)}`}>{face(c.name) ? <img src={face(c.name)} alt="" width="32" height="32" loading="lazy" decoding="async" /> : initials(c.name)}</span>
+            {c.slug ? <a href={`/players/${c.slug}`}>{c.name}</a> : <span>{c.name}</span>}
+          </li>
+        ))}
       </ol>
     </article>
   </section>
@@ -111,11 +168,20 @@ const champLine = latest ? (decided ? `${latest.name} is the new world champion.
 </Layout>
 
 <style>
-  .wc-hero { background: radial-gradient(70% 90% at 80% 0%, #3b1a6b 0%, transparent 60%), radial-gradient(60% 80% at 0% 100%, #6b1a1a 0%, transparent 60%), var(--ink); color: #fff; padding: 56px 0 40px; margin-bottom: 24px; }
+  .wc-hero { position: relative; overflow: hidden; isolation: isolate; background: radial-gradient(70% 90% at 80% 0%, #3b1a6b 0%, transparent 60%), radial-gradient(60% 80% at 0% 100%, #6b1a1a 0%, transparent 60%), var(--ink); color: #fff; padding: 56px 0 40px; margin-bottom: 8px; }
+  .hero-in { position: relative; z-index: 1; pointer-events: none; }
+  .hero-in a, .hero-in .count { pointer-events: auto; }
   .wc-hero .eyebrow { color: var(--volt); display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
   .wc-hero h1 { font-size: clamp(48px, 8vw, 110px); margin: 10px 0 14px; }
   .wc-hero .accent { color: var(--volt); }
   .wc-hero .lede { color: var(--on-ink); font-size: 19px; max-width: 620px; margin: 0; }
+  /* The champion stands on the right, as on the event pages */
+  .hero-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - 1180px) / 2 + 20px)); bottom: -40px; height: calc(100% + 20px); }
+  .hero-cut a { display: block; height: 100%; }
+  .hero-cut img { height: 100%; min-height: 420px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .55)); animation: rise 1s var(--ease) both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
+  .cut-tag { position: absolute; left: -20px; bottom: 70px; display: flex; flex-direction: column; gap: 2px; padding: 8px 14px; border-radius: 14px; background: rgba(11, 12, 16, .78); backdrop-filter: blur(6px); font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold, #f1c96b); }
+  .cut-tag b { font-size: 16px; letter-spacing: 0; text-transform: none; color: #fff; }
   .count { display: flex; gap: 12px; margin: 26px 0; }
   .count div { background: rgba(255, 255, 255, .08); border-radius: 16px; padding: 12px 16px; min-width: 84px; text-align: center; display: flex; flex-direction: column; gap: 6px; }
   .count b { font-size: 48px; }
@@ -123,33 +189,62 @@ const champLine = latest ? (decided ? `${latest.name} is the new world champion.
   .cta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
   .btn { border-radius: 999px; padding: 12px 18px; font-weight: 800; text-decoration: none; background: rgba(255, 255, 255, .12); color: #fff; }
   .btn.volt { background: var(--volt); color: var(--ink); }
-  .grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 16px; }
-  .grid .tile { padding: 22px; }
+
+  .sec { font-size: 32px; margin: 36px 0 14px; display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+  .sec small { font-family: var(--body); font-size: 14px; font-weight: 600; color: var(--muted); }
+  /* Top four seeds: big cards with the player cut-outs */
+  .top4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+  .seed-card { position: relative; overflow: hidden; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-height: 300px; padding: 16px; border-radius: 22px; background: radial-gradient(90% 70% at 50% 20%, #2a2f45, var(--ink) 70%); color: #fff; text-decoration: none; transition: transform .3s var(--spring); }
+  .seed-card:hover { transform: translateY(-4px); }
+  .sc-n { position: absolute; top: 10px; left: 16px; font-size: 64px; line-height: 1; color: var(--volt); opacity: .9; z-index: 1; }
+  .sc-cut { position: absolute; z-index: -1; left: 50%; translate: -50% 0; top: 18px; height: 120%; width: auto; max-width: none; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .5)); }
+  .sc-av { position: absolute; top: 50px; left: 50%; translate: -50% 0; }
+  .seed-card::after { content: ''; position: absolute; inset: 45% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(7, 8, 11, .95) 70%); }
+  .sc-txt { display: flex; flex-direction: column; gap: 3px; }
+  .sc-txt b { font-family: var(--display); font-size: 22px; line-height: 1.1; }
+  .sc-txt small { font-size: 13px; font-weight: 600; color: var(--on-ink); }
+  .sc-txt .sc-avg { color: var(--volt); }
+  /* All 32 seeds: faces in a grid */
+  .seed-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .sg { display: grid; grid-template-columns: 30px 40px minmax(0, 1fr); gap: 10px; align-items: center; padding: 8px 10px; border-radius: 14px; background: var(--card); border: 1px solid var(--line); text-decoration: none; transition: transform .25s var(--spring), border-color .2s; }
+  .sg:hover { transform: translateY(-2px); border-color: var(--volt); }
+  .sg-n { font-size: 20px; opacity: .65; text-align: center; }
+  .sg-t { min-width: 0; }
+  .sg-t b { display: block; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sg-t small { font-size: 12px; font-weight: 600; opacity: .65; white-space: nowrap; }
+
+  .duo { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; margin-top: 36px; align-items: start; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 22px; padding: 22px; }
   .lbl { margin-bottom: 12px; }
-  .tile-ink .lbl { color: var(--volt); }
-  .seeds { list-style: none; margin: 0; padding: 0; columns: 2; column-gap: 18px; }
-  .seeds li, .roll li, .formlist li { display: flex; align-items: center; gap: 10px; padding: 5px 0; break-inside: avoid; font-weight: 700; font-size: 14px; }
-  .seeds span, .roll span.poster-num, .formlist > li > span { width: 34px; font-size: 20px; opacity: .65; }
-  .seeds a, .roll a, .formlist a { text-decoration: none; }
-  .formlist { list-style: none; margin: 0; padding: 0; }
-  .formlist b { margin-left: auto; font-size: 22px; color: var(--volt); }
-  /* One champion per row: year, then the name on a single line */
-  .roll { list-style: none; margin: 0; padding: 0; }
-  .roll li { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 10px; padding: 6px 0; border-top: 1px solid rgba(11, 12, 16, .12); }
-  .roll li:first-child { border-top: 0; }
-  .roll span.poster-num { width: auto; }
-  .roll a, .roll li > span:not(.poster-num) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .formlist, .roll { list-style: none; margin: 0; padding: 0; }
+  .formlist li { display: grid; grid-template-columns: 26px 40px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); }
+  .formlist li:first-child, .roll li:first-child { border-top: 0; }
+  .fn { font-size: 20px; opacity: .6; }
+  .ft { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  .ft a { font-weight: 800; text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar { display: block; height: 6px; border-radius: 6px; background: rgba(127, 127, 127, .18); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: 6px; background: var(--volt); }
+  .formlist b { font-size: 24px; }
+  .roll { columns: 2; column-gap: 18px; }
+  .roll li { display: grid; grid-template-columns: 48px 32px minmax(0, 1fr); gap: 10px; align-items: center; padding: 6px 0; border-top: 1px solid var(--line); break-inside: avoid; font-weight: 700; font-size: 14px; }
+  .ry { font-size: 18px; opacity: .65; }
+  .roll a, .roll li > span:last-child { text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .note { font-size: 12px; font-weight: 600; opacity: .7; margin: 12px 0 0; }
-  .sec { font-size: 32px; margin: 36px 0 14px; }
   .news { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
   .news a { text-decoration: none; display: flex; flex-direction: column; overflow: hidden; }
   .news :global(.na) { aspect-ratio: 16 / 8; }
   .news div { padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; }
   .news span { font-size: 14px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-  /* Seeds and form names stay on one line */
-  .seeds a, .formlist a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
-  /* Medium screens: the seeds take a full row (three columns), form and champions side by side below */
-  @media (max-width: 1180px) { .grid { grid-template-columns: 1fr 1fr; } .grid > :first-child { grid-column: 1 / -1; } .seeds { columns: 3; } }
-  @media (max-width: 640px) { .seeds { columns: 2; } }
-  @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } .count b { font-size: 36px; } .count div { min-width: 64px; padding: 10px; } }
+
+  @media (max-width: 1100px) { .top4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seed-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 900px) {
+    .duo { grid-template-columns: 1fr; }
+    .hero-cut { right: -40px; opacity: .4; }
+    .hero-cut img { min-height: 320px; }
+    .cut-tag { display: none; }
+    .count b { font-size: 36px; }
+    .count div { min-width: 64px; padding: 10px; }
+  }
+  @media (max-width: 640px) { .seed-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .seed-card { min-height: 240px; } .roll { columns: 1; } .sg { grid-template-columns: 24px 40px minmax(0, 1fr); gap: 8px; } }
+  @media (max-width: 420px) { .seed-grid { grid-template-columns: 1fr; } }
 </style>

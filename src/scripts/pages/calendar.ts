@@ -85,10 +85,26 @@ function init() {
     { rootMargin: '900px 0px' },
   );
   root.querySelectorAll<HTMLImageElement>('img[data-src]').forEach(i => io.observe(i));
+  // Which channel is chosen, in words, with a way back to every event.
+  const CHANNEL: Record<string, string> = { sky: 'Sky Sports', itv: 'ITV', pdctv: 'European Tour (PDCTV)' };
+  const say = () => {
+    const box = document.getElementById('fstatus');
+    if (!box) return;
+    if (filter === 'all') {
+      box.textContent = 'Showing every event. Tap a channel to see only its events.';
+      return;
+    }
+    const n = root.querySelectorAll(`.ev[data-kind="${filter}"]`).length;
+    box.innerHTML = `Showing <b>${CHANNEL[filter] ?? filter}</b> only: ${n} event${n === 1 ? '' : 's'}.<button type="button" data-show-all>Show all events</button>`;
+    box
+      .querySelector<HTMLButtonElement>('[data-show-all]')!
+      .addEventListener('click', () => document.querySelector<HTMLButtonElement>('[data-filter="all"]')?.click());
+  };
   document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b =>
     b.addEventListener('click', () => {
       filter = b.dataset.filter!;
       document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      say();
       wake();
       apply();
       rest([...root.querySelectorAll<HTMLElement>('.month')]); // heights change with the filter
