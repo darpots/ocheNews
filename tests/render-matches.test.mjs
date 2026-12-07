@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixtureRow, matchDays, progress, renderTabs } from '../src/lib/render-matches.mjs';
+import { fixtureRow, matchDays, matchRounds, progress, renderTabs } from '../src/lib/render-matches.mjs';
 
 const p = (id, name) => ({ id, name, country: 'EN', ranking: 5 });
 const fx = (over = {}) => ({
@@ -46,8 +46,22 @@ test('progress counts finished matches', () => {
   assert.deepEqual(progress(event(['2026-12-11', '2026-12-11', '2026-12-12', '2026-12-12'])), { done: 1, total: 4, pct: 25 });
 });
 
-test('the day strip marks the chosen day as pressed', () => {
-  const html = renderTabs(['2026-12-11', '2026-12-12'], '2026-12-12');
-  assert.match(html, /data-day="2026-12-12" aria-pressed="true"/);
-  assert.match(html, /data-day="2026-12-11" aria-pressed="false"/);
+test('the round strip marks the chosen round as pressed and shows its dates', () => {
+  const t = {
+    stages: [
+      { name: 'Last 32', round: 5, fixtures: [fx({ id: '1', date: '2026-12-11' }), fx({ id: '2', date: '2026-12-12' })] },
+      { name: 'Quarter-Final', round: 3, fixtures: [fx({ id: '3', date: '2026-12-13', status: 'upcoming' })] },
+      { name: 'Final', round: 1, fixtures: [fx({ id: '4', date: '2026-12-14', status: 'upcoming' })] },
+    ],
+  };
+  const { rounds, def } = matchRounds(t, '2026-12-13');
+  assert.deepEqual(
+    rounds.map(r => r.key),
+    ['Last 32', 'Quarter-finals', 'Final'],
+  );
+  assert.equal(def, 'Quarter-finals');
+  const html = renderTabs(rounds, def);
+  assert.match(html, /class="day on" data-round="Quarter-finals" aria-pressed="true"/);
+  assert.match(html, /class="day past" data-round="Last 32" aria-pressed="false"><span>Last 32<\/span><b>11–12 Dec<\/b>/);
+  assert.match(html, /class="day fin" data-round="Final"/);
 });

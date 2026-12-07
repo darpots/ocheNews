@@ -71,11 +71,12 @@ export function matchDays(t, today) {
 /** Afternoon or evening session, from a UK start time. */
 const sessionOf = time => (time && time < '17:00' ? 'Afternoon session' : 'Evening session');
 
-export function renderDay(t, day, portraits) {
+export function renderDay(t, day, portraits, round = '') {
   // Chronological order of play, in sessions (afternoon / evening, with who's showing it);
   // consecutive matches from the same round share a heading.
   const slots = projectSlots(t);
   const all = t.stages
+    .filter(s => !round || roundLabel(s.name) === round)
     .flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
   if (!all.length) return `<div class="empty"><h3>No matches on this day</h3><p>Pick another day above.</p></div>`;
@@ -189,15 +190,63 @@ export function renderPrize(t) {
     : '';
 }
 
-/** The day picker: played days, the picked day and the last day (the final) are marked for their bar colours. */
-export function renderTabs(days, active, today = '') {
-  const last = days[days.length - 1];
-  return days
-    .map(
-      d =>
-        `<button class="day${d === active ? ' on' : ''}${today && d < today ? ' past' : ''}${d === last && days.length > 1 ? ' fin' : ''}" data-day="${d}" aria-pressed="${d === active}"><span>${esc(longDate(d).split(' ')[0])}</span><b>${esc(shortDate(d))}</b></button>`,
-    )
+/** A round's name as the schedule shows it: every group is one "Group stage"; "Quarter-finals", "Semi-finals". */
+export const roundLabel = name =>
+  /^group/i.test(name) ? 'Group stage' : name.replace(/^(quarter|semi)[- ]final$/i, (_, w) => `${w[0].toUpperCase()}${w.slice(1).toLowerCase()}-finals`);
+
+/** The rounds with fixtures, in playing order, each with its dates, plus the round for "now" (from the default day). */
+export function matchRounds(t, today) {
+  const byKey = new Map();
+  for (const st of t.stages) {
+    const dated = st.fixtures.filter(f => f.date);
+    if (!dated.length) continue;
+    const key = roundLabel(st.name);
+    const r = byKey.get(key) || { key, round: st.round ?? 0, fixtures: [] };
+    r.fixtures.push(...dated);
+    byKey.set(key, r);
+  }
+  const rounds = [...byKey.values()]
+    .map(r => {
+      const dates = [...new Set(r.fixtures.map(f => f.date))].sort();
+      // Not scheduled yet: the PDC parks a whole round on its first day at one time ("From 20 Dec").
+      const parked = dates.length === 1 && r.fixtures.length > 4 && new Set(r.fixtures.map(f => f.time || '')).size === 1;
+      return { key: r.key, round: r.round, dates, first: dates[0], parked, done: r.fixtures.every(f => f.status === 'result') };
+    })
+    .sort((a, b) => a.first.localeCompare(b.first) || b.round - a.round);
+  return { rounds, def: roundFor(rounds, matchDays(t, today).def) };
+}
+
+/** The round to show for a day: the first round that day still to finish, else the last one played that day. */
+export function roundFor(rounds, day) {
+  const on = rounds.filter(r => r.dates.includes(day));
+  return (on.find(r => !r.done) || on[on.length - 1] || rounds[0])?.key ?? '';
+}
+
+/** The round picker: finished rounds, the picked round and the final get their bar colours. */
+export function renderTabs(rounds, active) {
+  const last = rounds[rounds.length - 1];
+  return rounds
+    .map(r => {
+      const a = r.dates[0],
+        z = r.dates[r.dates.length - 1];
+      const when = r.parked
+        ? `From ${shortDate(a)}`
+        : a === z
+          ? shortDate(a)
+          : a.slice(0, 7) === z.slice(0, 7)
+            ? `${Number(a.slice(8))}–${shortDate(z)}`
+            : `${shortDate(a)} – ${shortDate(z)}`;
+      return `<button class="day${r.key === active ? ' on' : ''}${r.done ? ' past' : ''}${r === last && rounds.length > 1 && /final$/i.test(r.key) ? ' fin' : ''}" data-round="${esc(r.key)}" aria-pressed="${r.key === active}"><span>${esc(r.key)}</span><b>${esc(when)}</b></button>`;
+    })
     .join('');
+}
+
+/** One round's matches: a single day as usual, or each of its days under a date heading. */
+export function renderRound(t, rounds, key, portraits) {
+  const r = rounds.find(x => x.key === key);
+  if (!r) return renderDay(t, '', portraits);
+  if (r.dates.length === 1) return renderDay(t, r.dates[0], portraits, key);
+  return r.dates.map(d => `<div class="dayblock"><h2 class="dayhead">${esc(longDate(d))}</h2>${renderDay(t, d, portraits, key)}</div>`).join('');
 }
 
 export function progress(t) {

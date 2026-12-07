@@ -2,7 +2,18 @@
 import { API, normaliseTournament, fixtureStatsUrl, slimStats, applyLive, onBreak } from '../../lib/pdc.mjs';
 import { patch, patchElement, setText } from '../../lib/morph.mjs';
 import { liveFor, watchLive, unwatch, isPushing, currentLeg, warmPush, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { matchDays, renderDay, renderTabs, progress, fixtureRow, renderDraw, renderBlog } from '../../lib/render-matches.mjs';
+import {
+  matchDays,
+  matchRounds,
+  roundFor,
+  renderRound,
+  renderDay,
+  renderTabs,
+  progress,
+  fixtureRow,
+  renderDraw,
+  renderBlog,
+} from '../../lib/render-matches.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
 
@@ -93,14 +104,40 @@ function init() {
   const plan = matchDays(t, today);
   let days = plan.days;
   const def = plan.def;
-  // The day in the address (?day=, set as days are picked and by the match page's
-  // back link) wins, so leaving a match returns to the same day.
-  const asked = new URLSearchParams(location.search).get('day');
-  let current = asked && (asked === 'all' ? days.length > 1 : days.includes(asked)) ? asked : def;
+  let { rounds, def: defRound } = matchRounds(t, today);
+  // The round in the address (?round=, set as rounds are picked) wins; a day (?day=, from the
+  // home page and the match page's back link) opens the round played that day.
+  const q = new URLSearchParams(location.search);
+  const askedRound = q.get('round'),
+    askedDay = q.get('day');
+  // Back from a match: the round they had open, if that round was played on the match's day.
+  const lastRoundOn = (d: string) => {
+    try {
+      const r = sessionStorage.getItem(`oche-day:${t.id}`);
+      return rounds.find(x => x.key === r && x.dates.includes(d))?.key || '';
+    } catch {
+      return '';
+    }
+  };
+  let current =
+    askedRound === 'all' && rounds.length > 1
+      ? 'all'
+      : askedRound && rounds.some(r => r.key === askedRound)
+        ? askedRound
+        : askedDay && days.includes(askedDay)
+          ? lastRoundOn(askedDay) || roundFor(rounds, askedDay)
+          : defRound;
+  // The day the blog follows: today's in the picked round, else its latest day so far.
+  const blogDay = () => {
+    const r = rounds.find(x => x.key === current);
+    if (!r) return def;
+    return r.dates.includes(today) ? today : r.dates.filter(d => d <= today).pop() || r.dates[0];
+  };
   const remember = () => {
     const u = new URL(location.href);
-    if (current === def) u.searchParams.delete('day');
-    else u.searchParams.set('day', current);
+    u.searchParams.delete('day');
+    if (current === defRound) u.searchParams.delete('round');
+    else u.searchParams.set('round', current);
     history.replaceState(history.state, '', u.pathname + u.search + u.hash);
     try {
       sessionStorage.setItem(`oche-day:${t.id}`, current);
@@ -129,9 +166,9 @@ function init() {
     // so the rest of the board (photos, fade-ins, the day strip) doesn't redraw or flicker.
     patch(
       document.getElementById('days'),
-      (days.length > 1
-        ? `<button class="day all${current === 'all' ? ' on' : ''}" data-day="all" aria-pressed="${current === 'all'}"><span>All days</span><b>Every match</b></button>`
-        : '') + renderTabs(days, current, today),
+      (rounds.length > 1
+        ? `<button class="day all${current === 'all' ? ' on' : ''}" data-round="all" aria-pressed="${current === 'all'}"><span>All rounds</span><b>Every match</b></button>`
+        : '') + renderTabs(rounds, current),
     );
     patch(
       board,
@@ -142,7 +179,7 @@ function init() {
                 `<div class="dayblock"><h2 class="dayhead">${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${renderDay(t, d, portraits)}</div>`,
             )
             .join('')
-        : renderDay(t, current, portraits),
+        : renderRound(t, rounds, current, portraits),
     );
     board.querySelectorAll<HTMLElement>('.stage:not(.in)').forEach(s => requestAnimationFrame(() => s.classList.add('in')));
     markFollowed(board);
@@ -156,7 +193,7 @@ function init() {
         }
       });
     // The blog follows the day picked on the schedule (the latest day when showing every day).
-    patch(document.getElementById('tblog'), renderBlog(t, current === 'all' ? def : current, blogNews || [], live));
+    patch(document.getElementById('tblog'), renderBlog(t, current === 'all' ? def : blogDay(), blogNews || [], live));
     const draw = renderDraw(t);
     if (draw) {
       patch(document.getElementById('tdrawin'), draw);
@@ -233,9 +270,9 @@ function init() {
   pick?.addEventListener('change', () => setFollow(pick.value));
   clear?.addEventListener('click', () => setFollow(''));
   document.getElementById('days')!.addEventListener('click', e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-day]');
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-round]');
     if (!b) return;
-    current = b.dataset.day!;
+    current = b.dataset.round!;
     remember();
     paint();
   });
@@ -255,7 +292,8 @@ function init() {
       liveSig = '';
       await liveTick().catch(() => {});
       ({ days } = matchDays(t, today));
-      if (current !== 'all' && !days.includes(current)) current = matchDays(t, today).def;
+      ({ rounds, def: defRound } = matchRounds(t, today));
+      if (current !== 'all' && !rounds.some(r => r.key === current)) current = defRound;
       paint(true);
       if (live) setText(document.getElementById('updated'), `· updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
     } catch {

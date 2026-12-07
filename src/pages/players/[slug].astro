@@ -198,12 +198,12 @@ const seoDescription = [
               <div class="big-top"><span>Three-dart average</span>{avgPlace > 0 && <em>{ord(avgPlace)} of {tourAvgs.length}</em>}</div>
               <b data-count={st.avg}>{st.avg.toFixed(2)}</b>
               {avgPlace > 0 && (
-                <div class="spread" role="img" aria-label={`${st.avg.toFixed(2)}, ${ord(avgPlace)} best of ${tourAvgs.length} tour players. Range ${tourLo.toFixed(1)} to ${tourHi.toFixed(1)}, middle ${tourMid.toFixed(1)}.`}>
+                <div class="spread" role="img" aria-label={`${st.avg.toFixed(2)}, ${ord(avgPlace)} best of ${tourAvgs.length} tour players. Range ${tourLo.toFixed(1)} to ${tourHi.toFixed(1)}, median ${tourMid.toFixed(1)}.`}>
                   <i class="bar"><i class="mid" style={`left:${pos(tourMid)}%`}></i><i class="me" style={`left:${pos(st.avg)}%`}></i></i>
-                  <span class="ends"><span>{tourLo.toFixed(1)}</span><span>Tour middle {tourMid.toFixed(1)}</span><span>{tourHi.toFixed(1)}</span></span>
+                  <span class="ends"><span>{tourLo.toFixed(1)}</span><span>Tour median {tourMid.toFixed(1)}</span><span>{tourHi.toFixed(1)}</span></span>
                 </div>
               )}
-              <small>Last 12 months · {st.matches} matches · darts-weighted</small>
+              <small>Last 12 months · {st.matches} matches</small>
             </div>
             <div class="minis">
               <div><b>{st.f9 != null ? st.f9.toFixed(2) : '–'}</b><span>First 9 avg</span></div>

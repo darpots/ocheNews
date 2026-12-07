@@ -14,7 +14,7 @@ export const nameHtml = (p?: Participant) =>
     .map((x, i) => `<span class="n${i ? 'l' : 'f'}">${esc(x)}</span>`)
     .join(' ');
 
-/** Back to the event on the day the visitor was looking at ("All days" if that's where they came from). */
+/** Back to the event on the match's day (the event page opens the round they were looking at, or "All rounds"). */
 export function backHref(tournamentId: unknown, date?: string) {
   let day = date || '';
   try {
@@ -22,7 +22,7 @@ export function backHref(tournamentId: unknown, date?: string) {
   } catch {
     /* storage blocked */
   }
-  return `/tournament/${tournamentId}${day ? `?day=${day}` : ''}`;
+  return `/tournament/${tournamentId}${day === 'all' ? '?round=all' : day ? `?day=${day}` : ''}`;
 }
 
 const SHARE_SVG =
