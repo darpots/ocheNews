@@ -86,19 +86,22 @@ const matchplayRows: Row[] = [
 ];
 const wm = nextOf(/^world matchplay$/i);
 const gp = nextOf(/^world grand prix$/i);
-const matchplayRace: Race = {
-  key: 'matchplay',
-  tab: 'Matchplay & Grand Prix',
-  name: 'World Matchplay & World Grand Prix',
-  ev: wm,
+// Same rule for both, but each list freezes on its own date, so each is its own race.
+const ptHow = (freeze: string) => `Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before the tournament (${freeze} in 2026).`;
+const ptRace = (key: string, name: string, ev: typeof wm, freeze: string): Race => ({
+  key,
+  tab: name,
+  name,
+  ev,
   live: true,
-  status: wm ? `Live race · ${daysTo(wm.start)} days to go` : 'Live race',
-  how: "Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before each tournament (8 July for the Matchplay and 14 September for the Grand Prix in 2026).",
+  status: ev ? `Live race · ${daysTo(ev.start)} days to go` : 'Live race',
+  how: ptHow(freeze),
   list: 'the PDC Order of Merit, then the ProTour Order of Merit: floor-event prize money over 12 months',
   rows: matchplayRows,
   size: 32,
-  when: [wm && `Matchplay ${dateRange(wm.start, wm.end)}`, gp && `Grand Prix ${dateRange(gp.start, gp.end)}`].filter(Boolean).join(' · '),
-};
+});
+const matchplayRace = ptRace('matchplay', 'World Matchplay', wm, '8 July');
+const gpRace = ptRace('grand-prix', 'World Grand Prix', gp, '14 September');
 
 // Season lists: European Championship (European Tour top 32), Players Championship Finals (Players Championship top 64).
 function seasonRace(key: string, tab: string, name: string, list: { season: number | null; players: P[] } | null, re: RegExp, size: number, listName: string, how: string, startKey: 'et' | 'pc', startsWith: string): Race {
@@ -128,9 +131,9 @@ function seasonRace(key: string, tab: string, name: string, list: { season: numb
 const euroRace = seasonRace('european-championship', 'European Championship', 'European Championship', lists.et as any, /^european championship$/i, 32, 'European Tour Order of Merit', "The top 32 on the European Tour Order of Merit: prize money from that year's European Tour events only. The list starts from zero each January and freezes after the last European Tour event in October.", 'et', 'the first European Tour event');
 const pcfRace = seasonRace('players-championship-finals', 'PC Finals', 'Players Championship Finals', lists.pc as any, /^players championship finals$/i, 64, 'Players Championship Order of Merit', "The top 64 on the Players Championship Order of Merit: prize money from that year's Players Championship floor events only. The list starts from zero each January and freezes after the last event in early November.", 'pc', 'Players Championship 1');
 
-// All four races, in event order, each with a countdown: to the event while the race
+// All five races, in event order, each with a countdown: to the event while the race
 // is on, or to the day the next race opens.
-const races = [mastersRace, matchplayRace, euroRace, pcfRace].map(r => {
+const races = [mastersRace, matchplayRace, gpRace, euroRace, pcfRace].map(r => {
   const opens = !r.live && r.startsOn ? daysTo(r.startsOn) : null;
   const toEvent = r.ev && r.ev.start > today ? daysTo(r.ev.start) : null;
   return { ...r, count: r.live ? toEvent : opens, countLabel: r.live ? 'days to the event' : 'days until the race opens' };
@@ -219,7 +222,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
             </>
           ))}
         </div>
-        <p class="foot">{r.key === 'matchplay' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
+        <p class="foot">{r.key === 'matchplay' || r.key === 'grand-prix' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
       </article>
     ))}
 
@@ -257,7 +260,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .step strong { display: block; font-size: 16px; margin-bottom: 4px; }
   .step span { font-size: 14px; opacity: .8; }
 
-  .tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
   .tabs button { display: flex; align-items: center; gap: 14px; text-align: left; border: 2px solid var(--line); background: var(--card); color: inherit; border-radius: 20px; padding: 12px 14px; font: inherit; cursor: pointer; transition: transform .25s var(--spring), border-color .2s; }
   .tabs button:hover { transform: translateY(-2px); }
   .tabs button[aria-selected='true'] { border-color: var(--volt); box-shadow: 0 0 0 3px rgba(200, 255, 46, .18); }
@@ -309,11 +312,18 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .foot { margin: 14px 0 0; font-size: 12px; font-weight: 600; opacity: .6; }
   .also { margin: 22px 0 0; max-width: 820px; font-size: 14px; opacity: .8; }
 
+  @media (max-width: 1200px) {
+    .tabs button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
+    .tc { width: 100%; height: auto; flex-direction: row; gap: 8px; padding: 8px 10px; justify-content: flex-start; }
+    .tc b { font-size: 26px; }
+    .tc small { margin: 0; text-align: left; }
+  }
   @media (max-width: 960px) {
     .how { grid-template-columns: 1fr; }
     .bubble { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ph { flex-direction: column; }
     .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs button:last-child { grid-column: 1 / -1; }
   }
   @media (max-width: 560px) {
     .how { gap: 8px; margin-bottom: 18px; }
