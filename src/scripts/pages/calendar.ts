@@ -100,11 +100,25 @@ function init() {
       .querySelector<HTMLButtonElement>('[data-show-all]')!
       .addEventListener('click', () => document.querySelector<HTMLButtonElement>('[data-filter="all"]')?.click());
   };
+  // Phones: a floating Filter button whenever the filter is off screen, saying what is chosen.
+  const jump = document.getElementById('fjump');
+  const controls = document.querySelector<HTMLElement>('.controls');
+  if (jump && controls) {
+    const seen = new IntersectionObserver(([e]) => (jump.hidden = e.isIntersecting));
+    seen.observe(controls);
+    jump.onclick = () => controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.addEventListener('astro:before-swap', () => seen.disconnect(), { once: true });
+  }
+  const showChoice = () => {
+    const now = document.getElementById('fjump-now');
+    if (now) now.textContent = filter === 'all' ? 'All events' : (CHANNEL[filter] ?? filter);
+  };
   document.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(b =>
     b.addEventListener('click', () => {
       filter = b.dataset.filter!;
       document.querySelectorAll('[data-filter]').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
       say();
+      showChoice();
       wake();
       apply();
       rest([...root.querySelectorAll<HTMLElement>('.month')]); // heights change with the filter

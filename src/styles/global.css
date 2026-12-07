@@ -83,6 +83,7 @@
   --red: #e8362d;
   --red-soft: #fde5e3;
   --volt: #c8ff2e;
+  --volt-text: #4a6600; /* volt for text and marks on light cards: 6:1 on white */
   --p1: #2b4bff;
   --p2: #e8362d;
   --green: #0e8a5f;
@@ -110,6 +111,7 @@
 }
 /* Dark theme is the default; the footer switch sets data-theme="light" on <html> for the light one */
 :root:not([data-theme='light']) {
+  --volt-text: var(--volt);
   --paper: #121419;
   --paper-2: #1a1d24;
   --card: #1d2029;

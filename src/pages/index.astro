@@ -12,7 +12,10 @@ import { cutout } from '../lib/images.mjs';
 import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml } from '../lib/format.mjs';
 import { matchday, featureTile, nextTileInner } from '../lib/feature.mjs';
 import NewsArt from '../components/NewsArt.astro';
+import DayStrip from '../components/DayStrip.astro';
 import { loadProfile } from '../lib/players';
+import { bgFor } from '../lib/calendar-cards';
+import { existsSync } from 'node:fs';
 
 const t = data.tournament as any;
 const today = ukDate();
@@ -31,6 +34,15 @@ const nextEvent = upcoming[0];
 // The side tile: when the big tile is already counting down to nextEvent, the one after it.
 const sideEvent = feature ? nextEvent : upcoming[1] || null;
 
+// The countdown hero: the venue behind, and last year's champion standing on the right.
+const neBg = nextEvent ? (() => {
+  const small = bgFor(nextEvent as any);
+  const big = small.replace(/-600\.webp$/, '.jpg');
+  return existsSync(`public${big}`) ? big : small;
+})() : null;
+const neChamp = nextEvent ? (calendar.events as any[]).filter(e => e.name === nextEvent.name && e.end < today && e.winner).sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null : null;
+const neCut = neChamp ? cutout(neChamp.name, 'pdc') : null;
+const neStudio = !!neCut?.src.includes('-pdc-'); // full-length studio cut-out: shown head and chest
 // Previews leave the homepage once their matches are within 90 minutes (builds run hourly).
 const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale(s, Date.now() + 90 * 6e4)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
 const bigFigure = (h: string) => (h.match(/£[\d,.]+(?:k|m)?|\b\d{1,2}-\d{1,2}\b|\b1\d\d\.\d\d\b/i) || [null])[0]?.replace(/,000$/, 'K').replace(/^(£\d+),(\d{3})$/, '$1K');
@@ -50,7 +62,7 @@ const spotList = rankings.players.flatMap(p => {
   return c && prof?.season?.stats ? [{ slug: prof.slug, name: prof.name, pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }] : [];
 });
 const spotPick = spotList[Math.floor(Math.random() * spotList.length)] || null;
-import { isStale } from '../lib/news';
+import { isStale, kindLabel } from '../lib/news';
 import { ukDate } from '../lib/html.mjs';
 // Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
 const wcEvent = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
@@ -78,13 +90,20 @@ const playCards = [
     { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: 'Oche News', url: Astro.site?.href, logo: new URL('/icon-512.png', Astro.site).href },
   ]}>
   <div class="wrap bento-wrap">
+    <DayStrip />
     <div class="bento">
 
       <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} aria-live="polite">
         {feature ? (
           <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [])} />
         ) : nextEvent ? (
-          <a class="ne" href={`/tournament/${nextEvent.id}`}>
+          <a class:list={['ne', { 'has-cut': neCut }]} href={`/tournament/${nextEvent.id}`}>
+            {neBg && <img class="ne-bg" src={neBg} alt="" fetchpriority="high" decoding="async" />}
+            {neCut && (
+              <span class:list={['ne-champ', { studio: neStudio }]} aria-hidden="true">
+                <img src={neCut.src} srcset={neCut.srcset} sizes="(max-width: 900px) 200px, 340px" alt="" decoding="async" />
+              </span>
+            )}
             <span class="lbl ft-next">Next on the oche</span>
             <h1 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h1>
             <p class="ne-meta">{dateRange(nextEvent.start, nextEvent.end)} · {nextEvent.venue || nextEvent.city}</p>
@@ -124,7 +143,7 @@ const playCards = [
           <a class="tile tile-ink lead" href={`/news/${news[0].slug}`}>
             <NewsArt story={news[0]} class="lead-art" sizes="(max-width: 900px) 100vw, 680px" />
             <div class="lead-box">
-              <span class="lbl volt">{newsDate(news[0].date)} · {news[0].tags[0]}</span>
+              <span class="lbl volt">{kindLabel(news[0])} · {newsDate(news[0].date)}</span>
               <h2 class="headline">{news[0].headline}</h2>
               <p>{news[0].standfirst}</p>
             </div>
@@ -137,13 +156,13 @@ const playCards = [
           return (
             <a class="tile tile-card nc" href={`/news/${news[1].slug}`}>
               <NewsArt story={news[1]} class="nc-art" sizes="(max-width: 640px) 100vw, 300px" />
-              <div><span class="lbl red">{newsDate(news[1].date)}</span><h3>{news[1].headline}</h3></div>
+              <div><span class="lbl red">{kindLabel(news[1])} · {newsDate(news[1].date)}</span><h3>{news[1].headline}</h3></div>
             </a>
           );
         })()}
         {news[2] && (
           <a class="tile nred" href={`/news/${news[2].slug}`}>
-            <span class="lbl">{newsDate(news[2].date)} · {news[2].tags[0]}</span>
+            <span class="lbl">{kindLabel(news[2])} · {newsDate(news[2].date)}</span>
             {/* A big figure from the headline when there is one, otherwise the story's summary */}
             {bigFigure(news[2].headline) ? (
               <div><div class="poster-num big">{bigFigure(news[2].headline)}</div><h3>{news[2].headline}</h3></div>
@@ -155,7 +174,7 @@ const playCards = [
         {news[3] && (
           <a class="tile tile-card nwide" href={`/news/${news[3].slug}`}>
             {bigFigure(news[3].headline) && <span class="poster-num big red">{bigFigure(news[3].headline)}</span>}
-            <div><span class="lbl muted">{newsDate(news[3].date)} · {news[3].tags[0]}</span><h3>{news[3].headline}</h3></div>
+            <div><span class="lbl muted">{kindLabel(news[3])} · {newsDate(news[3].date)}</span><h3>{news[3].headline}</h3></div>
           </a>
         )}
       </div>
@@ -378,6 +397,16 @@ const playCards = [
   .feature :global(.ft-avg) { display: flex; flex-direction: column; align-items: inherit; }
   .feature :global(.ft-avg .poster-num) { font-size: 34px; }
     .ne { display: flex; flex-direction: column; gap: 14px; padding: 30px; height: 100%; text-decoration: none; color: #fff; }
+  .ne { position: relative; overflow: hidden; isolation: isolate; }
+  .ne > :not(.ne-bg, .ne-champ) { position: relative; z-index: 2; }
+  .ne-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: saturate(.7); }
+  .ne::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--ink) 30%, rgba(11, 12, 16, .55) 70%, rgba(11, 12, 16, .2)), linear-gradient(0deg, var(--ink), transparent 50%); }
+  .ne-champ { position: absolute; z-index: 1; right: 0; bottom: 0; height: 92%; pointer-events: none; }
+  .ne-champ img { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
+  /* Soften the photo's left and bottom edges into the tile */
+  .ne-champ { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(0deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent 4%, #000 34%), linear-gradient(0deg, transparent, #000 18%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .ne-champ.studio { top: 6%; bottom: auto; height: 150%; right: -40px; }
+  .ne-name, .ne-meta { text-shadow: 0 2px 18px rgba(0, 0, 0, .75); }
   .ne-name { font-size: clamp(64px, 8vw, 120px); margin-top: auto; }
   .ne-name small { display: block; font-size: .35em; color: var(--on-ink); margin-top: 8px; }
   .ne-meta { margin: 0; color: var(--on-ink); font-weight: 600; }
@@ -404,6 +433,13 @@ const playCards = [
   .res :global(.rn.w) { color: var(--fg); font-weight: 700; }
   .res :global(.rn.r) { text-align: right; }
   .res :global(.rs) { font-size: 22px; }
+  /* Phones: smaller names so surnames fit instead of being cut off */
+  @media (max-width: 560px) {
+    .res :global(li a) { grid-template-columns: 40px minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
+    .res :global(.rn) { font-size: 13px; }
+    .res :global(.rd) { font-size: 11px; }
+    .res :global(.rs) { font-size: 19px; }
+  }
 
   /* Photo on top, story underneath: the text never sits over the picture */
   .lead { grid-column: span 6; min-height: 440px; display: flex; flex-direction: column; text-decoration: none; }
@@ -557,7 +593,8 @@ const playCards = [
     .spot-top, .spot-bottom { padding: 20px 16px 20px 20px; }
     .spot-top h2 { font-size: 34px; }
     .spot-avg { font-size: 60px; }
-    .ne-name { font-size: 56px; }
+    .ne-name { font-size: clamp(40px, 12.5vw, 56px); overflow-wrap: anywhere; }
+    .ne-champ { height: 70%; right: -30px; opacity: .55; }
   }
   .play { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
   .pc { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 230px; padding: 22px 22px 20px; border-radius: var(--tile); background: var(--card); color: var(--fg); text-decoration: none; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }

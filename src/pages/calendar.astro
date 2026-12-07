@@ -44,6 +44,8 @@ const showQSchool = qschoolInSeason(ukDate());
     <CalendarMonths entries={current} opening />
     <p class="empty" id="none" hidden>No events match this filter.</p>
   </section>
+  <!-- Phones open scrolled to this month, past the filter: this brings it back. -->
+  <button type="button" class="fjump" id="fjump" hidden><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>Filter<span id="fjump-now">All events</span></button>
   <!-- Open on the previous, current and next tournaments: scrolled there while the page
        is still loading, so the top of the page is never painted first. On phones, where
        only a card or two fits, the next event (or the one on now) sits just below the
@@ -93,7 +95,15 @@ const showQSchool = qschoolInSeason(ukDate());
   .also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
   .go { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px dashed var(--line-strong, rgba(127, 127, 127, .5)); font-size: 14px; font-weight: 800; text-decoration: none; transition: border-color .2s, background .2s; }
   .go:hover { border-style: solid; border-color: var(--volt); background: rgba(200, 255, 46, .08); }
-  .go .ldot { width: 8px; height: 8px; border-radius: 50%; background: var(--volt); }
+  .go .ldot { width: 8px; height: 8px; border-radius: 50%; background: var(--volt-text); }
+  .fjump { display: none; }
+  @media (max-width: 640px) {
+    .fjump { position: fixed; z-index: 30; left: 50%; translate: -50% 0; bottom: calc(76px + env(safe-area-inset-bottom)); display: inline-flex; align-items: center; gap: 8px; padding: 11px 18px; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 10px 30px rgba(0, 0, 0, .35); cursor: pointer; transition: opacity .25s, translate .25s; }
+    .fjump[hidden] { display: inline-flex; opacity: 0; translate: -50% 20px; pointer-events: none; }
+    .fjump span { color: var(--volt); font-weight: 700; }
+    /* Room under the last card so the floating Filter button never covers it */
+    :global(main) { padding-bottom: 72px; }
+  }
   .fstatus { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
   .fstatus b { color: var(--fg); }
   .fstatus button { border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; font-weight: 800; color: var(--red-text); text-decoration: underline; cursor: pointer; }

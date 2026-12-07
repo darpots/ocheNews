@@ -40,7 +40,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
     <p class="lede">The best numbers on the PDC tour over the last 12 months, from every main-tour match with stats, for every ranked player. A rolling window, updated daily, so it never resets.</p>
   </section>
 
-  <nav class="wrap rsw" aria-label="Rankings and stats"><a href="/rankings">Rankings</a><a class="on" aria-current="page" href="/stats">Stats</a></nav>
+  <nav class="wrap rsw" aria-label="Rankings and stats"><a href="/rankings">Order of Merit</a><a class="on" aria-current="page" href="/stats">Stats</a></nav>
   <nav class="wrap jump" aria-label="Leaderboards">
     {boards.map(b => <a class="chip" href={`#${b.key}`}>{b.title}</a>)}
   </nav>

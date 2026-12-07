@@ -12,6 +12,7 @@ import { money, dateRange, avatarColours, initials } from '../lib/format.mjs';
 import { flag, countryName } from '../lib/pdc.mjs';
 import { avatarSrc } from '../lib/images.mjs';
 import { playerLink } from '../lib/lists';
+import { loadProfile } from '../lib/players';
 import { ukDate } from '../lib/html.mjs';
 
 type P = { pos: number; id: string; name: string; country: string | null; money: number };
@@ -144,6 +145,13 @@ const av = (name: string) => {
 };
 const groupLabel = { seed: 'Seeded', in: 'Qualified', out: 'Chasing' } as const;
 const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3), ...r.rows.filter(x => x.group === 'out').slice(0, 3)];
+// Each player's 12-month three-dart average, from their profile (blank when there isn't one)
+const avgCache = new Map<string, string>();
+const avg12 = (id?: string | null) => {
+  if (!id) return '';
+  if (!avgCache.has(id)) { const a = loadProfile(id)?.season?.stats?.avg; avgCache.set(id, a ? a.toFixed(2) : ''); }
+  return avgCache.get(id)!;
+};
 ---
 <Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="calendar" crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]}>
   <section class="hero wrap">
@@ -216,6 +224,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
                   <b>{p.name}</b>
                   <small>{p.country && <span set:html={flag(p.country)} />} {countryName(p.country)}</small>
                 </span>
+                <span class="avg">{avg12(p.id) && <><b>{avg12(p.id)}</b><small>12-month avg</small></>}</span>
                 <span class="via">{p.via}</span>
                 <span class="gap">{p.gap != null && (p.group === 'out' ? `−${money(p.gap)}` : `+${money(p.gap)}`)}</span>
               </a>
@@ -256,7 +265,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
 <style>
   .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 26px; }
   .step { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; }
-  .step b { font-size: 38px; line-height: 1; color: var(--volt); -webkit-text-stroke: 1px rgba(0, 0, 0, .15); }
+  .step b { font-size: 38px; line-height: 1; color: var(--volt-text); -webkit-text-stroke: 1px rgba(0, 0, 0, .15); }
   .step strong { display: block; font-size: 16px; margin-bottom: 4px; }
   .step span { font-size: 14px; opacity: .8; }
 
@@ -272,7 +281,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .tt strong { font-size: 15px; line-height: 1.2; }
   .tstate { font-size: 12px; font-weight: 800; color: var(--muted); }
   .tstate.live { color: inherit; display: inline-flex; align-items: center; gap: 6px; }
-  .tstate.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 2px rgba(200, 255, 46, .3); animation: pulse 1.6s infinite; }
+  .tstate.live::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--volt-text); box-shadow: 0 0 0 2px rgba(200, 255, 46, .3); animation: pulse 1.6s infinite; }
   .note { margin: 12px 0 0; padding: 10px 14px; border-radius: 12px; background: rgba(127, 127, 127, .12); font-size: 14px; font-weight: 600; max-width: 720px; }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }
@@ -297,7 +306,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .table { margin-top: 24px; display: grid; }
   .gh { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: 16px 6px 8px; opacity: .7; }
   .gh.g-out { margin-top: 10px; border-top: 2px dashed var(--volt); opacity: 1; color: var(--muted); }
-  .row { display: grid; grid-template-columns: 40px 38px minmax(0, 1fr) auto 96px; gap: 12px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); text-decoration: none; }
+  .row { display: grid; grid-template-columns: 40px 38px minmax(0, 1fr) 96px auto 96px; gap: 12px; align-items: center; padding: 8px 6px; border-top: 1px solid var(--line); text-decoration: none; }
   .gh + .row { border-top: 0; }
   a.row[href]:hover { background: rgba(127, 127, 127, .08); }
   .row.g-out .who b { color: var(--muted); }
@@ -307,6 +316,9 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .who small { font-size: 12px; font-weight: 600; opacity: .65; }
   .via { font-size: 13px; font-weight: 700; white-space: nowrap; }
   .row.g-seed .via { color: inherit; }
+  .avg { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-variant-numeric: tabular-nums; }
+  .avg b { font-size: 15px; }
+  .avg small { font-size: 11px; color: var(--muted); font-weight: 600; }
   .gap { text-align: right; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .row.g-out .gap { color: #ff6b6b; }
   .foot { margin: 14px 0 0; font-size: 12px; font-weight: 600; opacity: .6; }
@@ -333,6 +345,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
     .step span { font-size: 13px; }
     .panel { padding: 18px 14px; border-radius: 18px; }
     .row { grid-template-columns: 30px 38px minmax(0, 1fr) auto; }
+    .avg { display: none; }
     .gap { display: none; }
     .tabs { gap: 8px; }
     .tabs button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }

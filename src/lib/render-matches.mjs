@@ -51,7 +51,7 @@ export function fixtureRow(f, portraits) {
   const lbl = sets ? 'Sets' : 'Legs';
   return `<li class="fx ${f.status}${live ? ' big' : ''}${st ? ' has-stats' : ''}" data-players="${esc([f.p1?.id, f.p2?.id].filter(Boolean).join(' '))}" data-id="${esc(f.id)}" data-sig="${esc(`${f.s1}-${f.s2}-${f.status}-${st ? st[0]?.avg + '/' + st[1]?.avg : ''}-${(f.proj || []).map(x => x?.player?.id || x?.either?.map(p => p.id).join('/') || '').join(',')}`)}">
     ${side(f.p1, f.s1, w1, decided, portraits, 'l', scored, live, lbl, st?.[0], best === 1, f.proj?.[0])}
-    <div class="mid">${mid}<div class="st">${state}</div></div>
+    <div class="mid">${mid}<div class="st">${state}</div>${f.status === 'upcoming' && f.p1 && f.p2 ? '<span class="pv">Head to head</span>' : ''}</div>
     ${side(f.p2, f.s2, w2, decided, portraits, 'r', scored, live, lbl, st?.[1], best === 2, f.proj?.[1])}
     ${f.p1 && f.p2 ? `<a class="fx-link" href="/match?id=${esc(f.id)}" aria-label="${esc(`${f.p1.name} v ${f.p2.name}: match centre`)}"></a>` : ''}
   </li>`;
@@ -141,7 +141,7 @@ export function renderDraw(t) {
   // An empty slot is TBC until its player is known (a feeding match already won shows the winner).
   const tbc = pr => (pr?.player ? `${flag(pr.player.country)} ${esc(surnameOf(pr.player))}` : '<em>TBC</em>');
   const side = (p, s, won, done, pr) =>
-    `<div class="dr-p${won ? ' w' : done ? ' l' : ''}"><span>${p ? `${flag(p.country)} ${esc(surnameOf(p))}` : tbc(pr)}</span><b>${s ?? ''}</b></div>`;
+    `<div class="dr-p${won ? ' w' : done ? ' l' : ''}"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${flag(p.country)} ${esc(surnameOf(p))}` : tbc(pr)}</span><b>${s ?? ''}</b></div>`;
   const cell = f => {
     const done = f.status === 'result';
     const w = done ? f.winner : null;
@@ -162,7 +162,7 @@ function renderPublishedDraw(t) {
     .sort((a, b) => (b.round ?? 0) - (a.round ?? 0))
     .slice(1);
   const side = p =>
-    `<div class="dr-p"><span>${p ? `${flag(p.country)} ${p.seed ? `<small>(${p.seed})</small> ` : ''}${esc(surnameOf(p))}` : '<em>TBC</em>'}</span><b></b></div>`;
+    `<div class="dr-p"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${flag(p.country)} ${p.seed ? `<small>(${p.seed})</small> ` : ''}${esc(surnameOf(p))}` : '<em>TBC</em>'}</span><b></b></div>`;
   const cell = m => `<div class="dr-m upcoming">${side(m[0])}${side(m[1])}</div>`;
   const cols = [{ name: t.draw.stage, cells: first.map(cell) }];
   let n = first.length;
@@ -203,3 +203,79 @@ export function progress(t) {
   const done = all.filter(f => f.status === 'result').length;
   return { done, total: all.length, pct: all.length ? Math.round((done / all.length) * 100) : 0 };
 }
+
+/**
+ * The live blog: one running story for a day, newest first, session by session.
+ * Built from the results and live scores (and the day's news stories), so it
+ * writes itself as matches finish. stories: [{ slug, headline, date, label }].
+ */
+export function renderBlog(t, day, stories = [], live = false) {
+  const all = t.stages
+    .flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name })))
+    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+  if (!all.length)
+    return `<div class="empty"><h3>Nothing to report on this day</h3><p>Pick a day with matches on the Schedule tab and the blog follows it.</p></div>`;
+  const name = p => esc(p?.name || 'TBC');
+  const n2 = v => (v == null ? null : Number(v).toFixed(2));
+  const entry = f => {
+    const link = f.p1 && f.p2 ? `/match?id=${esc(f.id)}` : null;
+    const round = esc(/^group/i.test(f.stage) ? f.stage : f.stage);
+    if (f.status === 'live') {
+      const legs = f.liveLegs ? ` (legs ${f.liveLegs[0]}–${f.liveLegs[1]} in this set)` : '';
+      return `<li class="bl live"><span class="bl-t"><span class="live-dot">Live</span></span><div><p class="bl-h">${round}: ${name(f.p1)} ${f.s1 ?? 0}–${f.s2 ?? 0} ${name(f.p2)}${legs}</p>${link ? `<a href="${link}">Follow it in the match centre →</a>` : ''}</div></li>`;
+    }
+    if (f.status === 'result' && f.winner) {
+      const w = f.winner === f.p1?.id ? 0 : 1;
+      const [W, L] = w ? [f.p2, f.p1] : [f.p1, f.p2];
+      const [sw, sl] = w ? [f.s2, f.s1] : [f.s1, f.s2];
+      const st = f.stats || [];
+      const [aw, al] = w ? [st[1], st[0]] : [st[0], st[1]];
+      const bits = [];
+      if (aw?.avg != null && al?.avg != null) bits.push(`${esc(surnameOf(W))} averaged ${n2(aw.avg)} to ${esc(surnameOf(L))}'s ${n2(al.avg)}`);
+      const t80 = (aw?.t80 || 0) + (al?.t80 || 0);
+      if (t80) bits.push(`${t80} maximum${t80 === 1 ? '' : 's'} between them`);
+      const hi = Math.max(aw?.hi || 0, al?.hi || 0);
+      if (hi >= 100) bits.push(`best checkout ${hi} from ${esc(surnameOf((aw?.hi || 0) >= (al?.hi || 0) ? W : L))}`);
+      const close = Math.abs(sw - sl) === 1;
+      return `<li class="bl"><span class="bl-t">${round}</span><div><p class="bl-h"><b>${name(W)}</b> ${close ? 'edges past' : sl === 0 ? 'whitewashes' : 'beats'} ${name(L)} ${sw}–${sl}</p>${bits.length ? `<p>${bits.join('; ')}.</p>` : ''}${link ? `<a href="${link}">Leg by leg →</a>` : ''}</div></li>`;
+    }
+    return '';
+  };
+  const sessions = [];
+  for (const f of all) {
+    const s = f.time ? sessionOf(f.time) : 'Matches';
+    const last = sessions[sessions.length - 1];
+    if (last && last.name === s) last.fixtures.push(f);
+    else sessions.push({ name: s, time: f.time, fixtures: [f] });
+  }
+  // The day's stories, plus the next morning's round-up of it.
+  const dayStories = stories.filter(s => s.date.slice(0, 10) === day || (s.label === 'Morning Oche' && s.date.slice(0, 10) === shiftDay(day, 1)));
+  const storyHtml = dayStories.length
+    ? `<li class="bl story"><span class="bl-t">From the newsdesk</span><div>${dayStories.map(s => `<p class="bl-h"><a href="/news/${esc(s.slug)}"><small>${esc(s.label)}</small> ${esc(s.headline)}</a></p>`).join('')}</div></li>`
+    : '';
+  const blocks = sessions
+    .slice()
+    .reverse()
+    .map(s => {
+      const done = s.fixtures.filter(f => f.status === 'result').length;
+      const upNext = s.fixtures.find(f => f.status === 'upcoming' && f.p1 && f.p2);
+      const items = s.fixtures.slice().reverse().map(entry).filter(Boolean);
+      const next = upNext
+        ? `<li class="bl next"><span class="bl-t">Up next</span><div><p class="bl-h">${esc(upNext.stage)}: ${name(upNext.p1)} v ${name(upNext.p2)}</p><a href="/match?id=${esc(upNext.id)}">Head to head and form →</a></div></li>`
+        : '';
+      const status = s.fixtures.some(f => f.status === 'live')
+        ? '<span class="live-dot">On now</span>'
+        : done === s.fixtures.length
+          ? 'Session over'
+          : done
+            ? `${done} of ${s.fixtures.length} played`
+            : 'Not started';
+      return `<section class="bl-s"><h3>${esc(s.name)}${s.time ? ` <small>from ${esc(ukClock(s.time))}</small>` : ''}<span class="bl-st">${status}</span></h3><ol>${next}${items.join('') || '<li class="bl"><span class="bl-t"></span><div><p>Updates appear here as each match finishes.</p></div></li>'}</ol></section>`;
+    })
+    .join('');
+  const intro = live
+    ? '<p class="muted bl-intro">One running story of the day, newest first. It updates on its own as each match finishes.</p>'
+    : '<p class="muted bl-intro">The story of the day, newest first.</p>';
+  return `${intro}${storyHtml ? `<ol class="bl-top">${storyHtml}</ol>` : ''}${blocks}`;
+}
+const shiftDay = (d, n) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);

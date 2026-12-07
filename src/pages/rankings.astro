@@ -3,7 +3,7 @@ import Layout from '../layouts/Layout.astro';
 import data from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
-import { avatarSrc } from '../lib/images.mjs';
+import { avatarSrc, cutout } from '../lib/images.mjs';
 import { flag, countryName } from '../lib/pdc.mjs';
 import { money, avatarColours, initials } from '../lib/format.mjs';
 import { loadProfile } from '../lib/players';
@@ -14,6 +14,11 @@ const prev = (data.previous || {}) as Record<string, number>;
 // and, while an event is being played, refreshed in the browser.
 const lr = liveRaceData as any;
 const liveCache = lr.event ? { event: lr.event, dropNames: lr.dropNames, settledNames: lr.settledNames || [], updatedAt: lr.updatedAt, race: lr.race, expiring: lr.expiring, settled: lr.settled, officialTotal: lr.officialTotal } : null;
+// The world number one stands beside the page title, as on the player and event pages.
+const no1 = data.players[0];
+const no1Cut = no1 ? cutout(no1.name, 'pdc') : null;
+const no1Studio = !!no1Cut?.src.includes('-pdc-');
+const no1Slug = no1 ? loadProfile(no1.id)?.slug : null;
 const players = data.players.map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : null }));
 // Ranking trend from the snapshots kept after each ranking event.
 const hist = ((data as any).history || []) as { d: string; pos: Record<string, number> }[];
@@ -49,8 +54,13 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
     <span class="eyebrow">PDC Order of Merit</span>
     <h1>Order of <span class="accent">Merit</span></h1>
     <p class="lede">Every ranked player, on prize money won over two years. Tap any player for their profile, last 12 months and full tournament history.</p>
+    {no1Cut && (
+      <a class:list={['no1', { studio: no1Studio }]} href={no1Slug ? `/players/${no1Slug}` : undefined}>
+        <img src={no1Cut.src} srcset={no1Cut.srcset} sizes="300px" alt="" fetchpriority="high" decoding="async" />
+        <span class="no1-tag"><b class="poster-num">#1</b><span>{no1.name}<small>{money(no1.money)}</small></span></span>
+      </a>
+    )}
   </section>
-  <nav class="wrap rsw" aria-label="Rankings and stats"><a class="on" aria-current="page" href="/rankings">Order of Merit</a><a href="/stats">Stats</a></nav>
 
 
   <section class="wrap">
@@ -104,6 +114,20 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
 </Layout>
 
 <style>
+  /* The world number one, beside the title on wide screens */
+  .no1 { display: none; }
+  @media (min-width: 1000px) {
+    .no1 { position: absolute; right: 20px; top: 40px; bottom: 0; display: block; width: 320px; border-radius: 26px 26px 0 0; overflow: hidden; isolation: isolate; background: radial-gradient(90% 80% at 50% 30%, #2a2f45, var(--ink) 75%); text-decoration: none; color: #fff; }
+    .no1 img { position: absolute; z-index: -1; left: 50%; translate: -50% 0; top: 16px; height: 125%; width: auto; max-width: none; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .5)); transition: scale .4s var(--spring); transform-origin: 50% 0; }
+    .no1.studio img { height: 210%; top: 14px; }
+    .no1:hover img { scale: 1.04; }
+    .no1::after { content: ''; position: absolute; inset: 55% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(7, 8, 11, .95) 75%); }
+    .no1-tag { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; align-items: center; gap: 12px; }
+    .no1-tag b { font-size: 46px; line-height: 1; color: var(--volt); }
+    .no1-tag span { display: flex; flex-direction: column; font-weight: 800; font-size: 17px; }
+    .no1-tag small { font-size: 13px; font-weight: 700; color: var(--on-ink); }
+  }
+
 
   /* Fixed slots so the Live/Official switch never moves when the view changes */
   .tools { display: grid; grid-template-columns: minmax(0, 420px) auto auto minmax(0, 1fr); align-items: center; gap: 12px 20px; margin-bottom: 12px; }
@@ -229,10 +253,10 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
     .mode .seg { flex: 1; justify-content: center; }
     .tools #asof { grid-column: auto; justify-self: start; text-align: left; white-space: normal; }
     .onlyev.off { display: none; }
-    .tr { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 10px; padding: 10px 12px; }
+    .tr { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding: 10px 10px; }
     /* Phones: full names, wrapping onto a second line rather than cut off */
     .who { gap: 10px; }
-    .who b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: break-word; }
+    .who b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: break-word; font-size: 15px; }
     .hide-s { display: none; }
     /* Phones: prize money on top, then the net change and the round reached side by side
        (won/expiring detail is left to the net chip) */

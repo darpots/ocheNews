@@ -15,6 +15,8 @@ export interface LegSide {
   won: boolean;
   path: number[];
   checkout: number | null;
+  /** Each visit in order: points scored (0 for a bust) and whether it was a bust. */
+  visits: { score: number; bust: boolean }[];
 }
 /** A leg as the charts and table use it. */
 export interface LegSummary {
@@ -40,7 +42,14 @@ export function legData(t: TimelineAttributes): LegSummary[] {
         const pts = mine.reduce((n, x) => n + (x.isBust ? 0 : x.score || 0), 0);
         const darts = mine.reduce((n, x) => n + (x.numberOfDartsThrown || 0), 0);
         const won = mine.some(x => x.remaining === 0);
-        return { pts, darts, won, path: [501, ...mine.map(x => x.remaining ?? 0)], checkout: won ? (mine[mine.length - 1].score ?? null) : null };
+        return {
+          pts,
+          darts,
+          won,
+          path: [501, ...mine.map(x => x.remaining ?? 0)],
+          checkout: won ? (mine[mine.length - 1].score ?? null) : null,
+          visits: mine.map(x => ({ score: x.isBust ? 0 : x.score || 0, bust: !!x.isBust })),
+        };
       };
       const a = side(true),
         b = side(false);

@@ -32,3 +32,28 @@ export function sectionOf(story) {
       return story.tags?.some(t => /^(rankings|order of merit)$/i.test(t)) ? 'Rankings' : 'News';
   }
 }
+
+/**
+ * What kind of story it is, in words a reader uses ("Preview", "Match report"), shown
+ * as a label on every story card so a report never looks like an opinion piece.
+ * @param {{ kind?: string, video?: unknown, tags?: string[] }} story
+ */
+export function kindLabel(story) {
+  if (story.video || story.tags?.includes('Interview')) return 'Interview';
+  return (
+    {
+      recap: 'Round-up',
+      'match-report': 'Match report',
+      session: 'Session report',
+      numbers: 'By the numbers',
+      'talking-points': 'Talking points',
+      movers: 'Rankings movers',
+      preview: 'Preview',
+      analysis: 'Analysis',
+      gear: 'Equipment',
+      morning: 'Morning Oche',
+      'winners-losers': 'Winners & losers',
+      feature: 'Feature',
+    }[story.kind || ''] || 'News'
+  );
+}

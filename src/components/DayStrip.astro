@@ -1,0 +1,145 @@
+---
+// Yesterday / Today / Tomorrow on the homepage: what's on each day at a glance,
+// and a clear "no darts today" with what's next when nothing is on.
+// Built hourly with the rest of the site, so "today" is the UK date of the build.
+import calendar from '../data/calendar.json';
+import data from '../data/tournament.json';
+import { ukDate } from '../lib/html.mjs';
+import { ukClock, shortDate, dateRange } from '../lib/format.mjs';
+import { tvBadge } from '../lib/pdc.mjs';
+
+const t = data.tournament as any;
+const today = ukDate();
+const shift = (d: string, n: number) => new Date(Date.parse(d + 'T12:00:00Z') + n * 864e5).toISOString().slice(0, 10);
+const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 864e5);
+const fixtures = (t.stages || []).flatMap((s: any) => s.fixtures.map((f: any) => ({ ...f, stage: s.name })));
+const weekday = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+
+type Item = { name: string; href: string; tv: string | null; line: string; live?: boolean };
+function itemsFor(d: string): Item[] {
+  return (calendar.events as any[])
+    .filter(e => e.start <= d && e.end >= d)
+    .map(e => {
+      const href = `/tournament/${e.id}`;
+      const mine = String(e.id) === String(t.id) && fixtures.length ? fixtures.filter((f: any) => f.date === d) : null;
+      const n = dayDiff(e.start, d) + 1,
+        of = dayDiff(e.start, e.end) + 1;
+      const dayOf = of > 1 ? (d === e.end ? 'Final day' : `Day ${n} of ${of}`) : 'One-day event';
+      let line = dayOf;
+      let live = false;
+      if (mine && !mine.length) line = 'Rest day: no matches';
+      else if (mine) {
+        const done = mine.filter((f: any) => f.status === 'result').length;
+        const first = mine.map((f: any) => f.time).filter(Boolean).sort()[0];
+        const rounds = [...new Set(mine.map((f: any) => f.stage))].join(', ');
+        const matches = `${mine.length} match${mine.length === 1 ? '' : 'es'}`;
+        if (d < today) line = `${dayOf} · ${done} of ${matches} played${rounds ? ` · ${rounds}` : ''}`;
+        else if (d > today) line = `${dayOf} · ${matches}${first ? ` from ${ukClock(first)}` : ''}${rounds ? ` · ${rounds}` : ''}`;
+        else {
+          live = mine.some((f: any) => f.status === 'live');
+          line = `${dayOf} · ${done ? `${done} of ${matches} played` : `${matches}${first ? ` from ${ukClock(first)}` : ''}`}${rounds ? ` · ${rounds}` : ''}`;
+        }
+      }
+      if (d === e.end && e.winner && d <= today) line += ` · Won by ${e.winner.name}`;
+      return { name: e.name, href: mine && mine.length ? `${href}?day=${d}` : href, tv: e.broadcaster || null, line, live };
+    });
+}
+
+const next = (d: string) => (calendar.events as any[]).filter(e => e.start > d).sort((a, b) => a.start.localeCompare(b.start))[0];
+const days = [
+  { key: 'yesterday', label: 'Yesterday', d: shift(today, -1) },
+  { key: 'today', label: 'Today', d: today },
+  { key: 'tomorrow', label: 'Tomorrow', d: shift(today, 1) },
+].map(x => {
+  const items = itemsFor(x.d);
+  const nx = items.length ? null : next(x.d);
+  return { ...x, items, nx, wait: nx ? dayDiff(x.d, nx.start) : 0 };
+});
+---
+<section class="daystrip" aria-label="What's on" data-daystrip>
+  <div class="ds-tabs" role="tablist" aria-label="Pick a day">
+    {days.map(x => (
+      <button type="button" role="tab" id={`ds-tab-${x.key}`} aria-controls={`ds-${x.key}`} aria-selected={x.key === 'today' ? 'true' : 'false'} tabindex={x.key === 'today' ? 0 : -1} data-ds={x.key}>
+        <b>{x.label}</b><small>{weekday(x.d)} {shortDate(x.d)}</small>
+      </button>
+    ))}
+  </div>
+  {days.map(x => (
+    <div class="ds-panel" role="tabpanel" id={`ds-${x.key}`} aria-labelledby={`ds-tab-${x.key}`} hidden={x.key !== 'today'}>
+      {x.items.length ? (
+        <ul>
+          {x.items.map(i => (
+            <li>
+              <a href={i.href}>
+                {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
+                <span class="ds-txt"><b>{i.live && <span class="live-dot">Live</span>} {i.name}</b><small>{i.line}</small></span>
+                <span class="ds-go" aria-hidden="true">→</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p class="ds-empty">
+          <b>{x.key === 'yesterday' ? 'No PDC darts yesterday.' : x.key === 'today' ? 'No PDC darts today.' : 'No PDC darts tomorrow.'}</b>
+          {x.nx ? (
+            <span> Next up: <a href={`/tournament/${x.nx.id}`}>{x.nx.name}</a>, {dateRange(x.nx.start, x.nx.end)}{x.key !== 'yesterday' && <> ({x.wait === 1 ? 'the day after' : `in ${x.wait} days`})</>}. <a href="/calendar">Full calendar</a></span>
+          ) : (
+            <span> <a href="/calendar">See the calendar</a></span>
+          )}
+        </p>
+      )}
+    </div>
+  ))}
+</section>
+
+<script>
+  function wireStrip() {
+    const root = document.querySelector<HTMLElement>('[data-daystrip]');
+    if (!root || root.dataset.wired) return;
+    root.dataset.wired = '1';
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ds]')];
+    const pick = (b: HTMLButtonElement, focus = false) => {
+      tabs.forEach(x => {
+        const on = x === b;
+        x.setAttribute('aria-selected', String(on));
+        x.tabIndex = on ? 0 : -1;
+        document.getElementById(`ds-${x.dataset.ds}`)!.hidden = !on;
+      });
+      if (focus) b.focus();
+    };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => pick(b));
+      b.addEventListener('keydown', e => {
+        const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (k) pick(tabs[(i + k + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+  document.addEventListener('astro:page-load', wireStrip);
+</script>
+
+<style>
+  .daystrip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 18px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
+  .ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--paper-2); }
+  .ds-tabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; cursor: pointer; transition: background .2s, color .2s; }
+  .ds-tabs button b { font-size: 14px; }
+  .ds-tabs button small { font-size: 11px; font-weight: 600; }
+  .ds-tabs button[aria-selected='true'] { background: var(--card); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+  .ds-panel { min-width: 0; }
+  .ds-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .ds-panel a { color: inherit; }
+  .ds-panel li a { display: flex; align-items: center; gap: 12px; padding: 4px 8px; border-radius: 10px; text-decoration: none; transition: background .2s; }
+  .ds-panel li a:hover { background: var(--paper-2); }
+  .ds-tv { flex: none; display: inline-flex; }
+  .ds-txt { display: flex; flex-direction: column; min-width: 0; }
+  .ds-txt b { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
+  .ds-txt small { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds-go { margin-left: auto; color: var(--muted); font-weight: 800; }
+  .ds-empty { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--muted); }
+  .ds-empty b { color: var(--fg); }
+  .ds-empty a { font-weight: 700; color: var(--fg); }
+  @media (max-width: 900px) {
+    .daystrip { grid-template-columns: 1fr; }
+    .ds-tabs button { flex: 1; align-items: center; }
+  }
+</style>

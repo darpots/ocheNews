@@ -220,6 +220,8 @@ function init() {
   } else {
     // No ranking event being played: the live race is the official list as it stands.
     race = asLive(official);
+    // Nothing to follow live, so open on the official list (unless a link asked for a view).
+    if (!fromHash) setMode('official', false);
   }
   modeBox.hidden = false;
   document.getElementById('onlyev')!.hidden = !found;

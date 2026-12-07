@@ -13,6 +13,7 @@ import tournament from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { ukTime } from '../../lib/format.mjs';
 import { money, avatarColours, initials, newsDate } from '../../lib/format.mjs';
+import { kindLabel } from '../../lib/news';
 
 export function getStaticPaths() {
   const list = rankedProfiles();
@@ -286,7 +287,7 @@ const seoDescription = [
 
     </main>
 
-    <aside class="col-side">
+    <aside class="col-side" id="colside">
       <section class="block card facts" data-reveal>
         <h2>Profile</h2>
         <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
@@ -298,7 +299,7 @@ const seoDescription = [
         <section class="block card" data-reveal>
           <h2>In the news</h2>
           <ul class="pnews">
-            {news.map(n => <li><a href={`/news/${n.data.slug}`}><time>{newsDate(n.data.date)}</time><span>{n.data.headline}</span></a></li>)}
+            {news.map(n => <li><a href={`/news/${n.data.slug}`}><time>{kindLabel(n.data)} · {newsDate(n.data.date)}</time><span>{n.data.headline}</span></a></li>)}
           </ul>
         </section>
       )}
@@ -328,6 +329,20 @@ const seoDescription = [
     import { initFollow } from '../../lib/follow.mjs';
     document.addEventListener('astro:page-load', () => { initFollow(); });
   </script>
+<script>
+  // The profile column stays in view while the history scrolls past; when it is taller
+  // than the screen it sticks by its bottom edge instead, so none of it is ever out of reach.
+  function sideHeight() {
+    const side = document.getElementById('colside');
+    if (!side) return;
+    const set = () => side.style.setProperty('--side-h', `${side.offsetHeight}px`);
+    set();
+    const ro = new ResizeObserver(set);
+    ro.observe(side);
+    document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true });
+  }
+  document.addEventListener('astro:page-load', sideHeight);
+</script>
 </Layout>
 
 <style>
@@ -369,6 +384,8 @@ const seoDescription = [
   @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
 
   .page { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px; margin-top: 30px; align-items: start; }
+  /* Desktop: the profile stays beside the long tournament history (when it fits the screen) */
+  @media (min-width: 981px) { .col-side { position: sticky; top: min(88px, calc(100vh - var(--side-h, 100vh) - 24px)); } }
   .block + .block { margin-top: 30px; }
   .col-side .block + .block { margin-top: 18px; }
   h2 { font-size: 24px; margin-bottom: 14px; }
