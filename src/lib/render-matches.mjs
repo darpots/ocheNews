@@ -174,9 +174,13 @@ function renderPublishedDraw(t) {
   return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
 }
 
-/** Prize money for losing in each round (the PDC feed doesn't give the winner's prize). */
-export function renderPrize(t) {
+/** Prize money for each finish. The PDC feed gives only the loser's prize per round; the winner's comes from the Order of Merit ledger ({ amount, note }). */
+export function renderPrize(t, winner = null) {
   const rows = [];
+  if (winner?.amount)
+    rows.push(
+      `<tr class="win"><td>Winner${winner.note ? ` <small class="muted">${esc(winner.note)}</small>` : ''}</td><td class="n">${money(winner.amount)}</td></tr>`,
+    );
   const seen = new Set();
   for (const s of t.stages.slice().sort((a, b) => (b.prize || 0) - (a.prize || 0))) {
     const label = /^group/i.test(s.name) ? 'Group stage' : s.name;

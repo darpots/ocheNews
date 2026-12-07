@@ -14,6 +14,7 @@ import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
+import ledger from '../../data/ranking-ledger.json';
 import { existsSync } from 'node:fs';
 import { matchDays, matchRounds, renderRound, renderTabs, progress, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
 
@@ -56,7 +57,23 @@ const { days, def } = matchDays(t, buildDay);
 const { rounds, def: defRound } = matchRounds(t, buildDay);
 const prog = progress(t);
 const drawHtml = renderDraw(t);
-const prizeHtml = renderPrize(t);
+// The winner's prize isn't in the PDC feed: take it from the Order of Merit ledger. Before the
+// final, show last year's winner's prize when last year's runner-up got the same as this year's.
+const winnerPrize = (() => {
+  const rows = Object.values((ledger as any).byPlayer).flatMap((pl: any) => pl.rows as any[]);
+  const paid = (id: string, pos: number) => rows.find(r => r[0] === id && r[3] === pos)?.[4] as number | undefined;
+  const now = paid(String(t.id), 1);
+  if (now) return { amount: now, note: '' };
+  const base = (n: string) => n.replace(/^\d{4}(\/\d{2,4})?\s+/, '');
+  const prev = Object.entries((ledger as any).events as Record<string, string>)
+    .filter(([id, n]) => id !== String(t.id) && base(n) === base(t.fullName || t.name))
+    .sort((a, b) => Number(b[0]) - Number(a[0]))[0];
+  const final = t.stages.find((s: any) => /^final$/i.test(s.name))?.prize;
+  if (!prev || !final || paid(prev[0], 2) !== final) return null;
+  const amount = paid(prev[0], 1);
+  return amount ? { amount, note: '(as last year: confirmed after the final)' } : null;
+})();
+const prizeHtml = renderPrize(t, winnerPrize);
 
 // Stories about this event: tagged with its id, or (older reports) carrying the
 // event's name as a tag and dated around it.
@@ -318,6 +335,9 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .tprize :global(th) { font-size: 12px; color: var(--muted); border-top: 0; }
   .tprize :global(.n) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
   .tprize :global(.prize-note) { font-size: 13px; margin-top: 10px; }
+  .tprize :global(.win td) { font-weight: 800; }
+  .tprize :global(.win .n) { color: var(--gold); }
+  .tprize :global(.win small) { display: block; font-size: 12px; font-weight: 600; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
   .meta .live-dot { margin-left: 6px; }
   .progress { padding: 0; }
