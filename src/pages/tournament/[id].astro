@@ -8,7 +8,10 @@ import { getCollection } from 'astro:content';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { tvBadge } from '../../lib/pdc.mjs';
-import { dateRange, newsDate } from '../../lib/format.mjs';
+import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
+import { avatarSrc } from '../../lib/images.mjs';
+import { playerLink } from '../../lib/lists';
+import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
 import { matchDays, renderDay, renderTabs, progress, renderDraw, renderPrize } from '../../lib/render-matches.mjs';
 
@@ -29,7 +32,16 @@ const isCurrent = ev.id === (data.tournament as any).id;
 const t: any = isCurrent ? data.tournament : { ...ev, fullName: [ev.name, ev.tag].filter(Boolean).join(' '), stages: [] };
 const place = t.venue && t.city && t.venue.includes(t.city) ? t.venue : [t.venue, t.city].filter(Boolean).join(', ');
 const portraits = {};
+// The champion's photo and profile link (when the player has a page here).
+const champHref = t.winner ? playerLink(t.winner.id) : null;
+const champPic = t.winner ? avatarSrc(t.winner.name) : null;
+const av = (name: string) => {
+  const [c1, c2] = avatarColours(name);
+  return `--c1:${c1};--c2:${c2}`;
+};
 const buildDay = new Date().toISOString().slice(0, 10);
+// Events picked from a ranking list link to their qualification race.
+const race = raceFor({ name: t.name, start: t.start }, buildDay);
 const { days, def } = matchDays(t, buildDay);
 const prog = progress(t);
 const drawHtml = renderDraw(t);
@@ -67,8 +79,15 @@ const news = (await getCollection('news')).map(n => n.data)
         <span class="live-dot" id="liveflag" hidden>Live updates</span>
       </div>
       <div class="bactions">
-        {t.winner && <p class="champ" id="champ">🏆 Won by <b>{t.winner.name}</b></p>}
+        {t.winner && champHref && <a class="champ" id="champ" href={champHref}><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></a>}
+        {t.winner && !champHref && <p class="champ" id="champ"><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></p>}
         <a class="newsbtn" href="#news" data-open-news>Tournament news <span>{news.length}</span></a>
+        {race && (
+          <a class="racebtn" href={`/races${race.live ? `#${race.key}` : ''}`}>
+            <span class:list={['rdot', { on: race.live }]} />
+            <span><b>{race.live ? "Who's qualifying" : race.days ? `Qualification race opens in ${race.days} days` : 'Qualification race opens soon'}</b><small>{race.rule}</small></span>
+          </a>
+        )}
         <a class="calbtn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>＋ Add to calendar</a>
       </div>
       <div class="progress" id="prog" hidden={!prog.total}>
@@ -137,7 +156,16 @@ const news = (await getCollection('news')).map(n => n.data)
   .newsbtn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); }
   .newsbtn span { background: var(--red); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
   .viewtabs { scroll-margin-top: 80px; }
-  .champ { margin: 0; display: inline-flex; gap: 6px; background: linear-gradient(135deg, #f1c96b, var(--gold)); color: #2b1f02; padding: 6px 14px; border-radius: 999px; font-size: 15px; }
+  .champ { margin: 0; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f1c96b, var(--gold)); color: #2b1f02; padding: 5px 14px 5px 5px; border-radius: 999px; font-size: 15px; text-decoration: none; }
+  a.champ:hover b { text-decoration: underline; }
+  .racebtn { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; background: rgba(200, 255, 46, .12); box-shadow: inset 0 0 0 1.5px var(--volt); color: #fff; text-decoration: none; line-height: 1.15; }
+  .racebtn b { display: block; font-size: 14px; color: var(--volt); }
+  .racebtn small { display: block; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+  .racebtn:hover { background: rgba(200, 255, 46, .22); }
+  .rdot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .4); flex: none; }
+  .rdot.on { background: var(--volt); animation: rpulse 1.6s infinite; }
+  @keyframes rpulse { 50% { opacity: .3; } }
+  .champ .avatar { box-shadow: 0 0 0 2px rgba(43, 31, 2, .35); }
   .banner .progress { margin-top: 22px; max-width: 520px; }
   .banner .pbar { background: rgba(255, 255, 255, .14); }
   .banner .progress p { color: rgba(255, 255, 255, .78); }

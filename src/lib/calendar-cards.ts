@@ -1,5 +1,6 @@
 // The calendar page's event cards: this season and the two years before.
 
+import { raceFor } from './races';
 import calendar from '../data/calendar.json';
 import { avatarSrc, cutout } from '../lib/images.mjs';
 import { getCollection } from 'astro:content';
@@ -61,6 +62,9 @@ export function badges(e: Ev) {
   else if (isPast(e)) b.push({ cls: 'res', text: 'Results' });
   else if ((e as any).fixtures > 0) b.push({ cls: 'sched', text: 'Schedule out' });
   if (hasDraw(e)) b.push({ cls: 'draw', text: 'Draw' });
+  // Events picked from a ranking list: the qualification race (src/lib/races.ts).
+  const race = raceFor(e, builtOn);
+  if (race) b.push({ cls: 'race', text: race.live ? 'Qualification race on' : race.days ? `Race opens in ${race.days} days` : 'Race opens soon' });
   const n = newsFor(e);
   if (n) b.push({ cls: 'news', text: `News ${n}` });
   return b;
