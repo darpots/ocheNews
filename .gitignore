@@ -11,3 +11,4 @@ scripts/.cache/
 .live-race-check.txt
 .unknown-event-types.txt
 .ranking-ledger-check.txt
+.lists-failed.txt

@@ -47,10 +47,10 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
 <Layout title="PDC world rankings: Order of Merit and live race" description="The official PDC Order of Merit, a live race that moves with every match, and each player's form, with full profiles and tournament history." active="rankings">
   <section class="hero wrap">
     <span class="eyebrow">PDC Order of Merit</span>
-    <h1>World <span class="accent">Rankings</span></h1>
+    <h1>Order of <span class="accent">Merit</span></h1>
     <p class="lede">Every ranked player, on prize money won over two years. Tap any player for their profile, last 12 months and full tournament history.</p>
   </section>
-  <nav class="wrap rsw" aria-label="Rankings and stats"><a class="on" aria-current="page" href="/rankings">Rankings</a><a href="/stats">Stats</a></nav>
+  <nav class="wrap rsw" aria-label="Rankings and stats"><a class="on" aria-current="page" href="/rankings">Order of Merit</a><a href="/stats">Stats</a></nav>
 
 
   <section class="wrap">
@@ -60,15 +60,15 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
         <input id="q" type="search" placeholder="Search players or countries" autocomplete="off" />
       </label>
       <div class="mode" id="mode" role="group" aria-label="Ranking view">
-        <button class="seg" data-mode="live" aria-pressed="true"><span class="ldot"></span>Live race</button>
-        <button class="seg" data-mode="official" aria-pressed="false">Official</button>
-        <button class="seg" data-mode="elo" aria-pressed="false">Form</button>
+        <button class="seg" data-mode="live" aria-pressed="true"><span class="ldot"></span>Live</button>
+        <button class="seg" data-mode="official" aria-pressed="false">Order of Merit</button>
+        <button class="seg" data-mode="elo" aria-pressed="false">Form guide</button>
       </div>
       <label class="onlyev" id="onlyev" hidden><input type="checkbox" id="onlyevcb" /> <span id="onlyev-label">In this event only</span></label>
       <span class="muted small" id="asof">{players.length} ranked players · official PDC list</span>
     </div>
     <p class="race-note" id="raceNote" hidden></p>
-    <div class="table card" role="table" aria-label="PDC World Rankings">
+    <div class="table card" role="table" aria-label="PDC Order of Merit">
       <div class="tr th" role="row">
         <span role="columnheader">#</span><span role="columnheader">Player</span><span role="columnheader" class="hide-s hide-m">Country</span><span role="columnheader" class="hide-s r" title="Three-dart average over the last 12 months">12-month avg</span><span role="columnheader" class="r lastcol"><span id="evcol" class="hide-s" hidden>This event</span><span id="lastcol">Prize money</span></span>
       </div>
@@ -144,6 +144,10 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   .seg:hover { border-color: var(--fg-2); transform: translateY(-1px); }
   .seg:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
   .seg[aria-pressed='true'] { background: var(--ink); color: var(--volt); border-color: var(--ink); box-shadow: none; transform: none; cursor: default; }
+  /* The chosen view gets the same tick as the calendar's channel filter */
+  .seg { position: relative; }
+  .seg[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--volt); }
+  .seg[aria-pressed='true']::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--volt); color: #0b0c10; font-size: 11px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--paper, #fff); }
   .onlyev { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
   .onlyev input { accent-color: var(--fg); width: 16px; height: 16px; }
   :global(.spark) { color: var(--fg-2); vertical-align: middle; margin-right: 12px; }

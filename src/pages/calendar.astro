@@ -2,12 +2,16 @@
 import Layout from '../layouts/Layout.astro';
 import CalendarMonths from '../components/CalendarMonths.astro';
 import { focusMonths, pastMonths } from '../lib/calendar-cards';
+import { qschoolInSeason } from '../lib/lists';
+import { ukDate } from '../lib/html.mjs';
 
 // The page opens on the previous, current and next tournaments (from the month of the
 // latest finished event onwards), scrolled past the two years before, which are in the
 // page from the start: loading them in afterwards above the view counted as the page
 // jumping (layout shift) in Google's page-speed measures.
 const current = focusMonths;
+// Pages that go with the calendar, beside the filter (they're pages, not filters).
+const showQSchool = qschoolInSeason(ukDate());
 ---
 <Layout title="PDC darts calendar and TV schedule" description="Every PDC darts event on Sky Sports, ITV and PDCTV: dates, venues, broadcasters and winners." active="calendar">
 
@@ -18,12 +22,21 @@ const current = focusMonths;
   </section>
 
   <section class="wrap controls" data-reveal>
-    <div class="chips" role="group" aria-label="Filter by broadcaster">
+    <div class="filter">
+    <span class="flabel" id="flabel">Filter by TV channel</span>
+    <div class="chips" role="group" aria-labelledby="flabel">
       <button class="chip" data-filter="all" aria-pressed="true">All events</button>
       <button class="chip logo-chip" data-filter="sky" aria-pressed="false" aria-label="Sky Sports"><img src="/brand/sky-sports.svg" alt="" height="14" /></button>
       <button class="chip logo-chip" data-filter="itv" aria-pressed="false" aria-label="ITV"><img src="/brand/itv.svg" alt="" height="18" /></button>
       <button class="chip logo-chip" data-filter="pdctv" aria-pressed="false" aria-label="European Tour on PDCTV"><span class="pdc-mark"><img src="/brand/pdctv.png" alt="" height="12" /></span>European Tour</button>
     </div>
+    </div>
+    <nav class="also" aria-label="More in Events">
+      <span class="flabel">Also in Events</span>
+      <a class="go" href="/races"><span class="ldot" />Qualification races →</a>
+      {showQSchool && <a class="go" href="/q-school"><span class="ldot" />Q-School →</a>}
+    </nav>
+    <p class="fstatus" id="fstatus" aria-live="polite">Showing every event. Tap a channel to see only its events.</p>
   </section>
 
   <section class="wrap months" id="months">
@@ -69,6 +82,21 @@ const current = focusMonths;
   /* Chips and their logos keep their natural size (a chip that doesn't fit moves to the
      next line instead of squeezing), so the channel logos look as they do on the event cards. */
   .chips > .chip { flex: none; }
+  .filter { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+  .flabel { font-size: 12px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  /* The chosen channel: a lime ring and a tick; the others fade back */
+  .chip { position: relative; }
+  .logo-chip[aria-pressed='true'] { box-shadow: 0 0 0 3px var(--volt); border-color: var(--volt); }
+  .logo-chip[aria-pressed='true']::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--volt); color: #0b0c10; font-size: 11px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--paper, #fff); }
+  .chips:has(.logo-chip[aria-pressed='true']) .chip[aria-pressed='false'] { opacity: .5; }
+  .chips:has(.logo-chip[aria-pressed='true']) .chip[aria-pressed='false']:hover { opacity: 1; }
+  .also { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+  .go { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; border-radius: 999px; border: 1px dashed var(--line-strong, rgba(127, 127, 127, .5)); font-size: 14px; font-weight: 800; text-decoration: none; transition: border-color .2s, background .2s; }
+  .go:hover { border-style: solid; border-color: var(--volt); background: rgba(200, 255, 46, .08); }
+  .go .ldot { width: 8px; height: 8px; border-radius: 50%; background: var(--volt); }
+  .fstatus { flex-basis: 100%; margin: 0; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .fstatus b { color: var(--fg); }
+  .fstatus button { border: 0; background: none; padding: 0; margin-left: 6px; font: inherit; font-weight: 800; color: var(--red-text); text-decoration: underline; cursor: pointer; }
   .logo-chip img { width: auto; max-width: none; flex: none; display: block; }
   .pdc-mark { flex: none; }
   .logo-chip[aria-pressed='true'] { background: #fff; color: #0b0c10; border-color: var(--fg); box-shadow: 0 0 0 2px var(--fg); }

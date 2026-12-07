@@ -28,6 +28,24 @@ jobs:
       # The Order of Merit and form (Elo) once a day; the hourly job keeps the
       # live race going while an event is on.
       - run: npm run data:rankings
+      # ProTour, Players Championship, European Tour and Women's lists, and Q-School.
+      # They feed /races and /q-school. A failure keeps the last lists (the pages still
+      # build) and opens one issue, so it is never missed.
+      - name: Other ranking lists
+        run: |
+          npm run data:lists || {
+            echo 'ranking lists failed, keeping the last ones'
+            echo "The daily refresh of the ProTour, Players Championship and European Tour lists and Q-School (npm run data:lists) failed on $(date -u +%F). The qualification races and Q-School pages show the last good data until it works again: see the run log ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." > .lists-failed.txt
+          }
+      - name: Flag ranking list problems
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -s .lists-failed.txt ] || exit 0
+          title="Ranking lists refresh failed (races and Q-School pages)"
+          existing=$(gh issue list --state open --search "in:title \"$title\"" --json number --jq '.[0].number')
+          [ -n "$existing" ] || gh issue create --title "$title" --body "$(cat .lists-failed.txt)"
       - name: Form ratings
         run: npm run data:elo || echo 'form ratings failed, keeping the last ones'
       - run: npm run data:players

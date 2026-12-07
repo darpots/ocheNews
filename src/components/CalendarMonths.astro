@@ -82,6 +82,8 @@ const pic_ = (e: Ev, src: string): Record<string, string> => {
   .bd.res { background: var(--green-soft); color: var(--green-text); }
   .bd.sched { background: var(--volt); color: var(--ink); }
   .bd.news { background: var(--ink); color: #fff; }
+  .bd.race::before { content: '◎ '; }
+  .ev .badges .bd.race:not(.live):not(.res):not(.sched) { background: rgba(200, 255, 46, .16); color: var(--volt); }
   /* Every card: dark, with its background faded in behind the text */
   .ev { background: var(--ink); color: #fff; isolation: isolate; }
   .ev { grid-template-columns: 76px minmax(0, 1fr) minmax(0, 40%); min-height: 170px; }

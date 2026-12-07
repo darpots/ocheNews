@@ -8,7 +8,10 @@ import { getCollection } from 'astro:content';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { tvBadge } from '../../lib/pdc.mjs';
-import { dateRange, newsDate } from '../../lib/format.mjs';
+import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
+import { avatarSrc, cutout } from '../../lib/images.mjs';
+import { playerLink } from '../../lib/lists';
+import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
 import { matchDays, renderDay, renderTabs, progress, renderDraw, renderPrize } from '../../lib/render-matches.mjs';
 
@@ -29,7 +32,18 @@ const isCurrent = ev.id === (data.tournament as any).id;
 const t: any = isCurrent ? data.tournament : { ...ev, fullName: [ev.name, ev.tag].filter(Boolean).join(' '), stages: [] };
 const place = t.venue && t.city && t.venue.includes(t.city) ? t.venue : [t.venue, t.city].filter(Boolean).join(', ');
 const portraits = {};
+// The champion's photo and profile link (when the player has a page here).
+const champHref = t.winner ? playerLink(t.winner.id) : null;
+const champPic = t.winner ? avatarSrc(t.winner.name) : null;
+// The champion's full cut-out, standing in the banner as on their profile page.
+const champCut = t.winner ? cutout(t.winner.name) : null;
+const av = (name: string) => {
+  const [c1, c2] = avatarColours(name);
+  return `--c1:${c1};--c2:${c2}`;
+};
 const buildDay = new Date().toISOString().slice(0, 10);
+// Events picked from a ranking list link to their qualification race.
+const race = raceFor({ name: t.name, start: t.start }, buildDay);
 const { days, def } = matchDays(t, buildDay);
 const prog = progress(t);
 const drawHtml = renderDraw(t);
@@ -52,8 +66,13 @@ const news = (await getCollection('news')).map(n => n.data)
     image: new URL(bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t), Astro.site).href,
     organizer: { '@type': 'SportsOrganization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv' },
     location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined }, url: new URL(`/tournament/${t.id}`, Astro.site).href }}>
-  <section class={`banner b-${t.broadcaster || 'none'}`}>
+  <section class:list={['banner', `b-${t.broadcaster || 'none'}`, { 'has-champ': champCut }]}>
     <svg class="brings" viewBox="-100 -100 200 200" aria-hidden="true"><circle r="96" /><circle r="80" /><circle r="58" /><circle r="40" /><circle r="12" /></svg>
+    {champCut && (
+      <div class="champ-cut" aria-hidden="true">
+        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" />}
+      </div>
+    )}
     <div class="wrap banner-in">
       <a class="back" href="/calendar">← Calendar</a>
       <span class="eyebrow" id="phase">{isCurrent ? 'Current tournament' : 'Tournament'}</span>
@@ -67,8 +86,15 @@ const news = (await getCollection('news')).map(n => n.data)
         <span class="live-dot" id="liveflag" hidden>Live updates</span>
       </div>
       <div class="bactions">
-        {t.winner && <p class="champ" id="champ">🏆 Won by <b>{t.winner.name}</b></p>}
+        {t.winner && champHref && <a class="champ" id="champ" href={champHref}><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></a>}
+        {t.winner && !champHref && <p class="champ" id="champ"><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></p>}
         <a class="newsbtn" href="#news" data-open-news>Tournament news <span>{news.length}</span></a>
+        {race && (
+          <a class="racebtn" href={`/races${race.live ? `#${race.key}` : ''}`}>
+            <span class:list={['rdot', { on: race.live }]} />
+            <span><b>{race.live ? "Who's qualifying" : race.days ? `Qualification race opens in ${race.days} days` : 'Qualification race opens soon'}</b><small>{race.rule}</small></span>
+          </a>
+        )}
         <a class="calbtn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>＋ Add to calendar</a>
       </div>
       <div class="progress" id="prog" hidden={!prog.total}>
@@ -123,6 +149,18 @@ const news = (await getCollection('news')).map(n => n.data)
   .b-itv { --glow: rgba(11, 160, 160, .5); }
   .b-pdctv { --glow: rgba(215, 38, 61, .55); }
   .brings { position: absolute; z-index: -1; /* tied to the 1180px content column, not the window edge, so wide screens don't push it away */ right: max(-8%, calc((100% - 1180px) / 2 - 140px)); top: 50%; translate: 0 -50%; width: min(620px, 70vw); fill: none; stroke: rgba(255, 255, 255, .08); stroke-width: 1.2; }
+  /* The champion stands in the dartboard rings, feet running off the bottom of the banner */
+  .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - 1180px) / 2 + 40px)); bottom: -34px; height: calc(100% + 10px); pointer-events: none; }
+  .champ-cut a { pointer-events: auto; display: block; height: 100%; }
+  .champ-cut img { height: 100%; min-height: 380px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .55)); animation: champrise 1s var(--ease) both; }
+  @keyframes champrise { from { opacity: 0; transform: translateY(40px); } }
+  .banner-in { position: relative; z-index: 1; pointer-events: none; }
+  .banner-in a, .banner-in button, .banner-in [id] { pointer-events: auto; }
+  @media (max-width: 900px) {
+    .champ-cut { right: -30px; opacity: .45; }
+    .champ-cut img { min-height: 300px; }
+  }
+  @media (max-width: 560px) { .champ-cut { opacity: .28; } }
   .brings circle:nth-child(2) { stroke: rgba(14, 138, 95, .4); stroke-width: 6; stroke-dasharray: 13 13; }
   .brings circle:nth-child(4) { stroke: rgba(215, 38, 61, .4); stroke-width: 5; stroke-dasharray: 10 10; }
   .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
@@ -137,7 +175,16 @@ const news = (await getCollection('news')).map(n => n.data)
   .newsbtn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); }
   .newsbtn span { background: var(--red); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
   .viewtabs { scroll-margin-top: 80px; }
-  .champ { margin: 0; display: inline-flex; gap: 6px; background: linear-gradient(135deg, #f1c96b, var(--gold)); color: #2b1f02; padding: 6px 14px; border-radius: 999px; font-size: 15px; }
+  .champ { margin: 0; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f1c96b, var(--gold)); color: #2b1f02; padding: 5px 14px 5px 5px; border-radius: 999px; font-size: 15px; text-decoration: none; }
+  a.champ:hover b { text-decoration: underline; }
+  .racebtn { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; background: rgba(200, 255, 46, .12); box-shadow: inset 0 0 0 1.5px var(--volt); color: #fff; text-decoration: none; line-height: 1.15; }
+  .racebtn b { display: block; font-size: 14px; color: var(--volt); }
+  .racebtn small { display: block; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .75); }
+  .racebtn:hover { background: rgba(200, 255, 46, .22); }
+  .rdot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .4); flex: none; }
+  .rdot.on { background: var(--volt); animation: rpulse 1.6s infinite; }
+  @keyframes rpulse { 50% { opacity: .3; } }
+  .champ .avatar { box-shadow: 0 0 0 2px rgba(43, 31, 2, .35); }
   .banner .progress { margin-top: 22px; max-width: 520px; }
   .banner .pbar { background: rgba(255, 255, 255, .14); }
   .banner .progress p { color: rgba(255, 255, 255, .78); }

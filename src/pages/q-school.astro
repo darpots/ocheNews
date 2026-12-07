@@ -1,0 +1,93 @@
+---
+// Q-School Tour Card tracker (src/data/lists.json, scripts/qschool.mjs).
+import Layout from '../layouts/Layout.astro';
+import RankList, { type Row } from '../components/RankList.astro';
+import ListNav from '../components/ListNav.astro';
+import lists from '../data/lists.json';
+import { flag, countryName } from '../lib/pdc.mjs';
+import { playerLink } from '../lib/lists';
+import { longDate } from '../lib/format.mjs';
+
+const q = lists.qschool as any;
+const next = q?.next as { season: number; start: string } | null;
+const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const pointsRows = (s: any): Row[] => s.ranking.slice(0, 40).map((r: any) => ({ pos: r.pos, id: r.id, name: r.name, country: r.country, value: `${r.pts} pt${r.pts === 1 ? '' : 's'}` }));
+---
+<Layout title={`PDC Q-School ${q?.season ?? ''}: Tour Card tracker`} description="PDC Qualifying School: who has won a Tour Card each day at the UK & Ireland and European schools, and the Q-School points list for the rest." active="calendar" crumbs={[['Calendar', '/calendar'], ['Q-School', '/q-school']]}>
+  <section class="hero wrap">
+    <span class="eyebrow">Tour Card tracker</span>
+    <h1>Q-<span class="accent">School.</span></h1>
+    <p class="lede">A week in January decides who gets a two-year PDC Tour Card. Each day of the Final Stage, the last two players standing win a card. The rest go to whoever earns the most points across the week.</p>
+    {next && (
+      <p class="banner"><b>The {next.season} Q-School starts on {longDate(next.start)}.</b> Until then, this is how the {q.season} edition finished. It updates every day through the week once play starts.</p>
+    )}
+    <ListNav here="/q-school" />
+  </section>
+
+  {q ? (
+    <section class="wrap schools">
+      {q.schools.map((s: any) => (
+        <article class="tile tile-card school">
+          <span class="lbl">{q.season} {s.name} Q-School</span>
+          <h2>Final Stage card winners</h2>
+          {s.days.length ? (
+            <ol class="days">
+              {s.days.map((d: any) => (
+                <li>
+                  <span class="d"><b class="poster-num">Day {d.day}</b><small>{longDay(d.date)}</small></span>
+                  <span class="who">
+                    {d.cards.length ? d.cards.map((c: any) => (
+                      <span class="c">
+                        {c.country && <span title={countryName(c.country)} set:html={flag(c.country)} />}
+                        {playerLink(c.id) ? <a href={playerLink(c.id)}>{c.name}</a> : <span>{c.name}</span>}
+                      </span>
+                    )) : <span class="muted">{d.played ? 'Still playing' : 'Not played yet'}</span>}
+                  </span>
+                </li>
+              ))}
+            </ol>
+          ) : <p class="muted">The Final Stage draw isn't out yet.</p>}
+          <h2 class="h2b">Q-School points</h2>
+          <p class="rule">One point for each Final Stage win from the Last 128 on (two for a Last 64 win after a bye). Day winners drop out; the remaining cards go down this list, split between the two schools by entries.</p>
+          {s.ranking.length ? <RankList rows={pointsRows(s)} head={['Player', 'Points']} /> : <p class="muted">No points yet.</p>}
+        </article>
+      ))}
+    </section>
+  ) : (
+    <section class="wrap"><p>Q-School results aren't available right now.</p></section>
+  )}
+
+  <section class="wrap">
+    <article class="tile tile-ink how">
+      <h2 class="lbl">How the Tour Cards go</h2>
+      <ul>
+        <li>The world's top 64 keep their cards. Everyone else needs a new one.</li>
+        <li>First Stage: three days, best of nine legs. Players go through to the Final Stage from here.</li>
+        <li>Final Stage: four days, best of 11 legs. The last two each day win a card (eight per school), and leave the field.</li>
+        <li>The remaining cards go to the top of the Q-School points list.</li>
+        <li>The Challenge Tour and Development Tour each give two more cards to their top players.</li>
+      </ul>
+    </article>
+  </section>
+</Layout>
+
+<style>
+  .banner { margin: 16px 0 0; padding: 12px 16px; border-radius: 14px; background: var(--volt); color: #0b0c10; max-width: 680px; font-weight: 600; }
+  .schools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .school { padding: 22px 22px 14px; }
+  .school h2 { font-size: 26px; margin: 6px 0 12px; }
+  .h2b { margin-top: 26px !important; }
+  .days { list-style: none; margin: 0; padding: 0; }
+  .days li { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); align-items: center; }
+  .d { display: flex; flex-direction: column; }
+  .d b { font-size: 20px; }
+  .d small { font-size: 12px; opacity: .65; font-weight: 600; }
+  .who { display: flex; flex-wrap: wrap; gap: 6px 16px; font-weight: 700; }
+  .c { display: inline-flex; gap: 6px; }
+  .c a { text-decoration: none; }
+  .rule { font-size: 14px; margin: 0 0 12px; opacity: .85; }
+  .how { margin-top: 16px; padding: 22px 24px; }
+  .how .lbl { color: var(--volt); }
+  .how ul { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+  @media (max-width: 960px) { .schools { grid-template-columns: 1fr; } }
+</style>
