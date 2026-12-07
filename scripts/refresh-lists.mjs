@@ -1,7 +1,6 @@
 // Builds src/data/lists.json: the other PDC ranking lists (ProTour, Players
-// Championship, European Tour, Women's Series), the Women's Series results and
-// the Q-School Tour Card tracker. Feeds /rankings/protour, /races, /women and
-// /q-school.
+// Championship, European Tour) and the Q-School Tour Card tracker. Feeds
+// /rankings/protour, /races and /q-school.
 import { API, normaliseRankings, normaliseTournament } from '../src/lib/pdc.mjs';
 import { get, getAll, readJson, writeJsonIfChanged, today, log } from './lib.mjs';
 import { qschoolSummary } from './qschool.mjs';
@@ -29,7 +28,6 @@ const keep = (name, value) => value ?? prev[name] ?? null;
 const protour = keep('protour', await list('1YEAR', false));
 const pc = keep('pc', await list('PC'));
 const et = keep('et', await list('ET'));
-const women = keep('women', await list('Women'));
 
 // Season listings: the tournaments feed ignores the type filter, so filter here.
 async function season(y) {
@@ -42,26 +40,6 @@ async function season(y) {
 }
 const seasons = {};
 for (const y of [year - 1, year, year + 1]) seasons[y] = await season(y);
-
-// Women's Series results for the Women's list season (winners named from the list).
-let womenEvents = prev.womenEvents ?? [];
-const wSeason = women?.season ?? year;
-if (seasons[wSeason]) {
-  const names = new Map((women?.players ?? []).map(p => [p.id, { name: p.name, country: p.country }]));
-  womenEvents = seasons[wSeason]
-    .filter(t => String(t.tournamentTypeID) === '84' || /women'?s world matchplay/i.test(t.name))
-    .map(t => {
-      const w = t.winnerParticipantID ? String(t.winnerParticipantID) : null;
-      return {
-        id: t.id,
-        name: t.name.replace(/^\d{4}\s+/, ''),
-        date: t.startDate,
-        matchplay: !/series/i.test(t.name),
-        winner: w ? { id: w, ...(names.get(w) ?? { name: null, country: null }) } : null,
-      };
-    })
-    .sort((a, b) => a.date.localeCompare(b.date));
-}
 
 // Q-School: the newest season whose events have started, else the last one.
 let qschool = prev.qschool ?? null;
@@ -86,7 +64,7 @@ for (const y of [year + 1, year, year - 1]) {
   break;
 }
 
-const changed = await writeJsonIfChanged(OUT, { updatedAt: new Date().toISOString(), protour, pc, et, women, womenEvents, qschool }, { stamp: 'updatedAt' });
+const changed = await writeJsonIfChanged(OUT, { updatedAt: new Date().toISOString(), protour, pc, et, qschool }, { stamp: 'updatedAt' });
 log(
-  `lists: ProTour ${protour?.players.length ?? 0}, PC ${pc?.players.length ?? 0}, ET ${et?.players.length ?? 0}, Women ${women?.players.length ?? 0}, Q-School ${qschool?.season ?? 'none'} (${changed ? 'updated' : 'unchanged'})`,
+  `lists: ProTour ${protour?.players.length ?? 0}, PC ${pc?.players.length ?? 0}, ET ${et?.players.length ?? 0}, Q-School ${qschool?.season ?? 'none'} (${changed ? 'updated' : 'unchanged'})`,
 );

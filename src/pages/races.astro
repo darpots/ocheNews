@@ -1,7 +1,6 @@
 ---
 // Qualification races: who is in the field for the big ranking-list events,
-// from the World, ProTour, European Tour, Players Championship and Women's
-// Series lists (src/data/lists.json). Rules: PDC Tour rules 2026, section 6.
+// from the World, ProTour, European Tour and Players Championship lists (src/data/lists.json). Rules: PDC Tour rules 2026, section 6.
 import Layout from '../layouts/Layout.astro';
 import RankList, { type Row } from '../components/RankList.astro';
 import ListNav from '../components/ListNav.astro';
@@ -42,11 +41,9 @@ function seasonRace(list: { season: number | null; players: P[] } | null, re: Re
 }
 const euro = seasonRace(lists.et as any, /^european championship$/i, 32);
 const pcf = seasonRace(lists.pc as any, /^players championship finals$/i, 64);
-const women = ((lists.women?.players ?? []) as P[]).slice(0, 12).map((p, i) => row(p, { mark: i < 8 ? 'in' : null }));
-const wwm = nextOf(/women'?s world matchplay/i);
 const when = (e: { start: string; end: string } | null) => (e ? dateRange(e.start, e.end) : 'dates to come');
 ---
-<Layout title="PDC qualification races: who's in the World Matchplay, Grand Prix, European Championship and PC Finals" description="Who is qualifying for the PDC's big ranking-list events: the World Matchplay, World Grand Prix, European Championship, Players Championship Finals and the Women's World Matchplay." active="rankings" crumbs={[['Rankings', '/rankings'], ['Qualification races', '/races']]}>
+<Layout title="PDC qualification races: who's in the World Matchplay, Grand Prix, European Championship and PC Finals" description="Who is qualifying for the PDC's big ranking-list events: the World Matchplay, World Grand Prix, European Championship, and the Players Championship Finals." active="rankings" crumbs={[['Rankings', '/rankings'], ['Qualification races', '/races']]}>
   <section class="hero wrap">
     <span class="eyebrow">The road to the big stages</span>
     <h1>Qualification <span class="accent">races.</span></h1>
@@ -70,12 +67,6 @@ const when = (e: { start: string; end: string } | null) => (e ? dateRange(e.star
         <RankList rows={euro.rows} cut={32} cutLabel="Top 32 qualify" />
       </article>
 
-      <article class="tile tile-card race" id="womens-world-matchplay">
-        <span class="lbl">Women's World Matchplay {wwm && `· ${when(wwm)}`}</span>
-        <h2>The top eight</h2>
-        <p class="rule">Eight places, filled from the Women's World Matchplay rankings: Women's Series prize money over a rolling 52 weeks, with up to eight top-ranked Tour Card holders taking priority. This is the {lists.women?.season} Women's Series list, the closest public guide. <a href="/women">More on the Women's Series →</a></p>
-        <RankList rows={women} cut={8} cutLabel="Top eight" />
-      </article>
     </div>
 
     <article class="tile tile-card race" id="players-championship-finals">

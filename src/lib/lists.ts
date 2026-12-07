@@ -15,3 +15,9 @@ export function playerLink(id: string): string | null {
 export const worldPos = (id: string): number | null => world.get(String(id)) ?? null;
 
 export type ListPlayer = { pos: number; id: string; name: string; country: string | null; money: number };
+
+/** Q-School is in the menus only around January's schools: from 1 December to the end of January. */
+export function qschoolInSeason(day = new Date().toISOString().slice(0, 10)): boolean {
+  const m = Number(day.slice(5, 7));
+  return m === 12 || m === 1;
+}

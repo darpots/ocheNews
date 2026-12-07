@@ -1,13 +1,13 @@
 ---
 // Switcher between the ranking lists and trackers.
 interface Props { here: string }
+import { qschoolInSeason } from '../lib/lists';
 const { here } = Astro.props;
 const links = [
   ['/rankings', 'World rankings'],
   ['/rankings/protour', 'ProTour'],
   ['/races', 'Qualification races'],
-  ['/q-school', 'Q-School'],
-  ['/women', "Women's Series"],
+  ...(qschoolInSeason() || here === '/q-school' ? [['/q-school', 'Q-School']] : []),
 ];
 ---
 <nav class="sw" aria-label="Ranking lists">
