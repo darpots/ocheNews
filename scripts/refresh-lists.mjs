@@ -41,6 +41,19 @@ async function season(y) {
 const seasons = {};
 for (const y of [year - 1, year, year + 1]) seasons[y] = await season(y);
 
+// When each season's European Tour (type 14) and Players Championship (type 29)
+// races begin: the date of the first event, for the "race starts in N days" cards.
+const seasonStarts = { ...(prev.seasonStarts ?? {}) };
+for (const [y, evs] of Object.entries(seasons)) {
+  if (!evs) continue;
+  const first = type =>
+    evs
+      .filter(t => String(t.tournamentTypeID) === type)
+      .map(t => t.startDate)
+      .sort()[0] ?? null;
+  seasonStarts[y] = { et: first('14'), pc: first('29') };
+}
+
 // Q-School: the newest season whose events have started, else the last one.
 let qschool = prev.qschool ?? null;
 const qEvents = y => (seasons[y] ?? []).filter(t => ['85', '87'].includes(String(t.tournamentTypeID)));
@@ -64,7 +77,7 @@ for (const y of [year + 1, year, year - 1]) {
   break;
 }
 
-const changed = await writeJsonIfChanged(OUT, { updatedAt: new Date().toISOString(), protour, pc, et, qschool }, { stamp: 'updatedAt' });
+const changed = await writeJsonIfChanged(OUT, { updatedAt: new Date().toISOString(), protour, pc, et, seasonStarts, qschool }, { stamp: 'updatedAt' });
 log(
   `lists: ProTour ${protour?.players.length ?? 0}, PC ${pc?.players.length ?? 0}, ET ${et?.players.length ?? 0}, Q-School ${qschool?.season ?? 'none'} (${changed ? 'updated' : 'unchanged'})`,
 );

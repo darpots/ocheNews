@@ -27,7 +27,8 @@ type Race = {
   list: string;
   rows: Row[];
   size: number;
-  closedNote?: string;
+  startsOn?: string | null;
+  startsWith?: string;
   when?: string;
 };
 
@@ -98,7 +99,7 @@ const matchplayRace: Race = {
 };
 
 // Season lists: European Championship (European Tour top 32), Players Championship Finals (Players Championship top 64).
-function seasonRace(key: string, tab: string, name: string, list: { season: number | null; players: P[] } | null, re: RegExp, size: number, listName: string, how: string): Race {
+function seasonRace(key: string, tab: string, name: string, list: { season: number | null; players: P[] } | null, re: RegExp, size: number, listName: string, how: string, startKey: 'et' | 'pc', startsWith: string): Race {
   const season = list?.season ?? null;
   const ev = ofSeason(re, season);
   const closed = !!ev && ev.start <= today;
@@ -107,20 +108,26 @@ function seasonRace(key: string, tab: string, name: string, list: { season: numb
     key,
     tab,
     name,
-    ev: closed ? ev : (next ?? ev),
+    ev: next ?? ev,
     live: !closed,
     status: closed ? `${season} race closed` : `Live race · ${season}`,
     how,
     list: `${season} ${listName}`,
     rows: fromList(list?.players ?? [], size, size, p => money(p.money)),
     size,
-    closedNote: closed && next ? `This was the ${season} field. The ${next.start.slice(0, 4)} race starts from zero with the first event of the new season in February; the event itself is ${dateRange(next.start, next.end)}.` : undefined,
+    // A closed race waits for next season's first event (src/data/lists.json seasonStarts).
+    startsOn: closed ? ((lists as any).seasonStarts?.[String((season ?? 0) + 1)]?.[startKey] ?? null) : null,
+    startsWith,
   };
 }
-const euroRace = seasonRace('european-championship', 'European Championship', 'European Championship', lists.et as any, /^european championship$/i, 32, 'European Tour Order of Merit', "The top 32 on the European Tour Order of Merit: prize money from that year's European Tour events only. The list starts from zero each January and freezes after the last European Tour event in October.");
-const pcfRace = seasonRace('players-championship-finals', 'PC Finals', 'Players Championship Finals', lists.pc as any, /^players championship finals$/i, 64, 'Players Championship Order of Merit', "The top 64 on the Players Championship Order of Merit: prize money from that year's Players Championship floor events only. The list starts from zero each January and freezes after the last event in early November.");
+const euroRace = seasonRace('european-championship', 'European Championship', 'European Championship', lists.et as any, /^european championship$/i, 32, 'European Tour Order of Merit', "The top 32 on the European Tour Order of Merit: prize money from that year's European Tour events only. The list starts from zero each January and freezes after the last European Tour event in October.", 'et', 'the first European Tour event');
+const pcfRace = seasonRace('players-championship-finals', 'PC Finals', 'Players Championship Finals', lists.pc as any, /^players championship finals$/i, 64, 'Players Championship Order of Merit', "The top 64 on the Players Championship Order of Merit: prize money from that year's Players Championship floor events only. The list starts from zero each January and freezes after the last event in early November.", 'pc', 'Players Championship 1');
 
-const races = [mastersRace, matchplayRace, euroRace, pcfRace];
+const all = [mastersRace, matchplayRace, euroRace, pcfRace];
+// Only live races get a tab; the others show when their race begins.
+const races = all.filter(r => r.live);
+const upcoming = all.filter(r => !r.live).sort((a, b) => (a.startsOn ?? '9').localeCompare(b.startsOn ?? '9'));
+const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const av = (name: string) => {
   const [c1, c2] = avatarColours(name);
   return `--c1:${c1};--c2:${c2}`;
@@ -147,7 +154,6 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
       {races.map((r, i) => (
         <button role="tab" id={`tab-${r.key}`} aria-controls={r.key} aria-selected={i === 0 ? 'true' : 'false'} data-tab={r.key}>
           <span>{r.tab}</span>
-          <small class:list={['chip', { live: r.live }]}>{r.live ? 'Live' : 'Closed'}</small>
         </button>
       ))}
     </div>
@@ -166,8 +172,6 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
             {r.status}
           </div>
         </header>
-
-        {r.closedNote && <p class="closed">{r.closedNote}</p>}
 
         <h3 class="sub">On the bubble</h3>
         <div class="bubble">
@@ -203,6 +207,36 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
         <p class="foot">{r.key === 'matchplay' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
       </article>
     ))}
+
+    {upcoming.length > 0 && (
+      <>
+        <h2 class="sec">Coming up</h2>
+        <div class="soon">
+          {upcoming.map(r => {
+            const days = r.startsOn ? daysTo(r.startsOn) : null;
+            return (
+              <article class="sc">
+                <div class="count">
+                  {days != null && days > 0 ? (
+                    <>
+                      <b class="poster-num">{days}</b>
+                      <span>{days === 1 ? 'day' : 'days'}</span>
+                    </>
+                  ) : (
+                    <b class="poster-num now">Soon</b>
+                  )}
+                </div>
+                <div>
+                  <span class="lbl">{r.ev ? `Event: ${dateRange(r.ev.start, r.ev.end)}` : 'Dates to come'}</span>
+                  <h3>{r.name}</h3>
+                  <p>{days != null && days > 0 ? `The race starts with ${r.startsWith} on ${longDay(r.startsOn!)}.` : `The race starts with ${r.startsWith}.`} {r.how}</p>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </>
+    )}
 
     <p class="also">Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the World Rankings to decide which round they start in; the World Cup picks each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World Championship mix the lists with qualifiers.</p>
   </section>
@@ -241,8 +275,15 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 14px; scrollbar-width: none; }
   .tabs button { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; border: 1px solid var(--line); background: var(--card); color: inherit; border-radius: 999px; padding: 10px 16px; font: inherit; font-weight: 800; font-size: 14px; cursor: pointer; }
   .tabs button[aria-selected='true'] { background: var(--ink); color: #fff; border-color: var(--ink); }
-  .chip { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 7px; border-radius: 999px; background: rgba(127, 127, 127, .2); }
-  .chip.live { background: var(--volt); color: #0b0c10; }
+  .sec { font-size: 30px; margin: 34px 0 12px; }
+  .soon { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .sc { display: flex; gap: 18px; align-items: flex-start; background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 18px 20px; }
+  .sc .count { flex: none; width: 92px; height: 92px; border-radius: 18px; background: var(--ink); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .sc .count b { font-size: 40px; line-height: 1; color: var(--volt); }
+  .sc .count b.now { font-size: 24px; }
+  .sc .count span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink); margin-top: 4px; }
+  .sc h3 { font-size: 24px; margin: 4px 0 6px; }
+  .sc p { margin: 0; font-size: 14px; opacity: .85; }
 
   .panel { background: var(--card); border: 1px solid var(--line); border-radius: 24px; padding: 24px; }
   .ph { display: flex; justify-content: space-between; gap: 20px; align-items: flex-start; }
@@ -253,7 +294,6 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
   .status.live { background: var(--volt); color: #0b0c10; }
   .ldot { width: 8px; height: 8px; border-radius: 50%; background: #0b0c10; animation: pulse 1.6s infinite; }
   @keyframes pulse { 50% { opacity: .3; } }
-  .closed { margin: 18px 0 0; padding: 12px 16px; border-radius: 14px; background: rgba(127, 127, 127, .12); font-weight: 600; font-size: 14px; }
 
   .sub { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin: 26px 0 12px; opacity: .7; }
   .bubble { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; }
@@ -286,6 +326,7 @@ const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3),
     .how { grid-template-columns: 1fr; }
     .bubble { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     .ph { flex-direction: column; }
+    .soon { grid-template-columns: 1fr; }
   }
   @media (max-width: 560px) {
     .how { gap: 8px; margin-bottom: 18px; }
