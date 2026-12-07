@@ -324,7 +324,7 @@ export const isMajor = name => MAJORS.test(String(name || '').trim());
 export function formatLabel(st) {
   if (!st?.bestOf) return '';
   const n = Math.floor(st.bestOf / 2) + 1;
-  return `First to ${n} ${st.sets ? 'sets' : 'legs'}${st.twoClear ? ' (two clear)' : ''}`;
+  return `First to ${n} ${st.sets ? 'sets' : 'legs'}${st.twoClear ? (st.sets ? ' (deciding set: two clear legs)' : ' (two clear)') : ''}`;
 }
 
 /** Short surname for tight spaces: the feed's last name ("van Gerwen"), else the name after the first word. */
