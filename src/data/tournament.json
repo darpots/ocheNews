@@ -1,1225 +1,41 @@
 {
- "updatedAt": "2026-12-01T18:07:40.545Z",
+ "updatedAt": "2026-12-08T06:07:33.735Z",
  "tournament": {
-  "winner": {
-   "id": "11902",
-   "name": "Martin Schindler"
-  },
-  "id": "10872",
-  "name": "Players Championship Finals",
+  "winner": null,
+  "id": "10873",
+  "name": "World Championship",
   "tag": null,
-  "fullName": "2026 Players Championship Finals",
-  "start": "2026-11-27",
-  "end": "2026-11-29",
-  "venue": "Butlins, Minehead",
-  "city": "Minehead",
-  "typeId": "30",
-  "broadcaster": "itv",
-  "logo": "eaf531d0-9d1f-11f0-bcab-7b767ffe4c98.png",
-  "image": "3c2bfde0-bc10-11f0-98fd-0fc7ababdee7.jpg",
+  "fullName": "2026/27 World Championship",
+  "start": "2026-12-11",
+  "end": "2027-01-03",
+  "venue": "Alexandra Palace, London",
+  "city": "London",
+  "typeId": "1",
+  "broadcaster": "sky",
+  "logo": "ecf0b3b0-9d1f-11f0-a938-5b83f11733db.png",
+  "image": "5d339660-be6d-11f0-9c3f-91c8b478524c.jpg",
   "stages": [
    {
-    "name": "Last 64",
-    "round": 6,
-    "sets": false,
-    "bestOf": 11,
-    "legsPerSet": 11,
-    "twoClear": false,
-    "prize": 4000,
+    "name": "Last 128",
+    "round": 7,
+    "sets": true,
+    "bestOf": 5,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 15000,
     "fixtures": [
      {
-      "id": "518124",
-      "date": "2026-11-27",
-      "time": "14:35",
-      "status": "result",
+      "id": "518512",
+      "date": "2026-12-11",
+      "time": "21:15",
+      "status": "upcoming",
       "p1": {
-       "id": "11843",
-       "name": "Chris Dobey",
-       "last": "Dobey",
-       "nick": "Hollywood",
+       "id": "40676",
+       "name": "Luke Littler",
+       "last": "Littler",
+       "nick": "The Nuke",
        "country": "GB-ENG",
-       "ranking": 16
-      },
-      "p2": {
-       "id": "30829",
-       "name": "Mike De Decker",
-       "last": "De Decker",
-       "nick": "Real Deal",
-       "country": "BE",
-       "ranking": 35
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "11843",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.97,
-        "f9": 101.07,
-        "t80": 2,
-        "co": 46.15,
-        "hi": 83
-       },
-       {
-        "avg": 92.46,
-        "f9": 94.63,
-        "t80": 1,
-        "co": 66.67,
-        "hi": 80
-       }
-      ]
-     },
-     {
-      "id": "518139",
-      "date": "2026-11-27",
-      "time": "19:08",
-      "status": "result",
-      "p1": {
-       "id": "31041",
-       "name": "Rob Cross",
-       "last": "Cross",
-       "nick": "Voltage",
-       "country": "GB-ENG",
-       "ranking": 24
-      },
-      "p2": {
-       "id": "162",
-       "name": "Mickey Mansell",
-       "last": "Mansell",
-       "nick": "Clonoe Cyclone",
-       "country": "IE",
-       "ranking": 48
-      },
-      "s1": 5,
-      "s2": 6,
-      "winner": "162",
-      "order": null,
-      "stats": [
-       {
-        "avg": 87.09,
-        "f9": 90.36,
-        "t80": 2,
-        "co": 38.46,
-        "hi": 127
-       },
-       {
-        "avg": 90.61,
-        "f9": 94.94,
-        "t80": 2,
-        "co": 46.15,
-        "hi": 100
-       }
-      ]
-     },
-     {
-      "id": "518138",
-      "date": "2026-11-27",
-      "time": "15:30",
-      "status": "result",
-      "p1": {
-       "id": "2771",
-       "name": "Karel Sedlacek",
-       "last": "Sedlacek",
-       "nick": "Evil Charlie",
-       "country": "CZ",
-       "ranking": 38
-      },
-      "p2": {
-       "id": "4",
-       "name": "Gary Anderson",
-       "last": "Anderson",
-       "nick": "The Flying Scotsman",
-       "country": "GB-SCT",
-       "ranking": 18
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "2771",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.2,
-        "f9": 100.27,
-        "t80": 5,
-        "co": 54.55,
-        "hi": 170
-       },
-       {
-        "avg": 89.11,
-        "f9": 94.27,
-        "t80": 3,
-        "co": 28.57,
-        "hi": 78
-       }
-      ]
-     },
-     {
-      "id": "518137",
-      "date": "2026-11-27",
-      "time": "16:07",
-      "status": "result",
-      "p1": {
-       "id": "156",
-       "name": "Kim Huybrechts",
-       "last": "Huybrechts",
-       "nick": "The Hurricane",
-       "country": "BE",
-       "ranking": 44
-      },
-      "p2": {
-       "id": "33558",
-       "name": "Joe Hunt",
-       "last": "Hunt",
-       "nick": "Joe Boy",
-       "country": "GB-ENG",
-       "ranking": 84
-      },
-      "s1": 6,
-      "s2": 2,
-      "winner": "156",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.24,
-        "f9": 115.63,
-        "t80": 3,
-        "co": 40,
-        "hi": 103
-       },
-       {
-        "avg": 92.58,
-        "f9": 109.71,
-        "t80": 4,
-        "co": 13.33,
-        "hi": 50
-       }
-      ]
-     },
-     {
-      "id": "518136",
-      "date": "2026-11-27",
-      "time": "15:31",
-      "status": "result",
-      "p1": {
-       "id": "231",
-       "name": "Andrew Gilding",
-       "last": "Gilding",
-       "nick": "Goldfinger",
-       "country": "GB-ENG",
-       "ranking": 28
-      },
-      "p2": {
-       "id": "32078",
-       "name": "Bradley Brooks",
-       "last": "Brooks",
-       "nick": "Bam Bam",
-       "country": "GB-ENG",
-       "ranking": 52
-      },
-      "s1": 5,
-      "s2": 6,
-      "winner": "32078",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.84,
-        "f9": 98,
-        "t80": 2,
-        "co": 31.25,
-        "hi": 118
-       },
-       {
-        "avg": 94.73,
-        "f9": 96.48,
-        "t80": 3,
-        "co": 54.55,
-        "hi": 104
-       }
-      ]
-     },
-     {
-      "id": "518135",
-      "date": "2026-11-27",
-      "time": "14:58",
-      "status": "result",
-      "p1": {
-       "id": "33630",
-       "name": "Maik Kuivenhoven",
-       "last": "Kuivenhoven",
-       "nick": null,
-       "country": "NL",
-       "ranking": 61
-      },
-      "p2": {
-       "id": "2554",
-       "name": "Daryl Gurney",
-       "last": "Gurney",
-       "nick": "Superchin",
-       "country": "GB-NIR",
-       "ranking": 31
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "33630",
-      "order": null,
-      "stats": [
-       {
-        "avg": 85.85,
-        "f9": 89.7,
-        "t80": 2,
-        "co": 60,
-        "hi": 68
-       },
-       {
-        "avg": 83.01,
-        "f9": 91.27,
-        "t80": 1,
-        "co": 33.33,
-        "hi": 120
-       }
-      ]
-     },
-     {
-      "id": "518134",
-      "date": "2026-11-27",
-      "time": "21:34",
-      "status": "result",
-      "p1": {
-       "id": "246",
-       "name": "Dirk van Duijvenbode",
-       "last": "van Duijvenbode",
-       "nick": "Aubergenius",
-       "country": "NL",
-       "ranking": 23
-      },
-      "p2": {
-       "id": "37349",
-       "name": "Alan Soutar",
-       "last": "Soutar",
-       "nick": "Soots",
-       "country": "GB-SCT",
-       "ranking": 56
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "246",
-      "order": null,
-      "stats": [
-       {
-        "avg": 87.06,
-        "f9": 100.5,
-        "t80": 1,
-        "co": 24,
-        "hi": 82
-       },
-       {
-        "avg": 88.13,
-        "f9": 104.93,
-        "t80": 3,
-        "co": 21.05,
-        "hi": 72
-       }
-      ]
-     },
-     {
-      "id": "518133",
-      "date": "2026-11-27",
-      "time": "16:01",
-      "status": "result",
-      "p1": {
-       "id": "22",
-       "name": "James Wade",
-       "last": "Wade",
-       "nick": "The Machine",
-       "country": "GB-ENG",
-       "ranking": 8
-      },
-      "p2": {
-       "id": "36303",
-       "name": "Justin Hood",
-       "last": "Hood",
-       "nick": "The Pocket Rocket",
-       "country": "GB-ENG",
-       "ranking": 39
-      },
-      "s1": 4,
-      "s2": 6,
-      "winner": "36303",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.7,
-        "f9": 96.3,
-        "t80": 2,
-        "co": 28.57,
-        "hi": 68
-       },
-       {
-        "avg": 91.08,
-        "f9": 104.83,
-        "t80": 4,
-        "co": 50,
-        "hi": 70
-       }
-      ]
-     },
-     {
-      "id": "518132",
-      "date": "2026-11-27",
-      "time": "13:47",
-      "status": "result",
-      "p1": {
-       "id": "32895",
-       "name": "Kevin Doets",
-       "last": "Doets",
-       "nick": "Hawk Eye",
-       "country": "NL",
-       "ranking": 17
-      },
-      "p2": {
-       "id": "31028",
-       "name": "Ritchie Edhouse",
-       "last": "Edhouse",
-       "nick": "Madhouse",
-       "country": "GB-ENG",
-       "ranking": 58
-      },
-      "s1": 6,
-      "s2": 1,
-      "winner": "32895",
-      "order": null,
-      "stats": [
-       {
-        "avg": 107.34,
-        "f9": 122.57,
-        "t80": 6,
-        "co": 54.55,
-        "hi": 100
-       },
-       {
-        "avg": 99.16,
-        "f9": 102.81,
-        "t80": 0,
-        "co": 33.33,
-        "hi": 53
-       }
-      ]
-     },
-     {
-      "id": "518131",
-      "date": "2026-11-27",
-      "time": "15:04",
-      "status": "result",
-      "p1": {
-       "id": "30859",
-       "name": "Jonny Clayton",
-       "last": "Clayton",
-       "nick": "The Ferret",
-       "country": "GB-WLS",
-       "ranking": 5
-      },
-      "p2": {
-       "id": "32627",
-       "name": "Tom Sykes",
-       "last": "Sykes",
-       "nick": "The Castleford Tiger",
-       "country": "GB-ENG",
-       "ranking": 74
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "30859",
-      "order": null,
-      "stats": [
-       {
-        "avg": 96.4,
-        "f9": 101.03,
-        "t80": 3,
-        "co": 66.67,
-        "hi": 160
-       },
-       {
-        "avg": 90.83,
-        "f9": 101.57,
-        "t80": 5,
-        "co": 23.53,
-        "hi": 116
-       }
-      ]
-     },
-     {
-      "id": "518130",
-      "date": "2026-11-27",
-      "time": "19:47",
-      "status": "result",
-      "p1": {
-       "id": "31356",
-       "name": "Danny Noppert",
-       "last": "Noppert",
-       "nick": "The Freeze",
-       "country": "NL",
-       "ranking": 15
-      },
-      "p2": {
-       "id": "36712",
-       "name": "Scott Williams",
-       "last": "Williams",
-       "nick": "Shaggy",
-       "country": "GB-ENG",
-       "ranking": 51
-      },
-      "s1": 6,
-      "s2": 2,
-      "winner": "31356",
-      "order": null,
-      "stats": [
-       {
-        "avg": 98.1,
-        "f9": 104.21,
-        "t80": 2,
-        "co": 40,
-        "hi": 121
-       },
-       {
-        "avg": 90.41,
-        "f9": 104.46,
-        "t80": 3,
-        "co": 14.29,
-        "hi": 25
-       }
-      ]
-     },
-     {
-      "id": "518129",
-      "date": "2026-11-27",
-      "time": "22:06",
-      "status": "result",
-      "p1": {
-       "id": "224",
-       "name": "Krzysztof Ratajski",
-       "last": "Ratajski",
-       "nick": "The Polish Eagle",
-       "country": "PL",
-       "ranking": 21
-      },
-      "p2": {
-       "id": "36314",
-       "name": "Damon Heta",
-       "last": "Heta",
-       "nick": "The Heat",
-       "country": "AU",
-       "ranking": 22
-      },
-      "s1": 4,
-      "s2": 6,
-      "winner": "36314",
-      "order": null,
-      "stats": [
-       {
-        "avg": 102.92,
-        "f9": 111.2,
-        "t80": 3,
-        "co": 26.67,
-        "hi": 81
-       },
-       {
-        "avg": 96.81,
-        "f9": 105.33,
-        "t80": 5,
-        "co": 54.55,
-        "hi": 66
-       }
-      ]
-     },
-     {
-      "id": "518128",
-      "date": "2026-11-27",
-      "time": "21:55",
-      "status": "result",
-      "p1": {
-       "id": "32102",
-       "name": "Luke Humphries",
-       "last": "Humphries",
-       "nick": "Cool Hand",
-       "country": "GB-ENG",
-       "ranking": 4
-      },
-      "p2": {
-       "id": "33598",
-       "name": "Darryl Pilgrim",
-       "last": "Pilgrim",
-       "nick": "Mr P",
-       "country": "GB-ENG",
-       "ranking": 79
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "32102",
-      "order": null,
-      "stats": [
-       {
-        "avg": 93.32,
-        "f9": 106,
-        "t80": 1,
-        "co": 40,
-        "hi": 59
-       },
-       {
-        "avg": 87.22,
-        "f9": 88.3,
-        "t80": 1,
-        "co": 60,
-        "hi": 136
-       }
-      ]
-     },
-     {
-      "id": "518127",
-      "date": "2026-11-27",
-      "time": "21:26",
-      "status": "result",
-      "p1": {
-       "id": "19",
-       "name": "Michael van Gerwen",
-       "last": "van Gerwen",
-       "nick": "Mighty Mike",
-       "country": "NL",
-       "ranking": 6
-      },
-      "p2": {
-       "id": "32081",
-       "name": "Connor Scutt",
-       "last": "Scutt",
-       "nick": "The Sniper",
-       "country": "GB-ENG",
-       "ranking": 55
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "19",
-      "order": null,
-      "stats": [
-       {
-        "avg": 89.35,
-        "f9": 99.07,
-        "t80": 2,
-        "co": 31.58,
-        "hi": 121
-       },
-       {
-        "avg": 86.16,
-        "f9": 95.3,
-        "t80": 2,
-        "co": 25,
-        "hi": 110
-       }
-      ]
-     },
-     {
-      "id": "518126",
-      "date": "2026-11-27",
-      "time": "22:50",
-      "status": "result",
-      "p1": {
-       "id": "30843",
-       "name": "Cristo Reyes",
-       "last": "Reyes",
-       "nick": "The Spartan",
-       "country": "ES",
-       "ranking": 62
-      },
-      "p2": {
-       "id": "31502",
-       "name": "Darius Labanauskas",
-       "last": "Labanauskas",
-       "nick": "Lucky D",
-       "country": "LT",
-       "ranking": 87
-      },
-      "s1": 1,
-      "s2": 6,
-      "winner": "31502",
-      "order": null,
-      "stats": [
-       {
-        "avg": 91.42,
-        "f9": 97.29,
-        "t80": 0,
-        "co": 9.09,
-        "hi": 60
-       },
-       {
-        "avg": 94.35,
-        "f9": 107.05,
-        "t80": 1,
-        "co": 40,
-        "hi": 72
-       }
-      ]
-     },
-     {
-      "id": "518125",
-      "date": "2026-11-27",
-      "time": "16:36",
-      "status": "result",
-      "p1": {
-       "id": "31027",
-       "name": "Richard Veenstra",
-       "last": "Veenstra",
-       "nick": "Flyers",
-       "country": "NL",
-       "ranking": 57
-      },
-      "p2": {
-       "id": "81",
-       "name": "Joe Cullen",
-       "last": "Cullen",
-       "nick": "The Rockstar",
-       "country": "GB-ENG",
-       "ranking": 32
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "81",
-      "order": null,
-      "stats": [
-       {
-        "avg": 88.21,
-        "f9": 100.52,
-        "t80": 3,
-        "co": 25,
-        "hi": 32
-       },
-       {
-        "avg": 102.02,
-        "f9": 117.81,
-        "t80": 3,
-        "co": 42.86,
-        "hi": 60
-       }
-      ]
-     },
-     {
-      "id": "518108",
-      "date": "2026-11-27",
-      "time": "22:23",
-      "status": "result",
-      "p1": {
-       "id": "32956",
-       "name": "Wessel Nijman",
-       "last": "Nijman",
-       "nick": null,
-       "country": "NL",
-       "ranking": 11
-      },
-      "p2": {
-       "id": "39687",
-       "name": "Henry Coates",
-       "last": "Coates",
-       "nick": "Triple H",
-       "country": "GB-ENG",
-       "ranking": 85
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "39687",
-      "order": null,
-      "stats": [
-       {
-        "avg": 110.56,
-        "f9": 112.74,
-        "t80": 6,
-        "co": 50,
-        "hi": 46
-       },
-       {
-        "avg": 93.73,
-        "f9": 94.37,
-        "t80": 3,
-        "co": 85.71,
-        "hi": 105
-       }
-      ]
-     },
-     {
-      "id": "518123",
-      "date": "2026-11-27",
-      "time": "14:33",
-      "status": "result",
-      "p1": {
-       "id": "38498",
-       "name": "Tommy Morris",
-       "last": "Morris",
-       "nick": "The Gun",
-       "country": "GB-ENG",
-       "ranking": 69
-      },
-      "p2": {
-       "id": "32079",
-       "name": "Callan Rydz",
-       "last": "Rydz",
-       "nick": "The Riot",
-       "country": "GB-ENG",
-       "ranking": 42
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "38498",
-      "order": null,
-      "stats": [
-       {
-        "avg": 89.96,
-        "f9": 90.33,
-        "t80": 0,
-        "co": 54.55,
-        "hi": 120
-       },
-       {
-        "avg": 91.89,
-        "f9": 102.85,
-        "t80": 2,
-        "co": 20,
-        "hi": 78
-       }
-      ]
-     },
-     {
-      "id": "518122",
-      "date": "2026-11-27",
-      "time": "14:09",
-      "status": "result",
-      "p1": {
-       "id": "153",
-       "name": "William O'Connor",
-       "last": "O'Connor",
-       "nick": "The Magpie",
-       "country": "IE",
-       "ranking": 29
-      },
-      "p2": {
-       "id": "36373",
-       "name": "James Hurrell",
-       "last": "Hurrell",
-       "nick": "Hillbilly",
-       "country": "GB-ENG",
-       "ranking": 45
-      },
-      "s1": 0,
-      "s2": 6,
-      "winner": "36373",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.77,
-        "f9": null,
-        "t80": 1,
-        "t140": 5,
-        "t100": 4,
-        "co": 0,
-        "hi": null
-       },
-       {
-        "avg": 93.94,
-        "f9": null,
-        "t80": 3,
-        "t140": 4,
-        "t100": 6,
-        "co": 46.15,
-        "hi": 115
-       }
-      ],
-      "statsLive": true
-     },
-     {
-      "id": "518121",
-      "date": "2026-11-27",
-      "time": "20:43",
-      "status": "result",
-      "p1": {
-       "id": "32037",
-       "name": "Ryan Searle",
-       "last": "Searle",
-       "nick": "Heavy Metal",
-       "country": "GB-ENG",
-       "ranking": 14
-      },
-      "p2": {
-       "id": "136",
-       "name": "Brendan Dolan",
-       "last": "Dolan",
-       "nick": "The History Maker",
-       "country": "IE",
-       "ranking": 47
-      },
-      "s1": 6,
-      "s2": 1,
-      "winner": "32037",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.47,
-        "f9": 112.48,
-        "t80": 0,
-        "co": 40,
-        "hi": 68
-       },
-       {
-        "avg": 90.73,
-        "f9": 92.14,
-        "t80": 1,
-        "co": 50,
-        "hi": 8
-       }
-      ]
-     },
-     {
-      "id": "518120",
-      "date": "2026-11-27",
-      "time": "21:06",
-      "status": "result",
-      "p1": {
-       "id": "30844",
-       "name": "Jermaine Wattimena",
-       "last": "Wattimena",
-       "nick": "The Machine Gun",
-       "country": "NL",
-       "ranking": 20
-      },
-      "p2": {
-       "id": "33144",
-       "name": "Keane Barry",
-       "last": "Barry",
-       "nick": "Dynamite",
-       "country": "IE",
-       "ranking": 54
-      },
-      "s1": 6,
-      "s2": 5,
-      "winner": "30844",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.13,
-        "f9": 98.79,
-        "t80": 3,
-        "co": 40,
-        "hi": 125
-       },
-       {
-        "avg": 92.77,
-        "f9": 99.82,
-        "t80": 3,
-        "co": 35.71,
-        "hi": 150
-       }
-      ]
-     },
-     {
-      "id": "518119",
-      "date": "2026-11-27",
-      "time": "19:16",
-      "status": "result",
-      "p1": {
-       "id": "31031",
-       "name": "Jeffrey De Graaf",
-       "last": "De Graaf",
-       "nick": null,
-       "country": "SE",
-       "ranking": 40
-      },
-      "p2": {
-       "id": "33091",
-       "name": "Gian van Veen",
-       "last": "van Veen",
-       "nick": "The Giant",
-       "country": "NL",
-       "ranking": 2
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "31031",
-      "order": null,
-      "stats": [
-       {
-        "avg": 91.66,
-        "f9": 102.4,
-        "t80": 3,
-        "co": 33.33,
-        "hi": 112
-       },
-       {
-        "avg": 91.18,
-        "f9": 104.37,
-        "t80": 1,
-        "co": 14.81,
-        "hi": 81
-       }
-      ]
-     },
-     {
-      "id": "518118",
-      "date": "2026-11-27",
-      "time": "20:54",
-      "status": "result",
-      "p1": {
-       "id": "36287",
-       "name": "Sebastian Bialecki",
-       "last": "Bialecki",
-       "nick": "The Bolt",
-       "country": "PL",
-       "ranking": 41
-      },
-      "p2": {
-       "id": "11788",
-       "name": "Gerwyn Price",
-       "last": "Price",
-       "nick": "The Iceman",
-       "country": "GB-WLS",
-       "ranking": 3
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "36287",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.61,
-        "f9": 99.73,
-        "t80": 2,
-        "co": 37.5,
-        "hi": 81
-       },
-       {
-        "avg": 95.54,
-        "f9": 104.67,
-        "t80": 1,
-        "co": 40,
-        "hi": 120
-       }
-      ]
-     },
-     {
-      "id": "518117",
-      "date": "2026-11-27",
-      "time": "22:36",
-      "status": "result",
-      "p1": {
-       "id": "876",
-       "name": "Stephen Bunting",
-       "last": "Bunting",
-       "nick": "The Bullet",
-       "country": "GB-ENG",
-       "ranking": 10
-      },
-      "p2": {
-       "id": "585",
-       "name": "Max Hopp",
-       "last": "Hopp",
-       "nick": "Maximiser",
-       "country": "DE",
-       "ranking": 63
-      },
-      "s1": 6,
-      "s2": 5,
-      "winner": "876",
-      "order": null,
-      "stats": [
-       {
-        "avg": 86.38,
-        "f9": 94.15,
-        "t80": 2,
-        "co": 26.09,
-        "hi": 81
-       },
-       {
-        "avg": 80.79,
-        "f9": 78.15,
-        "t80": 2,
-        "co": 35.71,
-        "hi": 107
-       }
-      ]
-     },
-     {
-      "id": "518116",
-      "date": "2026-11-27",
-      "time": "14:09",
-      "status": "result",
-      "p1": {
-       "id": "11804",
-       "name": "Luke Woodhouse",
-       "last": "Woodhouse",
-       "nick": "Woody",
-       "country": "GB-ENG",
-       "ranking": 19
-      },
-      "p2": {
-       "id": "33768",
-       "name": "Alexander Merkx",
-       "last": "Merkx",
-       "nick": "The Great ",
-       "country": "NL",
-       "ranking": 91
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "11804",
-      "order": null,
-      "stats": [
-       {
-        "avg": 100.5,
-        "f9": 119.5,
-        "t80": 7,
-        "co": 28.57,
-        "hi": 81
-       },
-       {
-        "avg": 88.8,
-        "f9": 89.3,
-        "t80": 4,
-        "co": 36.36,
-        "hi": 121
-       }
-      ]
-     },
-     {
-      "id": "518115",
-      "date": "2026-11-27",
-      "time": "13:40",
-      "status": "result",
-      "p1": {
-       "id": "33014",
-       "name": "Niels Zonneveld",
-       "last": "Zonneveld",
-       "nick": "Triple Z",
-       "country": "NL",
-       "ranking": 26
-      },
-      "p2": {
-       "id": "34874",
-       "name": "Niko Springer",
-       "last": "Springer",
-       "nick": "Meenzer Bub",
-       "country": "DE",
-       "ranking": 30
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "33014",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.89,
-        "f9": 96.1,
-        "t80": 4,
-        "co": 60,
-        "hi": 96
-       },
-       {
-        "avg": 90.93,
-        "f9": 100.4,
-        "t80": 1,
-        "co": 57.14,
-        "hi": 64
-       }
-      ]
-     },
-     {
-      "id": "518114",
-      "date": "2026-11-27",
-      "time": "20:22",
-      "status": "result",
-      "p1": {
-       "id": "754",
-       "name": "Ross Smith",
-       "last": "Smith",
-       "nick": "Smudger",
-       "country": "GB-ENG",
-       "ranking": 7
-      },
-      "p2": {
-       "id": "104",
-       "name": "Michael Smith",
-       "last": "Smith",
-       "nick": "Bully Boy",
-       "country": "GB-ENG",
-       "ranking": 37
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "104",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.05,
-        "f9": 95.07,
-        "t80": 2,
-        "co": 42.86,
-        "hi": 71
-       },
-       {
-        "avg": 99.26,
-        "f9": 112.74,
-        "t80": 3,
-        "co": 46.15,
-        "hi": 76
-       }
-      ]
-     },
-     {
-      "id": "518113",
-      "date": "2026-11-27",
-      "time": "13:08",
-      "status": "result",
-      "p1": {
-       "id": "43829",
-       "name": "Tom Bissell",
-       "last": "Bissell",
-       "nick": "Bizzness",
-       "country": "GB-ENG",
-       "ranking": 76
-      },
-      "p2": {
-       "id": "11795",
-       "name": "Rob Owen",
-       "last": "Owen",
-       "nick": "Stack Attack",
-       "country": "GB-WLS",
-       "ranking": 60
-      },
-      "s1": 5,
-      "s2": 6,
-      "winner": "11795",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.29,
-        "f9": 100.91,
-        "t80": 4,
-        "co": 71.43,
-        "hi": 81
-       },
-       {
-        "avg": 90.5,
-        "f9": 95.03,
-        "t80": 0,
-        "co": 50,
-        "hi": 72
-       }
-      ]
-     },
-     {
-      "id": "518112",
-      "date": "2026-11-27",
-      "time": "19:49",
-      "status": "result",
-      "p1": {
-       "id": "36640",
-       "name": "Beau Greaves",
-       "last": "Greaves",
-       "nick": "Beau & Arrow",
-       "country": "GB-ENG",
-       "ranking": 73
+       "ranking": 1
       },
       "p2": {
        "id": "11109",
@@ -1229,32 +45,172 @@
        "country": "NL",
        "ranking": 81
       },
-      "s1": 6,
-      "s2": 3,
-      "winner": "36640",
-      "order": null,
-      "stats": [
-       {
-        "avg": 89.63,
-        "f9": 95.44,
-        "t80": 2,
-        "co": 42.86,
-        "hi": 58
-       },
-       {
-        "avg": 86.44,
-        "f9": 91.11,
-        "t80": 0,
-        "co": 50,
-        "hi": 88
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518111",
-      "date": "2026-11-27",
-      "time": "16:32",
-      "status": "result",
+      "id": "518514",
+      "date": "2026-12-11",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "81",
+       "name": "Joe Cullen",
+       "last": "Cullen",
+       "nick": "The Rockstar",
+       "country": "GB-ENG",
+       "ranking": 32
+      },
+      "p2": {
+       "id": "38498",
+       "name": "Tommy Morris",
+       "last": "Morris",
+       "nick": "The Gun",
+       "country": "GB-ENG",
+       "ranking": 69
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518573",
+      "date": "2026-12-11",
+      "time": "20:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "585",
+       "name": "Max Hopp",
+       "last": "Hopp",
+       "nick": "Maximiser",
+       "country": "DE",
+       "ranking": 63
+      },
+      "p2": {
+       "id": "32087",
+       "name": "Greg Ritchie",
+       "last": "Ritchie",
+       "nick": null,
+       "country": "GB-SCT",
+       "ranking": 100
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518523",
+      "date": "2026-12-11",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "31031",
+       "name": "Jeffrey De Graaf",
+       "last": "De Graaf",
+       "nick": null,
+       "country": "SE",
+       "ranking": 40
+      },
+      "p2": {
+       "id": "39689",
+       "name": "David Fidler",
+       "last": "Fidler",
+       "nick": "Watermelon",
+       "country": "CZ",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518513",
+      "date": "2026-12-12",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "33630",
+       "name": "Maik Kuivenhoven",
+       "last": "Kuivenhoven",
+       "nick": null,
+       "country": "NL",
+       "ranking": 61
+      },
+      "p2": {
+       "id": "43097",
+       "name": "Adam Sevada",
+       "last": "Sevada",
+       "nick": "The Reaper",
+       "country": "US",
+       "ranking": 158
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518525",
+      "date": "2026-12-12",
+      "time": "14:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "32079",
+       "name": "Callan Rydz",
+       "last": "Rydz",
+       "nick": "The Riot",
+       "country": "GB-ENG",
+       "ranking": 42
+      },
+      "p2": {
+       "id": "49046",
+       "name": "Kaya Baysal",
+       "last": "Baysal",
+       "nick": "Long Pockets",
+       "country": "TR",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518554",
+      "date": "2026-12-12",
+      "time": "20:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "33014",
+       "name": "Niels Zonneveld",
+       "last": "Zonneveld",
+       "nick": "Triple Z",
+       "country": "NL",
+       "ranking": 26
+      },
+      "p2": {
+       "id": "72",
+       "name": "Gary Mawson",
+       "last": "Mawson",
+       "nick": "The Mawler",
+       "country": "US",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518522",
+      "date": "2026-12-12",
+      "time": "13:45",
+      "status": "upcoming",
       "p1": {
        "id": "2040",
        "name": "Cameron Menzies",
@@ -1264,81 +220,23 @@
        "ranking": 25
       },
       "p2": {
-       "id": "146",
-       "name": "Mensur Suljovic",
-       "last": "Suljovic",
-       "nick": "The Gentle",
-       "country": "AT",
-       "ranking": 53
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "2040",
-      "order": null,
-      "stats": [
-       {
-        "avg": 108.9,
-        "f9": 113.89,
-        "t80": 2,
-        "co": 85.71,
-        "hi": 160
-       },
-       {
-        "avg": 102.45,
-        "f9": 99.33,
-        "t80": 1,
-        "co": 60,
-        "hi": 140
-       }
-      ]
-     },
-     {
-      "id": "518110",
-      "date": "2026-11-27",
-      "time": "13:17",
-      "status": "result",
-      "p1": {
-       "id": "38279",
-       "name": "Charlie Manby",
-       "last": "Manby",
-       "nick": "Champagne",
+       "id": "45904",
+       "name": "Jack Drayton",
+       "last": "Drayton",
+       "nick": null,
        "country": "GB-ENG",
-       "ranking": 78
+       "ranking": null
       },
-      "p2": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
-      },
-      "s1": 4,
-      "s2": 6,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 96.77,
-        "f9": 107.07,
-        "t80": 2,
-        "co": 50,
-        "hi": 72
-       },
-       {
-        "avg": 100.2,
-        "f9": 107.87,
-        "t80": 5,
-        "co": 40,
-        "hi": 100
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518109",
-      "date": "2026-11-27",
-      "time": "20:11",
-      "status": "result",
+      "id": "518521",
+      "date": "2026-12-12",
+      "time": "22:15",
+      "status": "upcoming",
       "p1": {
        "id": "11156",
        "name": "Gabriel Clemens",
@@ -1348,135 +246,32 @@
        "ranking": 43
       },
       "p2": {
-       "id": "142",
-       "name": "Dave Chisnall",
-       "last": "Chisnall",
-       "nick": "Chizzy",
-       "country": "GB-ENG",
-       "ranking": 33
+       "id": "39658",
+       "name": "Mal Cuming",
+       "last": "Cuming",
+       "nick": "The Bull",
+       "country": "AU",
+       "ranking": null
       },
-      "s1": 6,
-      "s2": 4,
-      "winner": "11156",
-      "order": null,
-      "stats": [
-       {
-        "avg": 93.2,
-        "f9": 104.5,
-        "t80": 2,
-        "co": 40,
-        "hi": 112
-       },
-       {
-        "avg": 87.99,
-        "f9": 90.63,
-        "t80": 1,
-        "co": 57.14,
-        "hi": 130
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Last 32",
-    "round": 5,
-    "sets": false,
-    "bestOf": 11,
-    "legsPerSet": 11,
-    "twoClear": false,
-    "prize": 7000,
-    "fixtures": [
-     {
-      "id": "518140",
-      "date": "2026-11-28",
-      "time": "13:49",
-      "status": "result",
-      "p1": {
-       "id": "39687",
-       "name": "Henry Coates",
-       "last": "Coates",
-       "nick": "Triple H",
-       "country": "GB-ENG",
-       "ranking": 85
-      },
-      "p2": {
-       "id": "11156",
-       "name": "Gabriel Clemens",
-       "last": "Clemens",
-       "nick": "German Giant",
-       "country": "DE",
-       "ranking": 43
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "11156",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.42,
-        "f9": 99.85,
-        "t80": 2,
-        "co": 27.27,
-        "hi": 40
-       },
-       {
-        "avg": 95.75,
-        "f9": 101.96,
-        "t80": 1,
-        "co": 35.29,
-        "hi": 145
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518141",
-      "date": "2026-11-28",
-      "time": "14:38",
-      "status": "result",
+      "id": "518520",
+      "date": "2026-12-12",
+      "time": "21:15",
+      "status": "upcoming",
       "p1": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
+       "id": "22",
+       "name": "James Wade",
+       "last": "Wade",
+       "nick": "The Machine",
+       "country": "GB-ENG",
+       "ranking": 8
       },
       "p2": {
-       "id": "2040",
-       "name": "Cameron Menzies",
-       "last": "Menzies",
-       "nick": "Cammy",
-       "country": "GB-SCT",
-       "ranking": 25
-      },
-      "s1": 6,
-      "s2": 5,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 96.72,
-        "f9": 95.12,
-        "t80": 3,
-        "co": 42.86,
-        "hi": 114
-       },
-       {
-        "avg": 92.74,
-        "f9": 93.06,
-        "t80": 1,
-        "co": 33.33,
-        "hi": 68
-       }
-      ]
-     },
-     {
-      "id": "518142",
-      "date": "2026-11-28",
-      "time": "14:15",
-      "status": "result",
-      "p1": {
        "id": "36640",
        "name": "Beau Greaves",
        "last": "Greaves",
@@ -1484,40 +279,302 @@
        "country": "GB-ENG",
        "ranking": 73
       },
-      "p2": {
-       "id": "11795",
-       "name": "Rob Owen",
-       "last": "Owen",
-       "nick": "Stack Attack",
-       "country": "GB-WLS",
-       "ranking": 60
-      },
-      "s1": 6,
-      "s2": 4,
-      "winner": "36640",
-      "order": null,
-      "stats": [
-       {
-        "avg": 88.7,
-        "f9": 103.53,
-        "t80": 1,
-        "co": 30,
-        "hi": 97
-       },
-       {
-        "avg": 87.48,
-        "f9": 100.7,
-        "t80": 4,
-        "co": 17.39,
-        "hi": 49
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518143",
-      "date": "2026-11-28",
-      "time": "13:21",
-      "status": "result",
+      "id": "518572",
+      "date": "2026-12-12",
+      "time": "15:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "32956",
+       "name": "Wessel Nijman",
+       "last": "Nijman",
+       "nick": null,
+       "country": "NL",
+       "ranking": 11
+      },
+      "p2": {
+       "id": "35892",
+       "name": "Jamai van den Herik",
+       "last": "van den Herik",
+       "nick": "Jamai",
+       "country": "NL",
+       "ranking": 223
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518515",
+      "date": "2026-12-12",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "36712",
+       "name": "Scott Williams",
+       "last": "Williams",
+       "nick": "Shaggy",
+       "country": "GB-ENG",
+       "ranking": 51
+      },
+      "p2": {
+       "id": "668",
+       "name": "Jeffrey De Zwaan",
+       "last": "De Zwaan",
+       "nick": "The Black Cobra",
+       "country": "NL",
+       "ranking": 101
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518555",
+      "date": "2026-12-13",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "32094",
+       "name": "Madars Razma",
+       "last": "Razma",
+       "nick": "Latvian Razmatazz",
+       "country": "LV",
+       "ranking": 49
+      },
+      "p2": {
+       "id": "32736",
+       "name": "Paolo Nebrida",
+       "last": "Nebrida",
+       "nick": "Pow",
+       "country": "PH",
+       "ranking": 138
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518557",
+      "date": "2026-12-13",
+      "time": "20:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "33009",
+       "name": "Lukas Wenig",
+       "last": "Wenig",
+       "nick": "Luu",
+       "country": "DE",
+       "ranking": 65
+      },
+      "p2": {
+       "id": "37010",
+       "name": "Vicky Pruim",
+       "last": "Pruim",
+       "nick": null,
+       "country": "SE",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518550",
+      "date": "2026-12-13",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "4",
+       "name": "Gary Anderson",
+       "last": "Anderson",
+       "nick": "The Flying Scotsman",
+       "country": "GB-SCT",
+       "ranking": 18
+      },
+      "p2": {
+       "id": "34625",
+       "name": "Jurjen van der Velde",
+       "last": "van der Velde",
+       "nick": "-",
+       "country": "NL",
+       "ranking": 99
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518544",
+      "date": "2026-12-13",
+      "time": "21:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "33091",
+       "name": "Gian van Veen",
+       "last": "van Veen",
+       "nick": "The Giant",
+       "country": "NL",
+       "ranking": 2
+      },
+      "p2": {
+       "id": "2620",
+       "name": "Fred Krueger",
+       "last": "Krueger",
+       "nick": "fk all day",
+       "country": "US",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518538",
+      "date": "2026-12-13",
+      "time": "14:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "231",
+       "name": "Andrew Gilding",
+       "last": "Gilding",
+       "nick": "Goldfinger",
+       "country": "GB-ENG",
+       "ranking": 28
+      },
+      "p2": {
+       "id": "37069",
+       "name": "Lok Yin Lee",
+       "last": "Lee",
+       "nick": "Dragon Boy",
+       "country": "HK",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518516",
+      "date": "2026-12-13",
+      "time": "15:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "11843",
+       "name": "Chris Dobey",
+       "last": "Dobey",
+       "nick": "Hollywood",
+       "country": "GB-ENG",
+       "ranking": 16
+      },
+      "p2": {
+       "id": "31054",
+       "name": "Cor Dekker",
+       "last": "Dekker",
+       "nick": "Sheriff",
+       "country": "NO",
+       "ranking": 80
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518519",
+      "date": "2026-12-13",
+      "time": "13:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "32081",
+       "name": "Connor Scutt",
+       "last": "Scutt",
+       "nick": "The Sniper",
+       "country": "GB-ENG",
+       "ranking": 55
+      },
+      "p2": {
+       "id": "31593",
+       "name": "Carl Wilson",
+       "last": "Wilson",
+       "nick": "Gok",
+       "country": "GB-ENG",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518517",
+      "date": "2026-12-13",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "76",
+       "name": "Ian White",
+       "last": "White",
+       "nick": "Diamond",
+       "country": "GB-ENG",
+       "ranking": 59
+      },
+      "p2": {
+       "id": "49728",
+       "name": "Kam Weng Cheng",
+       "last": "Cheng",
+       "nick": "C.K.W",
+       "country": "MO",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518552",
+      "date": "2026-12-14",
+      "time": "21:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "754",
+       "name": "Ross Smith",
+       "last": "Smith",
+       "nick": "Smudger",
+       "country": "GB-ENG",
+       "ranking": 7
+      },
+      "p2": {
+       "id": "32107",
+       "name": "Rusty-Jake Rodriguez",
+       "last": "Rodriguez",
+       "nick": "RJR #3",
+       "country": "AT",
+       "ranking": 118
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518551",
+      "date": "2026-12-14",
+      "time": "22:15",
+      "status": "upcoming",
       "p1": {
        "id": "104",
        "name": "Michael Smith",
@@ -1527,165 +584,75 @@
        "ranking": 37
       },
       "p2": {
-       "id": "33014",
-       "name": "Niels Zonneveld",
-       "last": "Zonneveld",
-       "nick": "Triple Z",
-       "country": "NL",
-       "ranking": 26
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "33014",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.89,
-        "f9": 90.85,
-        "t80": 2,
-        "co": 27.27,
-        "hi": 80
-       },
-       {
-        "avg": 95.12,
-        "f9": 110.89,
-        "t80": 3,
-        "co": 24,
-        "hi": 40
-       }
-      ]
-     },
-     {
-      "id": "518144",
-      "date": "2026-11-28",
-      "time": "16:05",
-      "status": "result",
-      "p1": {
-       "id": "11804",
-       "name": "Luke Woodhouse",
-       "last": "Woodhouse",
-       "nick": "Woody",
-       "country": "GB-ENG",
-       "ranking": 19
-      },
-      "p2": {
-       "id": "876",
-       "name": "Stephen Bunting",
-       "last": "Bunting",
-       "nick": "The Bullet",
-       "country": "GB-ENG",
-       "ranking": 10
-      },
-      "s1": 2,
-      "s2": 6,
-      "winner": "876",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.46,
-        "f9": 95.13,
-        "t80": 0,
-        "co": 33.33,
-        "hi": 71
-       },
-       {
-        "avg": 104.71,
-        "f9": 109.38,
-        "t80": 5,
-        "co": 75,
-        "hi": 104
-       }
-      ]
-     },
-     {
-      "id": "518145",
-      "date": "2026-11-28",
-      "time": "15:41",
-      "status": "result",
-      "p1": {
-       "id": "36287",
-       "name": "Sebastian Bialecki",
-       "last": "Bialecki",
-       "nick": "The Bolt",
-       "country": "PL",
-       "ranking": 41
-      },
-      "p2": {
-       "id": "31031",
-       "name": "Jeffrey De Graaf",
-       "last": "De Graaf",
+       "id": "43235",
+       "name": "Brody Klinge",
+       "last": "Klinge",
        "nick": null,
-       "country": "SE",
-       "ranking": 40
+       "country": "AU",
+       "ranking": null
       },
-      "s1": 6,
-      "s2": 4,
-      "winner": "36287",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.41,
-        "f9": 102.17,
-        "t80": 2,
-        "co": 60,
-        "hi": 46
-       },
-       {
-        "avg": 92.1,
-        "f9": 103.37,
-        "t80": 5,
-        "co": 30.77,
-        "hi": 40
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518146",
-      "date": "2026-11-28",
-      "time": "16:41",
-      "status": "result",
+      "id": "518526",
+      "date": "2026-12-14",
+      "time": "20:15",
+      "status": "upcoming",
       "p1": {
-       "id": "30844",
-       "name": "Jermaine Wattimena",
-       "last": "Wattimena",
-       "nick": "The Machine Gun",
-       "country": "NL",
-       "ranking": 20
+       "id": "31041",
+       "name": "Rob Cross",
+       "last": "Cross",
+       "nick": "Voltage",
+       "country": "GB-ENG",
+       "ranking": 24
       },
       "p2": {
-       "id": "32037",
-       "name": "Ryan Searle",
-       "last": "Searle",
-       "nick": "Heavy Metal",
-       "country": "GB-ENG",
-       "ranking": 14
+       "id": "33908",
+       "name": "Derek Coulson",
+       "last": "Coulson",
+       "nick": "DC",
+       "country": "GB-WLS",
+       "ranking": 116
       },
-      "s1": 3,
-      "s2": 6,
-      "winner": "32037",
-      "order": null,
-      "stats": [
-       {
-        "avg": 97.62,
-        "f9": 100.07,
-        "t80": 4,
-        "co": 50,
-        "hi": 147
-       },
-       {
-        "avg": 104.13,
-        "f9": 113.11,
-        "t80": 1,
-        "co": 60,
-        "hi": 105
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518147",
-      "date": "2026-11-28",
-      "time": "15:09",
-      "status": "result",
+      "id": "518539",
+      "date": "2026-12-14",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "156",
+       "name": "Kim Huybrechts",
+       "last": "Huybrechts",
+       "nick": "The Hurricane",
+       "country": "BE",
+       "ranking": 44
+      },
+      "p2": {
+       "id": "176",
+       "name": "Haruki Muramatsu",
+       "last": "Muramatsu",
+       "nick": "Rising Sun",
+       "country": "JP",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518533",
+      "date": "2026-12-15",
+      "time": "20:15",
+      "status": "upcoming",
       "p1": {
        "id": "36373",
        "name": "James Hurrell",
@@ -1695,512 +662,23 @@
        "ranking": 45
       },
       "p2": {
-       "id": "38498",
-       "name": "Tommy Morris",
-       "last": "Morris",
-       "nick": "The Gun",
+       "id": "38279",
+       "name": "Charlie Manby",
+       "last": "Manby",
+       "nick": "Champagne",
        "country": "GB-ENG",
-       "ranking": 69
+       "ranking": 78
       },
-      "s1": 5,
-      "s2": 6,
-      "winner": "38498",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.36,
-        "f9": 98.85,
-        "t80": 3,
-        "co": 71.43,
-        "hi": 120
-       },
-       {
-        "avg": 99.8,
-        "f9": 108.42,
-        "t80": 2,
-        "co": 40,
-        "hi": 96
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518148",
-      "date": "2026-11-28",
-      "time": "14:52",
-      "status": "result",
-      "p1": {
-       "id": "11843",
-       "name": "Chris Dobey",
-       "last": "Dobey",
-       "nick": "Hollywood",
-       "country": "GB-ENG",
-       "ranking": 16
-      },
-      "p2": {
-       "id": "81",
-       "name": "Joe Cullen",
-       "last": "Cullen",
-       "nick": "The Rockstar",
-       "country": "GB-ENG",
-       "ranking": 32
-      },
-      "s1": 6,
-      "s2": 2,
-      "winner": "11843",
-      "order": null,
-      "stats": [
-       {
-        "avg": 98.7,
-        "f9": 104.92,
-        "t80": 5,
-        "co": 60,
-        "hi": 118
-       },
-       {
-        "avg": 93.05,
-        "f9": 95.17,
-        "t80": 0,
-        "co": 25,
-        "hi": 16
-       }
-      ]
-     },
-     {
-      "id": "518149",
-      "date": "2026-11-28",
-      "time": "15:15",
-      "status": "result",
-      "p1": {
-       "id": "31502",
-       "name": "Darius Labanauskas",
-       "last": "Labanauskas",
-       "nick": "Lucky D",
-       "country": "LT",
-       "ranking": 87
-      },
-      "p2": {
-       "id": "19",
-       "name": "Michael van Gerwen",
-       "last": "van Gerwen",
-       "nick": "Mighty Mike",
-       "country": "NL",
-       "ranking": 6
-      },
-      "s1": 2,
-      "s2": 6,
-      "winner": "19",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.08,
-        "f9": 102.17,
-        "t80": 2,
-        "co": 20,
-        "hi": 32
-       },
-       {
-        "avg": 95.24,
-        "f9": 96.58,
-        "t80": 4,
-        "co": 60,
-        "hi": 139
-       }
-      ]
-     },
-     {
-      "id": "518150",
-      "date": "2026-11-28",
-      "time": "15:41",
-      "status": "result",
-      "p1": {
-       "id": "32102",
-       "name": "Luke Humphries",
-       "last": "Humphries",
-       "nick": "Cool Hand",
-       "country": "GB-ENG",
-       "ranking": 4
-      },
-      "p2": {
-       "id": "36314",
-       "name": "Damon Heta",
-       "last": "Heta",
-       "nick": "The Heat",
-       "country": "AU",
-       "ranking": 22
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "32102",
-      "order": null,
-      "stats": [
-       {
-        "avg": 106.48,
-        "f9": 129.81,
-        "t80": 8,
-        "co": 33.33,
-        "hi": 84
-       },
-       {
-        "avg": 102.66,
-        "f9": 110.22,
-        "t80": 2,
-        "co": 37.5,
-        "hi": 100
-       }
-      ]
-     },
-     {
-      "id": "518151",
-      "date": "2026-11-28",
-      "time": "16:32",
-      "status": "result",
-      "p1": {
-       "id": "31356",
-       "name": "Danny Noppert",
-       "last": "Noppert",
-       "nick": "The Freeze",
-       "country": "NL",
-       "ranking": 15
-      },
-      "p2": {
-       "id": "30859",
-       "name": "Jonny Clayton",
-       "last": "Clayton",
-       "nick": "The Ferret",
-       "country": "GB-WLS",
-       "ranking": 5
-      },
-      "s1": 4,
-      "s2": 6,
-      "winner": "30859",
-      "order": null,
-      "stats": [
-       {
-        "avg": 100.67,
-        "f9": 102.23,
-        "t80": 3,
-        "co": 44.44,
-        "hi": 130
-       },
-       {
-        "avg": 107.1,
-        "f9": 114.7,
-        "t80": 5,
-        "co": 35.29,
-        "hi": 140
-       }
-      ]
-     },
-     {
-      "id": "518152",
-      "date": "2026-11-28",
-      "time": "14:12",
-      "status": "result",
-      "p1": {
-       "id": "32895",
-       "name": "Kevin Doets",
-       "last": "Doets",
-       "nick": "Hawk Eye",
-       "country": "NL",
-       "ranking": 17
-      },
-      "p2": {
-       "id": "36303",
-       "name": "Justin Hood",
-       "last": "Hood",
-       "nick": "The Pocket Rocket",
-       "country": "GB-ENG",
-       "ranking": 39
-      },
-      "s1": 6,
-      "s2": 3,
-      "winner": "32895",
-      "order": null,
-      "stats": [
-       {
-        "avg": 103.61,
-        "f9": 117.63,
-        "t80": 7,
-        "co": 46.15,
-        "hi": 46
-       },
-       {
-        "avg": 94.04,
-        "f9": 95.48,
-        "t80": 2,
-        "co": 60,
-        "hi": 98
-       }
-      ]
-     },
-     {
-      "id": "518153",
-      "date": "2026-11-28",
-      "time": "16:10",
-      "status": "result",
-      "p1": {
-       "id": "246",
-       "name": "Dirk van Duijvenbode",
-       "last": "van Duijvenbode",
-       "nick": "Aubergenius",
-       "country": "NL",
-       "ranking": 23
-      },
-      "p2": {
-       "id": "33630",
-       "name": "Maik Kuivenhoven",
-       "last": "Kuivenhoven",
-       "nick": null,
-       "country": "NL",
-       "ranking": 61
-      },
-      "s1": 4,
-      "s2": 6,
-      "winner": "33630",
-      "order": null,
-      "stats": [
-       {
-        "avg": 93.55,
-        "f9": 101.87,
-        "t80": 6,
-        "co": 25,
-        "hi": 43
-       },
-       {
-        "avg": 88.91,
-        "f9": 103.2,
-        "t80": 4,
-        "co": 33.33,
-        "hi": 70
-       }
-      ]
-     },
-     {
-      "id": "518154",
-      "date": "2026-11-28",
-      "time": "13:08",
-      "status": "result",
-      "p1": {
-       "id": "32078",
-       "name": "Bradley Brooks",
-       "last": "Brooks",
-       "nick": "Bam Bam",
-       "country": "GB-ENG",
-       "ranking": 52
-      },
-      "p2": {
-       "id": "156",
-       "name": "Kim Huybrechts",
-       "last": "Huybrechts",
-       "nick": "The Hurricane",
-       "country": "BE",
-       "ranking": 44
-      },
-      "s1": 3,
-      "s2": 6,
-      "winner": "156",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.83,
-        "f9": 103.85,
-        "t80": 3,
-        "co": 16.67,
-        "hi": 40
-       },
-       {
-        "avg": 93.43,
-        "f9": 101.52,
-        "t80": 3,
-        "co": 42.86,
-        "hi": 44
-       }
-      ]
-     },
-     {
-      "id": "518155",
-      "date": "2026-11-28",
-      "time": "13:37",
-      "status": "result",
-      "p1": {
-       "id": "2771",
-       "name": "Karel Sedlacek",
-       "last": "Sedlacek",
-       "nick": "Evil Charlie",
-       "country": "CZ",
-       "ranking": 38
-      },
-      "p2": {
-       "id": "162",
-       "name": "Mickey Mansell",
-       "last": "Mansell",
-       "nick": "Clonoe Cyclone",
-       "country": "IE",
-       "ranking": 48
-      },
-      "s1": 5,
-      "s2": 6,
-      "winner": "162",
-      "order": null,
-      "stats": [
-       {
-        "avg": 92.12,
-        "f9": 98.09,
-        "t80": 1,
-        "co": 29.41,
-        "hi": 127
-       },
-       {
-        "avg": 95.19,
-        "f9": 101.3,
-        "t80": 3,
-        "co": 54.55,
-        "hi": 100
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Last 16",
-    "round": 4,
-    "sets": false,
-    "bestOf": 19,
-    "legsPerSet": 19,
-    "twoClear": false,
-    "prize": 15000,
-    "fixtures": [
-     {
-      "id": "518156",
-      "date": "2026-11-28",
-      "time": "20:06",
-      "status": "result",
-      "p1": {
-       "id": "11156",
-       "name": "Gabriel Clemens",
-       "last": "Clemens",
-       "nick": "German Giant",
-       "country": "DE",
-       "ranking": 43
-      },
-      "p2": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
-      },
-      "s1": 9,
-      "s2": 10,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.26,
-        "f9": 99.12,
-        "t80": 2,
-        "co": 34.62,
-        "hi": 116
-       },
-       {
-        "avg": 92.72,
-        "f9": 106.26,
-        "t80": 10,
-        "co": 27.78,
-        "hi": 85
-       }
-      ]
-     },
-     {
-      "id": "518157",
-      "date": "2026-11-28",
-      "time": "19:20",
-      "status": "result",
-      "p1": {
-       "id": "36640",
-       "name": "Beau Greaves",
-       "last": "Greaves",
-       "nick": "Beau & Arrow",
-       "country": "GB-ENG",
-       "ranking": 73
-      },
-      "p2": {
-       "id": "33014",
-       "name": "Niels Zonneveld",
-       "last": "Zonneveld",
-       "nick": "Triple Z",
-       "country": "NL",
-       "ranking": 26
-      },
-      "s1": 6,
-      "s2": 10,
-      "winner": "33014",
-      "order": null,
-      "stats": [
-       {
-        "avg": 87.91,
-        "f9": 93.75,
-        "t80": 6,
-        "co": 42.86,
-        "hi": 98
-       },
-       {
-        "avg": 91.05,
-        "f9": 98.15,
-        "t80": 3,
-        "co": 33.33,
-        "hi": 96
-       }
-      ]
-     },
-     {
-      "id": "518158",
-      "date": "2026-11-28",
-      "time": "21:03",
-      "status": "result",
-      "p1": {
-       "id": "876",
-       "name": "Stephen Bunting",
-       "last": "Bunting",
-       "nick": "The Bullet",
-       "country": "GB-ENG",
-       "ranking": 10
-      },
-      "p2": {
-       "id": "36287",
-       "name": "Sebastian Bialecki",
-       "last": "Bialecki",
-       "nick": "The Bolt",
-       "country": "PL",
-       "ranking": 41
-      },
-      "s1": 10,
-      "s2": 9,
-      "winner": "876",
-      "order": null,
-      "stats": [
-       {
-        "avg": 99.88,
-        "f9": 114.11,
-        "t80": 10,
-        "co": 29.41,
-        "hi": 145
-       },
-       {
-        "avg": 93.51,
-        "f9": 102.46,
-        "t80": 4,
-        "co": 30,
-        "hi": 84
-       }
-      ]
-     },
-     {
-      "id": "518159",
-      "date": "2026-11-28",
-      "time": "22:00",
-      "status": "result",
+      "id": "518564",
+      "date": "2026-12-15",
+      "time": "15:45",
+      "status": "upcoming",
       "p1": {
        "id": "32037",
        "name": "Ryan Searle",
@@ -2210,81 +688,283 @@
        "ranking": 14
       },
       "p2": {
-       "id": "38498",
-       "name": "Tommy Morris",
-       "last": "Morris",
-       "nick": "The Gun",
+       "id": "32627",
+       "name": "Tom Sykes",
+       "last": "Sykes",
+       "nick": "The Castleford Tiger",
        "country": "GB-ENG",
-       "ranking": 69
+       "ranking": 74
       },
-      "s1": 7,
-      "s2": 10,
-      "winner": "38498",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.96,
-        "f9": 104.37,
-        "t80": 4,
-        "co": 50,
-        "hi": 124
-       },
-       {
-        "avg": 90.43,
-        "f9": 101.8,
-        "t80": 3,
-        "co": 34.48,
-        "hi": 81
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518160",
-      "date": "2026-11-28",
-      "time": "20:17",
-      "status": "result",
+      "id": "518549",
+      "date": "2026-12-15",
+      "time": "12:45",
+      "status": "upcoming",
       "p1": {
-       "id": "11843",
-       "name": "Chris Dobey",
-       "last": "Dobey",
-       "nick": "Hollywood",
+       "id": "36303",
+       "name": "Justin Hood",
+       "last": "Hood",
+       "nick": "The Pocket Rocket",
        "country": "GB-ENG",
-       "ranking": 16
+       "ranking": 39
       },
       "p2": {
-       "id": "19",
-       "name": "Michael van Gerwen",
-       "last": "van Gerwen",
-       "nick": "Mighty Mike",
-       "country": "NL",
-       "ranking": 6
+       "id": "30977",
+       "name": "Daniel Larsson",
+       "last": "Larsson",
+       "nick": null,
+       "country": "SE",
+       "ranking": null
       },
-      "s1": 3,
-      "s2": 10,
-      "winner": "19",
-      "order": null,
-      "stats": [
-       {
-        "avg": 94.31,
-        "f9": 95.21,
-        "t80": 6,
-        "co": 17.65,
-        "hi": 41
-       },
-       {
-        "avg": 100.06,
-        "f9": 108.87,
-        "t80": 3,
-        "co": 58.82,
-        "hi": 74
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518161",
-      "date": "2026-11-28",
-      "time": "21:03",
-      "status": "result",
+      "id": "518546",
+      "date": "2026-12-15",
+      "time": "13:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "2554",
+       "name": "Daryl Gurney",
+       "last": "Gurney",
+       "nick": "Superchin",
+       "country": "GB-NIR",
+       "ranking": 31
+      },
+      "p2": {
+       "id": "39583",
+       "name": "Andras Borbely",
+       "last": "Borbely",
+       "nick": null,
+       "country": "HU",
+       "ranking": 188
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518574",
+      "date": "2026-12-15",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "36314",
+       "name": "Damon Heta",
+       "last": "Heta",
+       "nick": "The Heat",
+       "country": "AU",
+       "ranking": 22
+      },
+      "p2": {
+       "id": "35046",
+       "name": "Anton Ostlund",
+       "last": "Ostlund",
+       "nick": "One-Ton",
+       "country": "SE",
+       "ranking": 131
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518537",
+      "date": "2026-12-15",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "30843",
+       "name": "Cristo Reyes",
+       "last": "Reyes",
+       "nick": "The Spartan",
+       "country": "ES",
+       "ranking": 62
+      },
+      "p2": {
+       "id": "47320",
+       "name": "Archie Self",
+       "last": "Self",
+       "nick": "The Archer",
+       "country": "GB-ENG",
+       "ranking": 151
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518536",
+      "date": "2026-12-15",
+      "time": "21:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "30859",
+       "name": "Jonny Clayton",
+       "last": "Clayton",
+       "nick": "The Ferret",
+       "country": "GB-WLS",
+       "ranking": 5
+      },
+      "p2": {
+       "id": "33558",
+       "name": "Joe Hunt",
+       "last": "Hunt",
+       "nick": "Joe Boy",
+       "country": "GB-ENG",
+       "ranking": 84
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518561",
+      "date": "2026-12-15",
+      "time": "14:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "37349",
+       "name": "Alan Soutar",
+       "last": "Soutar",
+       "nick": "Soots",
+       "country": "GB-SCT",
+       "ranking": 56
+      },
+      "p2": {
+       "id": "33768",
+       "name": "Alexander Merkx",
+       "last": "Merkx",
+       "nick": "The Great ",
+       "country": "NL",
+       "ranking": 91
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518541",
+      "date": "2026-12-16",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "2771",
+       "name": "Karel Sedlacek",
+       "last": "Sedlacek",
+       "nick": "Evil Charlie",
+       "country": "CZ",
+       "ranking": 38
+      },
+      "p2": {
+       "id": "46707",
+       "name": "David Munyua",
+       "last": "Munyua",
+       "nick": "WHY NOT",
+       "country": "KE",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518543",
+      "date": "2026-12-16",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "36287",
+       "name": "Sebastian Bialecki",
+       "last": "Bialecki",
+       "nick": "The Bolt",
+       "country": "PL",
+       "ranking": 41
+      },
+      "p2": {
+       "id": "183",
+       "name": "Christian Perez",
+       "last": "Perez",
+       "nick": "Ian",
+       "country": "PH",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518562",
+      "date": "2026-12-16",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "34874",
+       "name": "Niko Springer",
+       "last": "Springer",
+       "nick": "Meenzer Bub",
+       "country": "DE",
+       "ranking": 30
+      },
+      "p2": {
+       "id": "43829",
+       "name": "Tom Bissell",
+       "last": "Bissell",
+       "nick": "Bizzness",
+       "country": "GB-ENG",
+       "ranking": 76
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518559",
+      "date": "2026-12-16",
+      "time": "20:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "317",
+       "name": "Raymond van Barneveld",
+       "last": "van Barneveld",
+       "nick": "Barney",
+       "country": "NL",
+       "ranking": 50
+      },
+      "p2": {
+       "id": "42633",
+       "name": "Gemma Hayter",
+       "last": "Hayter",
+       "nick": null,
+       "country": "GB-ENG",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518528",
+      "date": "2026-12-16",
+      "time": "21:15",
+      "status": "upcoming",
       "p1": {
        "id": "32102",
        "name": "Luke Humphries",
@@ -2294,39 +974,23 @@
        "ranking": 4
       },
       "p2": {
-       "id": "30859",
-       "name": "Jonny Clayton",
-       "last": "Clayton",
-       "nick": "The Ferret",
-       "country": "GB-WLS",
-       "ranking": 5
+       "id": "38149",
+       "name": "Owen Bates",
+       "last": "Bates",
+       "nick": "N/A",
+       "country": "GB-ENG",
+       "ranking": 96
       },
-      "s1": 9,
-      "s2": 10,
-      "winner": "30859",
-      "order": null,
-      "stats": [
-       {
-        "avg": 97.57,
-        "f9": 104.12,
-        "t80": 4,
-        "co": 47.37,
-        "hi": 79
-       },
-       {
-        "avg": 97.27,
-        "f9": 106.32,
-        "t80": 6,
-        "co": 52.63,
-        "hi": 161
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518162",
-      "date": "2026-11-28",
-      "time": "22:01",
-      "status": "result",
+      "id": "518518",
+      "date": "2026-12-16",
+      "time": "14:45",
+      "status": "upcoming",
       "p1": {
        "id": "32895",
        "name": "Kevin Doets",
@@ -2336,134 +1000,153 @@
        "ranking": 17
       },
       "p2": {
-       "id": "33630",
-       "name": "Maik Kuivenhoven",
-       "last": "Kuivenhoven",
+       "id": "40395",
+       "name": "Dawid Herberg",
+       "last": "Herberg",
+       "nick": "Big Win",
+       "country": "PL",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518553",
+      "date": "2026-12-16",
+      "time": "13:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "11795",
+       "name": "Rob Owen",
+       "last": "Owen",
+       "nick": "Stack Attack",
+       "country": "GB-WLS",
+       "ranking": 60
+      },
+      "p2": {
+       "id": "380",
+       "name": "David Cameron",
+       "last": "Cameron",
+       "nick": "Excalibur",
+       "country": "CA",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518532",
+      "date": "2026-12-16",
+      "time": "15:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "38552",
+       "name": "Josh Rock",
+       "last": "Rock",
+       "nick": "Rocky",
+       "country": "GB-NIR",
+       "ranking": 13
+      },
+      "p2": {
+       "id": "35168",
+       "name": "Adam Gawlas",
+       "last": "Gawlas",
+       "nick": "Flawlas",
+       "country": "CZ",
+       "ranking": 98
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518547",
+      "date": "2026-12-17",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "146",
+       "name": "Mensur Suljovic",
+       "last": "Suljovic",
+       "nick": "The Gentle",
+       "country": "AT",
+       "ranking": 53
+      },
+      "p2": {
+       "id": "44684",
+       "name": "Stef Kosters",
+       "last": "Kosters",
        "nick": null,
        "country": "NL",
-       "ranking": 61
+       "ranking": 230
       },
-      "s1": 10,
-      "s2": 7,
-      "winner": "32895",
-      "order": null,
-      "stats": [
-       {
-        "avg": 90.04,
-        "f9": 96.33,
-        "t80": 2,
-        "co": 50,
-        "hi": 170
-       },
-       {
-        "avg": 89.56,
-        "f9": 93.25,
-        "t80": 3,
-        "co": 46.67,
-        "hi": 68
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518163",
-      "date": "2026-11-28",
-      "time": "19:09",
-      "status": "result",
+      "id": "518558",
+      "date": "2026-12-17",
+      "time": "14:45",
+      "status": "upcoming",
       "p1": {
-       "id": "156",
-       "name": "Kim Huybrechts",
-       "last": "Huybrechts",
-       "nick": "The Hurricane",
-       "country": "BE",
-       "ranking": 44
-      },
-      "p2": {
-       "id": "162",
-       "name": "Mickey Mansell",
-       "last": "Mansell",
-       "nick": "Clonoe Cyclone",
-       "country": "IE",
-       "ranking": 48
-      },
-      "s1": 7,
-      "s2": 10,
-      "winner": "162",
-      "order": null,
-      "stats": [
-       {
-        "avg": 85.9,
-        "f9": 86.57,
-        "t80": 3,
-        "co": 35,
-        "hi": 101
-       },
-       {
-        "avg": 89.81,
-        "f9": 94.35,
-        "t80": 2,
-        "co": 45.45,
-        "hi": 121
-       }
-      ]
-     }
-    ]
-   },
-   {
-    "name": "Quarter-Final",
-    "round": 3,
-    "sets": false,
-    "bestOf": 19,
-    "legsPerSet": 19,
-    "twoClear": false,
-    "prize": 27500,
-    "fixtures": [
-     {
-      "id": "518164",
-      "date": "2026-11-29",
-      "time": "13:20",
-      "status": "result",
-      "p1": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
-      },
-      "p2": {
-       "id": "33014",
-       "name": "Niels Zonneveld",
-       "last": "Zonneveld",
-       "nick": "Triple Z",
+       "id": "246",
+       "name": "Dirk van Duijvenbode",
+       "last": "van Duijvenbode",
+       "nick": "Aubergenius",
        "country": "NL",
-       "ranking": 26
+       "ranking": 23
       },
-      "s1": 10,
-      "s2": 7,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 100.07,
-        "f9": 109.82,
-        "t80": 5,
-        "co": 43.48,
-        "hi": 134
-       },
-       {
-        "avg": 101.62,
-        "f9": 112.75,
-        "t80": 9,
-        "co": 22.58,
-        "hi": 121
-       }
-      ]
+      "p2": {
+       "id": "49727",
+       "name": "Rudie van Staden",
+       "last": "van Staden",
+       "nick": "Wolf",
+       "country": "ZA",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518165",
-      "date": "2026-11-29",
-      "time": "14:22",
-      "status": "result",
+      "id": "518560",
+      "date": "2026-12-17",
+      "time": "21:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "11788",
+       "name": "Gerwyn Price",
+       "last": "Price",
+       "nick": "The Iceman",
+       "country": "GB-WLS",
+       "ranking": 3
+      },
+      "p2": {
+       "id": "31498",
+       "name": "Raymond Smith",
+       "last": "Smith",
+       "nick": "Guru",
+       "country": "AU",
+       "ranking": 158
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518556",
+      "date": "2026-12-17",
+      "time": "15:45",
+      "status": "upcoming",
       "p1": {
        "id": "876",
        "name": "Stephen Bunting",
@@ -2473,39 +1156,127 @@
        "ranking": 10
       },
       "p2": {
-       "id": "38498",
-       "name": "Tommy Morris",
-       "last": "Morris",
-       "nick": "The Gun",
-       "country": "GB-ENG",
-       "ranking": 69
+       "id": "47144",
+       "name": "Motomu Sakai",
+       "last": "Sakai",
+       "nick": "The Creature",
+       "country": "JP",
+       "ranking": null
       },
-      "s1": 6,
-      "s2": 10,
-      "winner": "38498",
-      "order": null,
-      "stats": [
-       {
-        "avg": 97.27,
-        "f9": 108.69,
-        "t80": 3,
-        "co": 28.57,
-        "hi": 127
-       },
-       {
-        "avg": 100.17,
-        "f9": 113.1,
-        "t80": 4,
-        "co": 35.71,
-        "hi": 124
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518166",
-      "date": "2026-11-29",
-      "time": "15:18",
-      "status": "result",
+      "id": "518535",
+      "date": "2026-12-17",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "271",
+       "name": "Ricky Evans",
+       "last": "Evans",
+       "nick": "Rapid",
+       "country": "GB-ENG",
+       "ranking": 46
+      },
+      "p2": {
+       "id": "33598",
+       "name": "Darryl Pilgrim",
+       "last": "Pilgrim",
+       "nick": "Mr P",
+       "country": "GB-ENG",
+       "ranking": 79
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518534",
+      "date": "2026-12-17",
+      "time": "20:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "30844",
+       "name": "Jermaine Wattimena",
+       "last": "Wattimena",
+       "nick": "The Machine Gun",
+       "country": "NL",
+       "ranking": 20
+      },
+      "p2": {
+       "id": "46095",
+       "name": "Jesus Salate",
+       "last": "Salate",
+       "nick": "Salate",
+       "country": "AR",
+       "ranking": 228
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518531",
+      "date": "2026-12-17",
+      "time": "13:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "31028",
+       "name": "Ritchie Edhouse",
+       "last": "Edhouse",
+       "nick": "Madhouse",
+       "country": "GB-ENG",
+       "ranking": 58
+      },
+      "p2": {
+       "id": "31502",
+       "name": "Darius Labanauskas",
+       "last": "Labanauskas",
+       "nick": "Lucky D",
+       "country": "LT",
+       "ranking": 87
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518529",
+      "date": "2026-12-17",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "32078",
+       "name": "Bradley Brooks",
+       "last": "Brooks",
+       "nick": "Bam Bam",
+       "country": "GB-ENG",
+       "ranking": 52
+      },
+      "p2": {
+       "id": "41158",
+       "name": "Paul Krohne",
+       "last": "Krohne",
+       "nick": null,
+       "country": "DE",
+       "ranking": 145
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518568",
+      "date": "2026-12-18",
+      "time": "21:15",
+      "status": "upcoming",
       "p1": {
        "id": "19",
        "name": "Michael van Gerwen",
@@ -2515,48 +1286,102 @@
        "ranking": 6
       },
       "p2": {
-       "id": "30859",
-       "name": "Jonny Clayton",
-       "last": "Clayton",
-       "nick": "The Ferret",
-       "country": "GB-WLS",
-       "ranking": 5
+       "id": "37400",
+       "name": "Jose Marques",
+       "last": "Marques",
+       "nick": "The Crown",
+       "country": "PT",
+       "ranking": null
       },
-      "s1": 10,
-      "s2": 8,
-      "winner": "19",
-      "order": null,
-      "stats": [
-       {
-        "avg": 97.33,
-        "f9": 107.41,
-        "t80": 5,
-        "co": 50,
-        "hi": 127
-       },
-       {
-        "avg": 90.46,
-        "f9": 96.74,
-        "t80": 6,
-        "co": 33.33,
-        "hi": 124
-       }
-      ]
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518167",
-      "date": "2026-11-29",
-      "time": "16:13",
-      "status": "result",
+      "id": "518569",
+      "date": "2026-12-18",
+      "time": "20:15",
+      "status": "upcoming",
       "p1": {
-       "id": "32895",
-       "name": "Kevin Doets",
-       "last": "Doets",
-       "nick": "Hawk Eye",
-       "country": "NL",
-       "ranking": 17
+       "id": "33144",
+       "name": "Keane Barry",
+       "last": "Barry",
+       "nick": "Dynamite",
+       "country": "IE",
+       "ranking": 54
       },
       "p2": {
+       "id": "31493",
+       "name": "Fallon Sherrock",
+       "last": "Sherrock",
+       "nick": "Queen of the Palace",
+       "country": "GB-ENG",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518530",
+      "date": "2026-12-18",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "153",
+       "name": "William O'Connor",
+       "last": "O'Connor",
+       "nick": "The Magpie",
+       "country": "IE",
+       "ranking": 29
+      },
+      "p2": {
+       "id": "31157",
+       "name": "Lihao Wen",
+       "last": "Wen",
+       "nick": "SWORDMAN",
+       "country": "CN",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518570",
+      "date": "2026-12-18",
+      "time": "13:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "31501",
+       "name": "Ryan Joyce",
+       "last": "Joyce",
+       "nick": "Relentless",
+       "country": "GB-ENG",
+       "ranking": 27
+      },
+      "p2": {
+       "id": "41742",
+       "name": "Leon Weber",
+       "last": "Weber",
+       "nick": null,
+       "country": "DE",
+       "ranking": 92
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518565",
+      "date": "2026-12-18",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
        "id": "162",
        "name": "Mickey Mansell",
        "last": "Mansell",
@@ -2564,184 +1389,1136 @@
        "country": "IE",
        "ranking": 48
       },
-      "s1": 10,
-      "s2": 5,
-      "winner": "32895",
-      "order": null,
-      "stats": [
-       {
-        "avg": 95.87,
-        "f9": 98.11,
-        "t80": 4,
-        "co": 47.62,
-        "hi": 135
-       },
-       {
-        "avg": 92.54,
-        "f9": 97.07,
-        "t80": 2,
-        "co": 50,
-        "hi": 101
-       }
-      ]
+      "p2": {
+       "id": "38159",
+       "name": "Cam Crabtree",
+       "last": "Crabtree",
+       "nick": "Shazam",
+       "country": "GB-ENG",
+       "ranking": 67
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518563",
+      "date": "2026-12-18",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "136",
+       "name": "Brendan Dolan",
+       "last": "Dolan",
+       "nick": "The History Maker",
+       "country": "IE",
+       "ranking": 47
+      },
+      "p2": {
+       "id": "42063",
+       "name": "Ryuta Arihara",
+       "last": "Arihara",
+       "nick": "Allty",
+       "country": "JP",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518545",
+      "date": "2026-12-18",
+      "time": "14:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "139",
+       "name": "Peter Wright",
+       "last": "Wright",
+       "nick": "Snakebite",
+       "country": "GB-SCT",
+       "ranking": 36
+      },
+      "p2": {
+       "id": "39687",
+       "name": "Henry Coates",
+       "last": "Coates",
+       "nick": "Triple H",
+       "country": "GB-ENG",
+       "ranking": 85
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518540",
+      "date": "2026-12-18",
+      "time": "15:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "11902",
+       "name": "Martin Schindler",
+       "last": "Schindler",
+       "nick": "The Wall",
+       "country": "DE",
+       "ranking": 12
+      },
+      "p2": {
+       "id": "31213",
+       "name": "Mario Vandenbogaerde",
+       "last": "Vandenbogaerde",
+       "nick": "Super Mario",
+       "country": "BE",
+       "ranking": 71
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518566",
+      "date": "2026-12-19",
+      "time": "22:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "11804",
+       "name": "Luke Woodhouse",
+       "last": "Woodhouse",
+       "nick": "Woody",
+       "country": "GB-ENG",
+       "ranking": 19
+      },
+      "p2": {
+       "id": "33666",
+       "name": "Ben Robb",
+       "last": "Robb",
+       "nick": "BigRig",
+       "country": "NZ",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518567",
+      "date": "2026-12-19",
+      "time": "12:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "31027",
+       "name": "Richard Veenstra",
+       "last": "Veenstra",
+       "nick": "Flyers",
+       "country": "NL",
+       "ranking": 57
+      },
+      "p2": {
+       "id": "35633",
+       "name": "Man Lok Leung",
+       "last": "Leung",
+       "nick": "The Challenger",
+       "country": "HK",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518524",
+      "date": "2026-12-19",
+      "time": "21:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "11821",
+       "name": "Nathan Aspinall",
+       "last": "Aspinall",
+       "nick": "The Asp",
+       "country": "GB-ENG",
+       "ranking": 9
+      },
+      "p2": {
+       "id": "2713",
+       "name": "Jimmy van Schie",
+       "last": "van Schie",
+       "nick": "The Dutch Sequoia",
+       "country": "NL",
+       "ranking": 89
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518548",
+      "date": "2026-12-19",
+      "time": "15:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "31356",
+       "name": "Danny Noppert",
+       "last": "Noppert",
+       "nick": "The Freeze",
+       "country": "NL",
+       "ranking": 15
+      },
+      "p2": {
+       "id": "41371",
+       "name": "Brayden Hall",
+       "last": "Hall",
+       "nick": "Bullshark",
+       "country": "CA",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518571",
+      "date": "2026-12-19",
+      "time": "19:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "30829",
+       "name": "Mike De Decker",
+       "last": "De Decker",
+       "nick": "Real Deal",
+       "country": "BE",
+       "ranking": 35
+      },
+      "p2": {
+       "id": "11870",
+       "name": "Nitin Kumar",
+       "last": "Kumar",
+       "nick": "The Royal Bengal",
+       "country": "IN",
+       "ranking": null
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518527",
+      "date": "2026-12-19",
+      "time": "20:15",
+      "status": "upcoming",
+      "p1": {
+       "id": "33672",
+       "name": "Ricardo Pietreczko",
+       "last": "Pietreczko",
+       "nick": "Pikachu",
+       "country": "DE",
+       "ranking": 34
+      },
+      "p2": {
+       "id": "34958",
+       "name": "Daniel Klose",
+       "last": "Klose",
+       "nick": "Dan the man",
+       "country": "DE",
+       "ranking": 135
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518542",
+      "date": "2026-12-19",
+      "time": "14:45",
+      "status": "upcoming",
+      "p1": {
+       "id": "224",
+       "name": "Krzysztof Ratajski",
+       "last": "Ratajski",
+       "nick": "The Polish Eagle",
+       "country": "PL",
+       "ranking": 21
+      },
+      "p2": {
+       "id": "358",
+       "name": "Jim Long",
+       "last": "Long",
+       "nick": "Gentleman",
+       "country": "CA",
+       "ranking": 86
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518575",
+      "date": "2026-12-19",
+      "time": "13:40",
+      "status": "upcoming",
+      "p1": {
+       "id": "142",
+       "name": "Dave Chisnall",
+       "last": "Chisnall",
+       "nick": "Chizzy",
+       "country": "GB-ENG",
+       "ranking": 33
+      },
+      "p2": {
+       "id": "31491",
+       "name": "Lisa Ashton",
+       "last": "Ashton",
+       "nick": "The Lancashire Rose",
+       "country": "GB-ENG",
+       "ranking": 158
+      },
+      "s1": 0,
+      "s2": 0,
+      "winner": null,
+      "order": null
+     }
+    ]
+   },
+   {
+    "name": "Last 64",
+    "round": 6,
+    "sets": true,
+    "bestOf": 5,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 25000,
+    "fixtures": [
+     {
+      "id": "518592",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518607",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518606",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518605",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518604",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518603",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518602",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518601",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518600",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518599",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518598",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518597",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518596",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518595",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518594",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518593",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518576",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518591",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518590",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518589",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518588",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518587",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518586",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518585",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518584",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518583",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518582",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518581",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518580",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518579",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518578",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518577",
+      "date": "2026-12-20",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     }
+    ]
+   },
+   {
+    "name": "Last 32",
+    "round": 5,
+    "sets": true,
+    "bestOf": 7,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 35000,
+    "fixtures": [
+     {
+      "id": "518608",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518609",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518610",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518611",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518612",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518613",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518614",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518615",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518616",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518617",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518618",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518619",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518620",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518621",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518622",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518623",
+      "date": "2026-12-27",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     }
+    ]
+   },
+   {
+    "name": "Last 16",
+    "round": 4,
+    "sets": true,
+    "bestOf": 7,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 60000,
+    "fixtures": [
+     {
+      "id": "518624",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518625",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518626",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518627",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518628",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518629",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518630",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518631",
+      "date": "2026-12-29",
+      "time": "19:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     }
+    ]
+   },
+   {
+    "name": "Quarter-Final",
+    "round": 3,
+    "sets": true,
+    "bestOf": 9,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 100000,
+    "fixtures": [
+     {
+      "id": "518632",
+      "date": "2027-01-01",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518633",
+      "date": "2027-01-01",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518634",
+      "date": "2027-01-01",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
+     },
+     {
+      "id": "518635",
+      "date": "2027-01-01",
+      "time": "12:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
      }
     ]
    },
    {
     "name": "Semi-Final",
     "round": 2,
-    "sets": false,
-    "bestOf": 21,
-    "legsPerSet": 21,
-    "twoClear": false,
-    "prize": 40000,
+    "sets": true,
+    "bestOf": 11,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 200000,
     "fixtures": [
      {
-      "id": "518168",
-      "date": "2026-11-29",
-      "time": "19:18",
-      "status": "result",
-      "p1": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
-      },
-      "p2": {
-       "id": "38498",
-       "name": "Tommy Morris",
-       "last": "Morris",
-       "nick": "The Gun",
-       "country": "GB-ENG",
-       "ranking": 69
-      },
-      "s1": 11,
-      "s2": 8,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 97.43,
-        "f9": 106.6,
-        "t80": 6,
-        "co": 50,
-        "hi": 147
-       },
-       {
-        "avg": 91.15,
-        "f9": 98.32,
-        "t80": 3,
-        "co": 53.33,
-        "hi": 140
-       }
-      ]
+      "id": "518636",
+      "date": "2027-01-02",
+      "time": "19:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
      },
      {
-      "id": "518169",
-      "date": "2026-11-29",
-      "time": "20:24",
-      "status": "result",
-      "p1": {
-       "id": "19",
-       "name": "Michael van Gerwen",
-       "last": "van Gerwen",
-       "nick": "Mighty Mike",
-       "country": "NL",
-       "ranking": 6
-      },
-      "p2": {
-       "id": "32895",
-       "name": "Kevin Doets",
-       "last": "Doets",
-       "nick": "Hawk Eye",
-       "country": "NL",
-       "ranking": 17
-      },
-      "s1": 9,
-      "s2": 11,
-      "winner": "32895",
-      "order": null,
-      "stats": [
-       {
-        "avg": 93.58,
-        "f9": 108.1,
-        "t80": 3,
-        "co": 33.33,
-        "hi": 114
-       },
-       {
-        "avg": 89.5,
-        "f9": 97.28,
-        "t80": 1,
-        "co": 34.38,
-        "hi": 100
-       }
-      ]
+      "id": "518637",
+      "date": "2027-01-02",
+      "time": "19:30",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
      }
     ]
    },
    {
     "name": "Final",
     "round": 1,
-    "sets": false,
-    "bestOf": 21,
-    "legsPerSet": 21,
-    "twoClear": false,
-    "prize": 70000,
+    "sets": true,
+    "bestOf": 13,
+    "legsPerSet": 5,
+    "twoClear": true,
+    "prize": 400000,
     "fixtures": [
      {
-      "id": "518170",
-      "date": "2026-11-29",
-      "time": "22:03",
-      "status": "result",
-      "p1": {
-       "id": "11902",
-       "name": "Martin Schindler",
-       "last": "Schindler",
-       "nick": "The Wall",
-       "country": "DE",
-       "ranking": 12
-      },
-      "p2": {
-       "id": "32895",
-       "name": "Kevin Doets",
-       "last": "Doets",
-       "nick": "Hawk Eye",
-       "country": "NL",
-       "ranking": 17
-      },
-      "s1": 11,
-      "s2": 8,
-      "winner": "11902",
-      "order": null,
-      "stats": [
-       {
-        "avg": 100.11,
-        "f9": 107.7,
-        "t80": 8,
-        "co": 39.29,
-        "hi": 129
-       },
-       {
-        "avg": 96.71,
-        "f9": 106.3,
-        "t80": 4,
-        "co": 38.1,
-        "hi": 88
-       }
-      ]
+      "id": "518638",
+      "date": "2027-01-03",
+      "time": "20:00",
+      "status": "upcoming",
+      "p1": null,
+      "p2": null,
+      "s1": null,
+      "s2": null,
+      "winner": null,
+      "order": null
      }
     ]
    }
   ]
  },
  "next": {
-  "id": "10873",
-  "name": "World Championship",
-  "start": "2026-12-11",
-  "end": "2027-01-03",
-  "broadcaster": "sky"
+  "id": "11070",
+  "name": "Bahrain Darts Masters",
+  "start": "2027-01-14",
+  "end": "2027-01-15",
+  "broadcaster": "itv"
  }
 }

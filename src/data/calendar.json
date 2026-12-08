@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-07T06:07:29.453Z",
+ "updatedAt": "2026-12-08T06:07:31.225Z",
  "events": [
   {
    "id": "10268",
@@ -2415,6 +2415,38 @@
    "winner": null,
    "fixtures": 0,
    "image": "0e641340-c71b-11f1-9598-7f7c38e4ef91.jpg",
+   "logo": null
+  },
+  {
+   "id": "11075",
+   "name": "New Zealand Darts Masters",
+   "tag": null,
+   "start": "2027-08-13",
+   "end": "2027-08-14",
+   "venue": "Spark Arena, Auckland",
+   "city": "Auckland",
+   "broadcaster": "itv",
+   "ranked": false,
+   "major": false,
+   "winner": null,
+   "fixtures": 0,
+   "image": null,
+   "logo": null
+  },
+  {
+   "id": "11076",
+   "name": "Australian Darts Masters",
+   "tag": null,
+   "start": "2027-08-20",
+   "end": "2027-08-21",
+   "venue": "WIN Entertainment Centre, Wollongong",
+   "city": "Wollongong",
+   "broadcaster": "itv",
+   "ranked": false,
+   "major": false,
+   "winner": null,
+   "fixtures": 0,
+   "image": null,
    "logo": null
   },
   {
