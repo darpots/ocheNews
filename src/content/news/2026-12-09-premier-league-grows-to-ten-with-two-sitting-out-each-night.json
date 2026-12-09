@@ -1,0 +1,40 @@
+{
+  "slug": "premier-league-grows-to-ten-with-two-sitting-out-each-night",
+  "date": "2026-12-09T12:00:00.000Z",
+  "headline": "Premier League grows to ten, with two sitting out each night",
+  "standfirst": "Two extra seats at darts' top table in 2027, a rotation that rests every player three times, and elimination night is back.",
+  "body": [
+    "The Premier League is getting bigger. The PDC has confirmed the 2027 league will have ten players instead of eight, the biggest shake-up to the competition since 2022, and two more of the tour's elite will get a Thursday night pay packet from February.",
+    "The nightly knockout stays. Eight players take the stage each week for quarter-finals, semi-finals and a final, and a winner is still crowned every night. What changes is who turns up. Over the first 15 nights each player features on 12 and sits out three, so even the reigning champion Luke Littler will miss three venues on the tour.",
+    "Then comes the sting. After Night 15, the players in ninth and tenth are eliminated. The surviving eight play Night 16, and the top four after that go through to Finals Night at The O2 on 27 May. Every match counts towards the table, as it does now.",
+    "The PDC says the rotation cuts repeat quarter-final pairings by 50 per cent compared with 2026, which tackles the most common complaint about the current format: the same faces meeting week after week. Chief executive Matt Porter said the knockout drama would stay while more variety came to the quarter-finals.",
+    "The road starts at the OVO Hydro in Glasgow on 4 February and takes in Berlin, Belfast, Dublin, Antwerp and Rotterdam before the O2. The catch for fans is obvious. Buy a ticket for your favourite's town and there is a chance they are on their night off.",
+    "The ten names are still to come, so the fun now is the guessing game: Martin Schindler, fresh from his Minehead title, James Wade, Ross Smith and Nathan Aspinall all have a case for one of the new chairs.",
+    "Our view: it is overdue. The depth on the tour is too good for eight seats, and an elimination night with two players fighting for survival is the kind of drama the old format lost. Ally Pally just became a job interview."
+  ],
+  "tags": ["Premier League"],
+  "players": ["Luke Littler", "Martin Schindler", "James Wade", "Ross Smith", "Nathan Aspinall"],
+  "sources": [
+    { "name": "PDC", "url": "https://www.pdc.tv/news/2026/december/09/betmgm-premier-league-to-expand-to-ten-players-in-2027/", "title": "BetMGM Premier League to expand to ten players in 2027" },
+    { "name": "Online Darts", "url": "https://onlinedarts.com/premier-league-expands-to-ten-players-as-new-rotation-format-confirmed-for-2027/", "title": "Premier League Expands To Ten Players As New Rotation Format Confirmed For 2027" },
+    { "name": "Sky Sports", "url": "https://www.skysports.com/darts/news/12288/13621876/premier-league-darts-increased-to-10-players-with-new-format-revealed", "title": "Premier League Darts increased to 10 players with new format revealed" },
+    { "name": "Dartsnews", "url": "https://dartsnews.com/pdc/pdc-announces-radical-premier-league-darts-overhaul-as-field-expands-to-10-players-for-2027", "title": "PDC announces radical Premier League Darts overhaul as field expands to 10 players for 2027" },
+    { "name": "Darts Planet TV", "url": "https://dartsplanet.tv/2027-premier-league-darts-format/", "title": "Premier League Darts adds two players for 2027, but fans could miss their favourites" }
+  ],
+  "originalTitles": [
+    "BetMGM Premier League to expand to ten players in 2027",
+    "Premier League Expands To Ten Players As New Rotation Format Confirmed For 2027",
+    "Premier League Darts increased to 10 players with new format revealed",
+    "PDC announces radical Premier League Darts overhaul as field expands to 10 players for 2027",
+    "Premier League Darts adds two players for 2027, but fans could miss their favourites"
+  ],
+  "writtenBy": "Oche News newsdesk",
+  "kind": "report",
+  "image": "premier-league-trophy",
+  "keyNumbers": [
+    { "value": "10", "label": "Players in 2027" },
+    { "value": "12", "label": "Nights each of the first 15" },
+    { "value": "50%", "label": "Fewer repeat quarter-finals" }
+  ],
+  "covers": ["premier-league-2027-format"]
+}
