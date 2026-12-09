@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-08T12:07:34.405Z",
+ "updatedAt": "2026-12-09T06:07:39.797Z",
  "events": [
   {
    "id": "10268",
@@ -2319,6 +2319,22 @@
    "winner": null,
    "fixtures": 0,
    "image": "0e663620-c71b-11f1-be0e-c91f42e68604.jpg",
+   "logo": null
+  },
+  {
+   "id": "11077",
+   "name": "Swedish Darts Masters",
+   "tag": null,
+   "start": "2027-06-04",
+   "end": "2027-06-05",
+   "venue": "Scandinavium, Gothenburg",
+   "city": "Gothenburg",
+   "broadcaster": "itv",
+   "ranked": false,
+   "major": false,
+   "winner": null,
+   "fixtures": 0,
+   "image": null,
    "logo": null
   },
   {
