@@ -336,7 +336,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .tprize :global(.n) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
   .tprize :global(.prize-note) { font-size: 13px; margin-top: 10px; }
   .tprize :global(.win td) { font-weight: 800; }
-  .tprize :global(.win .n) { color: var(--gold); }
+  .tprize :global(.win .n) { color: var(--gold-text); }
   .tprize :global(.win small) { display: block; font-size: 12px; font-weight: 600; }
   .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
   .meta .live-dot { margin-left: 6px; }
@@ -352,7 +352,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .days :global(.day b) { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
   .days :global(.day.past) { border-top-color: color-mix(in srgb, var(--volt-text) 50%, transparent); }
   .days :global(.day.fin) { border-top-color: var(--gold); }
-  .days :global(.day.fin span) { color: var(--gold); }
+  .days :global(.day.fin span) { color: var(--gold-text); }
   .days :global(.day:hover span) { text-decoration: underline; }
   .days :global(.day.on) { border-top-color: var(--volt-text); }
   .days :global(.day.on span) { color: var(--volt-text); }
