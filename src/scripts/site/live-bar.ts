@@ -19,7 +19,16 @@ import { esc, ukDate } from '../../lib/html.mjs';
   const surname = (p: any) => p?.lastName || '';
   let feed: any[] | null = null,
     feedAt = 0,
-    lastRun = 0;
+    lastRun = 0,
+    lastOk = 0,
+    showingLive = false;
+  // After a minute without a good refresh while a match is on, the scores dim and say so.
+  const staleTag = document.getElementById('lb-stale');
+  const markStale = () => {
+    const stale = showingLive && !!lastOk && Date.now() - lastOk > 60_000;
+    bar.classList.toggle('stale', stale);
+    if (staleTag && staleTag.hidden === stale) staleTag.hidden = !stale;
+  };
   async function tick() {
     if (document.hidden) return;
     lastRun = Date.now();
@@ -123,14 +132,18 @@ import { esc, ukDate } from '../../lib/html.mjs';
       // Patched so a score change updates that score only (no redraw of the whole bar).
       patch(inner, `<a class="lb-ev" href="/tournament/${id}">${esc(name)}</a>${html}`);
       if (bar.hidden) bar.hidden = false;
+      lastOk = Date.now();
+      showingLive = live.length > 0;
     } catch {
-      /* keep the last state */
+      /* keep the last state; markStale flags it after a minute */
     }
+    markStale();
   }
   tick();
   // Polls only when push isn't running; otherwise a slow safety check.
   setInterval(() => {
     if (!isPushing() || Date.now() - lastRun > PUSH_TICK) tick();
+    markStale();
   }, LIVE_TICK);
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) tick();

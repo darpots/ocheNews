@@ -18,15 +18,23 @@ function openSearch() {
         render(q.value);
       });
 }
+// The input is a combobox over the results list: it says whether results are showing and which one Enter opens.
+function current(i: number | null) {
+  const q = document.getElementById('sq')!;
+  if (i === null) q.removeAttribute('aria-activedescendant');
+  else q.setAttribute('aria-activedescendant', `sr-${i}`);
+}
 function render(v: string) {
   const ul = document.getElementById('sr')!;
+  document.getElementById('sq')!.setAttribute('aria-expanded', 'false');
+  current(null);
   const terms = v.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!index) {
-    ul.innerHTML = '<li class="s-empty">Loading…</li>';
+    ul.innerHTML = '<li class="s-empty" role="none">Loading…</li>';
     return;
   }
   if (!terms.length) {
-    ul.innerHTML = '<li class="s-empty">Try a player (“Littler”), an event (“Matchplay”) or a city.</li>';
+    ul.innerHTML = '<li class="s-empty" role="none">Try a player (“Littler”), an event (“Matchplay”) or a city.</li>';
     return;
   }
   const hits = index
@@ -39,10 +47,14 @@ function render(v: string) {
     ? hits
         .map(
           (x, i) =>
-            `<li role="option" aria-selected="${i === 0}"><a href="${x.u}"><span class="s-k s-${x.t}">${kind[x.t]}</span><span class="s-t"><span class="s-n">${x.c ? `<img class="flag" src="/flags/${String(x.c).toLowerCase()}.svg" alt="" width="16" height="12"> ` : ''}${esc(x.n)}</span><span class="s-s">${esc(x.s)}</span></span></a></li>`,
+            `<li role="option" id="sr-${i}" aria-selected="${i === 0}"><a tabindex="-1" href="${x.u}"><span class="s-k s-${x.t}">${kind[x.t]}</span><span class="s-t"><span class="s-n">${x.c ? `<img class="flag" src="/flags/${String(x.c).toLowerCase()}.svg" alt="" width="16" height="12"> ` : ''}${esc(x.n)}</span><span class="s-s">${esc(x.s)}</span></span></a></li>`,
         )
         .join('')
-    : '<li class="s-empty">No matches.</li>';
+    : `<li class="s-empty" role="none">Nothing found for “${esc(v.trim())}”. Check the spelling, try a surname, or browse <a href="/rankings">the rankings</a>, <a href="/calendar">the calendar</a> or <a href="/news">the news</a>.</li>`;
+  if (hits.length) {
+    document.getElementById('sq')!.setAttribute('aria-expanded', 'true');
+    current(0);
+  }
 }
 document.addEventListener('click', e => {
   const t = e.target as HTMLElement;
@@ -52,7 +64,7 @@ document.addEventListener('click', e => {
   }
   const dlg = document.getElementById('search') as HTMLDialogElement;
   if (t === dlg || t.closest('[data-close-search]')) dlg.close();
-  if (t.closest('#sr a')) dlg.close();
+  if (t.closest('#sr a') || t.closest('.s-empty a')) dlg.close();
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -67,6 +79,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const n = Math.max(0, Math.min(items.length - 1, cur + (e.key === 'ArrowDown' ? 1 : -1)));
     items.forEach((li, i) => li.setAttribute('aria-selected', String(i === n)));
+    if (items[n]) current(n);
     items[n]?.scrollIntoView({ block: 'nearest' });
   }
   if (e.key === 'Enter' && items[cur]) {

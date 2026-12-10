@@ -115,9 +115,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
     <meta name="theme-color" content="#0b0c10" />
     <script is:inline>
-      // Theme before first paint: dark unless the viewer picked light (footer switch).
-      let th = 'dark'; try { if (localStorage.getItem('oche-theme') === 'light') th = 'light'; } catch (e) {}
-      document.documentElement.dataset.theme = th;
+      // Theme before first paint: the viewer's pick (footer switch), else the device's own setting.
+      let pref = 'auto'; try { pref = localStorage.getItem('oche-theme') || 'auto'; } catch (e) {}
+      document.documentElement.dataset.theme = pref === 'light' || pref === 'dark' ? pref : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -155,8 +155,10 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
         <nav aria-label="Main" data-current={current.tournament.id}>
           {nav.filter(n => n.key !== 'home').map(n => n.menu ? (
             <div class="dd" data-dd={n.key}>
-              <a href={n.href} class:list={['nav', 'has-dd', { on: act === n.key }]} aria-current={act === n.key ? 'page' : undefined} data-nav={n.key} aria-haspopup="true">{n.label}<svg class="dd-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
-              <!-- Opens on hover and on keyboard focus (:focus-within); the link itself goes to the section's page -->
+              <a href={n.href} class:list={['nav', 'has-dd', { on: act === n.key }]} aria-current={act === n.key ? 'page' : undefined} data-nav={n.key}>{n.label}</a>
+              <!-- The link goes to the section's page; the arrow opens its menu (keyboard: Enter, then Tab through it; Esc closes) -->
+              <button type="button" class="dd-btn" aria-expanded="false" aria-controls={`dd-${n.key}`} aria-label={`${n.label} menu`}><svg class="dd-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+              <!-- Opens on hover, or from the arrow button; closed, its links are out of the Tab order -->
               <div class="dd-panel" id={`dd-${n.key}`}>
                 {n.menu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}
               </div>
@@ -178,6 +180,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
         <div class="wrap lb-row">
           <div class="lb-in" aria-live="polite"><a class="lb-ev" href={`/tournament/${t.id}`}>{t.name}</a></div>
           <!-- TV sync: hold live scores back to match this viewer's TV (src/lib/tv-delay.mjs) -->
+          <span class="lb-stale" id="lb-stale" hidden>Reconnecting…</span>
+          <!-- Keep the screen on (phones that support it): the same setting as in the More sheet -->
+          <button class="tvs-btn awake-btn" type="button" data-awake-toggle aria-pressed="false" hidden title="Stop your phone dimming or locking while the site is open">Screen on</button>
           <button class="tvs-btn" type="button" id="tvs-btn" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">TV sync</button>
           <div class="tvs-pop" id="tvs-pop" hidden>
             <b class="tvs-h">Match the scores to your TV</b>
@@ -210,21 +215,21 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
         </a>
       ))}
       <button class:list={['tab', { on: inMore }]} type="button" data-tab="more" data-open-more aria-haspopup="dialog" aria-controls="more">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.play} />
-        <span>Play</span>
+        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.more} />
+        <span>More</span>
       </button>
     </nav>
 
-    <!-- Phones: the Play menu (as on the desktop), then everything else that isn't a tab, as a sheet from the bottom -->
-    <dialog class="more" id="more" aria-label="Menu">
+    <!-- Phones: "More": the Play menu (as on the desktop), then everything else that isn't a tab, as a sheet from the bottom -->
+    <dialog class="more" id="more" aria-label="More">
       <div class="more-in">
-        <div class="more-head"><b>Menu</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <div class="more-head"><b>More</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
         <h2 class="play-h">Play</h2>
         <div class="play-links">{playMenu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}</div>
         {moreGroups.map(g => (
           <section><h2>{g.title}</h2><div class="more-links">{g.links.map(l => <a href={l.href}>{l.label}</a>)}</div></section>
         ))}
-        <section><h2>Theme</h2><span class="theme big" role="group" aria-label="Colour theme"><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="light">Light</button></span></section>
+        <section><h2>Theme</h2><span class="theme big" role="group" aria-label="Colour theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span></section>
         <section class="awake-set"><h2>Keep screen on</h2><span class="theme big" role="group" aria-label="Keep the screen on while the site is open"><button type="button" data-awake-set="on">On</button><button type="button" data-awake-set="off">Off</button></span><p class="awake-note">Stops your phone dimming or locking while Oche News is open. Ends when you leave the site or lock the phone.</p></section>
       </div>
     </dialog>
@@ -232,10 +237,10 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <dialog class="search" id="search" aria-label="Search">
       <div class="s-box">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" aria-controls="sr" />
+        <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" role="combobox" aria-label="Search players, events and news" aria-autocomplete="list" aria-expanded="false" aria-controls="sr" />
         <button type="button" class="s-close" data-close-search aria-label="Close search">Esc</button>
       </div>
-      <ul id="sr" class="s-res" role="listbox"></ul>
+      <ul id="sr" class="s-res" role="listbox" aria-label="Search results"></ul>
     </dialog>
 
     <main id="main" tabindex="-1" transition:animate="fade">
@@ -257,7 +262,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
         </nav>
       </div>
       <div class="wrap foot-base"><span>© {new Date().getFullYear()} {SITE.name}</span>
-        <span class="theme" role="group" aria-label="Colour theme"><button type="button" data-theme-set="dark">Dark</button><button type="button" data-theme-set="light">Light</button></span><span>Scores and data from PDC live scoring · times are UK time</span></div>
+        <span class="theme" role="group" aria-label="Colour theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span><span>Scores and data from PDC live scoring · times are UK time</span></div>
     </footer>
 
     <script>
@@ -283,13 +288,16 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .pill { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--volt); opacity: 0; transition: transform .55s var(--spring), width .55s var(--spring), opacity .2s; }
   .nav { transition: color .3s .1s; }
   /* Dropdowns: the panel is positioned against the whole menu (placeMenus), so .dd stays unpositioned */
-  .dd { display: flex; }
-  .dd-chev { margin-left: 5px; vertical-align: 0; opacity: .7; transition: transform .25s var(--ease); }
-  .dd:hover .dd-chev, .dd:focus-within .dd-chev { transform: rotate(180deg); }
+  .dd { display: flex; align-items: center; }
+  .nav.has-dd { padding-right: 6px; }
+  .dd-btn { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 26px; height: 36px; margin-right: 6px; padding: 0; border: 0; border-radius: 999px; background: none; color: #fff; cursor: pointer; }
+  .dd-btn:hover { color: var(--volt); }
+  .dd-chev { opacity: .7; transition: transform .25s var(--ease); }
+  .dd:hover .dd-chev, .dd.open .dd-chev { transform: rotate(180deg); }
   .dd-panel { position: absolute; z-index: 70; top: calc(100% + 12px); left: 0; width: 300px; display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: var(--ink-2); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .22s var(--ease), visibility 0s .22s; }
   /* A bridge over the gap so the pointer can travel from the link to the panel */
   .dd-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
-  .dd:hover .dd-panel, .dd:focus-within .dd-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s var(--ease), visibility 0s; }
+  .dd:hover .dd-panel, .dd.open .dd-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s var(--ease), visibility 0s; }
   .dd-panel a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: #fff; }
   .dd-panel a:hover, .dd-panel a:focus-visible { background: rgba(255, 255, 255, .07); }
   .dd-panel a:hover b { color: var(--volt); }
@@ -328,6 +336,11 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .searchbtn kbd { font: inherit; font-size: 11px; background: var(--ink); border: 1px solid var(--ink-2); border-radius: 6px; padding: 1px 6px; }
 
   .livebar { background: var(--ink); color: #fff; border-top: 1px solid var(--ink-2); }
+  /* Scores that stopped arriving: dimmed, with a plain "Reconnecting…" */
+  .livebar.stale .lb-in { opacity: .5; }
+  .lb-stale { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
+  .lb-stale::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--red); }
+  .awake-btn[aria-pressed='true'] { border-color: rgba(255, 255, 255, .6); color: #fff; }
   /* TV sync */
   .tvs-btn { flex: none; border: 1px solid rgba(255, 255, 255, .25); background: none; color: rgba(255, 255, 255, .85); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
   .tvs-btn.on { background: var(--volt); border-color: var(--volt); color: var(--ink); }
@@ -377,6 +390,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .s-res :global(.s-t) { display: flex; flex-direction: column; min-width: 0; }
   .s-res :global(.s-s) { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .s-res :global(.s-empty) { padding: 18px; color: var(--muted); font-size: 14px; }
+  .s-res :global(.s-empty a) { color: var(--fg); font-weight: 700; }
 
   main { min-height: 70vh; }
   .foot { margin-top: 96px; padding: 40px 0 32px; border-top: 1px solid var(--line); font-size: 14px; background: var(--paper-2); }
@@ -418,13 +432,13 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     .tabbar {
       display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
       padding: 6px max(4px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-right));
-      background: rgba(11, 12, 16, .82); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
+      background: rgba(11, 12, 16, .94); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
       border-top: .5px solid rgba(255, 255, 255, .14); border-radius: 0; gap: 0;
     }
     /* Live bar: the scores get the room (the event name is in the tab bar) */
     .lb-in :global(.lb-ev) { display: none; }
     .tvs-btn { padding: 3px 8px; font-size: 10px; letter-spacing: .04em; }
-    .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 2px; border: 0; background: none; color: rgba(255, 255, 255, .58); text-decoration: none; font-size: 10.5px; font-weight: 600; letter-spacing: -.005em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s, transform .12s; }
+    .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 2px; border: 0; background: none; color: rgba(255, 255, 255, .74); text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s, transform .12s; }
     .tab svg { width: 24px; height: 24px; }
     .tab:active { transform: scale(.92); }
     /* Current page: icon and label tinted, a short bar above */
@@ -436,7 +450,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     :global(body) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
   }
   @media (max-width: 360px) {
-    .tab { font-size: 9.5px; }
+    .tab { font-size: 11px; letter-spacing: -.02em; }
     .search { margin-top: 8vh; }
   }
 </style>

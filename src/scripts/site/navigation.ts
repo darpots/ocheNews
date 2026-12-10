@@ -101,10 +101,40 @@ function placeMenus() {
     panel.style.left = `${Math.max(0, Math.min(a.offsetLeft - 12, navEl.clientWidth - panel.offsetWidth))}px`;
   });
 }
-// A link picked from a dropdown closes it (focus would otherwise hold it open).
+// Dropdowns from the keyboard: the arrow button beside each link opens its menu (hover opens it too).
+// Closed menus are hidden, so their links stay out of the Tab order. Esc, a click elsewhere,
+// tabbing out or picking a link closes it.
+const closeMenus = (except?: Element | null) =>
+  document.querySelectorAll<HTMLElement>('.top .dd.open').forEach(dd => {
+    if (dd === except) return;
+    dd.classList.remove('open');
+    dd.querySelector('.dd-btn')?.setAttribute('aria-expanded', 'false');
+  });
 document.addEventListener('click', e => {
-  if ((e.target as HTMLElement).closest('.dd-panel a')) (document.activeElement as HTMLElement)?.blur();
+  const t = e.target as HTMLElement;
+  const btn = t.closest<HTMLButtonElement>('.dd-btn');
+  if (btn) {
+    const dd = btn.closest<HTMLElement>('.dd')!;
+    const open = !dd.classList.contains('open');
+    closeMenus(dd);
+    dd.classList.toggle('open', open);
+    btn.setAttribute('aria-expanded', String(open));
+    return;
+  }
+  if (t.closest('.dd-panel a') || !t.closest('.top .dd')) closeMenus();
 });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  const dd = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.top .dd.open');
+  if (!dd) return;
+  closeMenus();
+  dd.querySelector<HTMLElement>('.dd-btn')?.focus();
+});
+document.addEventListener('focusout', e => {
+  const dd = (e.target as HTMLElement).closest?.('.top .dd.open');
+  if (dd && !dd.contains(e.relatedTarget as Node | null)) closeMenus();
+});
+document.addEventListener('astro:before-preparation', () => closeMenus());
 
 // ---- Play sheet (phones) ----
 document.addEventListener('click', e => {

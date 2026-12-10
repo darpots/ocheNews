@@ -9,7 +9,7 @@ import rankings from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
-import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml } from '../lib/format.mjs';
+import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml, ukClock, ukZone, weekday } from '../lib/format.mjs';
 import { matchday, featureTile, nextTileInner } from '../lib/feature.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
@@ -34,6 +34,18 @@ const nextEvent = upcoming[0];
 // The side tile: when the big tile is already counting down to nextEvent, the one after it.
 const sideEvent = feature ? nextEvent : upcoming[1] || null;
 
+// The next event's first day, when it is the tournament we already have the draw for:
+// the countdown runs to its first match, and the side column lists the opening matches.
+const allFixtures = ((t.stages || []) as any[]).flatMap(s => s.fixtures.map((f: any) => ({ ...f, stage: s.name }))).filter((f: any) => f.p1 && f.p2);
+const firstDay = !feature && nextEvent && String(nextEvent.id) === String(t.id)
+  ? allFixtures.filter((f: any) => f.date === nextEvent.start).sort((a: any, b: any) => (a.time || '99').localeCompare(b.time || '99'))
+  : [];
+const firstTime = firstDay.find((f: any) => f.time)?.time as string | undefined;
+// "Opening night" for an evening start, otherwise "First day".
+const firstLabel = firstTime && firstTime >= '17:00' ? 'Opening night' : 'First day';
+// The countdown's target as a UK clock time (a match time, else midday): "2026-12-11T19:15:00+00:00".
+const countTo = nextEvent ? `${nextEvent.start}T${firstTime || '12:00'}:00${ukZone(nextEvent.start) === 'BST' ? '+01:00' : '+00:00'}` : '';
+
 // The countdown hero: the venue behind, and last year's champion standing on the right.
 const neBg = nextEvent ? (() => {
   const small = bgFor(nextEvent as any);
@@ -48,6 +60,8 @@ const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale
 const bigFigure = (h: string) => (h.match(/£[\d,.]+(?:k|m)?|\b\d{1,2}-\d{1,2}\b|\b1\d\d\.\d\d\b/i) || [null])[0]?.replace(/,000$/, 'K').replace(/^(£\d+),(\d{3})$/, '$1K');
 
 const prev = (rankings.previous || {}) as Record<string, number>;
+// When the official list last changed (the PDC republishes it after each ranking event).
+const rankedOn = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
 const top = rankings.players.slice(0, 5).map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : 0 }));
 // Live race from the daily snapshot (scripts/refresh-live-race.mjs), shown while its event is on.
 const lrd = liveRaceData as any;
@@ -55,23 +69,41 @@ const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate 
 const raceTop = liveOn ? lrd.race.slice(0, 4) : [];
 const raceMover = liveOn ? lrd.race.slice(4, 32).filter((p: any) => p.move > 0).sort((a: any, b: any) => b.move - a.move)[0] : null;
 const raceUpdated = liveOn ? new Date(lrd.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : '';
-// Spotlight: a ranked player with a cut-out photo and a season's stats, picked at random.
-// The build picks one; the browser picks again on every visit from the same list.
+// Spotlight: a ranked player with a cut-out photo and a season's stats. Someone playing
+// today (or on the next event's first day) when we can, so the pick means something;
+// otherwise one for the day. Picked at build only, so nothing swaps after the page draws.
 const spotList = rankings.players.flatMap(p => {
   const c = cutout(p.name), prof = c && loadProfile(p.id);
-  return c && prof?.season?.stats ? [{ slug: prof.slug, name: prof.name, pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }] : [];
+  return c && prof?.season?.stats ? [{ id: String(p.id), slug: prof.slug, name: prof.name, pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }] : [];
 });
-const spotPick = spotList[Math.floor(Math.random() * spotList.length)] || null;
+const spotDay = isOn ? md.todays.filter(f => f.status !== 'result') : firstDay;
+const spotPlaying = spotList.filter(p => spotDay.some((f: any) => String(f.p1?.id) === p.id || String(f.p2?.id) === p.id));
+const dayIndex = Math.round(Date.parse(today) / 864e5);
+// Not the champion already standing in the countdown hero.
+const notHero = (list: typeof spotList) => list.filter(p => !neChamp || p.name !== neChamp.name);
+const spotPool = notHero(spotPlaying).length ? notHero(spotPlaying) : notHero(spotList);
+const spotPick = spotPool[dayIndex % Math.max(1, spotPool.length)] || null;
+// Coming up: the hero already counts down to the next event, so the list starts after it.
+const comingUp = (feature ? upcoming : upcoming.slice(1)).slice(0, 3);
+// Followed players (kept on this device): the browser looks for them in the next two match days.
+const mineDays = [...new Set(allFixtures.filter((f: any) => f.status !== 'result' && f.date >= today).map((f: any) => f.date as string))].sort().slice(0, 2);
+const mineData = allFixtures
+  .filter((f: any) => mineDays.includes(f.date) && f.status !== 'result')
+  .map((f: any) => ({ id: f.id, d: f.date, t: f.time || '', a: String(f.p1.id), b: String(f.p2.id), an: surnameOf(f.p1), bn: surnameOf(f.p2) }));
+const spotWhen = spotPool.some(p => spotPlaying.includes(p)) ? (isOn ? 'Plays today' : `Plays ${firstLabel.toLowerCase()}`) : 'Player spotlight';
 import { isStale, kindLabel } from '../lib/news';
 import { ukDate } from '../lib/html.mjs';
 // Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
 const wcEvent = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
 const wcStart = wcEvent?.start;
 const daysTo = (d?: string) => (d ? Math.max(0, Math.round((Date.parse(d) - Date.parse(today)) / 864e5)) : null);
-const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : 0;
+const wcDays = daysTo(wcStart);
+// Matches open to call: today's while the event is on, else the first day's once the draw is out.
+const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : firstDay.length;
+const callWhen = isOn ? 'today' : firstLabel.toLowerCase();
 const playCards = [
   { key: 'predictor', href: '/play/predictor', kick: 'Predictor', title: isOn ? "Call tonight's winners" : 'Predict the winners', text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
-    live: openToday ? `${openToday} match${openToday === 1 ? '' : 'es'} to call today` : 'Picks open when the draw is out',
+    live: openToday ? `${openToday} match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out',
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>' },
   { key: 'guess', href: '/play/guess', kick: 'Daily', title: 'Guess the player', text: 'A new mystery player every day. Six clues, six guesses.',
     live: "Today's player is waiting",
@@ -80,7 +112,7 @@ const playCards = [
     live: 'Set your first score',
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M15 9l5-5M17 4h3v3"/></svg>' },
   { key: 'wc', href: '/world-championship', kick: 'Ally Pally', title: 'World Championship hub', text: 'Seeds, the form players and the road to the Sid Waddell Trophy.',
-    live: wcStart ? (daysTo(wcStart) ? `Starts in ${daysTo(wcStart)} days` : 'On now') : 'Roll of honour and more',
+    live: wcStart ? (wcDays === 0 ? 'On now' : wcDays === 1 ? 'Starts tomorrow' : `Starts in ${wcDays} days`) : 'Roll of honour and more',
     icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>' },
 ];
 ---
@@ -91,9 +123,14 @@ const playCards = [
   ]}>
   <div class="wrap bento-wrap">
     <DayStrip />
+    <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
+    <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
+    <script is:inline type="application/json" id="mine-data" set:html={JSON.stringify(mineData).replace(/</g, '\\u003c')}></script>
     <div class="bento">
 
-      <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} aria-live="polite">
+      <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''}>
+        {/* Redrawn in place by the live script; display: contents keeps the tile's own layout */}
+        <div class="ft-in" id="feature-in">
         {feature ? (
           <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [])} />
         ) : nextEvent ? (
@@ -104,20 +141,39 @@ const playCards = [
                 <img src={neCut.src} srcset={neCut.srcset} sizes="(max-width: 900px) 200px, 340px" alt="" decoding="async" />
               </span>
             )}
-            <span class="lbl ft-next">Next on the oche</span>
+            <span class="lbl ne-kick">Next on the oche</span>
             <h1 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h1>
             <p class="ne-meta">{dateRange(nextEvent.start, nextEvent.end)} · {nextEvent.venue || nextEvent.city}</p>
-            <div class="ne-count" data-count={nextEvent.start}>{['d', 'h', 'm'].map(u => <div><b class="poster-num" data-u={u}>–</b><span class="lbl">{{ d: 'Days', h: 'Hours', m: 'Mins' }[u]}</span></div>)}</div>
+            {firstTime && <p class="ne-first">{firstLabel} · {weekday(nextEvent.start)} {dayNum(nextEvent.start)} {monthShort(nextEvent.start)} · <span class="nw">first match <b>{ukClock(firstTime)}</b></span></p>}
+            <div class="ne-count" data-count={countTo}>{['d', 'h', 'm'].map(u => <div><b class="poster-num" data-u={u}>–</b><span class="lbl">{{ d: 'Days', h: 'Hours', m: 'Mins' }[u]}</span></div>)}</div>
+            <p class="ne-soon" hidden>Starting now. Scores land here as soon as the first leg is on.</p>
             <span class="ne-tv"><Fragment set:html={tvBadge(nextEvent.broadcaster)} /></span>
           </a>
         ) : null}
+        </div>
+        <p class="ft-fresh" id="ft-fresh" hidden></p>
+        <p class="sr-only" id="ft-status" aria-live="polite"></p>
       </section>
 
-      <div class="side">
+      <div class:list={['side', { 'side-later': !nextUp && !firstDay.length && !resultsList.length }]}>
         {nextUp ? (
           <a class="tile tile-volt nu" href={`/match?id=${nextUp.id}`} id="nextup" set:html={nextTileInner(nextUp, t.name, feature)} />
-        ) : sideEvent && (
-          <a class:list={['tile', 'tile-volt', 'nu', { compact: isOn }]} href={`/tournament/${sideEvent.id}`}>
+        ) : firstDay.length > 0 && (
+          <section class="tile tile-card opener">
+            <div class="th"><h2 class="lbl">{firstLabel} · {weekday(nextEvent!.start)} {dayNum(nextEvent!.start)} {monthShort(nextEvent!.start)}</h2><a href={`/tournament/${t.id}?day=${nextEvent!.start}`}>Schedule →</a></div>
+            <ol>
+              {firstDay.slice(0, 6).map((f: any) => (
+                <li><a href={`/match?id=${f.id}`}>
+                  <time class="op-t">{f.time ? ukClock(f.time) : 'TBC'}</time>
+                  <span class="op-n"><span class="op-names"><b>{surnameOf(f.p1)}</b> v <b>{surnameOf(f.p2)}</b></span><small>{f.stage}{f.p1.ranking && f.p2.ranking ? ` · world #${f.p1.ranking} v #${f.p2.ranking}` : ''}</small></span>
+                </a></li>
+              ))}
+            </ol>
+            {firstDay.length > 6 && <p class="op-more">and {firstDay.length - 6} more on the day</p>}
+          </section>
+        )}
+        {!nextUp && sideEvent && (
+          <a class:list={['tile', 'tile-card', 'nu', 'nu-later', { compact: isOn || firstDay.length > 0 }]} href={`/tournament/${sideEvent.id}`}>
             <span class="lbl">{feature ? 'Next event' : 'After that'} · {dayNum(sideEvent.start)} {monthShort(sideEvent.start)}</span>
             <span class="poster nu-names">{sideEvent.name}</span>
             <span class="nu-sub">{sideEvent.venue || sideEvent.city}</span>
@@ -143,7 +199,7 @@ const playCards = [
           <a class="tile tile-ink lead" href={`/news/${news[0].slug}`}>
             <NewsArt story={news[0]} class="lead-art" sizes="(max-width: 900px) 100vw, 680px" />
             <div class="lead-box">
-              <span class="lbl volt">{kindLabel(news[0])} · {newsDate(news[0].date)}</span>
+              <span class="lbl lead-k">{kindLabel(news[0])} · {newsDate(news[0].date)}</span>
               <h2 class="headline">{news[0].headline}</h2>
               <p>{news[0].standfirst}</p>
             </div>
@@ -188,24 +244,23 @@ const playCards = [
             <li><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.pos}</span><b><Fragment set:html={flag(p.country)} /> {p.name}</b><span class="rm">{money(p.money)}</span></a></li>
           ))}
         </ol>
-        <p class="lbl muted rk-note">{liveOn ? `Projected after the ${lrd.event.name.replace(/^\d{4}\s+/, '')} · updated hourly (${raceUpdated})` : 'Official PDC Order of Merit'}</p>
+        <p class="lbl muted rk-note">{liveOn ? `Projected after the ${lrd.event.name.replace(/^\d{4}\s+/, '')} · updated hourly (${raceUpdated})` : `Official PDC Order of Merit · as of ${rankedOn}`}</p>
       </section>
 
       {spotPick && (
         <a class="tile tile-ink spot" id="spot" href={`/players/${spotPick.slug}`}>
           <img class="spot-cut photo" src={spotPick.src} srcset={spotPick.srcset} sizes="(max-width: 640px) 45vw, 220px" alt="" loading="lazy" />
-          <div class="spot-top"><span class="lbl volt">Player spotlight · World #<span data-spot="pos">{spotPick.pos}</span></span><h2><span data-spot="first">{spotPick.name.split(' ')[0]}</span><br /><span data-spot="rest">{spotPick.name.split(' ').slice(1).join(' ')}</span></h2></div>
+          <div class="spot-top"><span class="lbl">{spotWhen} · World #{spotPick.pos}</span><h2>{spotPick.name.split(' ')[0]}<br />{spotPick.name.split(' ').slice(1).join(' ')}</h2></div>
           <div class="spot-bottom">
-            <div class="poster-num spot-avg" data-spot="avg">{spotPick.avg}</div>
+            <div class="poster-num spot-avg">{spotPick.avg}</div>
             <div class="lbl">Average · last 12 months</div>
           </div>
         </a>
       )}
-      <script is:inline type="application/json" id="spot-list" set:html={JSON.stringify(spotList)}></script>
 
       <section class="tile tile-card cu">
         <div class="th"><h2 class="lbl">Coming up</h2><a href="/calendar">Calendar →</a></div>
-        {upcoming.slice(0, 3).map(e => (
+        {comingUp.map(e => (
           <a class="cu-row" href={`/tournament/${e.id}`}>
             <span class="cu-d"><b class="poster-num">{dayNum(e.start)}</b><span class="lbl">{monthShort(e.start)}</span></span>
             <span class="cu-n"><b>{e.name}</b><small>{e.city || e.venue}{e.tag ? ` · ${e.tag}` : ''}</small></span>
@@ -222,7 +277,7 @@ const playCards = [
           <span class="lbl">{c.kick}</span>
           <b class="pc-t">{c.title}</b>
           <span class="pc-x">{c.text}</span>
-          <span class="pc-live" data-live>{c.live}</span>
+          <span class="pc-live" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}>{c.live}</span>
           <i class="pc-go" aria-hidden="true">→</i>
         </a>
       ))}
@@ -240,9 +295,9 @@ const playCards = [
       // Predictor: how many of today's open matches are already picked.
       const picks = read('oche:picks') || {};
       const mine = Object.values(picks).filter((x: any) => x.t === box.dataset.tid).length;
-      const live = box.querySelector('[data-card="predictor"] [data-live]')?.textContent || '';
-      const open = Number(live.match(/^(\d+)/)?.[1] || 0);
-      if (mine && open) set('predictor', `${mine} pick${mine === 1 ? '' : 's'} in · ${open} to call today`);
+      const pl = box.querySelector<HTMLElement>('[data-card="predictor"] [data-live]');
+      const open = Number(pl?.dataset.open || 0);
+      if (mine && open) set('predictor', `${mine} pick${mine === 1 ? '' : 's'} in · ${open} to call ${pl?.dataset.when || 'today'}`);
       else if (mine) set('predictor', `${mine} pick${mine === 1 ? '' : 's'} made this event`);
       // Guess the player: today's result and streak.
       const day = ukDate();
@@ -255,6 +310,36 @@ const playCards = [
       if (best) set('checkout', `Your best: ${best} in 60 seconds`);
     }
     document.addEventListener('astro:page-load', playState);
+
+    // Your players: followed players' matches in the next two match days (My Oche, this device only).
+    function yourPlayers() {
+      const box = document.getElementById('mine') as HTMLAnchorElement | null;
+      const list = document.getElementById('mine-list');
+      if (!box || !list) return;
+      let fav: string[] = [];
+      try { fav = (JSON.parse(localStorage.getItem('oche:follow') || '[]') as { id: string }[]).map(p => String(p.id)); } catch { /* private mode */ }
+      const all = JSON.parse(document.getElementById('mine-data')?.textContent || '[]') as { id: string; d: string; t: string; a: string; b: string; an: string; bn: string }[];
+      const hits = fav.length ? all.filter(f => fav.includes(f.a) || fav.includes(f.b)).sort((x, y) => `${x.d}${x.t}`.localeCompare(`${y.d}${y.t}`)) : [];
+      if (!hits.length) { box.hidden = true; return; }
+      const today = ukDate();
+      const when = (f: { d: string; t: string }) => {
+        const day = f.d === today ? 'Today' : new Date(f.d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+        if (!f.t) return day;
+        const [h, m] = f.t.split(':').map(Number);
+        return `${day} ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+      };
+      list.replaceChildren(...hits.slice(0, 3).map(f => {
+        const s = document.createElement('span');
+        const b = document.createElement('b');
+        b.textContent = `${f.an} v ${f.bn}`;
+        s.append(b, ` · ${when(f)}`);
+        return s;
+      }));
+      // One match: straight to it; several: My Oche.
+      box.href = hits.length === 1 ? `/match?id=${hits[0].id}` : '/my';
+      box.hidden = false;
+    }
+    document.addEventListener('astro:page-load', yourPlayers);
   </script>
   <script>
     import '../scripts/pages/home';
@@ -267,11 +352,18 @@ const playCards = [
   .lbl.volt { color: var(--volt); } .lbl.red { color: var(--red-text); } .lbl.muted { color: var(--muted); }
   .th { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .th h2 { margin: 0; }
-  .th a { font-size: 13px; font-weight: 700; text-decoration: none; }
+  /* A 44px-tall hit area around the small link, without moving the heading row */
+  .th a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 12px 6px; margin: -12px -6px; }
   .th a:hover { color: var(--red-text); }
 
   /* feature */
   .feature { grid-column: span 8; min-height: 520px; display: flex; flex-direction: column; }
+  .ft-in { display: contents; }
+  /* When the scores last arrived, and a plain warning when they stop (the feed or the connection dropped) */
+  .ft-fresh { position: relative; z-index: 4; margin: 0; padding: 0 30px 14px; font-size: 12px; font-weight: 600; color: var(--on-ink-2); font-variant-numeric: tabular-nums; }
+  .feature.stale .ft-fresh { color: #fff; }
+  .feature.stale .ft-fresh::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--red); vertical-align: 0; }
+  .feature.stale :global(.ft-big), .feature.stale :global(.ft-mid), .feature.stale :global(.ft-score) { opacity: .45; transition: opacity .4s; }
   .feature :global(.ft-link) { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
   .feature :global(.ft-top) { position: relative; z-index: 2; display: flex; gap: 14px; flex-wrap: wrap; padding: 26px 30px 0; }
   .feature :global(.ft-live), .feature :global(.ft-next) { color: var(--volt); }
@@ -410,10 +502,16 @@ const playCards = [
   .ne-name { font-size: clamp(64px, 8vw, 120px); margin-top: auto; }
   .ne-name small { display: block; font-size: .35em; color: var(--on-ink); margin-top: 8px; }
   .ne-meta { margin: 0; color: var(--on-ink); font-weight: 600; }
+  .ne-kick { color: var(--on-ink); }
+  .ne-first { margin: -4px 0 0; color: #fff; font-weight: 600; font-size: 15px; text-shadow: 0 2px 18px rgba(0, 0, 0, .75); }
+  .ne-first .nw { white-space: nowrap; }
+  .ne-first b { font-family: var(--poster); font-weight: 400; font-size: 1.35em; letter-spacing: .01em; }
   .ne-count { display: flex; gap: 12px; }
   .ne-count div { background: var(--ink-3); border-radius: 18px; padding: 12px 18px; text-align: center; min-width: 88px; }
-  .ne-count b { display: block; font-size: 56px; color: var(--volt); }
+  /* White, not volt: volt is kept for what is live right now */
+  .ne-count b { display: block; font-size: 56px; color: #fff; }
   .ne-count span { color: var(--on-ink-2); }
+  .ne-soon { margin: 0; font-weight: 700; color: #fff; }
 
   .side { grid-column: span 4; display: flex; flex-direction: column; gap: 16px; }
   .nu[hidden] { display: none; }
@@ -425,6 +523,25 @@ const playCards = [
   .nu.compact { padding: 16px 20px; gap: 4px; flex: none; }
   .nu.compact .nu-names, .nu.compact :global(.nu-names) { font-size: 28px !important; }
   .nu-sub { font-weight: 600; font-size: 14px; }
+  /* What comes after the next event: a quiet card, not a volt one */
+  .nu-later { color: var(--fg); }
+  .nu-later .lbl { color: var(--muted); }
+  .nu-later .nu-sub { color: var(--muted); }
+  .nu-later:hover .nu-names { color: var(--red-text); }
+  /* The next event's first day, match by match */
+  .opener { padding: 20px 22px; flex: 1; display: flex; flex-direction: column; }
+  /* The rows share the tile's height, so a short list never leaves a hole under it */
+  .opener ol { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
+  .opener li { flex: 1; display: flex; }
+  .opener li a { flex: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
+  .op-n { display: flex; flex-direction: column; }
+  .op-names { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .op-n small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+  .opener li a:hover .op-n { color: var(--red-text); }
+  .op-t { font-size: 13px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .op-n { min-width: 0; color: var(--muted); }
+  .op-n b { color: var(--fg); }
+  .op-more { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
   .res { padding: 20px 22px; flex: 1; }
   .res ol, .race ol { list-style: none; margin: 0; padding: 0; }
   .res :global(li a) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
@@ -446,7 +563,8 @@ const playCards = [
   .lead :global(.lead-art) { flex: 1 1 240px; min-height: 240px; }
   .lead-box { position: relative; background: var(--ink); padding: 22px 24px 24px; }
   .lead-box h2 { font-size: clamp(26px, 2.6vw, 36px); margin: 10px 0 8px; }
-  .lead-box p { margin: 0; color: var(--on-ink); font-size: 15px; }
+  .lead-box p { margin: 0; color: var(--on-ink); font-size: 15px; text-wrap: pretty; }
+  .lead-k { color: var(--on-ink); }
   .lead:hover h2 { color: var(--volt); }
   .nsub { grid-column: span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
   .nc { display: flex; flex-direction: column; text-decoration: none; }
@@ -481,7 +599,8 @@ const playCards = [
   .spot-bottom { grid-column: 1; grid-row: 3; }
   .spot-top, .spot-bottom { position: relative; padding: 24px 22px 24px 26px; }
   .spot-top h2 { font-size: 40px; margin-top: 10px; }
-  .spot-avg { font-size: 72px; color: var(--volt); }
+  .spot-top .lbl { color: var(--on-ink); }
+  .spot-avg { font-size: 72px; color: #fff; }
   .spot-bottom .lbl { color: var(--on-ink); margin-top: 8px; }
 
   .cu { grid-column: span 3; padding: 20px 20px; display: flex; flex-direction: column; gap: 10px; }
@@ -489,7 +608,7 @@ const playCards = [
   .cu-row:hover { background: var(--paper-2); }
   .cu-d { background: var(--ink); color: #fff; border-radius: 14px; width: 60px; flex: none; padding: 8px 0; text-align: center; display: flex; flex-direction: column; }
   .cu-d b { font-size: 28px; }
-  .cu-d .lbl { font-size: 10px; }
+  .cu-d .lbl { font-size: 11px; }
   .cu-n { display: flex; flex-direction: column; min-width: 0; }
   .cu-n small { color: var(--muted); font-size: 13px; }
   /* ---- Names, flag and ranking: laid out as on the match page's result, centred under each picture ---- */
@@ -529,6 +648,9 @@ const playCards = [
   @media (max-width: 1100px) {
     .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
     .feature, .side, .lead, .nsub, .race, .spot, .cu { grid-column: span 6; }
+    /* An event weeks away waits below the news on narrower screens */
+    .side-later { order: 1; }
+    .race, .spot, .cu { order: 2; }
   }
   @media (max-width: 640px) {
     .bento { gap: 12px; }
@@ -604,18 +726,23 @@ const playCards = [
   .pc-t { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
   .pc-x { font-size: 14px; line-height: 1.45; color: var(--muted); }
   .pc-live { margin-top: auto; align-self: flex-start; font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--paper-2); color: var(--fg); }
-  .pc-go { position: absolute; right: 20px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; transition: transform .3s var(--spring); }
+  .pc-go { position: absolute; right: 20px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; transition: transform .3s var(--ease); }
   .pc:hover .pc-go { transform: translateX(4px); }
-  /* The predictor leads in volt; the hub gets the Ally Pally glow */
-  .pc-predictor { background: var(--volt); color: var(--ink); }
-  .pc-predictor .lbl, .pc-predictor .pc-x { color: rgba(11, 12, 16, .75); }
-  .pc-predictor .pc-ic { background: var(--ink); color: var(--volt); }
-  .pc-predictor .pc-live { background: var(--ink); color: var(--volt); }
-  .pc-wc { background: radial-gradient(90% 80% at 100% 0%, #3b1a6b, transparent 70%), var(--ink); color: #fff; }
-  .pc-wc .lbl { color: var(--volt); }
-  .pc-wc .pc-x { color: var(--on-ink); }
-  .pc-wc .pc-ic { background: rgba(255, 255, 255, .08); color: var(--volt); }
-  .pc-wc .pc-live { background: rgba(255, 255, 255, .1); color: #fff; }
+  /* The predictor and the Worlds hub lead in ink (volt stays for what is live) */
+  .pc-predictor, .pc-wc { background: var(--ink); color: #fff; }
+  .pc-predictor .lbl, .pc-wc .lbl { color: var(--on-ink); }
+  .pc-predictor .pc-x, .pc-wc .pc-x { color: var(--on-ink); }
+  .pc-predictor .pc-ic, .pc-wc .pc-ic { background: rgba(255, 255, 255, .08); color: #fff; }
+  .pc-predictor .pc-live, .pc-wc .pc-live { background: rgba(255, 255, 255, .1); color: #fff; }
+  :global(:root:not([data-theme='light'])) .pc-predictor, :global(:root:not([data-theme='light'])) .pc-wc { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
+
+  /* Your players (followed on this device): one slim row under the day strip */
+  .mine { display: flex; align-items: center; gap: 14px; margin: -4px 0 16px; padding: 12px 16px; min-height: 48px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+  .mine .lbl { flex: none; color: var(--red-text); }
+  .mine-list { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; font-size: 14px; color: var(--muted); }
+  .mine-list :global(b) { color: var(--fg); }
+  .mine-go { margin-left: auto; font-weight: 800; color: var(--muted); }
+  .mine:hover .mine-go { color: var(--red-text); }
   @media (max-width: 1000px) { .play { grid-template-columns: 1fr 1fr; } }
   @media (max-width: 560px) { .play { gap: 12px; } .pc { min-height: 0; padding: 18px; } .pc-go { display: none; } .pc-live { font-size: 12px; } .pc-t { font-size: 19px; } .pc-x { font-size: 13px; } }
 </style>

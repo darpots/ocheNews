@@ -8,20 +8,30 @@ import { shortDate, scoreHtml } from '../../lib/format.mjs';
 import { ukDate } from '../../lib/html.mjs';
 
 let timer: number | undefined;
+let staleTimer: number | undefined;
 let holdTimer: number | undefined; // ends the hold on the throw after a 180
 function init() {
   clearInterval(timer);
+  clearInterval(staleTimer);
   const box = document.getElementById('feature');
   if (!box) return;
+  // The tile's content (redrawn in place); the freshness line and status sit outside it.
+  const inner = document.getElementById('feature-in') || box;
   const today = () => ukDate();
   const hhmm = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
 
-  // Countdown to the next event when nothing is on.
+  // Countdown to the next event's first match (its UK start time, else midday) when nothing is on.
   const count = box.querySelector<HTMLElement>('[data-count]');
   if (count) {
-    const target = Date.parse(count.dataset.count + 'T12:00:00Z');
+    const target = Date.parse(count.dataset.count!);
+    const soon = box.querySelector<HTMLElement>('.ne-soon');
     const tick = () => {
       const s = Math.max(0, (target - Date.now()) / 1000);
+      // At zero the page is about to switch to the match itself (it is rebuilt hourly): say so.
+      if (soon && (soon.hidden !== s > 0 || count.hidden !== !(s > 0))) {
+        soon.hidden = s > 0;
+        count.hidden = !(s > 0);
+      }
       const v: Record<string, number> = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60 };
       count.querySelectorAll<HTMLElement>('[data-u]').forEach(el => setText(el, String(v[el.dataset.u!]).padStart(2, '0')));
     };
@@ -34,7 +44,24 @@ function init() {
   if (box.dataset.on) {
     let base: any = null,
       baseAt = 0,
-      lastRun = 0;
+      lastRun = 0,
+      lastOk = 0,
+      inPlayNow = false,
+      said = '';
+    const fresh = document.getElementById('ft-fresh');
+    const status = document.getElementById('ft-status');
+    const clock = (ms: number) =>
+      new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+    // "Updated 21:42:10" after every good refresh; after a minute without one while a match
+    // is on, the scores dim and the line says so, so a stalled feed never looks live.
+    const showFresh = () => {
+      if (!fresh || !lastOk) return;
+      const stale = inPlayNow && Date.now() - lastOk > 60_000;
+      box.classList.toggle('stale', stale);
+      setText(fresh, stale ? `Reconnecting… last update ${clock(lastOk)}` : `Updated ${clock(lastOk)}`);
+      if (fresh.hidden) fresh.hidden = false;
+    };
+    staleTimer = window.setInterval(showFresh, 5_000);
     // Patched in place: only the scores or rows that changed are touched.
     const draw = (el: HTMLElement, html: string) => patch(el, html);
     const refresh = async () => {
@@ -82,7 +109,7 @@ function init() {
             holdTimer = window.setTimeout(refresh, hold.left + 50);
           }
         }
-        if (pick) draw(box, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : []));
+        if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : []));
         const nu = document.getElementById('nextup') as HTMLAnchorElement | null;
         const after = md.todays.find(
           (f: any) =>
@@ -113,9 +140,20 @@ function init() {
               .join(''),
           );
         }
+        lastOk = Date.now();
+        inPlayNow = !!md.now;
+        // Screen readers hear the match score when it changes, not the whole tile.
+        if (status && md.now && md.now.status === 'live') {
+          const line = `${surnameOf(md.now.p1)} ${md.now.s1 ?? 0}, ${surnameOf(md.now.p2)} ${md.now.s2 ?? 0}`;
+          if (line !== said) {
+            said = line;
+            status.textContent = line;
+          }
+        }
       } catch {
-        /* keep what we have */
+        /* keep what we have; showFresh marks it stale after a minute */
       }
+      showFresh();
     };
     refresh();
     // Polls only when push isn't running; otherwise a slow safety check.
@@ -125,24 +163,4 @@ function init() {
     document.addEventListener('astro:before-swap', () => unwatch(refresh), { once: true });
   }
 }
-// Player spotlight: a different player on every visit (same list as the build's pick).
-function spotlight() {
-  const a = document.getElementById('spot') as HTMLAnchorElement | null;
-  const list = JSON.parse(document.getElementById('spot-list')?.textContent || '[]');
-  if (!a || list.length < 2) return;
-  const p = list[Math.floor(Math.random() * list.length)];
-  a.href = `/players/${p.slug}`;
-  const img = a.querySelector('img')!;
-  img.srcset = p.srcset;
-  img.src = p.src;
-  const set = (k: string, v: string) => {
-    const el = a.querySelector(`[data-spot="${k}"]`);
-    if (el) el.textContent = v;
-  };
-  set('pos', String(p.pos));
-  set('first', p.name.split(' ')[0]);
-  set('rest', p.name.split(' ').slice(1).join(' '));
-  set('avg', p.avg);
-}
-document.addEventListener('astro:page-load', spotlight);
 document.addEventListener('astro:page-load', init);

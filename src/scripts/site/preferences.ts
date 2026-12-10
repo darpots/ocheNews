@@ -1,25 +1,38 @@
-// The visitor's settings: colour theme (footer and Play sheet) and keeping a phone's screen on.
+// The visitor's settings: colour theme (footer and More sheet) and keeping a phone's screen on.
 
-const themeNow = () => {
+// Theme: 'auto' (the device's setting, the default), 'light' or 'dark'. <html data-theme> always
+// holds the one in use (set before first paint in Layout.astro).
+type Pref = 'auto' | 'light' | 'dark';
+const prefNow = (): Pref => {
   try {
-    return localStorage.getItem('oche-theme') === 'light' ? 'light' : 'dark';
+    const v = localStorage.getItem('oche-theme');
+    return v === 'light' || v === 'dark' ? v : 'auto';
   } catch {
-    return 'dark';
+    return 'auto';
   }
 };
+const deviceLight = matchMedia('(prefers-color-scheme: light)');
+const resolve = (p: Pref) => (p === 'auto' ? (deviceLight.matches ? 'light' : 'dark') : p);
+const apply = () => {
+  document.documentElement.dataset.theme = resolve(prefNow());
+};
 const markTheme = () =>
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === themeNow())));
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === prefNow())));
 document.addEventListener('click', e => {
   const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-theme-set]');
   if (!b) return;
-  const v = b.dataset.themeSet!;
   try {
-    localStorage.setItem('oche-theme', v);
+    if (b.dataset.themeSet === 'auto') localStorage.removeItem('oche-theme');
+    else localStorage.setItem('oche-theme', b.dataset.themeSet!);
   } catch {
     /* private mode */
   }
-  document.documentElement.dataset.theme = v;
+  apply();
   markTheme();
+});
+// On Auto, follow the device when it switches (sunset, a control-centre toggle).
+deviceLight.addEventListener('change', () => {
+  if (prefNow() === 'auto') apply();
 });
 document.addEventListener('astro:page-load', markTheme);
 // ---- Keep the screen on (phones): a screen wake lock while the site is on screen ----
@@ -36,10 +49,13 @@ document.addEventListener('astro:page-load', markTheme);
       return true;
     }
   };
-  const mark = () =>
+  const mark = () => {
     document
       .querySelectorAll<HTMLButtonElement>('[data-awake-set]')
       .forEach(b => b.setAttribute('aria-pressed', String(b.dataset.awakeSet === (want() ? 'on' : 'off'))));
+    // The live bar's one-tap switch.
+    document.querySelectorAll<HTMLButtonElement>('[data-awake-toggle]').forEach(b => b.setAttribute('aria-pressed', String(want())));
+  };
   let lock: any = null;
   const hold = async () => {
     if (!wl || !phone || !want() || document.visibilityState !== 'visible' || (lock && !lock.released)) return;
@@ -60,10 +76,10 @@ document.addEventListener('astro:page-load', markTheme);
     hold();
   });
   document.addEventListener('click', e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-awake-set]');
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-awake-set], [data-awake-toggle]');
     if (!b) return;
     try {
-      localStorage.setItem('oche-awake', b.dataset.awakeSet!);
+      localStorage.setItem('oche-awake', b.dataset.awakeSet || (want() ? 'off' : 'on'));
     } catch {
       /* private mode */
     }
@@ -73,14 +89,12 @@ document.addEventListener('astro:page-load', markTheme);
   });
   // Not supported here (or not a phone): no switch to show.
   const hide = () =>
-    document.querySelectorAll<HTMLElement>('.awake-set').forEach(x => {
+    document.querySelectorAll<HTMLElement>('.awake-set, [data-awake-toggle]').forEach(x => {
       x.hidden = !wl || !phone;
     });
   document.addEventListener('astro:page-load', hide);
 })();
 // The router swaps <html> attributes on navigation: keep the chosen theme.
-document.addEventListener('astro:after-swap', () => {
-  document.documentElement.dataset.theme = themeNow();
-});
+document.addEventListener('astro:after-swap', apply);
 
 export {}; // a module, so its names stay private to it
