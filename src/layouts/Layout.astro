@@ -50,7 +50,7 @@ const worlds = (calendar.events as { name: string; start: string; end: string }[
 const worldsInSeason = !!worlds && ukToday >= `${worlds.start.slice(0, 4)}-11-01`;
 const eventsMenu: Sub[] = [
   { href: '/calendar', label: 'Calendar', text: 'Every PDC event on TV, and who won' },
-  ...(worldsInSeason ? [{ href: '/world-championship', label: 'World Championship', text: 'Countdown, seeds and the road to Ally Pally' }] : []),
+  ...(worldsInSeason ? [{ href: '/world-championship', label: 'Worlds hub', text: 'Countdown, seeds and the road to Ally Pally' }] : []),
   { href: '/races', label: 'Qualification races', text: "Who's in for the Masters, Matchplay and more" },
   ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' }] : []),
 ];
@@ -224,6 +224,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <dialog class="more" id="more" aria-label="More">
       <div class="more-in">
         <div class="more-head"><b>More</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
+        <button type="button" class="more-search" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>Search players, events and news</button>
         <h2 class="play-h">Play</h2>
         <div class="play-links">{playMenu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}</div>
         {moreGroups.map(g => (
@@ -231,6 +232,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
         ))}
         <section><h2>Theme</h2><span class="theme big" role="group" aria-label="Colour theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span></section>
         <section class="awake-set"><h2>Keep screen on</h2><span class="theme big" role="group" aria-label="Keep the screen on while the site is open"><button type="button" data-awake-set="on">On</button><button type="button" data-awake-set="off">Off</button></span><p class="awake-note">Stops your phone dimming or locking while Oche News is open. Ends when you leave the site or lock the phone.</p></section>
+        <!-- Close within thumb reach -->
+        <button type="button" class="more-close" data-close-more>Close</button>
       </div>
     </dialog>
 
@@ -238,7 +241,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
       <div class="s-box">
         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
         <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" role="combobox" aria-label="Search players, events and news" aria-autocomplete="list" aria-expanded="false" aria-controls="sr" />
-        <button type="button" class="s-close" data-close-search aria-label="Close search">Esc</button>
+        <button type="button" class="s-close" data-close-search aria-label="Close search"><span class="k-esc">Esc</span><span class="k-cancel">Cancel</span></button>
       </div>
       <ul id="sr" class="s-res" role="listbox" aria-label="Search results"></ul>
     </dialog>
@@ -250,11 +253,11 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <footer class="foot">
       <div class="wrap foot-in">
         <div class="foot-brand">
-          <Logo size={34} />
+          <Logo size={42} />
           <p>{SITE.tagline}. An independent fan site, not affiliated with the PDC, Sky Sports or ITV.</p>
         </div>
         <nav class="foot-links" aria-label="Site">
-          <div><b>Events</b><a href="/">Today</a><a href={`/tournament/${t.id}`}>{shortEvent(t.name).desk}</a><a href="/calendar">Calendar</a><a href="/world-championship">World Championship</a><a href="/races">Qualification races</a><a href="/q-school">Q-School</a></div>
+          <div><b>Events</b><a href="/">Today</a><a href={`/tournament/${t.id}`}>{shortEvent(t.name).desk}</a><a href="/calendar">Calendar</a><a href="/world-championship">Worlds hub</a><a href="/races">Qualification races</a><a href="/q-school">Q-School</a></div>
           <div><b>Rankings</b><a href="/rankings#official">Order of Merit</a><a href="/rankings#live">Live Order of Merit</a><a href="/rankings#form">Form guide</a><a href="/stats">Stats leaders</a><a href="/records">Records</a><a href="/h2h">Head to head</a></div>
           <div><b>Play</b><a href="/play/predictor">Predictor</a><a href="/play/guess">Guess the player</a><a href="/play/checkout">Checkout trainer</a><a href="/my">My Oche</a></div>
           <div><b>News</b><a href="/news">Latest news</a><a href="/rss.xml">RSS feed</a></div>
@@ -315,7 +318,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .more-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 8px 0 10px; background: var(--ink-2); }
   .more .play-h { margin-top: 6px; }
   .more-head b { font-family: var(--display); font-size: 20px; }
-  .more-x { border: 0; background: rgba(255, 255, 255, .1); color: #fff; width: 34px; height: 34px; border-radius: 50%; font-size: 14px; cursor: pointer; }
+  .more-x { border: 0; background: rgba(255, 255, 255, .1); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 15px; cursor: pointer; }
+  .more-search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 4px 0 16px; padding: 0 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .1); color: var(--on-ink); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
+  .more-close { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); display: block; width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); }
   .more section { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
   .more h2 { font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); margin: 0 0 8px; line-height: 1; }
   .more-links { display: grid; grid-template-columns: 1fr; gap: 6px; }
@@ -382,9 +387,18 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .s-box { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
   .s-box input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 17px; background: none; color: var(--fg); }
   .s-close { border: 1px solid var(--line); background: var(--paper-2); border-radius: 6px; font-size: 12px; padding: 2px 8px; cursor: pointer; }
+  .s-close .k-cancel { display: none; }
+  /* Touch screens: a plain "Cancel" at a thumb-sized 44px, and no second (native) clear button */
+  @media (pointer: coarse) {
+    .s-close { min-height: 44px; padding: 0 12px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--fg); }
+    .s-close .k-esc { display: none; }
+    .s-close .k-cancel { display: inline; }
+    .s-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+    .theme button { min-height: 44px; padding: 0 14px; }
+  }
   .s-res { list-style: none; margin: 0; padding: 6px; max-height: 56vh; overflow-y: auto; }
-  .s-res :global(li a) { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; text-decoration: none; }
-  .s-res :global(li[aria-selected='true'] a), .s-res :global(li a:hover) { background: var(--paper-2); }
+  .s-res :global(li[role='option'] a) { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; text-decoration: none; }
+  .s-res :global(li[aria-selected='true'] a), .s-res :global(li[role='option'] a:hover) { background: var(--paper-2); }
   .s-res :global(.s-k) { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
   .s-res :global(.s-n) { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .s-res :global(.s-t) { display: flex; flex-direction: column; min-width: 0; }
@@ -400,6 +414,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .foot-links div { display: flex; flex-direction: column; gap: 8px; }
   .foot-links b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
   .foot-links a { text-decoration: none; font-weight: 600; }
+  /* The small red word under the footer logo sits on the darker footer: a deeper red in the light theme */
+  :global(:root[data-theme='light']) .foot-brand :global(.logo .the) { color: #a8211a; }
   .foot-links a:hover { color: var(--red-text); }
   .theme { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--card); }
   .theme button { border: 0; background: none; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
@@ -412,18 +428,18 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     .bar { gap: 10px; }
     .nav { padding: 10px 11px; white-space: nowrap; }
     .livenav { white-space: nowrap; }
-    .searchbtn { padding: 10px; }
+    .searchbtn { padding: 13px; }
     .searchbtn kbd { display: none; }
     /* Icon only, but the word stays as the button's name for screen readers */
     .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   }
-  @media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; } .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } }
+  @media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; } .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } .foot-links div { gap: 0; } .foot-links a { padding: 11px 0; } }
   /* Phones and small tablets: compact top bar and the bottom tab bar (the full menu needs ~760px) */
   @media (max-width: 760px) {
     .bar { height: 58px; }
     .bar nav .nav, .bar nav .pill, .bar nav .dd { display: none; }
     /* Search moves from the tab bar to an icon in the top bar */
-    .searchbtn { padding: 10px; }
+    .searchbtn { padding: 13px; }
     .searchbtn kbd { display: none; }
     /* Icon only, but the word stays as the button's name for screen readers */
     .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

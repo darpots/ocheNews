@@ -33,7 +33,9 @@ function init() {
         count.hidden = !(s > 0);
       }
       const v: Record<string, number> = { d: Math.floor(s / 86400), h: Math.floor(s / 3600) % 24, m: Math.floor(s / 60) % 60 };
-      count.querySelectorAll<HTMLElement>('[data-u]').forEach(el => setText(el, String(v[el.dataset.u!]).padStart(2, '0')));
+      count
+        .querySelectorAll<HTMLElement>('[data-u]')
+        .forEach(el => setText(el, el.dataset.u === 'd' ? String(v.d) : String(v[el.dataset.u!]).padStart(2, '0')));
     };
     tick();
     timer = window.setInterval(tick, 30_000);
@@ -46,7 +48,8 @@ function init() {
       baseAt = 0,
       lastRun = 0,
       lastOk = 0,
-      inPlayNow = false,
+      // A match was on when the page was built: until the first good refresh, that's what's showing.
+      inPlayNow = box.dataset.mode === 'now',
       said = '';
     const fresh = document.getElementById('ft-fresh');
     const status = document.getElementById('ft-status');
@@ -54,11 +57,22 @@ function init() {
       new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     // "Updated 21:42:10" after every good refresh; after a minute without one while a match
     // is on, the scores dim and the line says so, so a stalled feed never looks live.
+    // If the feed can't be reached from the start, say so after 30 seconds and show when the
+    // score on screen is from (the page's build), rather than letting it pass as live.
+    const loadedAt = Date.now();
+    const builtAt = Number(box.dataset.built) || loadedAt;
     const showFresh = () => {
-      if (!fresh || !lastOk) return;
-      const stale = inPlayNow && Date.now() - lastOk > 60_000;
-      box.classList.toggle('stale', stale);
-      setText(fresh, stale ? `Reconnecting… last update ${clock(lastOk)}` : `Updated ${clock(lastOk)}`);
+      if (!fresh) return;
+      if (!lastOk) {
+        const cold = inPlayNow && Date.now() - loadedAt > 30_000;
+        box.classList.toggle('stale', cold);
+        if (!cold) return;
+        setText(fresh, `Couldn't reach live scores · showing ${clock(builtAt).slice(0, 5)}`);
+      } else {
+        const stale = inPlayNow && Date.now() - lastOk > 60_000;
+        box.classList.toggle('stale', stale);
+        setText(fresh, stale ? `Reconnecting… last update ${clock(lastOk)}` : `Updated ${clock(lastOk)}`);
+      }
       if (fresh.hidden) fresh.hidden = false;
     };
     staleTimer = window.setInterval(showFresh, 5_000);

@@ -123,6 +123,29 @@ document.addEventListener('click', e => {
   }
   if (t.closest('.dd-panel a') || !t.closest('.top .dd')) closeMenus();
 });
+// Arrow keys in a menu: Down on the arrow button opens it at the first link; Up/Down move
+// through the links, Home/End jump to the ends.
+document.addEventListener('keydown', e => {
+  if (!['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(e.key)) return;
+  const el = document.activeElement as HTMLElement | null;
+  const dd = el?.closest<HTMLElement>('.top .dd');
+  if (!dd) return;
+  const links = [...dd.querySelectorAll<HTMLAnchorElement>('.dd-panel a')];
+  if (!links.length) return;
+  const onBtn = el!.classList.contains('dd-btn');
+  if (onBtn && e.key !== 'ArrowDown') return;
+  e.preventDefault();
+  if (onBtn) {
+    closeMenus(dd);
+    dd.classList.add('open');
+    el!.setAttribute('aria-expanded', 'true');
+    links[0].focus();
+    return;
+  }
+  const i = links.indexOf(el as HTMLAnchorElement);
+  const n = e.key === 'Home' ? 0 : e.key === 'End' ? links.length - 1 : (i + (e.key === 'ArrowDown' ? 1 : -1) + links.length) % links.length;
+  links[n].focus();
+});
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   const dd = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>('.top .dd.open');
@@ -146,7 +169,7 @@ document.addEventListener('click', e => {
     sheet.showModal();
     return;
   }
-  if (t === sheet || t.closest('[data-close-more]') || t.closest('.more-links a')) sheet.close();
+  if (t === sheet || t.closest('[data-close-more]') || t.closest('.more-links a') || t.closest('.more [data-open-search]')) sheet.close();
 });
 document.addEventListener('astro:before-preparation', () => (document.getElementById('more') as HTMLDialogElement | null)?.close());
 

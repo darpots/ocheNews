@@ -142,7 +142,8 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   .ds-go { margin-left: auto; color: var(--muted); font-weight: 800; }
   .ds-empty { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--muted); }
   .ds-empty b { color: var(--fg); }
-  .ds-empty a { font-weight: 700; color: var(--fg); }
+  /* Links inside the sentence: a 44px-tall hit area without changing the line */
+  .ds-empty a { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 700; color: var(--fg); }
   @media (max-width: 900px) {
     .daystrip { grid-template-columns: 1fr; }
     .ds-tabs button { flex: 1; align-items: center; }

@@ -24,10 +24,13 @@ import { esc, ukDate } from '../../lib/html.mjs';
     showingLive = false;
   // After a minute without a good refresh while a match is on, the scores dim and say so.
   const staleTag = document.getElementById('lb-stale');
+  const loadedAt = Date.now();
   const markStale = () => {
-    const stale = showingLive && !!lastOk && Date.now() - lastOk > 60_000;
+    // No good refresh yet after 30s (the feed is down or unreachable), or none for a minute while scores show.
+    const stale = lastOk ? showingLive && Date.now() - lastOk > 60_000 : Date.now() - loadedAt > 30_000;
     bar.classList.toggle('stale', stale);
     if (staleTag && staleTag.hidden === stale) staleTag.hidden = !stale;
+    if (staleTag && stale) staleTag.textContent = lastOk ? 'Reconnecting…' : 'Scores unavailable';
   };
   async function tick() {
     if (document.hidden) return;
@@ -124,6 +127,9 @@ import { esc, ukDate } from '../../lib/html.mjs';
           .join('')}${upcoming[0] ? `<span class="lb-sep">Next</span>${chip(upcoming[0], 'next')}` : ''}`;
       // Nothing live: just what's next today. Finished scores don't linger here.
       else if (upcoming.length) html = `<span class="lb-tag">Next</span>${chip(upcoming[0], 'next')}`;
+      // The feed answered: whatever it said, it's reachable.
+      lastOk = Date.now();
+      showingLive = live.length > 0;
       if (!html) {
         if (!bar.hidden) bar.hidden = true;
         if (ln && !ln.hidden) ln.hidden = true;
@@ -132,8 +138,6 @@ import { esc, ukDate } from '../../lib/html.mjs';
       // Patched so a score change updates that score only (no redraw of the whole bar).
       patch(inner, `<a class="lb-ev" href="/tournament/${id}">${esc(name)}</a>${html}`);
       if (bar.hidden) bar.hidden = false;
-      lastOk = Date.now();
-      showingLive = live.length > 0;
     } catch {
       /* keep the last state; markStale flags it after a minute */
     }

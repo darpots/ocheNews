@@ -9,7 +9,7 @@ import rankings from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
-import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml, ukClock, ukZone, weekday } from '../lib/format.mjs';
+import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml, ukClock, ukZone } from '../lib/format.mjs';
 import { matchday, featureTile, nextTileInner } from '../lib/feature.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
@@ -52,17 +52,18 @@ const neBg = nextEvent ? (() => {
   const big = small.replace(/-600\.webp$/, '.jpg');
   return existsSync(`public${big}`) ? big : small;
 })() : null;
-const neChamp = nextEvent ? (calendar.events as any[]).filter(e => e.name === nextEvent.name && e.end < today && e.winner).sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null : null;
-const neCut = neChamp ? cutout(neChamp.name, 'pdc') : null;
-const neStudio = !!neCut?.src.includes('-pdc-'); // full-length studio cut-out: shown head and chest
 // Previews leave the homepage once their matches are within 90 minutes (builds run hourly).
 const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale(s, Date.now() + 90 * 6e4)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const neChamp = nextEvent ? (calendar.events as any[]).filter(e => e.name === nextEvent.name && e.end < today && e.winner).sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null : null;
+// Not when the lead story already shows the same player (he'd be on screen twice).
+const neCut = neChamp && !news[0]?.players?.includes(neChamp.name) ? cutout(neChamp.name, 'pdc') : null;
+const neStudio = !!neCut?.src.includes('-pdc-'); // full-length studio cut-out: shown head and chest
 const bigFigure = (h: string) => (h.match(/£[\d,.]+(?:k|m)?|\b\d{1,2}-\d{1,2}\b|\b1\d\d\.\d\d\b/i) || [null])[0]?.replace(/,000$/, 'K').replace(/^(£\d+),(\d{3})$/, '$1K');
 
 const prev = (rankings.previous || {}) as Record<string, number>;
 // When the official list last changed (the PDC republishes it after each ranking event).
 const rankedOn = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-const top = rankings.players.slice(0, 5).map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : 0 }));
+const top = rankings.players.slice(0, 7).map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : 0 }));
 // Live race from the daily snapshot (scripts/refresh-live-race.mjs), shown while its event is on.
 const lrd = liveRaceData as any;
 const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate >= today;
@@ -84,13 +85,21 @@ const notHero = (list: typeof spotList) => list.filter(p => !neChamp || p.name !
 const spotPool = notHero(spotPlaying).length ? notHero(spotPlaying) : notHero(spotList);
 const spotPick = spotPool[dayIndex % Math.max(1, spotPool.length)] || null;
 // Coming up: the hero already counts down to the next event, so the list starts after it.
-const comingUp = (feature ? upcoming : upcoming.slice(1)).slice(0, 3);
+// Coming up: everything after what the hero and the side tile already show.
+const comingUp = upcoming.filter(e => (feature || e !== nextEvent) && e !== sideEvent).slice(0, 3);
 // Followed players (kept on this device): the browser looks for them in the next two match days.
 const mineDays = [...new Set(allFixtures.filter((f: any) => f.status !== 'result' && f.date >= today).map((f: any) => f.date as string))].sort().slice(0, 2);
 const mineData = allFixtures
   .filter((f: any) => mineDays.includes(f.date) && f.status !== 'result')
   .map((f: any) => ({ id: f.id, d: f.date, t: f.time || '', a: String(f.p1.id), b: String(f.p2.id), an: surnameOf(f.p1), bn: surnameOf(f.p2) }));
-const spotWhen = spotPool.some(p => spotPlaying.includes(p)) ? (isOn ? 'Plays today' : `Plays ${firstLabel.toLowerCase()}`) : 'Player spotlight';
+// The spotlight's match, when the pick is playing: "Opening night · v Fidler · 10:15pm".
+const spotFix = spotPick ? (spotDay as any[]).find(f => String(f.p1?.id) === spotPick.id || String(f.p2?.id) === spotPick.id) : null;
+const spotOpp = spotFix ? surnameOf(String(spotFix.p1.id) === spotPick!.id ? spotFix.p2 : spotFix.p1) : '';
+const spotWhen = spotFix ? [isOn ? 'Today' : firstLabel, `v ${spotOpp}`, spotFix.time ? ukClock(spotFix.time) : ''].filter(Boolean) : ['Player spotlight'];
+// News labels: the story's type, or for plain news its subject (the first tag that isn't a player).
+const newsKick = (s: any) => { const k = kindLabel(s); return k !== 'News' ? k : (s.tags || []).find((t: string) => !(s.players || []).includes(t)) || 'News'; };
+// The red tile is for news from the last 12 hours; anything older sits in ink.
+const hot = (s: any) => Date.now() - Date.parse(s.date) < 12 * 36e5;
 import { isStale, kindLabel } from '../lib/news';
 import { ukDate } from '../lib/html.mjs';
 // Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
@@ -100,20 +109,17 @@ const daysTo = (d?: string) => (d ? Math.max(0, Math.round((Date.parse(d) - Date
 const wcDays = daysTo(wcStart);
 // Matches open to call: today's while the event is on, else the first day's once the draw is out.
 const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : firstDay.length;
-const callWhen = isOn ? 'today' : firstLabel.toLowerCase();
-const playCards = [
-  { key: 'predictor', href: '/play/predictor', kick: 'Predictor', title: isOn ? "Call tonight's winners" : 'Predict the winners', text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
-    live: openToday ? `${openToday} match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out',
-    icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.5 2.5L16 9.5"/></svg>' },
-  { key: 'guess', href: '/play/guess', kick: 'Daily', title: 'Guess the player', text: 'A new mystery player every day. Six clues, six guesses.',
-    live: "Today's player is waiting",
-    icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/><path d="M11 6.5c.3-.9 2-.9 2.1.1.1.8-1.1 1-1.1 1.9"/></svg>' },
-  { key: 'checkout', href: '/play/checkout', kick: 'Practice', title: 'Checkout trainer', text: '60 seconds on the clock. How many finishes can you take out?',
-    live: 'Set your first score',
-    icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><path d="M15 9l5-5M17 4h3v3"/></svg>' },
-  { key: 'wc', href: '/world-championship', kick: 'Ally Pally', title: 'World Championship hub', text: 'Seeds, the form players and the road to the Sid Waddell Trophy.',
-    live: wcStart ? (wcDays === 0 ? 'On now' : wcDays === 1 ? 'Starts tomorrow' : `Starts in ${wcDays} days`) : 'Roll of honour and more',
-    icon: '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 21h8M9 17h6"/></svg>' },
+const callWhen = isOn ? 'today' : `on ${firstLabel.toLowerCase()}`;
+// Each card leads with a number of this visitor's own (the browser swaps in picks, streak, best).
+const playCards: { key: string; href: string; title: string; text: string; num: string; unit: string }[] = [
+  { key: 'predictor', href: '/play/predictor', title: isOn ? "Call tonight's winners" : 'Predict the winners', text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
+    num: openToday ? String(openToday) : '', unit: openToday ? `match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out' },
+  { key: 'guess', href: '/play/guess', title: 'Guess the player', text: 'A new mystery player every day. Six clues, six guesses.',
+    num: '6', unit: "clues to today's player" },
+  { key: 'checkout', href: '/play/checkout', title: 'Checkout trainer', text: 'How many finishes can you take out before the clock runs down?',
+    num: '60', unit: 'seconds on the clock' },
+  { key: 'wc', href: '/world-championship', title: 'Worlds hub', text: 'Seeds, the form players and the road to the Sid Waddell Trophy.',
+    num: wcStart ? (wcDays === 0 ? 'On' : String(wcDays)) : '', unit: wcStart ? (wcDays === 0 ? 'now at the Ally Pally' : wcDays === 1 ? 'day to go' : 'days to go') : 'Roll of honour and more' },
 ];
 ---
 <Layout title="Oche News: PDC darts news, live scores and results" description="PDC darts news and live scores: the match on now, results, the live rankings race and every event on Sky Sports, ITV and PDCTV." active="home"
@@ -122,13 +128,17 @@ const playCards = [
     { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: 'Oche News', url: Astro.site?.href, logo: new URL('/icon-512.png', Astro.site).href },
   ]}>
   <div class="wrap bento-wrap">
-    <DayStrip />
-    <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
-    <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
-    <script is:inline type="application/json" id="mine-data" set:html={JSON.stringify(mineData).replace(/</g, '\\u003c')}></script>
     <div class="bento">
+      <!-- The day strip and Your players. On phones while a match is on they drop under the score
+           (the live bar already shows the day's matches), so the score is the first thing on screen. -->
+      <div class="daycell">
+        <DayStrip />
+        <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
+        <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
+        <script is:inline type="application/json" id="mine-data" set:html={JSON.stringify(mineData).replace(/</g, '\\u003c')}></script>
+      </div>
 
-      <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''}>
+      <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} data-mode={feature?.mode || ''} data-built={Date.now()}>
         {/* Redrawn in place by the live script; display: contents keeps the tile's own layout */}
         <div class="ft-in" id="feature-in">
         {feature ? (
@@ -144,7 +154,7 @@ const playCards = [
             <span class="lbl ne-kick">Next on the oche</span>
             <h1 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h1>
             <p class="ne-meta">{dateRange(nextEvent.start, nextEvent.end)} · {nextEvent.venue || nextEvent.city}</p>
-            {firstTime && <p class="ne-first">{firstLabel} · {weekday(nextEvent.start)} {dayNum(nextEvent.start)} {monthShort(nextEvent.start)} · <span class="nw">first match <b>{ukClock(firstTime)}</b></span></p>}
+            {firstTime && <p class="ne-first">{firstLabel} · <span class="nw">first match <b>{ukClock(firstTime)}</b></span></p>}
             <div class="ne-count" data-count={countTo}>{['d', 'h', 'm'].map(u => <div><b class="poster-num" data-u={u}>–</b><span class="lbl">{{ d: 'Days', h: 'Hours', m: 'Mins' }[u]}</span></div>)}</div>
             <p class="ne-soon" hidden>Starting now. Scores land here as soon as the first leg is on.</p>
             <span class="ne-tv"><Fragment set:html={tvBadge(nextEvent.broadcaster)} /></span>
@@ -152,6 +162,8 @@ const playCards = [
         ) : null}
         </div>
         <p class="ft-fresh" id="ft-fresh" hidden></p>
+        <!-- What the live tile's marks mean (hover titles don't exist on phones); shown while a leg is on -->
+        <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts left · <span class="k-vt">60</span> this visit</p>
         <p class="sr-only" id="ft-status" aria-live="polite"></p>
       </section>
 
@@ -160,10 +172,10 @@ const playCards = [
           <a class="tile tile-volt nu" href={`/match?id=${nextUp.id}`} id="nextup" set:html={nextTileInner(nextUp, t.name, feature)} />
         ) : firstDay.length > 0 && (
           <section class="tile tile-card opener">
-            <div class="th"><h2 class="lbl">{firstLabel} · {weekday(nextEvent!.start)} {dayNum(nextEvent!.start)} {monthShort(nextEvent!.start)}</h2><a href={`/tournament/${t.id}?day=${nextEvent!.start}`}>Schedule →</a></div>
+            <div class="th"><h2 class="lbl">Order of play</h2><a href={`/tournament/${t.id}?day=${nextEvent!.start}`}>Schedule →</a></div>
             <ol>
               {firstDay.slice(0, 6).map((f: any) => (
-                <li><a href={`/match?id=${f.id}`}>
+                <li><a href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
                   <time class="op-t">{f.time ? ukClock(f.time) : 'TBC'}</time>
                   <span class="op-n"><span class="op-names"><b>{surnameOf(f.p1)}</b> v <b>{surnameOf(f.p2)}</b></span><small>{f.stage}{f.p1.ranking && f.p2.ranking ? ` · world #${f.p1.ranking} v #${f.p2.ranking}` : ''}</small></span>
                 </a></li>
@@ -194,12 +206,13 @@ const playCards = [
         </section>
       </div>
 
+      {news[0] && <div class="th news-h"><h2 class="lbl">Latest news</h2><a href="/news">All news →</a></div>}
       {news[0] && (() => {
         return (
           <a class="tile tile-ink lead" href={`/news/${news[0].slug}`}>
             <NewsArt story={news[0]} class="lead-art" sizes="(max-width: 900px) 100vw, 680px" />
             <div class="lead-box">
-              <span class="lbl lead-k">{kindLabel(news[0])} · {newsDate(news[0].date)}</span>
+              <span class="lbl lead-k">{newsKick(news[0])} · {newsDate(news[0].date)}</span>
               <h2 class="headline">{news[0].headline}</h2>
               <p>{news[0].standfirst}</p>
             </div>
@@ -212,13 +225,13 @@ const playCards = [
           return (
             <a class="tile tile-card nc" href={`/news/${news[1].slug}`}>
               <NewsArt story={news[1]} class="nc-art" sizes="(max-width: 640px) 100vw, 300px" />
-              <div><span class="lbl red">{kindLabel(news[1])} · {newsDate(news[1].date)}</span><h3>{news[1].headline}</h3></div>
+              <div><span class="lbl red">{newsKick(news[1])} · {newsDate(news[1].date)}</span><h3>{news[1].headline}</h3></div>
             </a>
           );
         })()}
         {news[2] && (
-          <a class="tile nred" href={`/news/${news[2].slug}`}>
-            <span class="lbl">{kindLabel(news[2])} · {newsDate(news[2].date)}</span>
+          <a class:list={['tile', 'nred', { cool: !hot(news[2]) }]} href={`/news/${news[2].slug}`}>
+            <span class="lbl">{newsKick(news[2])} · {newsDate(news[2].date)}</span>
             {/* A big figure from the headline when there is one, otherwise the story's summary */}
             {bigFigure(news[2].headline) ? (
               <div><div class="poster-num big">{bigFigure(news[2].headline)}</div><h3>{news[2].headline}</h3></div>
@@ -230,13 +243,14 @@ const playCards = [
         {news[3] && (
           <a class="tile tile-card nwide" href={`/news/${news[3].slug}`}>
             {bigFigure(news[3].headline) && <span class="poster-num big red">{bigFigure(news[3].headline)}</span>}
-            <div><span class="lbl muted">{kindLabel(news[3])} · {newsDate(news[3].date)}</span><h3>{news[3].headline}</h3></div>
+            <div><span class="lbl muted">{newsKick(news[3])} · {newsDate(news[3].date)}</span><h3>{news[3].headline}</h3></div>
           </a>
         )}
       </div>
 
       <section class="tile tile-card race">
         <div class="th"><h2>{liveOn ? 'Live Order of Merit' : 'Order of Merit'}</h2><a href={liveOn ? '/rankings#live' : '/rankings#official'}>Full list →</a></div>
+        <p class="rk-sub">{liveOn ? 'Where the rankings would stand if the event ended now' : 'Prize money won over the last two years'}</p>
         <ol>
           {liveOn ? [...raceTop.map((p: any) => ({ p, hi: false })), ...(raceMover ? [{ p: raceMover, hi: true }] : [])].map(({ p, hi }) => (
             <li class:list={{ hi }}><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.live}</span><b>{p.name}{p.move ? <i class={p.move > 0 ? 'up' : 'down'}>{p.move > 0 ? '▲' : '▼'} {Math.abs(p.move)}</i> : null}</b><span class="rm">{money(p.money)}</span></a></li>
@@ -244,16 +258,16 @@ const playCards = [
             <li><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.pos}</span><b><Fragment set:html={flag(p.country)} /> {p.name}</b><span class="rm">{money(p.money)}</span></a></li>
           ))}
         </ol>
-        <p class="lbl muted rk-note">{liveOn ? `Projected after the ${lrd.event.name.replace(/^\d{4}\s+/, '')} · updated hourly (${raceUpdated})` : `Official PDC Order of Merit · as of ${rankedOn}`}</p>
+        <p class="lbl muted rk-note">{liveOn ? `Projected after the ${lrd.event.name.replace(/^\d{4}\s+/, '')} · updated hourly (${raceUpdated})` : `Official · as of ${rankedOn}`}</p>
       </section>
 
       {spotPick && (
         <a class="tile tile-ink spot" id="spot" href={`/players/${spotPick.slug}`}>
           <img class="spot-cut photo" src={spotPick.src} srcset={spotPick.srcset} sizes="(max-width: 640px) 45vw, 220px" alt="" loading="lazy" />
-          <div class="spot-top"><span class="lbl">{spotWhen} · World #{spotPick.pos}</span><h2>{spotPick.name.split(' ')[0]}<br />{spotPick.name.split(' ').slice(1).join(' ')}</h2></div>
+          <div class="spot-top"><span class="lbl spot-when">{spotWhen.map((w, i) => <span>{i > 0 && ' · '}{w}</span>)}</span><h2>{spotPick.name.split(' ')[0]}<br />{spotPick.name.split(' ').slice(1).join(' ')}</h2></div>
           <div class="spot-bottom">
             <div class="poster-num spot-avg">{spotPick.avg}</div>
-            <div class="lbl">Average · last 12 months</div>
+            <div class="lbl">Average · last 12 months · world #{spotPick.pos}</div>
           </div>
         </a>
       )}
@@ -273,11 +287,9 @@ const playCards = [
     <section class="play" aria-label="Games and tools" data-play data-tid={t.id} data-wc={wcStart || ''}>
       {playCards.map(c => (
         <a class={`pc pc-${c.key}`} href={c.href} data-card={c.key}>
-          <span class="pc-ic" aria-hidden="true" set:html={c.icon} />
-          <span class="lbl">{c.kick}</span>
+          <span class="pc-stat" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}><b class="poster-num pc-num" data-num hidden={!c.num}>{c.num}</b><span class="pc-unit" data-unit>{c.unit}</span></span>
           <b class="pc-t">{c.title}</b>
           <span class="pc-x">{c.text}</span>
-          <span class="pc-live" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}>{c.live}</span>
           <i class="pc-go" aria-hidden="true">→</i>
         </a>
       ))}
@@ -290,24 +302,33 @@ const playCards = [
     function playState() {
       const box = document.querySelector<HTMLElement>('[data-play]');
       if (!box) return;
-      const set = (k: string, txt: string) => { const el = box.querySelector(`[data-card="${k}"] [data-live]`); if (el && txt) el.textContent = txt; };
+      // Each card: a big number and what it counts ("4" · "matches to call today").
+      const set = (k: string, num: string | number, unit: string) => {
+        const card = box.querySelector(`[data-card="${k}"]`);
+        const n = card?.querySelector<HTMLElement>('[data-num]'), u = card?.querySelector('[data-unit]');
+        if (!n || !u) return;
+        n.textContent = String(num);
+        n.hidden = num === '';
+        u.textContent = unit;
+      };
       const read = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
-      // Predictor: how many of today's open matches are already picked.
+      // Predictor: how many of the open matches are already picked.
       const picks = read('oche:picks') || {};
       const mine = Object.values(picks).filter((x: any) => x.t === box.dataset.tid).length;
       const pl = box.querySelector<HTMLElement>('[data-card="predictor"] [data-live]');
       const open = Number(pl?.dataset.open || 0);
-      if (mine && open) set('predictor', `${mine} pick${mine === 1 ? '' : 's'} in · ${open} to call ${pl?.dataset.when || 'today'}`);
-      else if (mine) set('predictor', `${mine} pick${mine === 1 ? '' : 's'} made this event`);
+      if (mine && open) set('predictor', mine, `pick${mine === 1 ? '' : 's'} in · ${open} to call ${pl?.dataset.when || 'today'}`);
+      else if (mine) set('predictor', mine, `pick${mine === 1 ? '' : 's'} made this event`);
       // Guess the player: today's result and streak.
       const day = ukDate();
       const g = read('oche:guess');
-      if (g && g.day === day && (g.won || g.tries?.length >= 6)) set('guess', g.won ? `Solved in ${g.tries.length} · streak ${g.streak}` : 'Missed today · back tomorrow');
-      else if (g && g.day === day && g.tries?.length) set('guess', `${6 - g.tries.length} guesses left today`);
-      else if (g?.streak) set('guess', `Keep your ${g.streak}-day streak going`);
+      if (g && g.day === day && g.won) set('guess', g.tries.length, `guess${g.tries.length === 1 ? '' : 'es'} today · streak ${g.streak}`);
+      else if (g && g.day === day && g.tries?.length >= 6) set('guess', 0, 'guesses left · back tomorrow');
+      else if (g && g.day === day && g.tries?.length) set('guess', 6 - g.tries.length, 'guesses left today');
+      else if (g?.streak) set('guess', g.streak, 'day streak to keep going');
       // Checkout trainer: personal best.
       let best = 0; try { best = Number(localStorage.getItem('oche:checkout-best') || 0); } catch { /* private mode */ }
-      if (best) set('checkout', `Your best: ${best} in 60 seconds`);
+      if (best) set('checkout', best, 'your best in 60 seconds');
     }
     document.addEventListener('astro:page-load', playState);
 
@@ -318,12 +339,15 @@ const playCards = [
       if (!box || !list) return;
       let fav: string[] = [];
       try { fav = (JSON.parse(localStorage.getItem('oche:follow') || '[]') as { id: string }[]).map(p => String(p.id)); } catch { /* private mode */ }
+      // A star on followed players' matches in the order of play, as in the live bar.
+      document.querySelectorAll<HTMLElement>('[data-pl]').forEach(a => a.classList.toggle('fav', a.dataset.pl!.split(' ').some(id => fav.includes(id))));
       const all = JSON.parse(document.getElementById('mine-data')?.textContent || '[]') as { id: string; d: string; t: string; a: string; b: string; an: string; bn: string }[];
       const hits = fav.length ? all.filter(f => fav.includes(f.a) || fav.includes(f.b)).sort((x, y) => `${x.d}${x.t}`.localeCompare(`${y.d}${y.t}`)) : [];
       if (!hits.length) { box.hidden = true; return; }
       const today = ukDate();
       const when = (f: { d: string; t: string }) => {
-        const day = f.d === today ? 'Today' : new Date(f.d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+        const tomorrow = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
+        const day = f.d === today ? 'Today' : f.d === tomorrow ? 'Tomorrow' : new Date(f.d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
         if (!f.t) return day;
         const [h, m] = f.t.split(':').map(Number);
         return `${day} ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
@@ -349,6 +373,12 @@ const playCards = [
 <style>
   .bento-wrap { padding-top: 28px; }
   .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
+  .daycell { grid-column: 1 / -1; order: -1; display: flex; flex-direction: column; gap: 12px; }
+  .daycell :global(.daystrip) { margin: 0; }
+  @media (max-width: 640px) {
+    .bento:has(.feature .ft-live) .daycell { order: 0; }
+    .bento:has(.feature .ft-live) .feature { order: -1; }
+  }
   .lbl.volt { color: var(--volt); } .lbl.red { color: var(--red-text); } .lbl.muted { color: var(--muted); }
   .th { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
   .th h2 { margin: 0; }
@@ -360,7 +390,16 @@ const playCards = [
   .feature { grid-column: span 8; min-height: 520px; display: flex; flex-direction: column; }
   .ft-in { display: contents; }
   /* When the scores last arrived, and a plain warning when they stop (the feed or the connection dropped) */
-  .ft-fresh { position: relative; z-index: 4; margin: 0; padding: 0 30px 14px; font-size: 12px; font-weight: 600; color: var(--on-ink-2); font-variant-numeric: tabular-nums; }
+  /* Top right of the tile, beside "On now", where the eye already is */
+  .ft-fresh { position: absolute; z-index: 4; top: 24px; right: 30px; margin: 0; font-size: 12px; font-weight: 600; color: var(--on-ink-2); font-variant-numeric: tabular-nums; pointer-events: none; }
+  .feature:has(.ft-fresh:not([hidden])) :global(.ft-top) { padding-right: 190px; }
+  .ft-key { display: none; position: relative; z-index: 4; margin: 0; padding: 0 30px 16px; font-size: 12px; font-weight: 600; color: var(--on-ink-2); text-align: center; }
+  .feature:has(:global(.ft-big)) .ft-key { display: block; }
+  .ft-key span { color: #fff; }
+  .k-dart { font-weight: 800; }
+  .k-pips { display: inline-flex; gap: 3px; vertical-align: 1px; }
+  .k-pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--volt); }
+  .k-vt { display: inline-block; padding: 0 5px; border-radius: 5px; background: #fff; color: var(--ink) !important; font-family: var(--poster); font-size: 13px; line-height: 1.3; }
   .feature.stale .ft-fresh { color: #fff; }
   .feature.stale .ft-fresh::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--red); vertical-align: 0; }
   .feature.stale :global(.ft-big), .feature.stale :global(.ft-mid), .feature.stale :global(.ft-score) { opacity: .45; transition: opacity .4s; }
@@ -369,6 +408,8 @@ const playCards = [
   .feature :global(.ft-live), .feature :global(.ft-next) { color: var(--volt); }
   .feature :global(.ft-res) { color: #fff; }
   .feature :global(.ft-stage) { color: var(--on-ink-2); }
+  .feature :global(.fl-short) { display: none; }
+  @media (max-width: 640px) { .feature :global(.fl-short) { display: inline; } .feature :global(.ft-stage .fl-long:has(+ .fl-short)) { display: none; } }
   .feature :global(.ft-stage-row) { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 20px; }
   /* Pictures may run in under the centre (the V or score sits on top); only the bottom edge clips */
   .feature :global(.ft-p) { position: relative; z-index: 0; display: flex; height: 320px; align-items: flex-end; min-width: 0; overflow-x: visible; overflow-y: clip; }
@@ -461,7 +502,7 @@ const playCards = [
   .feature :global(.ft-dw) { position: relative; flex: none; width: 10px; height: 10px; }
   /* The visit score: a white card on the top edge of the score, where the 180 sticker lands, but still */
   .feature :global(.ft-big .ft-num) { position: relative; }
-  .feature :global(.ft-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-style: normal; font-size: 30px; font-weight: 400; line-height: 1.1; color: var(--ink); background: #fff; padding: 0 9px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: none; pointer-events: none; }
+  .feature :global(.ft-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -104%) rotate(-4deg); font-family: var(--poster); font-style: normal; font-size: 30px; font-weight: 400; line-height: 1.1; color: var(--ink); background: #fff; padding: 0 9px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: none; pointer-events: none; }
   .feature :global(.brk .ft-vt) { display: none; }
   .feature :global(.ft-who.r .ft-rem) { flex-direction: row-reverse; }
   /* Last visit and checkout side by side, always one row high */
@@ -490,13 +531,17 @@ const playCards = [
   .feature :global(.ft-avg .poster-num) { font-size: 34px; }
     .ne { display: flex; flex-direction: column; gap: 14px; padding: 30px; height: 100%; text-decoration: none; color: #fff; }
   .ne { position: relative; overflow: hidden; isolation: isolate; }
+  /* The tile clips anything outside it, so the focus ring for its link goes inside the edge */
+  .ne:focus-visible, .feature :global(.ft-link:focus-visible) { outline-offset: -6px; border-radius: var(--tile); }
   .ne > :not(.ne-bg, .ne-champ) { position: relative; z-index: 2; }
   .ne-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: saturate(.7); }
   .ne::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--ink) 30%, rgba(11, 12, 16, .55) 70%, rgba(11, 12, 16, .2)), linear-gradient(0deg, var(--ink), transparent 50%); }
   .ne-champ { position: absolute; z-index: 1; right: 0; bottom: 0; height: 92%; pointer-events: none; }
   .ne-champ img { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
   /* Soften the photo's left and bottom edges into the tile */
-  .ne-champ { -webkit-mask-image: linear-gradient(90deg, transparent, #000 22%), linear-gradient(0deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent 4%, #000 34%), linear-gradient(0deg, transparent, #000 18%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  .ne-champ { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(0deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(0deg, transparent, #000 18%); -webkit-mask-composite: source-in; mask-composite: intersect; }
+  /* With a champion standing on the right, the title keeps to the left of him */
+  .ne.has-cut .ne-name { max-width: 68%; font-size: clamp(56px, 6.6vw, 100px); }
   .ne-champ.studio { top: 6%; bottom: auto; height: 150%; right: -40px; }
   .ne-name, .ne-meta { text-shadow: 0 2px 18px rgba(0, 0, 0, .75); }
   .ne-name { font-size: clamp(64px, 8vw, 120px); margin-top: auto; }
@@ -542,6 +587,7 @@ const playCards = [
   .op-n { min-width: 0; color: var(--muted); }
   .op-n b { color: var(--fg); }
   .op-more { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+  .opener li a.fav .op-names::after { content: ' ★'; color: var(--volt-text); }
   .res { padding: 20px 22px; flex: 1; }
   .res ol, .race ol { list-style: none; margin: 0; padding: 0; }
   .res :global(li a) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
@@ -559,6 +605,7 @@ const playCards = [
   }
 
   /* Photo on top, story underneath: the text never sits over the picture */
+  .news-h { grid-column: 1 / -1; margin: 10px 2px -4px; }
   .lead { grid-column: span 6; min-height: 440px; display: flex; flex-direction: column; text-decoration: none; }
   .lead :global(.lead-art) { flex: 1 1 240px; min-height: 240px; }
   .lead-box { position: relative; background: var(--ink); padding: 22px 24px 24px; }
@@ -575,6 +622,11 @@ const playCards = [
   /* A deeper red than --red so the small white text on it passes 4.5:1 contrast */
   .nred { background: #cf2a22; color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
   .nred-sf { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: #fff; }
+  /* Older than 12 hours: no longer urgent, so ink rather than red, and the story starts at the top */
+  .nred.cool { background: var(--ink); justify-content: flex-start; gap: 12px; }
+  .nred.cool .lbl { color: var(--on-ink); }
+  .nred.cool .nred-sf { color: var(--on-ink); }
+  :global(:root:not([data-theme='light'])) .nred.cool { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
   .big { font-size: 96px; }
   .nwide { grid-column: span 2; display: flex; align-items: center; gap: 22px; padding: 20px 24px; text-decoration: none; }
   .nwide .big { font-size: 64px; flex: none; }
@@ -587,19 +639,21 @@ const playCards = [
   .race :global(.rp) { font-size: 34px; }
   .race :global(b) { font-size: 16px; }
   .race :global(i) { font-style: normal; font-size: 12px; margin-left: 6px; }
-  .race :global(.up) { color: #0a7a3a; } .race :global(.down) { color: var(--red-text); }
+  .race :global(.up) { color: var(--green-text); } .race :global(.down) { color: var(--red-text); }
   .race :global(.hi .up) { color: var(--ink); }
   .race :global(.rm) { font-weight: 700; font-variant-numeric: tabular-nums; }
   .rk-note { margin: 12px 0 0; }
+  .rk-sub { margin: -4px 0 8px; font-size: 13px; color: var(--muted); }
 
   /* Text in its own column on the left, photo in the column beside it, so they never overlap */
   .spot { grid-column: span 4; min-height: 420px; display: grid; grid-template-columns: fit-content(60%) minmax(110px, 1fr); grid-template-rows: auto 1fr auto; text-decoration: none; }
-  .spot-cut { grid-column: 2; grid-row: 1 / -1; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 0; }
+  .spot-cut { grid-column: 2; grid-row: 1 / -1; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
   .spot-top { grid-column: 1; grid-row: 1; }
   .spot-bottom { grid-column: 1; grid-row: 3; }
   .spot-top, .spot-bottom { position: relative; padding: 24px 22px 24px 26px; }
   .spot-top h2 { font-size: 40px; margin-top: 10px; }
   .spot-top .lbl { color: var(--on-ink); }
+  .spot-when span { white-space: nowrap; }
   .spot-avg { font-size: 72px; color: #fff; }
   .spot-bottom .lbl { color: var(--on-ink); margin-top: 8px; }
 
@@ -633,7 +687,7 @@ const playCards = [
   .feature :global(.ft-stage-row .ft-who.won .ft-id b) { color: #fff; } /* the winner in white, as on the match page */
   .feature :global(.ft-stage-row .ft-who small) { color: rgba(255, 255, 255, .75); font-size: 19.5px; white-space: nowrap; }
   .feature :global(.ft-stage-row .ft-avg) { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
-  .feature :global(.ft-stage-row .ft-avg i) { font-style: normal; font-family: var(--body); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
+  .feature :global(.ft-stage-row .ft-avg i) { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
   .feature :global(.ft-stage-row .ft-avgcell.l .ft-avg) { box-shadow: inset 3px 0 0 #2b4bff; }
   .feature :global(.ft-stage-row .ft-avgcell.r .ft-avg) { box-shadow: inset -3px 0 0 #e8362d; }
   @media (max-width: 640px) {
@@ -651,6 +705,7 @@ const playCards = [
     /* An event weeks away waits below the news on narrower screens */
     .side-later { order: 1; }
     .race, .spot, .cu { order: 2; }
+    .race li:nth-child(n+6) { display: none; }
   }
   @media (max-width: 640px) {
     .bento { gap: 12px; }
@@ -660,7 +715,7 @@ const playCards = [
     .feature :global(.ft-ini span) { font-size: 30px; }
     .feature :global(.ft-stage-row) { padding: 0 8px; }
     .feature :global(.ft-mid) { padding-bottom: 24px; }
-    .feature :global(.ft-sub) { font-size: 10px; letter-spacing: .08em; }
+    .feature :global(.ft-sub) { font-size: 11px; letter-spacing: .06em; }
     .feature :global(.ft-score) { font-size: 64px; white-space: nowrap; }
     .feature :global(.ft-score.wide) { font-size: 50px; }
     .feature :global(.ft-who) { min-height: 0; }
@@ -695,10 +750,10 @@ const playCards = [
     .feature :global(.ft-big .ft-dw) { width: 8px; height: 8px; }
     .feature :global(.ft-vt) { font-size: 22px; padding: 0 7px; border-radius: 8px; }
     .feature :global(.ft-bigav) { height: 18px; font-size: 13px; }
-    .feature :global(.ft-bigav i) { font-size: 10px; }
+    .feature :global(.ft-bigav i) { font-size: 11px; }
     .feature :global(.ft-big .ft-180) { top: -30px; }
     .feature :global(.ft-legs) { font-size: 36px; }
-    .feature :global(.ft-legs-l) { font-size: 9px; }
+    .feature :global(.ft-legs-l) { font-size: 11px; letter-spacing: .06em; }
     .feature :global(.ft-legs-l b) { font-size: 14px; }
 
     .feature :global(.ft-also) { padding: 10px 16px 14px; }
@@ -715,34 +770,41 @@ const playCards = [
     .spot-top, .spot-bottom { padding: 20px 16px 20px 20px; }
     .spot-top h2 { font-size: 34px; }
     .spot-avg { font-size: 60px; }
-    .ne-name { font-size: clamp(40px, 12.5vw, 56px); overflow-wrap: anywhere; }
-    .ne-champ { height: 70%; right: -30px; opacity: .55; }
+    .ne-name, .ne.has-cut .ne-name { font-size: clamp(40px, 12.5vw, 56px); max-width: none; overflow-wrap: anywhere; }
+    /* Phones: the champion stands low on the right, under the title rather than behind it */
+    .ne-champ, .ne-champ.studio { top: auto; bottom: 0; height: 52%; right: -24px; opacity: .5; }
+    .ne-champ.studio { height: 78%; bottom: -26%; }
+    /* The strip above already says when and on which channel: the hero says what, and who's on first */
+    .ne { gap: 10px; padding: 22px; }
+    .ne-meta, .ne-tv { display: none; }
+    .ne-count div { min-width: 70px; padding: 8px 12px; border-radius: 14px; }
+    .ne-count b { font-size: 40px; }
   }
   .play { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
   .pc { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 230px; padding: 22px 22px 20px; border-radius: var(--tile); background: var(--card); color: var(--fg); text-decoration: none; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }
   .pc:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-  .pc-ic { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; background: var(--paper-2); color: var(--red-text); margin-bottom: 4px; }
-  .pc .lbl { color: var(--red-text); }
+  /* Each card leads with its number, in the poster face like the rest of the page */
+  .pc-stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 64px; margin-bottom: 4px; }
+  .pc-num { font-size: 64px; color: var(--fg); }
+  .pc-unit { font-size: 13px; font-weight: 700; color: var(--muted); max-width: 18ch; line-height: 1.3; }
+  .pc-stat:has(.pc-num[hidden]) { align-items: flex-end; }
   .pc-t { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
   .pc-x { font-size: 14px; line-height: 1.45; color: var(--muted); }
-  .pc-live { margin-top: auto; align-self: flex-start; font-size: 12.5px; font-weight: 800; padding: 5px 11px; border-radius: 999px; background: var(--paper-2); color: var(--fg); }
   .pc-go { position: absolute; right: 20px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; transition: transform .3s var(--ease); }
   .pc:hover .pc-go { transform: translateX(4px); }
   /* The predictor and the Worlds hub lead in ink (volt stays for what is live) */
   .pc-predictor, .pc-wc { background: var(--ink); color: #fff; }
-  .pc-predictor .lbl, .pc-wc .lbl { color: var(--on-ink); }
-  .pc-predictor .pc-x, .pc-wc .pc-x { color: var(--on-ink); }
-  .pc-predictor .pc-ic, .pc-wc .pc-ic { background: rgba(255, 255, 255, .08); color: #fff; }
-  .pc-predictor .pc-live, .pc-wc .pc-live { background: rgba(255, 255, 255, .1); color: #fff; }
+  .pc-predictor .pc-num, .pc-wc .pc-num { color: #fff; }
+  .pc-predictor .pc-unit, .pc-wc .pc-unit, .pc-predictor .pc-x, .pc-wc .pc-x { color: var(--on-ink); }
   :global(:root:not([data-theme='light'])) .pc-predictor, :global(:root:not([data-theme='light'])) .pc-wc { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
 
   /* Your players (followed on this device): one slim row under the day strip */
-  .mine { display: flex; align-items: center; gap: 14px; margin: -4px 0 16px; padding: 12px 16px; min-height: 48px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-decoration: none; }
+  .mine { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 16px; min-height: 48px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-decoration: none; }
   .mine .lbl { flex: none; color: var(--red-text); }
   .mine-list { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; font-size: 14px; color: var(--muted); }
   .mine-list :global(b) { color: var(--fg); }
   .mine-go { margin-left: auto; font-weight: 800; color: var(--muted); }
   .mine:hover .mine-go { color: var(--red-text); }
   @media (max-width: 1000px) { .play { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .play { gap: 12px; } .pc { min-height: 0; padding: 18px; } .pc-go { display: none; } .pc-live { font-size: 12px; } .pc-t { font-size: 19px; } .pc-x { font-size: 13px; } }
+  @media (max-width: 560px) { .play { gap: 12px; } .pc { min-height: 0; padding: 18px; } .pc-go { display: none; } .pc-num { font-size: 52px; } .pc-stat { min-height: 52px; } .pc-t { font-size: 19px; } .pc-x { font-size: 13px; } }
 </style>

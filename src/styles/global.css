@@ -271,6 +271,14 @@ h3 {
 :where(:focus-visible) {
   border-radius: 6px;
 }
+/* On the dark header and ink tiles the blue ring is too faint: volt there, in both themes */
+.top :focus-visible,
+.tabbar :focus-visible,
+.more :focus-visible,
+.tile-ink:focus-visible,
+.tile-ink :focus-visible {
+  outline-color: var(--volt);
+}
 
 /* ---------- page hero ---------- */
 .hero {
