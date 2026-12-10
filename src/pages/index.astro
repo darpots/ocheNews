@@ -163,7 +163,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
         </div>
         <p class="ft-fresh" id="ft-fresh" hidden></p>
         <!-- What the live tile's marks mean (hover titles don't exist on phones); shown while a leg is on -->
-        <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts left · <span class="k-vt">60</span> this visit</p>
+        <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts thrown · <span class="k-vt">60</span> this visit</p>
         <p class="sr-only" id="ft-status" aria-live="polite"></p>
       </section>
 
@@ -487,16 +487,18 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
   /* The match score: small and labelled while a leg is on */
   .feature :global(.ft-legs) { font-size: clamp(54px, 5vw, 76px); line-height: .9; color: #fff; white-space: nowrap; }
   .feature :global(.ft-legs-l) { color: var(--on-ink-2); white-space: nowrap; }
-  .feature :global(.ft-legs-l b) { font-family: var(--poster); font-weight: 400; font-size: 18px; color: #fff; margin-left: 4px; letter-spacing: 0; }
+  /* Set play: the legs in the set, under their own label, centred like the sets */
+  .feature :global(.ft-legs-n) { font-size: 28px; line-height: 1; color: #fff; white-space: nowrap; }
+  .feature :global(.ft-legs + .ft-legs-l) { margin-top: 6px; }
   .feature :global(.ft-now.on .ft-rem) { color: var(--volt); }
   /* Who started the leg: a small dart pointing at their score (centred where the old dot sat, so nothing moves) */
   .feature :global(.ft-dart) { position: absolute; top: 50%; right: 2px; width: 36px; height: 27px; transform: translateY(-50%); color: #fff; opacity: .85; }
   .feature :global(.ft-big.r .ft-dart) { right: auto; left: 2px; transform: translateY(-50%) scaleX(-1); } /* its tip stays clear of the number; it runs outward */
   /* Darts left this visit: three pips under the thrower's score */
-  .feature :global(.ft-pips) { display: flex; gap: 6px; height: 10px; visibility: hidden; }
-  .feature :global(.ft-pips.on) { visibility: visible; }
-  .feature :global(.ft-pips i) { width: 10px; height: 10px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .45); transition: background .2s, box-shadow .2s; }
-  .feature :global(.ft-pips i.in) { background: var(--volt); box-shadow: none; }
+  /* Darts thrown this visit: a dot appears as each dart lands; they go when the next player throws */
+  .feature :global(.ft-pips) { display: flex; gap: 6px; height: 10px; }
+  .feature :global(.ft-pips i) { width: 10px; height: 10px; border-radius: 50%; background: var(--volt); opacity: 0; transform: scale(.3); transition: opacity .15s, transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .feature :global(.ft-pips i.hit) { opacity: 1; transform: none; }
   /* The dot's place is kept for both players (so the score doesn't shift when the throw
      changes), with the visit score small under it: running total, else the last visit. */
   .feature :global(.ft-dw) { position: relative; flex: none; width: 10px; height: 10px; }
@@ -754,7 +756,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
     .feature :global(.ft-big .ft-180) { top: -30px; }
     .feature :global(.ft-legs) { font-size: 36px; }
     .feature :global(.ft-legs-l) { font-size: 11px; letter-spacing: .06em; }
-    .feature :global(.ft-legs-l b) { font-size: 14px; }
+    .feature :global(.ft-legs-n) { font-size: 20px; }
 
     .feature :global(.ft-also) { padding: 10px 16px 14px; }
     .feature :global(.ft-avg .poster-num) { font-size: 26px; }

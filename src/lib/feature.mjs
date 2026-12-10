@@ -7,7 +7,7 @@
 import { flag, formatLabel, surnameOf, onBreak, visitShown } from './pdc.mjs';
 import { ukTime, scoreHtml } from './format.mjs';
 import { nextTileLabel } from './next-label.mjs';
-import { startDart, dartPips, cardLeft } from './throw-marks.mjs';
+import { startDart, dartPips, lastVisitDarts, cardLeft } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 import { esc } from './html.mjs';
 
@@ -59,7 +59,7 @@ function legParts(l, k, s) {
   // As soon as a leg is won the new one shows (501 each); the leg flash marks the win.
   const left = l.left[k];
   const throwing = l.throwing === k;
-  // A small dart marks who started the leg; the green score and three pips (darts left) show whose turn it is.
+  // A small dart marks who started the leg; the green score shows whose turn it is, and a dot appears under it for each dart thrown.
   const first = (l.visits || []).slice().sort((a, b) => a.order - b.order)[0];
   const starter = first ? (first.isParticipant1 ? 0 : 1) : l.throwing;
   // Under the dot: the visit being thrown (running total) or this player's last visit.
@@ -73,7 +73,7 @@ function legParts(l, k, s) {
   // Big number, and their average under it. (A 180 flashes over it: see leg-flash.mjs.)
   const big = `<div class="ft-big ${k ? 'r' : 'l'}${throwing ? ' on' : ''}">
       <b class="ft-rem poster-num" title="Score left in this leg${throwing ? ' (throwing)' : ''}"><span class="ft-dw">${starter === k ? startDart('ft-dart') : ''}</span><span class="ft-num">${vt}${left}</span></b>
-      ${dartPips(throwing, l.dartsIn, 'ft-pips')}
+      ${dartPips(throwing, l.dartsIn, 'ft-pips', lastVisitDarts(l.visits, k, l.throwing, l.dartsIn))}
       <span class="ft-bigav" title="Three-dart average">${s?.avg != null ? `${Number(s.avg).toFixed(2)} <i>avg</i>` : ''}</span>
     </div>`;
   return { big };
@@ -101,7 +101,7 @@ export function featureTile(f, mode, eventName, also = []) {
   // No darts for a while at the start of a leg: the players are on a break.
   const brk = playing && onBreak(f.legNow);
   const playCentre = playing
-    ? `<span class="lbl ft-legs-l">${sets ? 'Sets' : 'Legs'}</span><div class="ft-legs poster-num">${scoreHtml(f.s1, f.s2)}</div>${sets && legs ? `<span class="lbl ft-legs-l">Legs <b>${scoreHtml(legs[0], legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}`
+    ? `<span class="lbl ft-legs-l">${sets ? 'Sets' : 'Legs'}</span><div class="ft-legs poster-num">${scoreHtml(f.s1, f.s2)}</div>${sets && legs ? `<span class="lbl ft-legs-l">Legs</span><b class="poster-num ft-legs-n">${scoreHtml(legs[0], legs[1])}</b>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}`
     : '';
   const centre = playing
     ? playCentre

@@ -2,7 +2,7 @@
 // leg is in play, the scoreboard (each player's score left, whose throw it is).
 import { flag, formatLabel, visitShown } from '../../lib/pdc.mjs';
 import { ukTime, scoreHtml } from '../../lib/format.mjs';
-import { startDart, dartPips, cardLeft } from '../../lib/throw-marks.mjs';
+import { startDart, dartPips, lastVisitDarts, cardLeft } from '../../lib/throw-marks.mjs';
 import { cutoutImg, avatarSrc, pairPrefer } from '../../lib/images.mjs';
 import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, Participant, TimelineAttributes, Visit } from '../../lib/pdc-types';
@@ -91,7 +91,7 @@ export function header(f: Fixture, live: LiveMatch | null = null, leg: Leg | nul
     const lastV = v.at(-1);
     // After a 180 the throw stays with whoever hit it until the 180 sticker has gone.
     const thr = won != null ? null : (hold ?? leg.throwing ?? (lastV ? (lastV.isParticipant1 ? 1 : 0) : null));
-    // A small dart marks who started the leg; the green score and three pips (darts left) show whose turn it is.
+    // A small dart marks who started the leg; the green score shows whose turn it is, and a dot appears under it for each dart thrown.
     const starter = v.length ? (v[0].isParticipant1 ? 0 : 1) : (leg.throwing ?? null);
     // The visit being thrown (running total) or the player's last visit, on a card that goes after three seconds.
     const card = (k: number) => {
@@ -102,8 +102,8 @@ export function header(f: Fixture, live: LiveMatch | null = null, leg: Leg | nul
       return `<span class="lb-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</span>`;
     };
     const big = (k: number) => `<div class="lb-s s${k}${thr === k ? ' on' : ''}${won === k ? ' won' : ''}">
-        <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${card(k)}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips') : ''}</div>`;
-    const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b></span>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
+        <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${card(k)}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips', lastVisitDarts(v, k, thr, leg.dartsIn)) : ''}</div>`;
+    const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs</span><b class="poster-num lb-legs">${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
     return `
     ${back}
     <p class="stg">${stage} · Leg ${leg.legNumber} · <span class="live-dot">Live</span></p>

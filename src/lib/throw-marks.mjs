@@ -18,14 +18,26 @@ export function startDart(cls = 'start-dart') {
 }
 
 /**
- * Three pips: darts left in hand this visit. on: this player is throwing (otherwise the
- * pips keep their place but don't show, so nothing shifts when the throw changes).
- * dartsIn: darts thrown so far in the visit (0-3).
+ * Three pips under a score: a dot appears as each dart of the visit lands. on: this player is
+ * throwing, dartsIn: darts thrown so far (0-3). For the player who has just thrown, `after` is
+ * how many darts their visit took: those dots stay until the next player's first dart lands,
+ * so the third dart shows too. The pips keep their place when empty, so nothing shifts.
+ * (The class is "hit", not "in": morph.mjs keeps "in" for fade-ins, so a dot could never clear.)
  */
-export function dartPips(on, dartsIn = 0, cls = 'pips') {
-  const left = on ? Math.max(0, 3 - (dartsIn || 0)) : 3;
-  const label = on ? `${left} dart${left === 1 ? '' : 's'} left this visit` : '';
-  return `<span class="${cls}${on ? ' on' : ''}"${on ? ` role="img" aria-label="${label}" title="${label}"` : ' aria-hidden="true"'}>${[0, 1, 2].map(i => `<i${i < left ? ' class="in"' : ''}></i>`).join('')}</span>`;
+export function dartPips(on, dartsIn = 0, cls = 'pips', after = 0) {
+  const n = Math.min(3, on ? dartsIn || 0 : after || 0);
+  const label = n ? `${n} dart${n === 1 ? '' : 's'} thrown this visit` : '';
+  return `<span class="${cls}${n ? ' on' : ''}"${n ? ` role="img" aria-label="${label}" title="${label}"` : ' aria-hidden="true"'}>${[0, 1, 2].map(i => `<i${i < n ? ' class="hit"' : ''}></i>`).join('')}</span>`;
+}
+
+/** The darts the last visit took, for the player who threw it, while the other player has thrown none yet (else 0). */
+export function lastVisitDarts(visits, k, throwing, dartsIn) {
+  const last = (visits || [])
+    .slice()
+    .sort((a, b) => a.order - b.order)
+    .at(-1);
+  if (!last || (last.isParticipant1 ? 0 : 1) !== k || throwing === k || dartsIn) return 0;
+  return last.numberOfDartsThrown || 3;
 }
 
 /** How long the white visit-score card stays up after its score changes (ms). */

@@ -1,6 +1,6 @@
 // Match centre demo (/match?demo=match, add &speed=2 to play faster): two made-up matches played dart by dart on a loop,
 // through the page's real drawing code, to see every state working: before the match, the
-// leg in play (darts left, visit cards, the throw changing hands), leg, set and match flashes,
+// leg in play (a dot per dart thrown, visit cards, the throw changing hands), leg, set and match flashes,
 // 180 stickers, the stats, charts and leg table, then the result.
 // Never on the live site: only on the preview site and local copies.
 import type { Fixture, Leg, LiveMatch, Participant, PlayerStats, Timeline, Visit } from '../../lib/pdc-types';

@@ -127,7 +127,7 @@ async function load() {
         setPlay = nSets > 1;
       const fmt = { sets: setPlay, bestOf: setPlay ? nSets : ts.numberOfLegsPerSet, twoClear: ts.twoClearLegsToWin };
       const score = [a.participant1Score ?? 0, a.participant2Score ?? 0];
-      watchWins(id, setPlay ? m.legs || [0, 0] : score, setPlay ? m.sets || score : null, names, '#mh .lb-mid > b, #mh .score', {
+      watchWins(id, setPlay ? m.legs || [0, 0] : score, setPlay ? m.sets || score : null, names, '#mh .lb-mid > b:not(.lb-legs), #mh .score', {
         fmt,
         over: m.status === 'result',
       });
@@ -250,7 +250,7 @@ document.addEventListener('astro:page-load', () => {
   let n = 0;
   const tick = () => {
     const who = [...document.querySelectorAll('#mh .who a, #mh .who > span')].map(e => (e.textContent || '').trim().split(' ').slice(1).join(' '));
-    if (who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b, #mh .score');
+    if (who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b:not(.lb-legs), #mh .score');
     if (++n < 5 && document.getElementById('mh')) setTimeout(tick, 4000);
   };
   setTimeout(tick, 1500);
