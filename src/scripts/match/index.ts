@@ -12,6 +12,7 @@ import { fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
 import { compare, legend, runAvg, legTable, wireTip, wireLegs } from './charts';
 import { winChanceBox, headToHead, formTape } from './form';
+import { demoOn, demoFrame, DEMO_TICK } from './demo';
 
 const FX = 'https://fixtures.darts.web.gc.pdcservices.co.uk/v2/';
 type TimelineDoc = { data: Timeline } | null;
@@ -28,7 +29,9 @@ const setCount = (t: TimelineDoc, f: Fixture) => t?.data?.attributes?.stage?.num
 const ensureTimeline = (t: TimelineDoc): { data: Timeline } => (t?.data ? t : { data: { attributes: { legs: [] } } });
 
 async function load() {
-  const id = new URLSearchParams(location.search).get('id');
+  // The demo (preview site only): made-up matches played on a loop, in place of the PDC's data.
+  const demo = demoOn() ? demoFrame() : null;
+  const id = demo ? demo.id : new URLSearchParams(location.search).get('id');
   const mh = document.getElementById('mh');
   if (!mh) return;
   if (!id) {
@@ -37,15 +40,17 @@ async function load() {
   }
   try {
     const reuse = (isPushing() || getDelay() > 0) && ftCache.id === id && Date.now() - ftCache.at < (isPushing() ? PUSH_TICK : LIVE_TICK);
-    const loaded: [{ data: Fixture }, TimelineDoc] = reuse
-      ? [structuredClone(ftCache.f!), structuredClone(ftCache.t)]
-      : await Promise.all([
-          fetch(FX + id, { cache: 'no-store' }).then(r => r.json()),
-          fetch(`${FX}${id}/timeline`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)),
-        ]);
+    const loaded: [{ data: Fixture }, TimelineDoc] = demo
+      ? [demo.fd, demo.t]
+      : reuse
+        ? [structuredClone(ftCache.f!), structuredClone(ftCache.t)]
+        : await Promise.all([
+            fetch(FX + id, { cache: 'no-store' }).then(r => r.json()),
+            fetch(`${FX}${id}/timeline`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)),
+          ]);
     const fd = loaded[0];
     let t = loaded[1];
-    if (!reuse) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
+    if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
     const f = fd.data,
       a = f.attributes;
     // An announced order of play, while the PDC's feed still has a placeholder time.
@@ -55,9 +60,9 @@ async function load() {
 
     // PDC's live data fills the score and stats until the official feed has them.
     const tid = a.tournament?.tournamentID;
-    const m: LiveMatch | null = tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
+    const m: LiveMatch | null = demo ? demo.m : tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
     let liveStats = false;
-    if (m && m.status !== 'upcoming') {
+    if (!demo && m && m.status !== 'upcoming') {
       if (!/result/i.test(a.status)) {
         const [s1, s2] = liveScore(m, (t?.data?.attributes?.stage?.numberOfSets || 0) > 1);
         Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m.status === 'live' ? 'Live' : 'Result' });
@@ -97,7 +102,7 @@ async function load() {
       }
     }
     // The leg in play straight from pushed data when it's flowing (every dart, no extra fetch).
-    const pushed: Leg | null = m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
+    const pushed: Leg | null = !demo && m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
     if (pushed) {
       t = ensureTimeline(t);
       const legs = t.data.attributes.legs || (t.data.attributes.legs = []);
@@ -206,6 +211,10 @@ async function load() {
       wireLegs();
     }
     clearTimeout(timer);
+    if (demo) {
+      timer = window.setTimeout(load, DEMO_TICK);
+      return;
+    }
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
     if (isLive && tid) watchLive(String(tid), [String(id)], onPush);
     if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
