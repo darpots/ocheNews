@@ -287,7 +287,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .nav:hover { color: var(--volt); }
   .nav.on { color: var(--ink); font-weight: 800; }
   /* Until the sliding pill is placed, the active item carries its own highlight (no invisible label on first paint) */
-  nav:not(.ready) .nav.on { background: var(--volt); }
+  nav:not(.ready) .nav.on:not(.has-dd), nav:not(.ready) .dd:has(.nav.on) { background: var(--volt); border-radius: 999px; }
   .pill { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--volt); opacity: 0; transition: transform .55s var(--spring), width .55s var(--spring), opacity .2s; }
   .nav { transition: color .3s .1s; }
   /* Dropdowns: the panel is positioned against the whole menu (placeMenus), so .dd stays unpositioned */
@@ -295,6 +295,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .nav.has-dd { padding-right: 6px; }
   .dd-btn { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 26px; height: 36px; margin-right: 6px; padding: 0; border: 0; border-radius: 999px; background: none; color: #fff; cursor: pointer; }
   .dd-btn:hover { color: var(--volt); }
+  /* On the volt pill: the arrow is ink like the label */
+  .nav.on + .dd-btn, .nav.on + .dd-btn:hover { color: var(--ink); }
   .dd-chev { opacity: .7; transition: transform .25s var(--ease); }
   .dd:hover .dd-chev, .dd.open .dd-chev { transform: rotate(180deg); }
   .dd-panel { position: absolute; z-index: 70; top: calc(100% + 12px); left: 0; width: 300px; display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: var(--ink-2); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .22s var(--ease), visibility 0s .22s; }

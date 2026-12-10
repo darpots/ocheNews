@@ -67,7 +67,27 @@ const showQSchool = qschoolInSeason(ukDate());
     };
     // Remembered so the page script can place it again once styles are in (arriving by an in-site link).
     window.calendarOpening = !location.hash && window.scrollY <= 40;
-    if (window.calendarOpening) window.calendarOpen();
+    if (window.calendarOpening) {
+      window.calendarOpen();
+      // Arriving by an in-site link, this runs before the page's styles apply (the cards are still
+      // unstyled, so the page is far shorter): place it again each frame until the layout settles,
+      // rather than waiting for the page script, which on a phone can take seconds. A touch, wheel
+      // or key from the reader stops it.
+      let n = 0, lastTop = -1, still = 0, stop = false;
+      const quit = () => { stop = true; };
+      const evs = ['wheel', 'touchstart', 'keydown', 'pointerdown'];
+      evs.forEach(e => addEventListener(e, quit, { once: true, passive: true }));
+      const again = () => {
+        if (stop || ++n > 90) return evs.forEach(e => removeEventListener(e, quit));
+        window.calendarOpen();
+        const top = Math.round(window.scrollY);
+        still = top === lastTop ? still + 1 : 0;
+        lastTop = top;
+        if (still < 5) requestAnimationFrame(again);
+        else evs.forEach(e => removeEventListener(e, quit));
+      };
+      requestAnimationFrame(again);
+    }
   </script>
 
 

@@ -40,7 +40,9 @@ function movePill(key: string, animate = true) {
     last = null;
     return;
   }
-  const to = { x: a.offsetLeft, w: a.offsetWidth };
+  // A section with a menu: the pill covers the link and its arrow, so the highlight sits centred on both.
+  const btn = a.classList.contains('has-dd') ? a.parentElement?.querySelector<HTMLElement>('.dd-btn') : null;
+  const to = { x: a.offsetLeft, w: btn ? btn.offsetLeft + btn.offsetWidth + 4 - a.offsetLeft : a.offsetWidth };
   pill.style.transition = 'none';
   pill.style.width = to.w + 'px';
   pill.style.transform = `translateX(${to.x}px)`;
