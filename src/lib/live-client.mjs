@@ -108,6 +108,10 @@ export function liveFor(tournamentId, ids) {
   });
 }
 const rawLive = new Map(); // fixture id -> latest live document (undelayed)
+// The live scores come from a different service to the schedule: true while the last request for them failed,
+// so a page doesn't call a refresh good when only the schedule came back (the scores would be frozen).
+let liveFailed = false;
+export const liveDown = () => liveFailed;
 
 function liveForRaw(tournamentId, ids) {
   const list = [...new Set(ids.map(String))];
@@ -120,7 +124,15 @@ function liveForRaw(tournamentId, ids) {
   const fresh = isPushing() && !rest.some(id => pushed.get(id)?.status === 'live') ? PUSH_TICK : LIVE_TICK - 1_000;
   let c = memo.get(key);
   if (!(c && Date.now() - c.at < fresh)) {
-    c = { at: Date.now(), p: rest.length ? liveMatches(tournamentId, rest).catch(() => new Map()) : Promise.resolve(new Map()) };
+    c = {
+      at: Date.now(),
+      p: rest.length
+        ? liveMatches(tournamentId, rest).then(
+            m => ((liveFailed = false), m),
+            () => ((liveFailed = true), new Map()),
+          )
+        : Promise.resolve(new Map()),
+    };
     memo.set(key, c);
     for (const [k, v] of memo) if (Date.now() - v.at > PUSH_TICK * 2) memo.delete(k);
   }

@@ -1,7 +1,7 @@
 import { liveScore, onBreak, withSchedule } from '../../lib/pdc.mjs';
 import { ukTime, scoreHtml } from '../../lib/format.mjs';
 import { followed, notifyLive } from '../../lib/follow.mjs';
-import { liveFor, watchLive, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { liveFor, liveDown, watchLive, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { patch } from '../../lib/morph.mjs';
 import { esc, ukDate } from '../../lib/html.mjs';
 
@@ -127,8 +127,8 @@ import { esc, ukDate } from '../../lib/html.mjs';
           .join('')}${upcoming[0] ? `<span class="lb-sep">Next</span>${chip(upcoming[0], 'next')}` : ''}`;
       // Nothing live: just what's next today. Finished scores don't linger here.
       else if (upcoming.length) html = `<span class="lb-tag">Next</span>${chip(upcoming[0], 'next')}`;
-      // The feed answered: whatever it said, it's reachable.
-      lastOk = Date.now();
+      // The feeds answered (the schedule and the live scores): whatever they said, they're reachable.
+      if (!liveDown()) lastOk = Date.now();
       showingLive = live.length > 0;
       if (!html) {
         if (!bar.hidden) bar.hidden = true;

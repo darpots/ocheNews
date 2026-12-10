@@ -1,7 +1,7 @@
 // Browser script for /index (moved out of the page so it can be checked and tested on its own).
 import { normaliseTournament, applyLive, surnameOf } from '../../lib/pdc.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
-import { liveFor, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { liveFor, liveDown, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { matchday, featureTile, nextTileInner } from '../../lib/feature.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
 import { shortDate, scoreHtml } from '../../lib/format.mjs';
@@ -154,7 +154,8 @@ function init() {
               .join(''),
           );
         }
-        lastOk = Date.now();
+        // Only a good refresh if the live scores came back too, not just the schedule.
+        if (!liveDown()) lastOk = Date.now();
         inPlayNow = !!md.now;
         // Screen readers hear the match score when it changes, not the whole tile.
         if (status && md.now && md.now.status === 'live') {

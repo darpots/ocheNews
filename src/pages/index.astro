@@ -118,7 +118,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
     num: '6', unit: "clues to today's player" },
   { key: 'checkout', href: '/play/checkout', title: 'Checkout trainer', text: 'How many finishes can you take out before the clock runs down?',
     num: '60', unit: 'seconds on the clock' },
-  { key: 'wc', href: '/world-championship', title: 'Worlds hub', text: 'Seeds, the form players and the road to the Sid Waddell Trophy.',
+  { key: 'wc', href: '/world-championship', title: 'Worlds hub', text: 'Seeds, the form players and the road to the Sid\u00a0Waddell\u00a0Trophy.',
     num: wcStart ? (wcDays === 0 ? 'On' : String(wcDays)) : '', unit: wcStart ? (wcDays === 0 ? 'now at the Ally Pally' : wcDays === 1 ? 'day to go' : 'days to go') : 'Roll of honour and more' },
 ];
 ---
@@ -759,6 +759,12 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
     .feature :global(.ft-also) { padding: 10px 16px 14px; }
     .feature :global(.ft-avg .poster-num) { font-size: 26px; }
     .feature :global(.ft-top) { padding: 18px 18px 0; }
+    /* Phones: the freshness line gets its own line under the tags, so "On now" and the format line keep the full width */
+    .feature :global(.ft-top) { order: -2; }
+    .feature:has(.ft-fresh:not([hidden])) :global(.ft-top) { padding-right: 18px; }
+    .ft-fresh { position: relative; order: -1; top: auto; right: auto; box-sizing: border-box; height: 22px; padding: 6px 18px 0; }
+    /* Its space is kept from the start while the event is on, so the scores don't drop when it first appears */
+    .feature[data-on='1']:has(.ft-fresh[hidden]) :global(.ft-top) { margin-bottom: 22px; }
     .nu :global(.nu-names) { font-size: 44px; }
     .nsub { grid-template-columns: 1fr; }
     .nwide { grid-column: auto; }
@@ -789,7 +795,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
   .pc-unit { font-size: 13px; font-weight: 700; color: var(--muted); max-width: 18ch; line-height: 1.3; }
   .pc-stat:has(.pc-num[hidden]) { align-items: flex-end; }
   .pc-t { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
-  .pc-x { font-size: 14px; line-height: 1.45; color: var(--muted); }
+  .pc-x { font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
   .pc-go { position: absolute; right: 20px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; transition: transform .3s var(--ease); }
   .pc:hover .pc-go { transform: translateX(4px); }
   /* The predictor and the Worlds hub lead in ink (volt stays for what is live) */
