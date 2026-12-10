@@ -73,7 +73,7 @@ function legParts(l, k, s) {
   // Big number, and their average under it. (A 180 flashes over it: see leg-flash.mjs.)
   const big = `<div class="ft-big ${k ? 'r' : 'l'}${throwing ? ' on' : ''}">
       <b class="ft-rem poster-num" title="Score left in this leg${throwing ? ' (throwing)' : ''}"><span class="ft-dw">${starter === k ? startDart('ft-dart') : ''}</span><span class="ft-num">${vt}${left}</span></b>
-      ${dartPips(throwing, l.dartsIn, 'ft-pips', lastVisitDarts(l.visits, k, l.throwing, l.dartsIn))}
+      ${dartPips(throwing, l.dartsIn, 'ft-pips', x && !x.live ? lastVisitDarts(l.visits, k, l.throwing, l.dartsIn) : 0)}
       <span class="ft-bigav" title="Three-dart average">${s?.avg != null ? `${Number(s.avg).toFixed(2)} <i>avg</i>` : ''}</span>
     </div>`;
   return { big };

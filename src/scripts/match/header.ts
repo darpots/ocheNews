@@ -101,8 +101,14 @@ export function header(f: Fixture, live: LiveMatch | null = null, leg: Leg | nul
       if (!cardLeft(`mh${k}`, key, `#mh .lb-s.s${k} .lb-vt`)) return '';
       return `<span class="lb-vt${x.live ? ' live' : ''}" title="${x.live ? 'This visit so far' : 'Last visit'}">${x.n}</span>`;
     };
-    const big = (k: number) => `<div class="lb-s s${k}${thr === k ? ' on' : ''}${won === k ? ' won' : ''}">
-        <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${card(k)}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips', lastVisitDarts(v, k, thr, leg.dartsIn)) : ''}</div>`;
+    // The last visit's dots stay with its card: until the next player's first dart, or the card goes (3s),
+    // so they never linger under the wrong player if the feed doesn't count the darts in a visit.
+    const big = (k: number) => {
+      const c = card(k);
+      const after = c && !c.includes('lb-vt live') ? lastVisitDarts(v, k, thr, leg.dartsIn) : 0;
+      return `<div class="lb-s s${k}${thr === k ? ' on' : ''}${won === k ? ' won' : ''}">
+        <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${c}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips', after) : ''}</div>`;
+    };
     const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs</span><b class="poster-num lb-legs">${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
     return `
     ${back}
