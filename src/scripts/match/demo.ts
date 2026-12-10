@@ -5,7 +5,8 @@
 // Never on the live site: only on the preview site and local copies.
 import type { Fixture, Leg, LiveMatch, Participant, PlayerStats, Timeline, Visit } from '../../lib/pdc-types';
 
-export const demoOn = () => new URLSearchParams(location.search).get('demo') === 'match' && !/(^|\.)ochenews\.com$/.test(location.hostname);
+// Off only on the live site itself (ochenews.com and www): preview.ochenews.com is a subdomain, so not a suffix match.
+export const demoOn = () => new URLSearchParams(location.search).get('demo') === 'match' && !/^(www\.)?ochenews\.com$/.test(location.hostname);
 
 /** How often the page redraws in the demo (ms): one step of the script below each time. &speed=2 plays twice as fast. */
 export const DEMO_TICK = Math.round(650 / Math.min(8, Math.max(0.25, Number(new URLSearchParams(location.search).get('speed')) || 1)));
