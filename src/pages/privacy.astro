@@ -2,13 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import { SITE } from '../lib/site.mjs';
 ---
-<Layout title="Privacy and cookies" description={`How ${SITE.name} handles your data: no accounts, no tracking cookies, and what your browser stores.`}>
-  <section class="hero wrap">
-    <span class="eyebrow">Privacy</span>
+<Layout title="Privacy and cookies" description={`How ${SITE.name} handles your data: no accounts, no tracking cookies, and what your browser stores.`} v2Page>
+  <article class="prose">
+  <header class="page-head">
     <h1>Privacy &amp; cookies</h1>
-    <p class="lede">Short version: no accounts, no tracking cookies, no advertising.</p>
-  </section>
-  <section class="wrap prose">
+    <p class="page-head__dek">Short version: no accounts, no tracking cookies, no advertising.</p>
+  </header>
+  <section>
     <h2>What we collect</h2>
     <p>Very little. There are no accounts or sign-ups and no advertising trackers.</p>
     <ul>
@@ -29,4 +29,5 @@ import { SITE } from '../lib/site.mjs';
     <p>If {SITE.name} ever adds tracking or advertising, this page will be updated first and you'll be asked for consent before any non-essential cookies are set.</p>
     <p class="muted">Last updated 22 November 2026.</p>
   </section>
+  </article>
 </Layout>

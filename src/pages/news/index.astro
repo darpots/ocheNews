@@ -7,110 +7,158 @@ import { isStale, expiresAt, EXPIRE_SCRIPT, sectionOf, SECTIONS, kindLabel } fro
 import calendar from '../../data/calendar.json';
 import rankings from '../../data/rankings.json';
 
-// The news page shows the last month. (Tournament round-ups stay longer and
-// are listed on their tournament's page.)
 const cutoff = Date.now() - 31 * 864e5;
 const stories = (await getCollection('news'))
   .map(s => s.data)
   .filter(s => Date.parse(s.date) >= cutoff)
   .sort((a, b) => b.date.localeCompare(a.date));
-// A preview never leads, and once its matches start it drops off the list
-// (at build, and in the browser via data-expires between hourly builds).
+
 const live = stories.filter(s => !isStale(s));
 const lead = live.find(s => s.kind !== 'preview') || live[0];
 const rest = live.filter(s => s !== lead);
-// Filter chips: the sections that have stories (always in the same order), then
-// the events and players with at least two stories, most covered first.
-const known = new Set([...calendar.events.map(e => e.name.toLowerCase()), 'world championship', 'premier league', 'grand slam of darts', 'players championship', 'players championship finals', 'order of merit', ...rankings.players.map(p => p.name.toLowerCase())]);
-const shown = stories.filter(s => !isStale(s));
-const sections = SECTIONS.filter(sec => shown.some(s => sectionOf(s) === sec));
+const second = rest.slice(0, 4);
+const older = rest.slice(4);
+
+const byDay = new Map<string, typeof stories>();
+for (const s of older) {
+  const d = s.date.slice(0, 10);
+  byDay.set(d, [...(byDay.get(d) ?? []), s]);
+}
+const dayHeading = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+
+const known = new Set([
+  ...calendar.events.map(e => e.name.toLowerCase()),
+  'world championship',
+  'premier league',
+  'grand slam of darts',
+  'players championship',
+  'players championship finals',
+  'order of merit',
+  ...rankings.players.map(p => p.name.toLowerCase()),
+]);
+const sections = SECTIONS.filter(sec => live.some(s => sectionOf(s) === sec));
 const counts = new Map<string, number>();
-for (const s of shown) for (const t of new Set([...s.tags, ...s.players.slice(0, 2)])) if (known.has(t.toLowerCase())) counts.set(t, (counts.get(t) || 0) + 1);
-const tags = [...counts].filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([t]) => t).slice(0, 8);
+for (const s of live) for (const t of new Set([...s.tags, ...s.players.slice(0, 2)])) if (known.has(t.toLowerCase())) counts.set(t, (counts.get(t) || 0) + 1);
+const tags = [...counts]
+  .filter(([, n]) => n >= 2)
+  .sort((a, b) => b[1] - a[1])
+  .map(([t]) => t)
+  .slice(0, 6);
 const tagsOf = (s: (typeof stories)[number]) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
-const pill = (s: (typeof stories)[number]) => (s.kind === 'morning' ? 'Morning Oche' : s.tournament && s.tags[0] ? s.tags[0] : sectionOf(s));
+const kindOf = (s: (typeof stories)[number]) => {
+  const l = kindLabel(s);
+  return l === 'News' ? null : l;
+};
 ---
-<Layout title="PDC darts news, results and interviews" description="The latest PDC darts news: morning round-ups, match reports, previews and player interviews from every event." active="news">
-  <section class="hero wrap">
-    <span class="eyebrow">Newsdesk</span>
-    <h1>The latest from <span class="accent">the tour.</span></h1>
-    <p class="lede">Results, upsets, rows and big numbers from the PDC tour. Fresh editions land at 5am, 1pm and 7pm, UK time.</p>
-  </section>
+<Layout
+  title="PDC darts news, results and interviews"
+  description="The latest PDC darts news: morning round-ups, match reports, previews and player interviews from every event."
+  active="news"
+  v2Page
+>
+  <header class="page-head">
+    <h1>News</h1>
+    <p class="page-head__dek">Results, match reports, previews and interviews from the PDC tour. Fresh editions land at 5am, 1pm and 7pm UK.</p>
+  </header>
 
   {!lead ? (
-    <section class="wrap empty"><h3>The newsdesk is warming up</h3><p>New stories will appear here automatically within a few hours.</p></section>
+    <p class="empty">The newsdesk is warming up. New stories will appear here automatically within a few hours.</p>
   ) : (
-    <section class="wrap">
-      <div class="chips" role="group" aria-label="Filter stories" data-reveal>
-        <button class="chip" data-tag="" aria-pressed="true">All stories</button>
-        {sections.map(t => <button class="chip" data-tag={t} aria-pressed="false">{t}</button>)}
-        {tags.length > 0 && <span class="chip-sep" aria-hidden="true"></span>}
-        {tags.map(t => <button class="chip sub" data-tag={t} aria-pressed="false">{t}</button>)}
+    <>
+      <div class="toolbar news-filter" role="group" aria-label="Filter stories">
+        <button type="button" class="btn btn--sm" data-tag="" aria-pressed="true">All stories</button>
+        {sections.map(t => <button type="button" class="btn btn--sm" data-tag={t} aria-pressed="false">{t}</button>)}
+        {tags.map(t => <button type="button" class="btn btn--sm btn--sub" data-tag={t} aria-pressed="false">{t}</button>)}
       </div>
-      <a href={`/news/${lead.slug}`} class="lead card lift" data-tags={tagsOf(lead)} data-reveal>
-        <NewsArt story={lead} class="lead-art" eager />
-        <div class="lead-copy">
-          <span class="pills"><span class="kind">{kindLabel(lead)}</span>{pill(lead) !== kindLabel(lead) && <span class="tagpill">{pill(lead)}</span>}</span>
-          <time datetime={lead.date}>{newsDate(lead.date)}</time>
-          <h2 class="headline" transition:name={`h-${lead.slug}`}>{lead.headline}</h2>
-          <p>{lead.standfirst}</p>
-          <span class="more">Read the story <span aria-hidden="true">→</span></span>
-        </div>
-      </a>
-      <div class="list">
-        {rest.map((s, i) => (
-          <a href={`/news/${s.slug}`} class="story card lift" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined} data-reveal style={`--d:${(i % 3) * 80}ms`}>
-            <NewsArt story={s} class="story-art" sizes="(max-width: 760px) 100vw, 380px" />
-            <div class="story-copy">
-              <span class="pills"><span class="kind">{kindLabel(s)}</span>{pill(s) !== kindLabel(s) && <span class="tagpill">{pill(s)}</span>}</span>
-              <time datetime={s.date}>{newsDate(s.date)}</time>
-              <h3>{s.headline}</h3>
-              <p>{s.standfirst}</p>
+
+      <section class="news-top" aria-label="Latest">
+        <article class="story story--lead" data-tags={tagsOf(lead)}>
+          <a href={`/news/${lead.slug}`} tabindex="-1" aria-hidden="true">
+            <div class="cover" style="aspect-ratio: 16/9">
+              <NewsArt story={lead} class="v2-news-art" eager sizes="(max-width: 720px) 100vw, 760px" />
             </div>
           </a>
+          <h2 class="story__title"><a href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
+          <p class="story__dek">{lead.standfirst}</p>
+          <p class="story__meta">
+            {kindOf(lead) && <span>{kindOf(lead)}</span>}
+            <time datetime={lead.date}>{newsDate(lead.date)}</time>
+          </p>
+        </article>
+
+        <ol class="news-top__list">
+          {second.map(s => (
+            <li class="story story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+              <a href={`/news/${s.slug}`} tabindex="-1" aria-hidden="true">
+                <div class="cover">
+                  <NewsArt story={s} class="v2-news-art" sizes="160px" />
+                </div>
+              </a>
+              <h3 class="story__title"><a href={`/news/${s.slug}`}>{s.headline}</a></h3>
+              <p class="story__meta">
+                {kindOf(s) && <span>{kindOf(s)}</span>}
+                <time datetime={s.date}>{newsDate(s.date)}</time>
+              </p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <div class="news-days">
+        {[...byDay].map(([d, list]) => (
+          <section class="news-day" aria-labelledby={`d-${d}`}>
+            <h2 id={`d-${d}`} class="news-day__h">{dayHeading(d)}</h2>
+            <ul>
+              {list.map(s => (
+                <li class="story story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+                  <a class="story__pic" href={`/news/${s.slug}`} tabindex="-1" aria-hidden="true">
+                    <div class="cover">
+                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 720px) 120px, 240px" />
+                    </div>
+                  </a>
+                  <h3 class="story__title"><a href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                  <p class="story__dek">{s.standfirst}</p>
+                  <p class="story__meta">
+                    {kindOf(s) && <span>{kindOf(s)}</span>}
+                    <time datetime={s.date}>{newsDate(s.date)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
         ))}
       </div>
-    </section>
+      <p class="credit"><a href="/credits">Photo credits</a></p>
+    </>
   )}
 
   <script is:inline set:html={EXPIRE_SCRIPT} />
   <script>
     function init() {
       const chips = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
-      chips.forEach(c => c.addEventListener('click', () => {
-        const tag = c.dataset.tag!;
-        chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-        document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
-          el.hidden = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
-          el.classList.add('in');
-        });
-      }));
+      chips.forEach(c =>
+        c.addEventListener('click', () => {
+          const tag = c.dataset.tag!;
+          chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+          document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
+            el.hidden = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
+          });
+          document.querySelectorAll<HTMLElement>('.news-day').forEach(sec => {
+            sec.hidden = !sec.querySelector('.story--row:not([hidden])');
+          });
+        }),
+      );
     }
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
 
 <style>
-  .chips { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 22px; }
-  .chip-sep { width: 1px; height: 24px; background: var(--line); margin: 0 4px; }
-  .chip.sub { font-weight: 500; font-size: 13px; padding: 6px 12px; }
-  a.card { text-decoration: none; display: block; overflow: hidden; }
-  time { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red-text); }
-  a.card.lead { display: grid; grid-template-columns: 1.25fr 1fr; align-items: center; }
-  .lead :global(.lead-art) { height: 340px; }
-  .lead-copy { padding: 32px; display: flex; flex-direction: column; justify-content: center; gap: 10px; }
-  .lead h2 { font-size: clamp(24px, 3vw, 34px); }
-  .lead p { margin: 0; color: var(--muted); font-size: 17px; }
-  .more { margin-top: 8px; font-weight: 700; color: var(--fg); }
-  .list { margin-top: 18px; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-  .story { display: flex; flex-direction: column; }
-  .story :global(.story-art) { aspect-ratio: 16 / 8; }
-  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
-  /* The story's type (Preview, Match report, Analysis…): outlined, so it reads apart from the event pill */
-  .kind { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 4px 9px; border-radius: 999px; border: 1.5px solid var(--red-text); color: var(--red-text); }
-  .tagpill { align-self: flex-start; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; border-radius: 999px; }
-  .story-copy { padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 8px; }
-  .story h3 { font-size: 20px; }
-  .story p { margin: 0; color: var(--muted); font-size: 15px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  @media (max-width: 760px) { a.card.lead { grid-template-columns: 1fr; } .lead :global(.lead-art) { height: auto; aspect-ratio: 16 / 8; } .lead-copy { padding: 22px; } }
+  .news-filter { gap: var(--s2); }
+  .btn--sm { min-height: 36px; padding: 0 var(--s3); font-size: var(--t-sm); }
+  .btn--sub { border-color: var(--rule); color: var(--fg-2); }
+  .cover :global(.v2-news-art) { width: 100%; height: 100%; display: flex; }
+  .cover :global(.v2-news-art img.photo) { width: 100%; height: 100%; object-fit: cover; }
+  .cover :global(.v2-news-art.panel .cut) { position: static; translate: none; width: auto; height: 112%; max-width: 100%; margin: 4% auto 0; object-fit: contain; object-position: 50% 100%; }
 </style>

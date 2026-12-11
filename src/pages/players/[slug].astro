@@ -1,19 +1,15 @@
 ---
-// A full profile page for every ranked player: last-12-months stats (darts-weighted
-// average, first 9, 180s, checkout), record, profile with PDC titles, tournament
-// history and the latest news about the player.
+// Player profile page in V2 prototype layout, wired to real production player data.
 import Layout from '../../layouts/Layout.astro';
-import LineChart from '../../components/LineChart.astro';
-import rankings from '../../data/rankings.json';
+import Icon from '../../components/v2/Icon.astro';
 import { getCollection } from 'astro:content';
-import { cutout, avatarSrc } from '../../lib/images.mjs';
+import { cutout } from '../../lib/images.mjs';
 import { rankedProfiles, playerHref } from '../../lib/players';
-import { flag, countryName, age, keyName, cleanName, formatLabel } from '../../lib/pdc.mjs';
+import { flag, countryName, age, formatLabel } from '../../lib/pdc.mjs';
 import tournament from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
-import { ukTime } from '../../lib/format.mjs';
-import { money, avatarColours, initials, newsDate } from '../../lib/format.mjs';
-import { kindLabel } from '../../lib/news';
+import eloData from '../../data/elo.json';
+import { ukTime, money, initials, newsDate } from '../../lib/format.mjs';
 
 export function getStaticPaths() {
   const list = rankedProfiles();
@@ -25,526 +21,281 @@ export function getStaticPaths() {
 
 const { rank, profile: p, prev, next } = Astro.props as any;
 const cut = cutout(p.name);
-const portrait = avatarSrc(p.name);
-const [c1, c2] = avatarColours(p.name);
-const s = p.season;
-const st = s.stats;
-// The figures cover a rolling 12 months (s.from to s.to); older profiles used a calendar year.
-const inWindow = (h: any) => (s.from ? (h.date || '') >= s.from : h.season === s.year);
-// Where this 12-month average sits among ranked players with at least 10 matches.
-const tourAvgs = rankedProfiles().map(x => x.profile.season?.stats).filter((x: any) => x?.avg && x.matches >= 10).map((x: any) => x.avg as number).sort((a, b) => b - a);
-const avgPlace = st?.avg && st.matches >= 10 ? tourAvgs.findIndex(a => a <= st.avg) + 1 : 0;
-const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
-const tourLo = tourAvgs.at(-1) ?? 0, tourHi = tourAvgs[0] ?? 0;
-const tourMid = tourAvgs.length ? tourAvgs[Math.floor(tourAvgs.length / 2)] : 0;
-const pos = (v: number) => (tourHi > tourLo ? Math.max(0, Math.min(100, ((v - tourLo) / (tourHi - tourLo)) * 100)) : 50).toFixed(1);
-const winPct = s.played ? Math.round((s.won / s.played) * 100) : 0;
-const legPct = s.legsFor + s.legsAgainst ? Math.round((s.legsFor / (s.legsFor + s.legsAgainst)) * 100) : 0;
-// Career PDC titles: the official total, else the sum of its parts.
-const careerTotal = p.career?.['Senior PDC Titles'] ?? (Object.values(p.career || {}) as number[]).reduce((a, b) => a + b, 0);
+const s = p.season || {};
+const st = s.stats || {};
 const yrs = age(p.dob);
+const legPct = s.legsFor + s.legsAgainst ? ((s.legsFor / (s.legsFor + s.legsAgainst)) * 100).toFixed(1) : null;
+const num = (v?: number | null) => (v != null && Number.isFinite(v) ? Number(v).toFixed(2) : '–');
+const pct = (v?: number | null) => (v != null && Number.isFinite(v) ? `${Number(v).toFixed(1)}%` : '–');
+const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
 
-// Their next (or current) match in the event on now.
+const eloEntry = ((eloData as any).players || []).find((e: any) => String(e.id) === String(p.id));
 const tour = tournament.tournament as any;
-const nextMatch = tour.stages.flatMap((st: any) => st.fixtures.map((f: any) => ({ ...f, stage: st.name, fmt: st })))
-  .filter((f: any) => f.status !== 'result' && f.p1 && f.p2 && (f.p1.id === p.id || f.p2.id === p.id))
-  .sort((a: any, b: any) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0] || null;
+const nextMatch =
+  tour.stages
+    .flatMap((stg: any) => stg.fixtures.map((f: any) => ({ ...f, stage: stg.name, fmt: stg })))
+    .filter((f: any) => f.status !== 'result' && f.p1 && f.p2 && (f.p1.id === p.id || f.p2.id === p.id))
+    .sort((a: any, b: any) => `${a.date}${a.time}`.localeCompare(`${b.date}${b.time}`))[0] || null;
 const opp = nextMatch ? (nextMatch.p1.id === p.id ? nextMatch.p2 : nextMatch.p1) : null;
-// Televised, major and European Tour titles from their history (sponsor names dropped).
-const SPONSORS = /^(cazoo|bet365|betvictor|unibet|william hill|mr vegas|paddy power|boylesports|ladbrokes|coral|betfred|partypoker|winmau|sky bet|grand slam of darts sponsored by)\s+/i;
-const titleName = (h: any) => { const c = cleanName(h.name); return { name: c.name.replace(SPONSORS, '').replace(/^European Tour \d+ - /, ''), tag: c.tag || h.tag }; };
-const careerTitles = p.history.filter((h: any) => h.label === 'Winner').map((h: any) => ({ ...titleName(h), season: h.season, id: h.id }));
 
-const groups = [
-  { k: 'major', label: 'Majors', test: (h: any) => !h.tag && !/masters$|world series/i.test(h.name) },
-  { k: 'ws', label: 'World Series', test: (h: any) => /masters$|world series/i.test(h.name) && !/^the masters$/i.test(h.name) },
-  { k: 'et', label: 'European Tour', test: (h: any) => /^European Tour/.test(h.tag || '') },
-];
-const finishClass = (label: string) => label === 'Winner' ? 'f-win' : label === 'Runner-up' ? 'f-ru' : /semi/i.test(label) ? 'f-sf' : /quarter/i.test(label) ? 'f-qf' : '';
-// This season's titles as table rows: one per event, details grouped
-// (e.g. Premier League nights), linked to the tournament page when we have it.
-// Tournament pages exist only for events in the calendar data and the current event:
-// link those, show the rest as plain text (no links to pages that don't exist).
 const pageIds = new Set([String((tournament as any).tournament?.id ?? ''), ...(calendar as any).events.map((e: any) => String(e.id))]);
 const evHref = (id: any) => (pageIds.has(String(id)) ? `/tournament/${id}` : null);
-const titleRows = (() => {
-  const rows = new Map<string, { name: string; details: string[]; count: number; href: string | null }>();
-  for (const t of s.titles as string[]) {
-    const m = t.match(/^(.*?)\s*\((.*)\)$/);
-    const name = m ? m[1] : t, detail = m ? m[2] : '';
-    const row = rows.get(name) || { name, details: [], count: 0, href: null };
-    row.count++;
-    if (detail) row.details.push(detail.replace(/^Night /, ''));
-    const h = p.history.find((x: any) => inWindow(x) && x.name === name && (!x.tag || x.tag === detail) && x.label === 'Winner');
-    if (h && !row.href) row.href = evHref(h.id);
-    rows.set(name, row);
-  }
-  return [...rows.values()].map(r => ({
-    ...r,
-    detail: r.name === 'Premier League'
-      ? [r.details.filter(d => /^\d+$/.test(d)).length ? `Nights ${r.details.filter(d => /^\d+$/.test(d)).join(', ')}` : '', ...r.details.filter(d => !/^\d+$/.test(d))].filter(Boolean).join(' · ')
-      : r.details.join(' · '),
-  }));
-})();
+const evAvg = (p.history || []).filter((h: any) => h.avg).slice(0, 14).reverse();
+const W = 560,
+  H = 160,
+  pad = 26;
+const minA = Math.min(80, ...evAvg.map((e: any) => e.avg)),
+  maxA = Math.max(110, ...evAvg.map((e: any) => e.avg));
+const ax = (i: number) => pad + (evAvg.length > 1 ? (i / (evAvg.length - 1)) * (W - pad - 10) : 0);
+const ay = (v: number) => H - pad - ((v - minA) / Math.max(1, maxA - minA)) * (H - pad - 10);
 
-// Recent history: this season and the two before it (the seasons with averages).
-const recent = p.history.filter((h: any) => h.season >= s.year - 2);
-const bySeason = new Map<number, any[]>();
-for (const h of recent) { if (!bySeason.has(h.season)) bySeason.set(h.season, []); bySeason.get(h.season)!.push(h); }
-const titles = recent.filter((h: any) => h.label === 'Winner').length;
-const finals = recent.filter((h: any) => h.label === 'Winner' || h.label === 'Runner-up').length;
+const stories = (await getCollection('news'))
+  .map(n => n.data)
+  .filter(x => (x.players || []).some(n => n.toLowerCase() === String(p.name).toLowerCase()))
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 5);
 
-const facts = [
-  ['Age', yrs != null ? `${yrs}` : null],
-  ['Born', p.dob ? new Date(p.dob + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }) : null],
-  ['Hometown', p.hometown],
-  ['Darts', p.darts],
-  ['Walk-on', p.walkOn],
-  ['Throws', p.leftHanded ? 'Left-handed' : 'Right-handed'],
-  ['Started playing', p.started],
-  ['PDC titles', careerTotal || null],
-  ['Nine-darters', p.nineDarters],
-].filter(([, v]) => v != null && v !== '');
-
-// Banner backdrop: a dartboard (numbers clockwise from 20 at the top).
-const BOARD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
-const boardNums = BOARD.map((n, i) => {
-  const a = (i * 18 - 90) * Math.PI / 180, r = 610;
-  return { n, x: (r * Math.cos(a)).toFixed(1), y: (r * Math.sin(a)).toFixed(1), rot: i * 18 };
-});
-const shortDate = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
-// Average at each event this season, oldest first.
-const evAvg = p.history.filter((h: any) => inWindow(h) && h.avg).slice().reverse()
-  .map((h: any) => ({ x: shortDate(h.date), y: h.avg, tip: `${h.name}${h.tag ? ` (${h.tag})` : ''}: ${h.avg.toFixed(2)} · ${h.label}` }));
-// World ranking at each update we've recorded.
-const rankHist = ((rankings as any).history || []).map((h: any) => ({ d: h.d, pos: h.pos[p.id] })).filter((h: any) => h.pos)
-  .map((h: any) => ({ x: h.d ? shortDate(h.d) : '', y: h.pos, tip: `${h.d ? shortDate(h.d) : ''}: world #${h.pos}` }));
-const form = (p.form || []) as any[];
-// Only stories about this player: their full name in the headline or
-// standfirst, or their surname in the headline when the story lists them as
-// one of its two main players (so a passing mention doesn't count).
-const surname = p.name.split(' ').slice(1).join(' ');
-const mentions = (text: string, n: string) => new RegExp(`\\b${n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(text);
-const news = (await getCollection('news'))
-  .filter(n => {
-    const d = n.data;
-    if (!d.players.some(x => keyName(x) === keyName(p.name))) return false;
-    if (mentions(d.headline, p.name) || mentions(d.standfirst, p.name)) return true;
-    const main = d.players.slice(0, 2).some(x => keyName(x) === keyName(p.name));
-    return main && mentions(d.headline, surname);
-  })
-  .sort((a, b) => b.data.date.localeCompare(a.data.date))
-  .slice(0, 4);
-// What search results show under the title: this player's own numbers, so no two pages read the same.
-const seoDescription = [
-  `${p.name}${p.nick ? ` "${p.nick}"` : ''} is world number ${rank.pos}`,
-  st?.avg ? ` with a 12-month average of ${st.avg.toFixed(2)}` : '',
-  s.titles.length ? ` and ${s.titles.length} title${s.titles.length === 1 ? '' : 's'} in the last year` : '',
-  '. Results, form, darts and full PDC tournament history.',
-].join('');
+const career = Object.entries((p.career || {}) as Record<string, number>);
+const shortDate = (d?: string) =>
+  d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
 ---
-<Layout title={`${p.name}: stats, world ranking and results`} description={seoDescription} active="rankings" type="profile"
-  image={cut ? `/og/players/${p.slug}.jpg` : undefined}
-  crumbs={[['Order of Merit', '/rankings'], [p.name, `/players/${p.slug}`]]}
-  jsonld={{ '@context': 'https://schema.org', '@type': 'Person', name: p.name, alternateName: p.nick || undefined, birthDate: p.dob || undefined, nationality: countryName(p.country) ? { '@type': 'Country', name: countryName(p.country) } : undefined, jobTitle: 'Professional darts player', image: cut ? new URL(`/og/players/${p.slug}.jpg`, Astro.site).href : undefined, url: new URL(`/players/${p.slug}`, Astro.site).href }}>
-  <section class="pbanner">
-    <svg class="pboard" viewBox="-680 -680 1360 1360" aria-hidden="true">
-      <circle r="560" class="b-base" />
-      <circle r="280" class="b-wedge" stroke-width="560" stroke-dasharray="87.96 87.96" transform="rotate(-99)" />
-      <circle r="540" class="b-green" stroke-width="40" />
-      <circle r="540" class="b-red" stroke-width="40" stroke-dasharray="169.65 169.65" transform="rotate(-99)" />
-      <circle r="342.5" class="b-green" stroke-width="35" />
-      <circle r="342.5" class="b-red" stroke-width="35" stroke-dasharray="107.6 107.6" transform="rotate(-99)" />
-      <circle r="70" class="b-bull-o" />
-      <circle r="30" class="b-bull-i" />
-      <g class="b-nums">{boardNums.map(b => <text x={b.x} y={b.y} transform={`rotate(${b.rot} ${b.x} ${b.y})`}>{b.n}</text>)}</g>
-    </svg>
-    <div class="wrap pb-in">
-      <div class="pb-copy">
-        <a class="back" href="/rankings">← Rankings</a>
-        <p class="kick"><span class="rk"><small>World</small>#{rank.pos}</span></p>
-        <h1>{p.name}</h1>
-        {p.nick && <p class="nick">“{p.nick}”</p>}
-        <p class="where"><Fragment set:html={flag(p.country)} /> {countryName(p.country)}{p.hometown && <> · {p.hometown}</>}</p>
-        <button class="follow" type="button" data-follow={p.id} data-name={p.name} aria-pressed="false"><span class="f-off">☆ Follow</span><span class="f-on">★ Following</span></button>
-        <dl class="kpis">
-          <div><dt>Prize money (official, 2 yrs)</dt><dd>{money(rank.money)}</dd></div>
-          <div><dt>12-month average</dt><dd>{st ? st.avg.toFixed(2) : '–'}</dd></div>
-          <div><dt>Titles · 12 months</dt><dd>{s.titles.length}</dd></div>
-          <div><dt>Win rate</dt><dd>{s.played ? `${winPct}%` : '–'}</dd></div>
-        </dl>
-      </div>
-      <div class="pb-pic" aria-hidden="true">
-        {cut ? <img class="cut photo" src={cut.src} srcset={cut.srcset} sizes="(max-width: 900px) 240px, 340px" alt="" fetchpriority="high" /> : <span class="avatar pb-av" style={`--size:220px;--c1:${c1};--c2:${c2}`}>{portrait ? <img src={portrait} alt="" /> : initials(p.name)}</span>}
-      </div>
-    </div>
-  </section>
-
-  <div class="wrap page">
-    <main class="col-main">
-      {nextMatch && (
-        <a class="nextm" href={`/match?id=${nextMatch.id}`}>
-          <span class="lbl">{nextMatch.status === 'live' ? '● Playing now' : 'Next match'} · {tour.name}</span>
-          <b>v {opp.name}</b>
-          <span>{nextMatch.stage}{formatLabel(nextMatch.fmt) ? ` · ${formatLabel(nextMatch.fmt)}` : ''}{nextMatch.status !== 'live' ? ` · ${new Date(nextMatch.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'UTC' })}${ukTime(nextMatch.time, nextMatch.date) ? ` · ${ukTime(nextMatch.time, nextMatch.date)}` : ''}` : ''}</span>
-          <span class="go">Match centre →</span>
-        </a>
-      )}
-      <section class="block" data-reveal>
-        <h2>Last 12 months</h2>
-        {st ? (
-          <div class="avgcard">
-            <div class="big">
-              <div class="big-top"><span>Three-dart average</span>{avgPlace > 0 && <em>{ord(avgPlace)} of {tourAvgs.length}</em>}</div>
-              <b data-count={st.avg}>{st.avg.toFixed(2)}</b>
-              {avgPlace > 0 && (
-                <div class="spread" role="img" aria-label={`${st.avg.toFixed(2)}, ${ord(avgPlace)} best of ${tourAvgs.length} tour players. Range ${tourLo.toFixed(1)} to ${tourHi.toFixed(1)}, median ${tourMid.toFixed(1)}.`}>
-                  <i class="bar"><i class="mid" style={`left:${pos(tourMid)}%`}></i><i class="me" style={`left:${pos(st.avg)}%`}></i></i>
-                  <span class="ends"><span>{tourLo.toFixed(1)}</span><span>Tour median {tourMid.toFixed(1)}</span><span>{tourHi.toFixed(1)}</span></span>
-                </div>
-              )}
-              <small>Last 12 months · {st.matches} matches</small>
-            </div>
-            <div class="minis">
-              <div><b>{st.f9 != null ? st.f9.toFixed(2) : '–'}</b><span>First 9 avg</span></div>
-              <div><b>{st.t80}</b><span>180s</span></div>
-              <div><b>{st.co != null ? `${st.co.toFixed(1)}%` : '–'}</b><span>Checkout</span></div>
-              <div><b>{st.hi ?? '–'}</b><span>Best finish</span></div>
-            </div>
-          </div>
-        ) : <p class="muted">No main-tour matches with stats yet this season.</p>}
-        <div class="stats">
-          <div class="ring"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="bg" /><circle cx="18" cy="18" r="15.9" class="fg" style={`stroke-dasharray:${winPct} 100`} /></svg><b>{winPct}%</b><span>Matches won</span></div>
-          <div class="ring alt"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="15.9" class="bg" /><circle cx="18" cy="18" r="15.9" class="fg" style={`stroke-dasharray:${legPct} 100`} /></svg><b>{legPct}%</b><span>Legs won</span></div>
-          <div class="num"><b>{s.won}–{s.lost}</b><span>Win–loss</span></div>
-          <div class="num"><b>{s.titles.length}</b><span>Titles</span></div>
+<Layout
+  title={`${p.name} darts profile, ranking, averages and results`}
+  description={`${p.name}: PDC world ranking #${rank.pos}, 12-month average ${num(st.avg)}, 180s, checkout percentage, recent matches and tournament history.`}
+  active="rankings"
+  type="profile"
+  image={`/og/players/${p.slug}.jpg`}
+  crumbs={[['Rankings', '/rankings'], [p.name, `/players/${p.slug}`]]}
+  v2Page
+>
+  <article class="profile">
+    <header class="profile__head on-stage">
+      <div class="profile__id">
+        <h1 class="profile__name">{p.name}</h1>
+        {p.nick && <p class="profile__nick">“{p.nick}”</p>}
+        <p class="profile__meta">
+          <Fragment set:html={flag(p.country)} />
+          {countryName(p.country)}
+          {p.hometown ? `, ${p.hometown}` : ''}
+          {yrs ? `. Age ${yrs}` : ''}
+        </p>
+        <div class="profile__actions">
+          <button
+            type="button"
+            class="follow"
+            data-follow
+            data-id={p.id}
+            data-name={p.name}
+            data-slug={p.slug}
+            data-country={p.country}
+            aria-pressed="false"
+          >
+            <Icon name="star" size={16} /> <span data-follow-label>Follow</span>
+          </button>
+          <a class="btn" href={`/h2h?a=${p.slug}`}><Icon name="compare" size={16} /> Compare</a>
         </div>
-        {titleRows.length > 0 && (
-          <div class="titles">
-            <table>
-              <caption>Titles in the last 12 months · {s.titles.length}</caption>
-              <thead><tr><th scope="col">Event</th>{titleRows.some(r => r.detail) && <th scope="col">Detail</th>}<th scope="col" class="n">Wins</th></tr></thead>
-              <tbody>
-                {titleRows.map(r => (
-                  <tr>
-                    <td>{r.href ? <a href={r.href}>{r.name}</a> : r.name}</td>
-                    {titleRows.some(r => r.detail) && <td class="muted">{r.detail || '–'}</td>}
-                    <td class="n">{r.count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+      </div>
+
+      <div class="profile__figure">
+        {cut ? (
+          <img
+            class:list={[{ studio: cut.src.includes('-pdc-') }]}
+            src={cut.src}
+            srcset={cut.srcset}
+            sizes="(max-width: 720px) 60vw, 380px"
+            alt=""
+            width="800"
+            height="800"
+            fetchpriority="high"
+          />
+        ) : (
+          <span class="profile__initials" aria-hidden="true">{initials(p.name)}</span>
         )}
-        <p class="note">Covers PDC main-tour events: majors, Premier League, World Series, European Tour and Players Championships. Leg counts exclude set-play matches. Updated daily.</p>
+      </div>
+
+      <dl class="profile__keys">
+        <div><dt>World ranking</dt><dd class="num">#{rank.pos}</dd></div>
+        <div><dt>Prize money (2 years)</dt><dd class="num">{money(rank.money)}</dd></div>
+        <div>
+          <dt>Form rating</dt>
+          <dd class="num">{eloEntry ? Math.round(eloEntry.rating) : '–'}{eloEntry?.pos && <small> ({ord(eloEntry.pos)})</small>}</dd>
+        </div>
+        <div><dt>Walk-on</dt><dd>{p.walkOn || '–'}</dd></div>
+      </dl>
+    </header>
+
+    {nextMatch && opp && (
+      <section class="callout prof-next" aria-label="Next match">
+        <span class="lbl">Next match · {tour.name}</span>
+        <p>
+          <strong>v {opp.name}</strong> · {nextMatch.stage} · {formatLabel(nextMatch.fmt)}
+          {nextMatch.time && <> · {ukTime(nextMatch.time, nextMatch.date)}</>}
+        </p>
+        <div class="prof-next__act">
+          <a class="btn btn--primary" href={`/match?id=${nextMatch.id}`}>Match centre</a>
+        </div>
+      </section>
+    )}
+
+    <section class="profile__season" aria-labelledby="season-h">
+      <h2 id="season-h">Last 12 months</h2>
+      <dl class="stat-row">
+        <div><dt>Average</dt><dd class="num">{num(st.avg)}</dd></div>
+        <div><dt>First 9</dt><dd class="num">{num(st.f9)}</dd></div>
+        <div><dt>180s</dt><dd class="num">{st.t80 ?? '–'}</dd></div>
+        <div><dt>Checkout</dt><dd class="num">{pct(st.co)}</dd></div>
+        <div><dt>Won–lost</dt><dd class="num">{s.won ?? 0}–{s.lost ?? 0}</dd></div>
+        <div><dt>Legs won</dt><dd class="num">{legPct ? `${legPct}%` : '–'}</dd></div>
+        <div><dt>Best checkout</dt><dd class="num">{st.hi ?? '–'}</dd></div>
+        <div><dt>Nine-darters (career)</dt><dd class="num">{p.nineDarters ?? 0}</dd></div>
+      </dl>
+      {s.titles?.length > 0 && <p class="titles"><strong>Titles in the last 12 months:</strong> {s.titles.join(', ')}</p>}
+    </section>
+
+    <div class="profile__grid">
+      <section aria-labelledby="form-h">
+        <h2 id="form-h">Recent matches</h2>
+        {p.form?.length > 0 ? (
+          <table class="data-table">
+            <caption class="visually-hidden">Last 10 matches</caption>
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col" class="num">Average</th></tr>
+            </thead>
+            <tbody>
+              {p.form.slice(0, 10).map((f: any) => (
+                <tr>
+                  <td>{shortDate(f.date)}</td>
+                  <th scope="row">{f.opp}<small>{f.event}{f.stage ? `, ${f.stage}` : ''}</small></th>
+                  <td><span class={`result ${f.won ? 'w' : 'l'}`}>{f.won ? 'Won' : 'Lost'}</span> <span class="num">{f.my}–{f.their}</span></td>
+                  <td class="num">{num(f.avg)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <p class="empty">No recent matches recorded.</p>
+        )}
       </section>
 
-      {form.length > 0 && (
-        <section class="block" data-reveal>
-          <div class="hh rm-head"><h2>Form</h2><p class="muted">Last {form.length} matches, newest first</p></div>
-          <ul class="rm">
-            {form.map(m => (
-              <li>
-                <a href={`/match?id=${m.id}`}>
-                  <span class="rm-d">{shortDate(m.date)}</span>
-                  <span class="rm-e"><b>v {m.opp}</b><small>{m.event}{m.tag ? ` · ${m.tag}` : ''} · {m.stage}</small></span>
-                  <span class={`rm-s ${m.won ? 'w' : 'l'}`}>{m.won ? 'W' : 'L'} {m.my}–{m.their}</span>
-                  <span class="rm-a">{m.avg ? m.avg.toFixed(2) : '–'}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {evAvg.length > 1 && (
-        <section class="block" data-reveal>
-          <div class="hh"><h2>Average by event</h2><p class="muted">Last 12 months: majors, World Series and European Tour</p></div>
-          <LineChart points={evAvg} label={`${p.name}'s three-dart average at each event in the last 12 months`} refY={st?.avg} refLabel={st ? `12-month ${st.avg.toFixed(2)}` : undefined} />
-        </section>
-      )}
-
-      {rankHist.length > 1 && (
-        <section class="block" data-reveal>
-          <div class="hh"><h2>World ranking</h2><p class="muted">After each ranking event</p></div>
-          <LineChart points={rankHist} label={`${p.name}'s world ranking over time`} invert fmt="rank" height={160} />
-        </section>
-      )}
-
-      <section class="block" data-reveal>
-        <div class="hh"><h2>Recent tournament history</h2><p class="muted">{s.year - 2}–{s.year} · {recent.length} events · {finals} finals · {titles} titles</p></div>
-        <div class="hfilter" role="group" aria-label="Filter history">
-          <button class="chip" data-g="all" aria-pressed="true">All</button>
-          {groups.map(g => <button class="chip" data-g={g.k} aria-pressed="false">{g.label}</button>)}
-        </div>
-        <div class="seasons">
-          {recent.length ? [...bySeason.entries()].map(([yr, list]) => (
-            <div class="yr">
-              <h3>{yr}</h3>
-              <ul>
-                {list.map((h: any) => (
-                  <li data-g={groups.filter(g => g.test(h)).map(g => g.k).join(' ')}>
-                    {evHref(h.id) ? <a class="ev" href={evHref(h.id)}>{h.name}{h.tag && <small> {h.tag}</small>}</a> : <span class="ev">{h.name}{h.tag && <small> {h.tag}</small>}</span>}
-                    <i class="havg" title={h.avg ? 'Three-dart average' : undefined}>{h.avg ? h.avg.toFixed(2) : ''}</i><span class={`fin ${finishClass(h.label)}`}>{h.label}</span>
-                  </li>
+      <section aria-labelledby="avg-h">
+        <h2 id="avg-h">Average by event</h2>
+        {evAvg.length > 1 ? (
+          <>
+            <figure class="chart">
+              <svg viewBox={`0 0 ${W} ${H}`} class="chart__svg" role="img" aria-labelledby="avg-desc">
+                <desc id="avg-desc">{p.name}'s average over the last {evAvg.length} events.</desc>
+                {[minA, (minA + maxA) / 2, maxA].map(tv => (
+                  <>
+                    <line class="chart__grid" x1={pad} x2={W - 10} y1={ay(tv)} y2={ay(tv)} />
+                    <text class="chart__tick" x={pad - 6} y={ay(tv) + 4} text-anchor="end">{Math.round(tv)}</text>
+                  </>
                 ))}
-              </ul>
-            </div>
-          )) : <p class="muted">No major, World Series or European Tour appearances since {s.year - 2}.</p>}
+                <polyline class="chart__line chart__line--a" points={evAvg.map((e: any, i: number) => `${ax(i)},${ay(e.avg)}`).join(' ')} />
+                {evAvg.map((e: any, i: number) => (
+                  <circle class="chart__dot" cx={ax(i)} cy={ay(e.avg)} r="3.5"><title>{e.name}: {num(e.avg)}</title></circle>
+                ))}
+              </svg>
+            </figure>
+            <details class="table-toggle">
+              <summary>Show as a table</summary>
+              <table class="data-table">
+                <thead><tr><th scope="col">Event</th><th scope="col">Round reached</th><th scope="col" class="num">Average</th></tr></thead>
+                <tbody>
+                  {evAvg.slice().reverse().map((e: any) => (
+                    <tr><th scope="row">{e.name}</th><td>{e.label}</td><td class="num">{num(e.avg)}</td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </details>
+          </>
+        ) : (
+          <p class="empty">Not enough events with averages yet.</p>
+        )}
+      </section>
+    </div>
+
+    {p.history?.length > 0 && (
+      <section aria-labelledby="hist-h">
+        <h2 id="hist-h">Tournament history</h2>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr><th scope="col">Date</th><th scope="col">Event</th><th scope="col">Reached</th><th scope="col" class="num">W–L</th><th scope="col" class="num">Average</th></tr>
+            </thead>
+            <tbody>
+              {p.history.slice(0, 20).map((h: any) => {
+                const href = evHref(h.id);
+                return (
+                  <tr>
+                    <td>{shortDate(h.date)}</td>
+                    <th scope="row">{href ? <a href={href}>{h.name}</a> : h.name}</th>
+                    <td>{h.label}</td>
+                    <td class="num">{h.w}–{h.l}</td>
+                    <td class="num">{num(h.avg)}</td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
       </section>
-      {careerTitles.length > 0 && (
-        <section class="block" data-reveal>
-          <div class="hh"><h2>Titles</h2><p class="muted">{careerTotal} PDC titles in all · televised, major and European Tour wins below</p></div>
-          <ul class="ctitles">
-            {careerTitles.map((t: any) => <li>{evHref(t.id) ? <a href={evHref(t.id)}><b>{t.season}</b> {t.name}{t.tag && <small> {t.tag}</small>}</a> : <span><b>{t.season}</b> {t.name}{t.tag && <small> {t.tag}</small>}</span>}</li>)}
-          </ul>
-        </section>
-      )}
+    )}
 
-    </main>
-
-    <aside class="col-side" id="colside">
-      <section class="block card facts" data-reveal>
-        <h2>Profile</h2>
-        <dl>{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-        <a class="ext" href={`https://www.pdc.tv/players/${p.slug}`} target="_blank" rel="noopener">Official PDC profile ↗</a>
+    {career.length > 0 && (
+      <section aria-labelledby="career-h">
+        <h2 id="career-h">Career titles</h2>
+        <dl class="stat-row">
+          {career.map(([k, v]) => <div><dt>{k}</dt><dd class="num">{v}</dd></div>)}
+        </dl>
       </section>
+    )}
 
+    {stories.length > 0 && (
+      <section aria-labelledby="pnews-h">
+        <h2 id="pnews-h">Latest news on {p.name}</h2>
+        <ul class="link-list">
+          {stories.map(x => (
+            <li>
+              <a href={`/news/${x.slug}`}>{x.headline}</a>
+              <time datetime={x.date}>{newsDate(x.date)}</time>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
 
-      {news.length > 0 && (
-        <section class="block card" data-reveal>
-          <h2>In the news</h2>
-          <ul class="pnews">
-            {news.map(n => <li><a href={`/news/${n.data.slug}`}><time>{kindLabel(n.data)} · {newsDate(n.data.date)}</time><span>{n.data.headline}</span></a></li>)}
-          </ul>
-        </section>
-      )}
-
-      <nav class="pn" aria-label="More players">
-        {prev && <a href={playerHref(prev.slug)}><small>← #{rank.pos - 1}</small>{prev.name}</a>}
-        {next && <a class="nx" href={playerHref(next.slug)}><small>#{rank.pos + 1} →</small>{next.name}</a>}
-      </nav>
-    </aside>
-  </div>
+    <nav class="prof-pager" aria-label="Adjacent ranked players">
+      {prev ? <a class="btn" href={playerHref(prev.slug)}>← #{rank.pos - 1} {prev.name}</a> : <span />}
+      {next && <a class="btn" href={playerHref(next.slug)}>#{rank.pos + 1} {next.name} →</a>}
+    </nav>
+  </article>
 
   <script>
+    import { followed, toggleFollow } from '../../lib/follow.mjs';
     function init() {
-      const root = document.querySelector('.page');
-      if (!root) return;
-      root.querySelectorAll<HTMLElement>('.ring').forEach(el => requestAnimationFrame(() => el.classList.add('go')));
-      const chips = root.querySelectorAll<HTMLButtonElement>('.hfilter .chip');
-      chips.forEach(b => b.addEventListener('click', () => {
-        chips.forEach(c => c.setAttribute('aria-pressed', String(c === b)));
-        const k = b.dataset.g!;
-        root.querySelectorAll<HTMLElement>('.seasons li').forEach(li => { li.hidden = k !== 'all' && !li.dataset.g!.split(' ').includes(k); });
-        root.querySelectorAll<HTMLElement>('.seasons .yr').forEach(y => { y.hidden = !y.querySelector('li:not([hidden])'); });
-      }));
+      const btn = document.querySelector<HTMLButtonElement>('[data-follow]');
+      if (!btn) return;
+      const id = btn.dataset.id!,
+        name = btn.dataset.name!;
+      const lbl = btn.querySelector('[data-follow-label]');
+      const sync = () => {
+        const on = followed().some((x: any) => String(x.id) === String(id));
+        btn.setAttribute('aria-pressed', String(on));
+        if (lbl) lbl.textContent = on ? 'Following' : 'Follow';
+      };
+      sync();
+      btn.addEventListener('click', () => {
+        toggleFollow(id, name);
+        sync();
+      });
     }
     document.addEventListener('astro:page-load', init);
-
-    import { initFollow } from '../../lib/follow.mjs';
-    document.addEventListener('astro:page-load', () => { initFollow(); });
   </script>
-<script>
-  // The profile column stays in view while the history scrolls past; when it is taller
-  // than the screen it sticks by its bottom edge instead, so none of it is ever out of reach.
-  function sideHeight() {
-    const side = document.getElementById('colside');
-    if (!side) return;
-    const set = () => side.style.setProperty('--side-h', `${side.offsetHeight}px`);
-    set();
-    const ro = new ResizeObserver(set);
-    ro.observe(side);
-    document.addEventListener('astro:before-swap', () => ro.disconnect(), { once: true });
-  }
-  document.addEventListener('astro:page-load', sideHeight);
-</script>
 </Layout>
 
 <style>
-  .pbanner { position: relative; overflow: hidden; isolation: isolate; color: #fff; background: #15171e; border-top: 1px solid var(--ink-2); }
-  /* Board wall: a dartboard behind the player, a step lighter than the page ink */
-  .pboard { position: absolute; z-index: -1; width: 1360px; height: 1360px; left: calc(50% + 300px); top: 64%; translate: -50% -50%; }
-  .pboard circle { fill: none; }
-  .pboard .b-base { fill: #1c1f28; }
-  .pboard .b-wedge { stroke: #272a35; }
-  .pboard .b-green { stroke: #1f5a40; }
-  .pboard .b-red { stroke: #7a2a2e; }
-  .pboard .b-bull-o { fill: #1f5a40; }
-  .pboard .b-bull-i { fill: #7a2a2e; }
-  .pboard .b-nums { fill: #454a58; font-family: var(--poster); font-size: 56px; text-anchor: middle; dominant-baseline: middle; }
-  @keyframes spin { to { rotate: 360deg; } }
-  /* Same columns as .page below, so the player's photo sits over the Profile panel */
-  .pb-in { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); align-items: end; gap: 28px; min-height: 440px; }
-  .pb-copy { padding: 28px 0 36px; align-self: center; }
-  .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
-  .back:hover { color: #fff; transform: translateX(-3px); }
-  .kick { display: flex; gap: 8px; margin: 0 0 12px; }
-  /* The ranking, big enough to read at a glance */
-  .rk { display: inline-flex; align-items: baseline; gap: 8px; background: var(--volt); color: var(--ink); font-family: var(--poster); font-size: 34px; line-height: 1; letter-spacing: .01em; padding: 8px 18px 7px; border-radius: 14px; }
-  .rk small { font-family: var(--body); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
-  @media (max-width: 640px) { .rk { font-size: 28px; padding: 7px 14px 6px; } }
-  h1 { font-size: clamp(58px, 8vw, 120px); }
-  .nick { margin: 10px 0 0; font-size: 20px; color: var(--volt); font-weight: 700; }
-  .where { margin: 10px 0 0; color: rgba(255, 255, 255, .75); font-weight: 500; }
-  .kpis { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 18px 28px; margin: 26px 0 0; }
-  /* Label and figure share the row lines across columns (subgrid): a two-line label
-     beside a three-line one still puts both figures on the same line. */
-  .kpis > div { display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 6px; }
-  .kpis dt { align-self: end; font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: rgba(255, 255, 255, .6); }
-  .kpis dd { margin: 0; font-family: var(--poster); font-size: 40px; font-weight: 400; font-variant-numeric: tabular-nums; }
-  .kpis dd small { white-space: nowrap; font-size: .55em; }
-  .pb-pic { position: relative; align-self: stretch; display: flex; align-items: flex-end; justify-content: center; }
-  .pb-pic .cut { height: 430px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .5)); animation: rise 1s var(--ease) both; }
-  .pb-pic .avatar { margin-bottom: 40px; box-shadow: 0 0 0 6px rgba(255, 255, 255, .15); }
-  @keyframes rise { from { opacity: 0; transform: translateY(40px); } }
-
-  .page { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 28px; margin-top: 30px; align-items: start; }
-  /* Desktop: the profile stays beside the long tournament history (when it fits the screen) */
-  @media (min-width: 981px) { .col-side { position: sticky; top: min(88px, calc(100vh - var(--side-h, 100vh) - 24px)); } }
-  .block + .block { margin-top: 30px; }
-  .col-side .block + .block { margin-top: 18px; }
-  h2 { font-size: 24px; margin-bottom: 14px; }
-  .card.block { padding: 20px; }
-  .card.block h2 { font-size: 19px; }
-
-  .avgcard { display: grid; grid-template-columns: 1fr 1.3fr; gap: 12px; margin-bottom: 12px; }
-  .big { background: var(--card); border-radius: var(--tile); padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; gap: 10px; position: relative; overflow: hidden; isolation: isolate; }
-  /* A soft wash of the accent colour from one corner: modern, quiet, on-brand */
-  .big::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(120% 90% at 0% 100%, color-mix(in srgb, var(--volt-text) 16%, transparent), transparent 60%); }
-  .big-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .big-top span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
-  .big-top em { font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px; color: var(--volt-text); background: color-mix(in srgb, var(--volt-text) 14%, transparent); white-space: nowrap; }
-  .big > b { font-family: var(--poster); font-size: 88px; font-weight: 400; line-height: .86; color: var(--volt-text); font-variant-numeric: tabular-nums; letter-spacing: -.01em; }
-  .spread { display: flex; flex-direction: column; gap: 6px; }
-  .spread .bar { position: relative; display: block; height: 6px; border-radius: 999px; background: linear-gradient(90deg, var(--paper-2), color-mix(in srgb, var(--volt-text) 55%, var(--paper-2))); }
-  .spread .mid { position: absolute; top: -3px; width: 2px; height: 12px; margin-left: -1px; border-radius: 1px; background: var(--muted); }
-  .spread .me { position: absolute; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--volt-text); box-shadow: 0 0 0 3px var(--card), 0 0 14px color-mix(in srgb, var(--volt-text) 60%, transparent); }
-  .spread .ends { display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .big small { color: var(--muted); font-size: 12px; font-weight: 600; }
-  .minis { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-  .minis div, .ring, .num { background: var(--card); border: 0; border-radius: 22px; padding: 16px 18px; }
-  .minis div { display: flex; flex-direction: column; justify-content: center; }
-  .minis b { font-family: var(--poster); font-weight: 400; font-size: 36px; font-variant-numeric: tabular-nums; }
-  .minis span, .num span, .ring span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
-  .ring, .num { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; position: relative; }
-  .ring svg { width: 76px; height: 76px; transform: rotate(-90deg); }
-  .ring circle { fill: none; stroke-width: 3.4; }
-  .ring .bg { stroke: var(--paper-2); }
-  .ring .fg { stroke: var(--green); stroke-linecap: round; stroke-dashoffset: 100; transition: stroke-dashoffset 1.4s var(--ease); }
-  .ring.alt .fg { stroke: var(--red); }
-  .ring.go .fg { stroke-dashoffset: 0; }
-  .ring b { position: absolute; top: 44px; font-family: var(--display); font-size: 18px; }
-  .num b { font-family: var(--poster); font-weight: 400; font-size: 40px; }
-  .titles { margin: 12px 0 0; background: var(--card); border-radius: 22px; padding: 6px 18px 10px; overflow-x: auto; }
-  .titles table { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .titles caption { text-align: left; padding: 12px 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-text); }
-  .titles th { text-align: left; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 8px 10px 8px 0; border-bottom: 1px solid var(--line); }
-  .titles td { padding: 10px 10px 10px 0; border-top: 1px solid var(--line); vertical-align: top; }
-  .titles tbody tr:first-child td { border-top: 0; }
-  .titles td:first-child { font-weight: 700; white-space: nowrap; }
-  .titles td a { text-decoration: none; }
-  .titles td a:hover { color: var(--red-text); }
-  .titles .n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; width: 56px; }
-  .note { font-size: 12px; color: var(--muted); margin: 10px 0 0; }
-
-  .hh { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
-  .hh h2 { margin: 0; }
-  .hh p { margin: 0; font-size: 13px; }
-  .hfilter { display: flex; gap: 6px; flex-wrap: wrap; margin: 12px 0 8px; }
-  .hfilter .chip { padding: 6px 12px; font-size: 13px; }
-  .yr { padding: 14px 0 8px; border-top: 1px solid var(--line); }
-  .yr h3 { font-size: 18px; color: var(--muted); margin-bottom: 6px; }
-  .yr ul { list-style: none; margin: 0; padding: 0; }
-  /* Fixed columns so averages and finishes line up down the list */
-  .yr li { display: grid; grid-template-columns: minmax(0, 1fr) 64px 118px; align-items: center; gap: 14px; padding: 6px 8px; margin: 0 -8px; border-radius: 10px; font-size: 15px; transition: background .2s; }
-  .yr li[hidden] { display: none; }
-  .yr li:hover { background: var(--card); }
-  .ev { text-decoration: none; font-weight: 600; }
-  .ev:hover { color: var(--red-text); }
-  .ev small { display: block; color: var(--muted); font-weight: 500; font-size: 13px; }
-  .havg { font-style: normal; font-size: 13px; font-weight: 800; font-variant-numeric: tabular-nums; color: var(--fg-2); text-align: right; }
-  .fin { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 99px; background: var(--paper-2); color: var(--fg-2); text-align: center; white-space: nowrap; }
-  .f-win { background: linear-gradient(135deg, #e8c766, var(--gold)); color: #2e2203; }
-  .f-ru { background: #e9ecf2; color: #39404f; }
-  .f-sf { background: var(--green-soft); color: var(--green-text); }
-  .f-qf { background: var(--sky-soft); color: var(--sky-text); }
-
-  .rm-head { margin-bottom: 12px; }
-  /* Next match */
-  .nextm { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: center; padding: 16px 20px; margin-bottom: 26px; border-radius: 20px; background: var(--volt); color: var(--ink); text-decoration: none; }
-  .nextm .lbl { grid-column: 1 / -1; }
-  .nextm b { font-family: var(--display); font-size: 24px; font-weight: 800; }
-  .nextm span:not(.lbl):not(.go) { grid-column: 1; font-weight: 600; font-size: 14px; }
-  .nextm .go { grid-column: 2; grid-row: 2 / 4; font-weight: 800; }
-  /* Career titles */
-  .ctitles { list-style: none; padding: 0; margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .ctitles a { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: 999px; background: var(--card); box-shadow: var(--shadow-sm); text-decoration: none; font-weight: 700; font-size: 14px; }
-  /* No page for this event: the same pill, flat and not clickable */
-  .ctitles li > span { display: inline-flex; gap: 8px; align-items: baseline; padding: 8px 14px; border-radius: 999px; background: var(--card); text-decoration: none; font-weight: 700; font-size: 14px; }
-  .ctitles li > span { background: transparent; box-shadow: inset 0 0 0 1px var(--line); color: var(--fg-2); }
-  .ctitles a:hover { box-shadow: var(--shadow); }
-  .ctitles b { color: var(--gold-text); font-variant-numeric: tabular-nums; }
-  .ctitles small { color: var(--muted); font-weight: 600; }
-  /* Head-to-head finder */
-  /* Follow */
-  .follow { margin-top: 14px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .35); background: none; color: #fff; font-weight: 800; font-size: 14px; cursor: pointer; }
-  .follow:hover { background: rgba(255, 255, 255, .1); }
-  .follow[aria-pressed='true'] { background: var(--volt); color: var(--ink); border-color: var(--volt); }
-  .follow .f-on, .follow[aria-pressed='true'] .f-off { display: none; }
-  .follow[aria-pressed='true'] .f-on { display: inline; }
-  .rm { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 16px; overflow: hidden; }
-  .rm li + li { border-top: 1px solid var(--line); }
-  .rm a { display: grid; grid-template-columns: 56px 1fr auto 56px; align-items: center; gap: 12px; padding: 10px 14px; text-decoration: none; font-variant-numeric: tabular-nums; }
-  .rm a:hover { background: var(--paper); }
-  .rm-d { font-size: 12px; font-weight: 700; color: var(--muted); }
-  .rm-e { display: flex; flex-direction: column; min-width: 0; }
-  .rm-e b { line-height: 1.25; }
-  .rm-e small { color: var(--muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .rm-s { font-weight: 800; font-size: 14px; }
-  .rm-s.w { color: var(--green-text); } .rm-s.l { color: var(--red-text); }
-  .rm-a { text-align: right; font-weight: 700; color: var(--fg-2); }
-  .facts dl { margin: 0; }
-  .facts dl div { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .facts dl div:first-child { border-top: 0; }
-  .facts dt { color: var(--muted); font-weight: 600; }
-  .facts dd { margin: 0; font-weight: 700; text-align: right; }
-  .ext { display: inline-block; margin-top: 12px; font-size: 13px; font-weight: 700; color: var(--red-text); text-decoration: none; }
-  .pnews { list-style: none; margin: 0; padding: 0; }
-  .pnews li + li { border-top: 1px solid var(--line); }
-  .pnews a { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; text-decoration: none; }
-  .pnews time { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red-text); }
-  .pnews span { font-weight: 700; font-size: 15px; line-height: 1.3; }
-  .pnews a:hover span { color: var(--red-text); }
-  .pn { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; }
-  .pn a { display: flex; flex-direction: column; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-decoration: none; font-weight: 700; font-size: 14px; transition: transform .3s var(--spring), border-color .2s; }
-  .pn a:hover { transform: translateY(-2px); border-color: var(--fg); }
-  .pn small { font-size: 11px; color: var(--muted); font-weight: 800; letter-spacing: .08em; }
-  .pn .nx { text-align: right; grid-column: 2; }
-
-  @media (max-width: 520px) {
-    .yr li { grid-template-columns: minmax(0, 1fr) 52px 100px; gap: 8px; font-size: 14px; } .fin { font-size: 11px; padding: 3px 6px; }
-    .rm a { grid-template-columns: 44px minmax(0, 1fr) auto 50px; gap: 8px; padding: 10px 12px; }
-    .rm-s { font-size: 13px; white-space: nowrap; }
-  }
-  @media (max-width: 900px) {
-    .pb-in { grid-template-columns: 1fr; min-height: 0; }
-    .pb-pic { order: -1; height: 300px; margin-top: 16px; }
-    .pboard { width: 900px; height: 900px; left: 50%; top: 210px; }
-    .pb-pic .cut { height: 300px; }
-    .pb-copy { padding-top: 0; }
-    /* Two equal columns, the figures scaled to the screen so the smallest phones fit them */
-    .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .kpis dd { font-size: clamp(28px, 9.5vw, 40px); }
-    .page { grid-template-columns: minmax(0, 1fr); }
-    /* Phones: the Profile card comes straight after the header, the rest of the sidebar after the stats */
-    .col-side { display: contents; }
-    .facts { order: -1; }
-    .col-side .block + .block { margin-top: 0; }
-    .avgcard { grid-template-columns: 1fr; }
-    .stats { grid-template-columns: repeat(2, 1fr); }
-  }
-  @media (max-width: 900px) { .back { position: absolute; top: 16px; } }
+  .profile__figure img.studio { object-position: top; }
+  .prof-next { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
+  .prof-next__act { margin-left: auto; }
+  .prof-pager { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s5); border-top: var(--hair) solid var(--rule); flex-wrap: wrap; }
 </style>

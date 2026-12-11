@@ -1,5 +1,121 @@
 ---
-// /matches now lives on the current tournament's own page.
+// Live match centre listing: today's real PDC matches in V2 prototype layout.
+import Layout from '../layouts/Layout.astro';
 import data from '../data/tournament.json';
-return Astro.redirect(`/tournament/${data.tournament.id}`);
+import { flag, surnameOf, formatLabel } from '../lib/pdc.mjs';
+import { cutout, avatarSrc } from '../lib/images.mjs';
+import { ukClock, scoreHtml } from '../lib/format.mjs';
+import { ukDate } from '../lib/html.mjs';
+import { matchday } from '../lib/feature.mjs';
+
+const t = data.tournament as any;
+const today = ukDate();
+const nowHHMM = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
+const md = matchday(t, today, nowHHMM);
+const active = [...(md.now ? [md.now] : []), ...md.also];
+const upcoming = md.todays.filter(f => !active.includes(f) && f.status !== 'result');
+const done = md.results.filter(f => f.date === today);
+const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : null);
+const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : 'TBC');
 ---
+<Layout
+  title={`Live scores · ${t.name}`}
+  description={`Live PDC darts scores and today's order of play for ${t.fullName || t.name}.`}
+  active="live"
+  v2Page
+>
+  <header class="page-head">
+    <h1>Live</h1>
+    <p class="page-head__dek">
+      {t.fullName || t.name}{t.venue ? `, ${t.venue}` : ''} on {tvName(t.broadcaster)}. All times UK.
+    </p>
+    <div class="page-head__actions">
+      <a class="btn btn--primary" href={`/tournament/${t.id}`}>Full tournament draw &amp; schedule</a>
+    </div>
+  </header>
+
+  {active.length > 0 && (
+    <section aria-labelledby="now-h">
+      <h2 id="now-h">On now</h2>
+      <ul class="live-list">
+        {active.map((f: any) => {
+          const fa = face(f.p1?.name),
+            fb = face(f.p2?.name);
+          return (
+            <li>
+              <a class="live-row" href={`/match?id=${f.id}`}>
+                <span class="live-row__p live-row__p--a">
+                  {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" />}
+                  <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
+                </span>
+                <strong class="live-row__score num" set:html={f.status === 'live' ? scoreHtml(f.s1, f.s2) : 'v'} />
+                <span class="live-row__p live-row__p--b">
+                  <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
+                  {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" />}
+                </span>
+                <span class="live-row__meta">
+                  <span class="state-pill" data-state="live">{f.status === 'live' ? 'Live' : 'On now'}</span>
+                  <span>{f.stage}{f.fmt ? ` · ${formatLabel(f.fmt).replace(/\s*\(.*\)$/, '')}` : ''}</span>
+                </span>
+                <span class="live-row__go">Match centre</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  )}
+
+  <section aria-labelledby="oop-h">
+    <h2 id="oop-h">{md.todays.length ? "Today's order of play" : 'Upcoming matches'}</h2>
+    {upcoming.length > 0 ? (
+      <ul class="live-list">
+        {upcoming.map((f: any) => {
+          const fa = face(f.p1?.name),
+            fb = face(f.p2?.name);
+          return (
+            <li>
+              <a class="live-row" href={`/match?id=${f.id}`}>
+                <span class="live-row__p live-row__p--a">
+                  {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" loading="lazy" />}
+                  <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
+                </span>
+                <strong class="live-row__score num">{f.time ? ukClock(f.time) : 'TBC'}</strong>
+                <span class="live-row__p live-row__p--b">
+                  <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
+                  {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" loading="lazy" />}
+                </span>
+                <span class="live-row__meta">
+                  <span>{f.stage}</span>
+                  <span>{f.fmt ? formatLabel(f.fmt).replace(/\s*\(.*\)$/, '') : ''}</span>
+                </span>
+                <span class="live-row__go">Match centre</span>
+              </a>
+            </li>
+          );
+        })}
+      </ul>
+    ) : (
+      <p class="empty">No more matches scheduled today. <a href={`/tournament/${t.id}`}>See the full schedule</a> or <a href="/calendar">upcoming events</a>.</p>
+    )}
+  </section>
+
+  {done.length > 0 && (
+    <section aria-labelledby="res-h">
+      <h2 id="res-h">Today's results</h2>
+      <ol class="oop oop--wide">
+        {done.map((f: any) => (
+          <li>
+            <span class="num">{f.stage}</span>
+            <a class="oop__pair" href={`/match?id=${f.id}`}>
+              <Fragment set:html={flag(f.p1?.country)} /> {f.p1?.name} <strong class="num" set:html={scoreHtml(f.s1, f.s2)} /> {f.p2?.name} <Fragment set:html={flag(f.p2?.country)} />
+            </a>
+            <span class="oop__rk">Final</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  )}
+
+  <p class="credit"><a href="/credits">Photo credits</a></p>
+</Layout>

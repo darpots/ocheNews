@@ -2,13 +2,13 @@
 import Layout from '../layouts/Layout.astro';
 import { SITE } from '../lib/site.mjs';
 ---
-<Layout title="About" description={`About ${SITE.name}: who runs it, where the scores and data come from, and how to get in touch.`}>
-  <section class="hero wrap">
-    <span class="eyebrow">About</span>
+<Layout title="About" description={`About ${SITE.name}: who runs it, where the scores and data come from, and how to get in touch.`} v2Page>
+  <article class="prose">
+  <header class="page-head">
     <h1>About {SITE.name}</h1>
-    <p class="lede">{SITE.tagline}, in one place, built by a darts fan.</p>
-  </section>
-  <section class="wrap prose">
+    <p class="page-head__dek">{SITE.tagline}, in one place, built by a darts fan.</p>
+  </header>
+  <section>
     <h2>What's here</h2>
     <ul>
       <li><a href="/">Today</a>: the match on now with the score left in every leg, what's next and the latest results.</li>
@@ -45,6 +45,7 @@ import { SITE } from '../lib/site.mjs';
       <p class="muted">The contact form is being set up. Please check back soon.</p>
     )}
   </section>
+  </article>
 
   <script>
     function init() {

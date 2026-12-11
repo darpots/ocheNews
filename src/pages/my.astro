@@ -1,51 +1,99 @@
 ---
-// My Oche: everything about the players you follow (kept in this browser, see
-// src/lib/follow.mjs): their matches in the current event, recent form and news.
+// My Oche: followed players, their matches/form/news, and device settings in V2 prototype layout.
 import Layout from '../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
 import data from '../data/tournament.json';
 import { playPlayers, jsonForHtml } from '../lib/play-data';
 
 const t = data.tournament as any;
-const players = playPlayers(128).map(p => ({ id: p.id, name: p.name, slug: p.slug, pos: p.pos, avatar: p.avatar, cut: p.cut, avg: p.avg, country: p.countryName }));
-const news = (await getCollection('news')).map(n => n.data).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 80)
+const players = playPlayers(128).map(p => ({
+  id: p.id,
+  name: p.name,
+  slug: p.slug,
+  pos: p.pos,
+  avatar: p.avatar,
+  cut: p.cut,
+  avg: p.avg,
+  country: p.countryName,
+}));
+const news = (await getCollection('news'))
+  .map(n => n.data)
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 80)
   .map(s => ({ slug: s.slug, headline: s.headline, date: s.date, players: s.players }));
 ---
-<Layout title="My Oche" description="The players you follow: their matches, form and news in one place." active="play" noindex>
-  <section class="hero wrap">
-    <span class="eyebrow">My Oche</span>
-    <h1>Your players, <span class="accent">your darts.</span></h1>
-    <p class="lede">Follow players from their profile pages (★ Follow) and this page fills with their matches, form and news. Saved on this device only.</p>
+<Layout title="My Oche" description="The players you follow: their matches, form and news in one place." active="my" noindex v2Page>
+  <header class="page-head">
+    <h1>My Oche</h1>
+    <p class="page-head__dek">Your players and settings. Everything here stays in this browser; nothing is sent anywhere.</p>
+  </header>
+
+  <section aria-labelledby="fol-h">
+    <h2 id="fol-h">Players you follow</h2>
+    <div id="my"><p class="empty">Loading…</p></div>
   </section>
-  <section class="wrap" id="my"><p class="muted">Loading…</p></section>
+
+  <section aria-labelledby="set-h">
+    <h2 id="set-h">Settings</h2>
+    <div class="settings">
+      <div>
+        <p class="lbl">Colour theme</p>
+        <div class="awake-row" role="group" aria-label="Colour theme">
+          <button type="button" data-theme-set="dark">Dark</button>
+          <button type="button" data-theme-set="light">Light</button>
+        </div>
+      </div>
+      <div>
+        <p class="lbl">TV delay</p>
+        <button class="btn" type="button" id="my-tv-open">Change TV sync</button>
+      </div>
+      <div>
+        <p class="lbl">Start again</p>
+        <button class="btn" type="button" id="my-clear">Clear follows and picks on this device</button>
+      </div>
+    </div>
+  </section>
 
   <script is:inline type="application/json" id="my-data" set:html={jsonForHtml({ t: { id: t.id, name: t.name }, players, news })} />
-
   <script>
     import '../scripts/pages/my-oche';
+    document.addEventListener('astro:page-load', () => {
+      document.getElementById('my-tv-open')?.addEventListener('click', () => {
+        (document.getElementById('tvs-pop') as HTMLDialogElement | null)?.showModal();
+      });
+      document.getElementById('my-clear')?.addEventListener('click', () => {
+        if (!confirm('Clear every follow and pick saved on this device?')) return;
+        try {
+          localStorage.removeItem('oche:follow');
+          localStorage.removeItem('oche:picks');
+        } catch {
+          /* storage blocked */
+        }
+        location.reload();
+      });
+    });
   </script>
 </Layout>
 
 <style>
-  #my :global(.sugg) { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
-  #my :global(.cards) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-  #my :global(.pc) { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; }
-  #my :global(.pc header) { display: flex; align-items: center; gap: 12px; }
+  #my :global(.sugg) { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  #my :global(.cards) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
+  #my :global(.pc) { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); border: var(--hair) solid var(--rule); border-radius: var(--r-md); background: var(--bg-2); }
+  #my :global(.pc header) { display: flex; align-items: center; gap: var(--s3); }
   #my :global(.pc header img) { border-radius: 50%; object-fit: cover; }
   #my :global(.pc header div) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-  #my :global(.nm) { font-family: var(--display); font-weight: 800; font-size: 20px; text-decoration: none; }
-  #my :global(.unf) { border: 0; background: var(--volt); color: var(--ink); border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
+  #my :global(.nm) { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); text-decoration: none; }
+  #my :global(.unf) { border: 0; background: var(--spot); color: var(--on-spot); border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
   #my :global(.form) { display: flex; align-items: center; gap: 4px; }
-  #my :global(.form .lbl) { margin-right: 8px; color: var(--muted); }
-  #my :global(.form i) { font-style: normal; font-weight: 800; font-size: 12px; width: 24px; height: 24px; border-radius: 6px; display: grid; place-items: center; background: var(--red-soft); color: var(--red-text); }
-  #my :global(.form i.w) { background: var(--green-soft); color: var(--green-text); }
+  #my :global(.form .lbl) { margin-right: var(--s2); color: var(--mut); }
+  #my :global(.form i) { font-style: normal; font-weight: 700; font-size: 12px; width: 26px; height: 26px; border-radius: 3px; display: grid; place-items: center; background: var(--bg-3); color: var(--mut); }
+  #my :global(.form i.w) { background: color-mix(in oklab, var(--p2-fill) 25%, var(--bg)); color: var(--p2); }
   #my :global(.gm), #my :global(.nw) { list-style: none; margin: 0; padding: 0; }
-  #my :global(.gm a) { display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; font-size: 14px; font-weight: 600; }
+  #my :global(.gm a) { display: flex; justify-content: space-between; gap: var(--s3); padding: 8px 0; border-top: var(--hair) solid var(--rule); text-decoration: none; font-size: var(--t-sm); font-weight: 600; }
   #my :global(.gm b) { font-variant-numeric: tabular-nums; }
-  #my :global(.gm b.w) { color: var(--green-text); }
-  #my :global(.gm b.l) { color: var(--red-text); }
-  #my :global(.gm b.live) { color: var(--red-text); }
-  #my :global(.nw a) { display: block; padding: 6px 0; font-size: 14px; font-weight: 700; text-decoration: none; }
-  #my :global(.nw a:hover) { color: var(--red-text); }
-  #my :global(.small) { font-size: 13px; margin: 0; }
+  #my :global(.gm b.w) { color: var(--p2); }
+  #my :global(.gm b.l), #my :global(.gm b.live) { color: var(--p1); }
+  #my :global(.nw a) { display: block; padding: 6px 0; font-size: var(--t-sm); font-weight: 600; text-decoration: none; }
+  #my :global(.nw a:hover) { text-decoration: underline; }
+  #my :global(.small) { font-size: var(--t-xs); margin: 0; color: var(--mut); }
 </style>
