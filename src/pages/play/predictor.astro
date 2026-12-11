@@ -21,7 +21,7 @@ const t = data.tournament as any;
       <div><b class="poster-num" id="ps-pts">0</b><span class="lbl">Points</span></div>
       <div><b class="poster-num" id="ps-hit">0/0</b><span class="lbl">Right calls</span></div>
       <div><b class="poster-num" id="ps-streak">0</b><span class="lbl">Streak</span></div>
-      <button class="share" type="button" id="ps-share">Share my score</button>
+      <button class="btn btn--primary share" type="button" id="ps-share">Share my score</button>
     </div>
     <div id="pboard" class="board"><p class="muted">Loading the schedule…</p></div>
   </section>
@@ -34,30 +34,110 @@ const t = data.tournament as any;
 </Layout>
 
 <style>
-  .score { display: grid; grid-template-columns: repeat(3, 1fr) auto; align-items: center; gap: 16px; padding: 20px 24px; margin-bottom: 22px; }
+  .score {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; align-items: center;
+    gap: var(--s5); padding: var(--s5) var(--s6); margin-bottom: var(--s6);
+    background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md);
+  }
   .score div { display: flex; flex-direction: column; gap: 4px; }
-  .score b { font-size: 48px; color: var(--volt); }
-  .score .lbl { color: var(--on-ink); }
-  .share { border: 0; border-radius: 999px; background: var(--volt); color: var(--ink); font-weight: 800; padding: 12px 18px; cursor: pointer; }
-  .board :global(.gh) { font-size: 28px; margin: 18px 0 12px; }
-  .board :global(.m) { background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
-  .board :global(.meta) { display: flex; gap: 12px; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
+  .score b {
+    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-tight);
+    font-size: clamp(36px, 4.5vw, 52px); line-height: 1; letter-spacing: -.02em;
+    color: var(--fg); font-variant-numeric: tabular-nums;
+  }
+  .score div:first-child b { color: var(--spot); }
+  .score .lbl {
+    font-size: var(--t-xs); font-weight: 700; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--mut);
+  }
+  .share { white-space: nowrap; }
+
+  .board :global(.gh) {
+    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-head);
+    font-size: clamp(20px, 2.4vw, 26px); letter-spacing: -.01em; color: var(--fg);
+    margin: var(--s6) 0 var(--s3); padding-bottom: var(--s2);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .board :global(.gh:first-child) { margin-top: 0; }
+
+  .board :global(.m) {
+    background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md);
+    padding: var(--s4) var(--s5); margin-bottom: var(--s3);
+    transition: border-color .15s var(--ease-out);
+  }
+  .board :global(.m:hover) { border-color: var(--rule-2); }
+
+  .board :global(.meta) {
+    display: flex; gap: var(--s3); align-items: center;
+    font-size: var(--t-xs); font-weight: 600; color: var(--mut);
+    letter-spacing: .04em; text-transform: uppercase;
+    margin-bottom: var(--s3);
+  }
   .board :global(.meta > :last-child) { margin-left: auto; }
-  .board :global(.ok) { color: var(--green-text); font-weight: 800; }
-  .board :global(.no) { color: var(--red-text); font-weight: 800; }
-  .board :global(.pair) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; }
-  .board :global(.pair i) { font-style: normal; color: var(--muted); font-weight: 700; }
-  .board :global(.pk) { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 12px 14px; border-radius: 14px; border: 2px solid var(--line); background: var(--paper); color: var(--fg); font-weight: 800; font-size: 16px; cursor: pointer; text-align: left; transition: transform .2s var(--spring), border-color .2s, background .2s; }
-  .board :global(.pk:not(:disabled):hover) { transform: translateY(-2px); border-color: var(--fg); }
-  .board :global(.pk.mine) { background: var(--ink); color: var(--volt); border-color: var(--ink); }
+  .board :global(.ok) {
+    color: var(--p2); font-weight: 700;
+    background: rgba(60, 194, 116, 0.14); border: var(--hair) solid rgba(60, 194, 116, 0.35);
+    padding: 2px 10px; border-radius: 999px;
+  }
+  .board :global(.no) {
+    color: var(--p1); font-weight: 700;
+    background: rgba(255, 90, 78, 0.14); border: var(--hair) solid rgba(255, 90, 78, 0.35);
+    padding: 2px 10px; border-radius: 999px;
+  }
+
+  .board :global(.pair) {
+    display: grid; grid-template-columns: minmax(0, 1fr) 36px minmax(0, 1fr);
+    gap: var(--s3); align-items: center;
+  }
+  .board :global(.pair i) {
+    font-style: normal; text-align: center;
+    font-size: var(--t-xs); font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--mut);
+  }
+
+  .board :global(.pk) {
+    display: flex; align-items: center; justify-content: space-between; gap: var(--s3);
+    min-width: 0; padding: 13px var(--s4); border-radius: var(--r-sm);
+    border: var(--hair) solid var(--rule); background: var(--bg-3); color: var(--fg);
+    font: inherit; font-weight: 700; font-size: var(--t-md); cursor: pointer; text-align: left;
+    transition: border-color .15s var(--ease-out), background .15s var(--ease-out), transform .15s var(--ease-out);
+  }
+  .board :global(.pk:not(:disabled):hover) {
+    border-color: var(--edge); background: var(--bg); transform: translateY(-1px);
+  }
+  .board :global(.pk.mine) {
+    background: rgba(243, 230, 200, 0.12); border-color: var(--spot); color: var(--fg);
+    box-shadow: inset 0 0 0 1px var(--spot);
+  }
   .board :global(.pk:disabled) { cursor: default; }
-  .board :global(.pk.lost) { opacity: .55; }
-  .board :global(.pk.right) { box-shadow: 0 0 0 3px var(--green); }
-  .board :global(.pk.wrong) { box-shadow: 0 0 0 3px var(--red); }
-  .board :global(.pk small) { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
-  .board :global(.pk b) { font-size: 26px; }
-  /* A long surname wraps inside its button on the narrowest phones rather than widening the page */
-  .board :global(.pk) { min-width: 0; }
-  .board :global(.pk > span) { min-width: 0; overflow-wrap: anywhere; }
-  @media (max-width: 640px) { .score { grid-template-columns: repeat(3, 1fr); } .share { grid-column: 1 / -1; } .score b { font-size: 36px; } }
+  .board :global(.pk.lost) { opacity: .5; }
+  .board :global(.pk.won) { border-color: rgba(60, 194, 116, 0.4); }
+  .board :global(.pk.right) {
+    background: rgba(60, 194, 116, 0.14); border-color: var(--p2);
+    box-shadow: inset 0 0 0 1px var(--p2);
+  }
+  .board :global(.pk.wrong) {
+    background: rgba(255, 90, 78, 0.14); border-color: var(--p1);
+    box-shadow: inset 0 0 0 1px var(--p1);
+  }
+  .board :global(.pk > span) { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .board :global(.pk small) {
+    font-size: var(--t-xs); font-weight: 700; color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .board :global(.pk.mine small) { color: var(--spot); }
+  .board :global(.pk b) {
+    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-tight);
+    font-size: 26px; line-height: 1; font-variant-numeric: tabular-nums; color: var(--fg);
+  }
+  .board :global(.pk.won b) { color: var(--p2); }
+
+  @media (max-width: 640px) {
+    .score { grid-template-columns: repeat(3, minmax(0, 1fr)); padding: var(--s4); gap: var(--s3); }
+    .share { grid-column: 1 / -1; justify-content: center; }
+    .board :global(.m) { padding: var(--s3); }
+    .board :global(.pair) { grid-template-columns: minmax(0, 1fr) 24px minmax(0, 1fr); gap: var(--s2); }
+    .board :global(.pk) { padding: 11px 12px; font-size: var(--t-sm); }
+    .board :global(.pk b) { font-size: 22px; }
+  }
 </style>

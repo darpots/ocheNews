@@ -96,7 +96,6 @@ const groups = [
   {
     label: 'Events and players',
     links: [
-      { label: 'Worlds hub', href: '/world-championship' },
       { label: 'Qualification races', href: '/races' },
       { label: 'Q-School', href: '/q-school' },
       { label: 'Live Order of Merit', href: '/rankings#live' },
@@ -134,13 +133,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
-    <meta name="color-scheme" content="dark light" />
+    <meta name="color-scheme" content="dark" />
     <meta name="theme-color" content="#13110f" />
     <script is:inline>
-      try {
-        const theme = localStorage.getItem('oche-theme');
-        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
-      } catch { /* storage is unavailable */ }
       if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
     </script>
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
@@ -192,9 +187,6 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           </button>
           <button class="tool search-open" type="button" data-open-search aria-haspopup="dialog" aria-controls="search" title="Search players, events and news">
             <Icon name="search" /><span class="tool__label">Search</span><kbd class="tool__kbd">⌘K</kbd>
-          </button>
-          <button class="tool theme" type="button" data-theme-toggle aria-label="Switch colour theme" aria-pressed="false">
-            <Icon name="theme" />
           </button>
         </div>
       </div>

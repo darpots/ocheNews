@@ -127,10 +127,6 @@ const newsKick = (s: any) => {
   return k !== 'News' ? k : (s.tags || []).find((tg: string) => !(s.players || []).includes(tg)) || 'News';
 };
 
-const wcEvent = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
-const wcStart = wcEvent?.start;
-const daysTo = (d?: string) => (d ? Math.max(0, Math.round((Date.parse(d) - Date.parse(today)) / 864e5)) : null);
-const wcDays = daysTo(wcStart);
 const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : firstDay.length;
 const callWhen = isOn ? 'today' : `on ${firstLabel.toLowerCase()}`;
 const playCards = [
@@ -159,12 +155,12 @@ const playCards = [
     unit: 'seconds on the clock',
   },
   {
-    key: 'wc',
-    href: '/world-championship',
-    title: 'Worlds hub',
-    text: 'Seeds, the form players and the road to the Sid\u00a0Waddell\u00a0Trophy.',
-    num: wcStart ? (wcDays === 0 ? 'On' : String(wcDays)) : '',
-    unit: wcStart ? (wcDays === 0 ? 'now at the Ally Pally' : wcDays === 1 ? 'day to go' : 'days to go') : 'Roll of honour and more',
+    key: 'h2h',
+    href: '/h2h',
+    title: 'Head to head',
+    text: 'Put any two PDC players side by side: averages, form and every meeting.',
+    num: String(rankings.players.length),
+    unit: 'ranked players to compare',
   },
 ];
 ---
@@ -445,7 +441,7 @@ const playCards = [
       </section>
     )}
 
-    <section class="home-play" aria-labelledby="play-h" data-play data-tid={t.id} data-wc={wcStart || ''}>
+    <section class="home-play" aria-labelledby="play-h" data-play data-tid={t.id}>
       <div class="sec-head">
         <h2 id="play-h">Games and tools</h2>
         <a class="more" href="/play">All games</a>

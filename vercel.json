@@ -6,7 +6,7 @@
       "headers": [
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' 'sha256-A0eyvj0DgCNGQZpMSzLhTBHi9VRv0rsbnr7I9kXN2yo=' 'sha256-LggtGKkJkGMqps9KGiFxJx/VYjoJt1V9VVQjP+hsTOw=' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.darts.web.gc.pdcservices.co.uk https://firestore.googleapis.com https://api.web3forms.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; frame-ancestors 'self'; upgrade-insecure-requests"
+          "value": "default-src 'self'; script-src 'self' 'sha256-BZVoh5n9/jvQOs7RAHHqJTVd5I7Xnm1JrkWwI1v+MZA=' 'sha256-LggtGKkJkGMqps9KGiFxJx/VYjoJt1V9VVQjP+hsTOw=' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://*.darts.web.gc.pdcservices.co.uk https://firestore.googleapis.com https://api.web3forms.com; frame-src https://www.youtube-nocookie.com; media-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com; frame-ancestors 'self'; upgrade-insecure-requests"
         },
         {
           "key": "X-Content-Type-Options",

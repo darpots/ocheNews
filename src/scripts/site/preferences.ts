@@ -12,7 +12,7 @@ const prefNow = (): Pref => {
   }
 };
 const deviceLight = matchMedia('(prefers-color-scheme: light)');
-const resolve = (p: Pref) => (p === 'auto' ? (deviceLight.matches && !document.documentElement.classList.contains('oche-v2') ? 'light' : 'dark') : p);
+const resolve = (p: Pref) => (document.documentElement.classList.contains('oche-v2') ? 'dark' : p === 'auto' ? (deviceLight.matches ? 'light' : 'dark') : p);
 const apply = () => {
   document.documentElement.dataset.theme = resolve(prefNow());
 };
