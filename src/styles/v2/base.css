@@ -76,8 +76,11 @@ a {
 }
 /* Hover: links turn board red. Kept at the lowest specificity and early in the file, so buttons,
    cards and tabs that set their own colours keep them. */
-:where(a):hover {
-  color: var(--p1);
+/* Hover: every link highlights in board red, including card links (their headline turns red).
+   Buttons, tabs and filled pills keep their own colours. */
+a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover,
+a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover :is(h2, h3, h4, b, strong) {
+  color: var(--p1) !important;
 }
 :focus-visible {
   outline: 2px solid var(--spot);
@@ -2615,7 +2618,7 @@ a:hover .cover__pane img {
   display: grid;
   gap: 2px;
   padding: var(--s7) var(--s4) var(--s4);
-  background: linear-gradient(transparent, rgb(19 17 15 / 0.92) 55%);
+  background: linear-gradient(transparent, rgb(18 20 25 / 0.92) 55%);
 }
 .podium__name {
   display: flex;
@@ -2666,7 +2669,7 @@ a:hover .cover__pane img {
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(19 17 15 / 0.25), rgb(19 17 15 / 0.9) 70%);
+  background: linear-gradient(180deg, rgb(18 20 25 / 0.25), rgb(18 20 25 / 0.9) 70%);
 }
 .ev-card:hover .ev-card__bg {
   transform: scale(1.04);
@@ -2700,7 +2703,7 @@ a:hover .cover__pane img {
   text-wrap: balance;
 }
 .ev-card__meta {
-  color: #d3c9ba;
+  color: #cdd1da;
   font-size: var(--t-xs);
 }
 .mini-rank {
@@ -3174,31 +3177,7 @@ kbd {
   margin-top: var(--s5);
 }
 
-/* ---------- production bridge: live pill, search, tv sync, menu ---------- */
-.site-nav .livenav {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 28px;
-  padding: 0 10px;
-  border-radius: var(--r-sm);
-  background: var(--p1-solid);
-  color: #fff;
-  font-size: var(--t-xs);
-  font-weight: 700;
-  text-decoration: none;
-  margin-left: var(--s2);
-}
-.site-nav .livenav:hover {
-  background: var(--board-red);
-  text-decoration: none;
-}
-.site-nav .ln-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-}
+/* ---------- production bridge: search, tv sync, menu ---------- */
 .tool.on {
   border-color: var(--spot);
   color: var(--fg);
@@ -3419,7 +3398,7 @@ h2 {
   font-variation-settings: normal;
 }
 
-/* The live-bar script still runs (it drives the Live pill in the menu) but the bar itself is not shown. */
+/* The live feed's holder is never shown (scripts/site/live-bar.ts only reads it). */
 .livebar-feed {
   display: none !important;
 }

@@ -3,22 +3,22 @@
 
 :root,
 :root[data-theme='dark'] {
-  --paper: var(--bg, #13110f);
-  --paper-2: var(--bg-2, #1b1815);
-  --card: var(--bg-2, #1b1815);
-  --ink: var(--stage, #13110f);
-  --ink-2: var(--stage-2, #1b1815);
-  --ink-3: #25211d;
-  --fg: #f7f1e6;
-  --fg-2: #d3c9ba;
+  --paper: var(--bg, #121419);
+  --paper-2: var(--bg-2, #1a1d24);
+  --card: var(--bg-2, #1a1d24);
+  --ink: var(--stage, #121419);
+  --ink-2: var(--stage-2, #1a1d24);
+  --ink-3: #232731;
+  --fg: #eef0f4;
+  --fg-2: #cdd1da;
   --red-text: var(--p1, #ff5a4e);
   --green-text: var(--p2, #3cc274);
-  --track: #302a24;
-  --hover: #25211d;
-  --on-ink: #d3c9ba;
-  --on-ink-2: #a79d8f;
-  --muted: #a79d8f;
-  --line: #302a24;
+  --track: #2b2f3a;
+  --hover: #232731;
+  --on-ink: #cdd1da;
+  --on-ink-2: #9ca2b0;
+  --muted: #9ca2b0;
+  --line: #2b2f3a;
   --red: #e5392f;
   --red-soft: #361816;
   --volt: #f3e6c8;
@@ -409,7 +409,7 @@ h3 {
 .avatar:not(:has(img)),
 .no-photo {
   background:
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%23302a24'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%23302a24'/%3E%3C/svg%3E")
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232b2f3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232b2f3a'/%3E%3C/svg%3E")
       center / 100% 100% no-repeat,
     radial-gradient(circle at 50% 30%, var(--bg-3), var(--ink) 75%);
   color: var(--volt);

@@ -47,15 +47,15 @@
   --board-red: #e5392f;
   --board-green: #25a35c;
   --board-cream: #f3e6c8;
-  --board-black: #13110f;
+  --board-black: #121419;
 
   /* stage: always dark, used by the lit hero blocks in either theme */
-  --stage: #13110f;
-  --stage-2: #1b1815;
-  --stage-rule: #302a24;
-  --stage-fg: #f7f1e6;
-  --stage-mut: #a79d8f;
-  --stage-dim: #7c7368;
+  --stage: #121419;
+  --stage-2: #1a1d24;
+  --stage-rule: #2b2f3a;
+  --stage-fg: #eef0f4;
+  --stage-mut: #9ca2b0;
+  --stage-dim: #7c8190;
   --spot-glow: 243 230 200;
 }
 
@@ -63,17 +63,17 @@
 :root,
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg: #13110f;
-  --bg-2: #1b1815;
-  --bg-3: #25211d;
-  --rule: #302a24;
-  --rule-2: #4a4239;
-  --edge: #756b60; /* form-field edges: 3:1 against the ground (WCAG 1.4.11) */
-  --fg: #f7f1e6;
-  --fg-2: #d3c9ba;
-  --mut: #a79d8f;
+  --bg: #121419;
+  --bg-2: #1a1d24;
+  --bg-3: #232731;
+  --rule: #2b2f3a;
+  --rule-2: #3a3f4b;
+  --edge: #6f7584; /* form-field edges: 3:1 against the ground (WCAG 1.4.11) */
+  --fg: #eef0f4;
+  --fg-2: #cdd1da;
+  --mut: #9ca2b0;
   --spot: #f3e6c8; /* the follow-spot: lit player, primary buttons, focus */
-  --on-spot: #13110f;
+  --on-spot: #121419;
   --p1: #ff5a4e; /* player one text (board red, lifted for contrast) */
   --p1-fill: #e5392f;
   --p1-solid: #c62a21;
@@ -113,15 +113,15 @@
   color-scheme: dark;
   --bg: var(--stage);
   --bg-2: var(--stage-2);
-  --bg-3: #25211d;
+  --bg-3: #232731;
   --rule: var(--stage-rule);
-  --rule-2: #4a4239;
-  --edge: #756b60;
+  --rule-2: #3a3f4b;
+  --edge: #6f7584;
   --fg: var(--stage-fg);
-  --fg-2: #d3c9ba;
+  --fg-2: #cdd1da;
   --mut: var(--stage-mut);
   --spot: #f3e6c8;
-  --on-spot: #13110f;
+  --on-spot: #121419;
   --p1: #ff5a4e;
   --p1-fill: #e5392f;
   --p2: #3cc274;

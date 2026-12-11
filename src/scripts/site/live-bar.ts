@@ -1,18 +1,15 @@
-import { liveScore, onBreak, withSchedule } from '../../lib/pdc.mjs';
-import { ukTime, scoreHtml } from '../../lib/format.mjs';
-import { followed, notifyLive } from '../../lib/follow.mjs';
-import { liveFor, liveDown, watchLive, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { patch } from '../../lib/morph.mjs';
-import { esc, ukDate } from '../../lib/html.mjs';
+import { liveScore, withSchedule } from '../../lib/pdc.mjs';
+import { notifyLive } from '../../lib/follow.mjs';
+import { liveFor, liveDown, watchLive, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { ukDate } from '../../lib/html.mjs';
 
-// While the current event is on, show live scores (or what's next today)
-// under the menu on every page. The schedule is re-read every 30 seconds;
+// While the current event is on, track which matches are in play: it lights the Live pill in
+// the home page's "What's on" strip and sends followed-player notifications. The schedule is re-read every 30 seconds;
 // live scores come from PDC's live data every few seconds.
 (() => {
   const found = document.getElementById('livebar');
   if (!found) return;
   const bar: HTMLElement = found;
-  const inner = bar.querySelector<HTMLElement>('.lb-in')!;
   const { id, start = '', end = '', name = '' } = bar.dataset;
   const today = () => ukDate();
   if (!(start <= today() && end >= today())) return;
@@ -68,10 +65,7 @@ import { esc, ukDate } from '../../lib/html.mjs';
       const live = fx
         .filter((f: any) => /live|progress/i.test(f.status) && (f.startDate === d || lv.get(String(f.fixtureID))?.status === 'live'))
         .concat(pending.filter((f: any) => !/live|progress/i.test(f.status) && (f.startTime || '99').slice(0, 5) <= nowLdn).slice(-1));
-      const upcoming = pending.filter((f: any) => !live.includes(f));
-      // Followed players: a star in the bar, and a notification when their match starts.
-      const fav = new Set(followed().map((p: any) => p.id));
-      const starred = (f: any) => fav.has(String(f.participant1?.participantID)) || fav.has(String(f.participant2?.participantID));
+      // Followed players: a notification when their match starts.
       notifyLive(
         live
           .filter((f: any) => /live|progress/i.test(f.status))
@@ -91,53 +85,12 @@ import { esc, ukDate } from '../../lib/html.mjs';
           live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID)),
           tick,
         );
-      // Players on a break (no darts for a while at the start of a leg): say so after the score.
-      const onBrk = new Set<string>();
-      await Promise.all(
-        live.slice(0, 3).map(async (f: any) => {
-          const m = lv.get(String(f.fixtureID));
-          if (m?.status !== 'live') return;
-          if (onBreak(await currentLeg(id!, m).catch(() => null))) onBrk.add(String(f.fixtureID));
-        }),
-      );
-      // Upcoming: "A v B" then the start time in its own pill, so a time never reads as a score.
-      const startPill = (f: any) => {
-        const t = ukTime(f.startTime, f.startDate);
-        return t ? `<time class="lb-t" aria-label="starts at ${esc(t)}">${esc(t.replace(/ (GMT|BST)$/, ''))}</time>` : '';
-      };
-      const chip = (f: any, kind: string) =>
-        kind === 'next'
-          ? `<a class="lb-m next" href="/match?id=${f.fixtureID}"><span>${esc(surname(f.participant1))}</span><i class="lb-v">v</i><span>${esc(surname(f.participant2))}</span>${startPill(f)}</a>`
-          : `<a class="lb-m ${kind}" href="/match?id=${f.fixtureID}">${starred(f) ? '<i class="lb-fav" aria-label="You follow a player in this match">★</i>' : ''}<span>${esc(surname(f.participant1))}</span><b>${kind === 'now' && !/live|progress|result/i.test(f.status) ? 'v' : scoreHtml(f.participant1Score, f.participant2Score)}</b><span>${esc(surname(f.participant2))}</span>${onBrk.has(String(f.fixtureID)) ? '<i class="lb-brk">Break</i>' : ''}</a>`;
-      let html = '';
-      const ln = document.getElementById('livenav') as HTMLAnchorElement | null;
-      if (ln) {
-        if (ln.hidden !== !live.length) ln.hidden = !live.length;
-        if (live.length) {
-          const href = `/match?id=${live[0].fixtureID}`,
-            label = `Live: ${surname(live[0].participant1)} v ${surname(live[0].participant2)}`;
-          if (ln.getAttribute('href') !== href) ln.href = href;
-          if (ln.getAttribute('aria-label') !== label) ln.setAttribute('aria-label', label);
-        }
-      }
-      if (live.length)
-        html = `<span class="lb-tag live">On now</span>${live
-          .slice(0, 3)
-          .map((f: any) => chip(f, 'now'))
-          .join('')}${upcoming[0] ? `<span class="lb-sep">Next</span>${chip(upcoming[0], 'next')}` : ''}`;
-      // Nothing live: just what's next today. Finished scores don't linger here.
-      else if (upcoming.length) html = `<span class="lb-tag">Next</span>${chip(upcoming[0], 'next')}`;
-      // The feeds answered (the schedule and the live scores): whatever they said, they're reachable.
-      if (!liveDown()) lastOk = Date.now();
+      // The Live pill in the home page's "What's on" strip: on while a match of this event is in play.
       showingLive = live.length > 0;
-      if (!html) {
-        if (!bar.hidden) bar.hidden = true;
-        if (ln && !ln.hidden) ln.hidden = true;
-        return;
-      }
-      // Patched so a score change updates that score only (no redraw of the whole bar).
-      patch(inner, `<a class="lb-ev" href="/tournament/${id}">${esc(name)}</a>${html}`);
-      if (bar.hidden) bar.hidden = false;
+      if (!liveDown()) lastOk = Date.now();
+      document.querySelectorAll<HTMLElement>(`[data-ds-live="${id}"]`).forEach(pill => {
+        if (pill.hidden === showingLive) pill.hidden = !showingLive;
+      });
     } catch {
       /* keep the last state; markStale flags it after a minute */
     }

@@ -143,7 +143,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
     <meta name="description" content={description} />
     <meta name="robots" content={robots} />
     <meta name="color-scheme" content="dark" />
-    <meta name="theme-color" content="#13110f" />
+    <meta name="theme-color" content="#121419" />
     <script is:inline>
       if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
     </script>
@@ -187,7 +187,6 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
               </li>
             ))}
           </ul>
-          <a class="livenav" id="livenav" href={`/tournament/${t.id}`} hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
         </nav>
         <div class="site-tools">
           <button class="tool tv-delay" type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">
@@ -201,7 +200,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           </button>
         </div>
       </div>
-      {/* No visible score bar: this only feeds the "Live" pill in the menu (scripts/site/live-bar.ts). */}
+      {/* No visible bar: scripts/site/live-bar.ts reads the live feed and lights the Live pill in the home page's "What's on" strip. */}
       <div class="livebar-feed" id="livebar" hidden data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}><div class="lb-in"></div></div>
     </header>
 

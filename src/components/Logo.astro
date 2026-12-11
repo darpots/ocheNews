@@ -13,19 +13,19 @@ const arc = (r: number, a0: number, a1: number) => {
 ---
 <span class:list={['logo', tone]} style={`--h:${size}px`}>
   <svg class="mark" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-    <circle cx="32" cy="32" r="31" fill="#13110f" />
+    <circle cx="32" cy="32" r="31" fill="#121419" />
     <g fill="none" stroke-width="4.2">
       {segs.map(i => <path d={arc(25.5, -Math.PI / 2 - step / 2 + i * step + 0.02, -Math.PI / 2 + step / 2 + i * step - 0.02)} stroke={i % 2 ? '#25a35c' : '#e5392f'} />)}
     </g>
     <circle cx="32" cy="32" r="21" fill="#f3e6c8" />
-    <g fill="#13110f">
+    <g fill="#121419">
       {segs.filter(i => i % 2).map(i => <path d={`M32 32 L${(32 + Math.cos(-Math.PI / 2 - step / 2 + i * step) * 21).toFixed(2)} ${(32 + Math.sin(-Math.PI / 2 - step / 2 + i * step) * 21).toFixed(2)} A21 21 0 0 1 ${(32 + Math.cos(-Math.PI / 2 + step / 2 + i * step) * 21).toFixed(2)} ${(32 + Math.sin(-Math.PI / 2 + step / 2 + i * step) * 21).toFixed(2)}Z`} />)}
     </g>
     <circle cx="32" cy="32" r="6.5" fill="#25a35c" />
     <circle cx="32" cy="32" r="3" fill="#e5392f" />
     <!-- The site's dart (src/lib/dart.mjs) in the bull, flight up to the right, with a dark edge so it reads on the board. -->
     <g class="dart"><g transform="translate(32.5 31.5) rotate(-45) scale(.37) translate(0 -12)">
-      <g fill="#13110f" stroke="#13110f" stroke-width="5" stroke-linejoin="round">{[DART.point, DART.barrel, DART.shaft, DART.flight].map(d => <path d={d} />)}</g>
+      <g fill="#121419" stroke="#121419" stroke-width="5" stroke-linejoin="round">{[DART.point, DART.barrel, DART.shaft, DART.flight].map(d => <path d={d} />)}</g>
       <Fragment set:html={dartParts()} />
     </g></g>
   </svg>

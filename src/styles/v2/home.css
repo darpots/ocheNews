@@ -417,7 +417,7 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(180deg, rgb(19 17 15 / 0.25), rgb(19 17 15 / 0.94) 75%);
+  background: linear-gradient(180deg, rgb(18 20 25 / 0.25), rgb(18 20 25 / 0.94) 75%);
 }
 .home-stage .ne-champ {
   position: absolute;
@@ -726,4 +726,42 @@
 .home-stage .ft-id b a:hover,
 .home-stage .ft-p:has(.ft-plink:hover) ~ .ft-who .ft-id b a {
   color: var(--p1);
+}
+
+/* Live pill in the "What's on" strip: on while a match of the current event is in play */
+.daystrip .ds-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 22px;
+  margin-right: var(--s2);
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  background: var(--p1-solid);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  vertical-align: 2px;
+}
+.daystrip .ds-live[hidden] {
+  display: none;
+}
+.daystrip .ds-live i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: dslive 1.6s infinite;
+}
+@keyframes dslive {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .daystrip .ds-live i {
+    animation: none;
+  }
 }
