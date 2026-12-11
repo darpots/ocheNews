@@ -765,3 +765,41 @@
     animation: none;
   }
 }
+
+/* The visit just thrown: a small cream card tilted above the score left, never beside it */
+.home-stage .ft-big .ft-num {
+  position: relative;
+}
+.home-stage .ft-vt {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -78%) rotate(-4deg);
+  padding: 0 9px;
+  border-radius: var(--r-md);
+  background: var(--board-cream);
+  color: var(--board-black);
+  font-family: var(--poster);
+  font-style: normal;
+  font-size: 30px;
+  font-weight: 850;
+  font-variation-settings: 'wdth' var(--wdth-poster, 66);
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  box-shadow: 0 0 0 3px var(--stage);
+  pointer-events: none;
+}
+.home-stage .ft-vt.live {
+  background: var(--fg);
+}
+.home-stage .brk .ft-vt {
+  display: none;
+}
+@media (max-width: 640px) {
+  .home-stage .ft-vt {
+    font-size: 22px;
+    padding: 0 7px;
+  }
+}
