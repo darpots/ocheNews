@@ -1674,23 +1674,53 @@ a.duel__name:hover {
   inset: 0;
   background: radial-gradient(closest-side at 72% 55%, rgb(var(--spot-glow) / 0.26), rgb(var(--spot-glow) / 0.06) 60%, transparent);
 }
-/* Production's dartboard backdrop: treble and double rings behind the player, under the spot */
-.profile__head::after {
-  content: '';
+/* Production's dark dartboard behind the player (the svg.pboard in the profile header) */
+.profile__head .pboard {
   position: absolute;
-  z-index: -1;
-  right: 6%;
-  top: 50%;
-  width: min(520px, 70vw);
-  aspect-ratio: 1;
-  translate: 0 -46%;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle, transparent 0 30%, rgb(var(--spot-glow) / 0.1) 30% 33%, transparent 33% 60%, rgb(var(--spot-glow) / 0.08) 60% 63%, transparent 63%),
-    repeating-conic-gradient(rgb(var(--spot-glow) / 0.035) 0 9deg, transparent 9deg 18deg);
-  -webkit-mask-image: radial-gradient(circle, #000 0 63%, transparent 63.5%);
-  mask-image: radial-gradient(circle, #000 0 63%, transparent 63.5%);
+  z-index: -2;
+  width: 680px;
+  height: 680px;
+  left: 77%;
+  top: 56%;
+  translate: -50% -50%;
   pointer-events: none;
+}
+.pboard circle {
+  fill: none;
+}
+.pboard .b-base {
+  fill: #1c1f28;
+}
+.pboard .b-wedge {
+  stroke: #272a35;
+}
+.pboard .b-green {
+  stroke: #1f5a40;
+}
+.pboard .b-red {
+  stroke: #7a2a2e;
+}
+.pboard .b-bull-o {
+  fill: #1f5a40;
+}
+.pboard .b-bull-i {
+  fill: #7a2a2e;
+}
+.pboard .b-nums {
+  fill: #454a58;
+  font-family: var(--poster);
+  font-weight: 850;
+  font-size: 56px;
+  text-anchor: middle;
+  dominant-baseline: middle;
+}
+@media (max-width: 760px) {
+  .profile__head .pboard {
+    width: 760px;
+    height: 760px;
+    left: 50%;
+    top: 30%;
+  }
 }
 .profile__id {
   align-self: center;

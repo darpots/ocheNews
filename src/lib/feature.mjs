@@ -128,7 +128,7 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
     <div class="ft-top">${tag}<span class="lbl ft-stage">${esc(f.stage || '')}${fmtHtml}${inPlay && f.legNow ? ` · Leg ${f.legNow.leg}` : ''}</span></div>
     <div class="ft-stage-row${playing ? ' play' : ''}${brk ? ' brk' : ''}">
       <div class="ft-p l">${toProfile(f.p1, pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name)))}</div>
-      <div class="ft-mid">${centre}</div>
+      <div class="ft-mid"><p class="ft-hold" aria-live="polite" hidden></p>${centre}</div>
       <div class="ft-p r">${toProfile(f.p2, pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name)))}</div>
       ${playing && parts ? parts[0].big + parts[1].big : ''}
       ${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}

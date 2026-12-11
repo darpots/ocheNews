@@ -384,17 +384,26 @@
 .home-stage .ft-also a:hover {
   text-decoration: underline;
 }
-.home-stage .ft-fresh,
-.home-stage .ft-key {
+.home-stage .ft-fresh {
   padding: var(--s2) var(--s5) 0;
   color: var(--stage-mut);
   font-size: var(--t-xs);
 }
-.home-stage .ft-key {
-  display: none;
+/* TV sync countdown: between the players, above the score */
+.home-stage .ft-hold {
+  margin: 0 0 var(--s2);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 0 0 0 var(--hair) rgb(255 255 255 / 0.16);
+  color: var(--stage-fg);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
-.home-stage:has(.ft-big) .ft-key {
-  display: block;
+.home-stage .ft-hold[hidden] {
+  display: none;
 }
 
 /* Countdown hero when no match is on today */

@@ -75,6 +75,13 @@ const titleGroups = [
 ].filter(g => g.items.length > 0);
 const shortDate = (d?: string) =>
   d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+// Header backdrop: a dark dartboard behind the player, as on production (numbers clockwise from 20 at the top).
+const BOARD = [20, 1, 18, 4, 13, 6, 10, 15, 2, 17, 3, 19, 7, 16, 8, 11, 14, 9, 12, 5];
+const boardNums = BOARD.map((n, i) => {
+  const a = ((i * 18 - 90) * Math.PI) / 180,
+    r = 610;
+  return { n, x: (r * Math.cos(a)).toFixed(1), y: (r * Math.sin(a)).toFixed(1), rot: i * 18 };
+});
 ---
 <Layout
   title={`${p.name} darts profile, ranking, averages and results`}
@@ -87,6 +94,17 @@ const shortDate = (d?: string) =>
 >
   <article class="profile">
     <header class="profile__head on-stage">
+      <svg class="pboard" viewBox="-680 -680 1360 1360" aria-hidden="true">
+        <circle r="560" class="b-base" />
+        <circle r="280" class="b-wedge" stroke-width="560" stroke-dasharray="87.96 87.96" transform="rotate(-99)" />
+        <circle r="540" class="b-green" stroke-width="40" />
+        <circle r="540" class="b-red" stroke-width="40" stroke-dasharray="169.65 169.65" transform="rotate(-99)" />
+        <circle r="342.5" class="b-green" stroke-width="35" />
+        <circle r="342.5" class="b-red" stroke-width="35" stroke-dasharray="107.6 107.6" transform="rotate(-99)" />
+        <circle r="70" class="b-bull-o" />
+        <circle r="30" class="b-bull-i" />
+        <g class="b-nums">{boardNums.map(b => <text x={b.x} y={b.y} transform={`rotate(${b.rot} ${b.x} ${b.y})`}>{b.n}</text>)}</g>
+      </svg>
       <div class="profile__id">
         <a class="profile__back" href="/rankings">← Rankings</a>
         <span class="profile__rank num">World #{rank.pos}</span>

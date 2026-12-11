@@ -59,9 +59,10 @@ function init() {
       said = '';
     const fresh = document.getElementById('ft-fresh');
     const status = document.getElementById('ft-status');
-    const note = document.getElementById('ft-sync');
+    // The TV sync countdown sits between the players, above the score (drawn empty by featureTile).
     let holdKey: string | null = null;
     const showHolding = () => {
+      const note = inner.querySelector<HTMLElement>('.ft-hold');
       if (!note) return;
       const label = holdingLabel(holdKey);
       setText(note, label);
