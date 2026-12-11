@@ -8,15 +8,17 @@ import { playPlayers, jsonForHtml } from '../../lib/play-data';
 const pool = playPlayers(128);
 const puzzles = pool.filter(p => p.pos <= 64 && p.cut && p.avg);
 ---
-<Layout title="Guess the player" description="One mystery darts player a day. Six clues, six guesses." active="play">
-  <section class="hero wrap">
-    <span class="eyebrow">Daily · <span id="g-day"></span></span>
-    <h1>Who's <span class="accent">on the oche?</span></h1>
-    <p class="lede">A new mystery player every day, from the world's top 64. Each wrong guess unlocks another clue. Six goes.</p>
-  </section>
+<Layout title="Guess the player" description="One mystery darts player a day. Six clues, six guesses." active="play" v2Page>
+  <header class="page-head">
+    <h1>Guess the player</h1>
+    <p class="page-head__dek">Daily · <span id="g-day"></span>. A new mystery player every day from the world's top 64. Each wrong guess unlocks another clue.</p>
+    <div class="page-head__actions">
+      <a class="btn" href="/play">All games</a>
+    </div>
+  </header>
 
-  <section class="wrap game">
-    <div class="tile tile-ink pic"><img id="g-img" alt="Mystery player" /><span class="lbl" id="g-left">6 guesses left</span></div>
+  <section class="game">
+    <div class="stage on-stage pic"><img id="g-img" alt="Mystery player" /><span class="lbl" id="g-left">6 guesses left</span></div>
     <div class="side">
       <ol class="clues" id="g-clues"></ol>
       <form id="g-form" class="guess" autocomplete="off">
@@ -38,7 +40,7 @@ const puzzles = pool.filter(p => p.pos <= 64 && p.cut && p.avg);
 
 <style>
   .game { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; align-items: start; }
-  .pic { position: relative; aspect-ratio: 3 / 4; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: radial-gradient(90% 70% at 50% 100%, #2b4bff55, transparent 70%), var(--ink); }
+  .pic { position: relative; aspect-ratio: 3 / 4; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: radial-gradient(90% 70% at 50% 100%, rgb(var(--spot-glow) / 0.25), transparent 70%), var(--stage); }
   .pic img { height: 92%; width: auto; filter: brightness(0) drop-shadow(0 0 1px rgba(255, 255, 255, .5)); transition: filter 1.2s var(--ease); }
   .pic img.reveal { filter: none; }
   .pic .lbl { position: absolute; top: 16px; left: 16px; color: var(--volt); }

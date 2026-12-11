@@ -4,15 +4,17 @@
 // "pro route" is shown after each one (src/lib/checkout.mjs).
 import Layout from '../../layouts/Layout.astro';
 ---
-<Layout title="Checkout trainer" description="Practise darts checkouts from 2 to 170 against the clock." active="play">
-  <section class="hero wrap">
-    <span class="eyebrow">Practice</span>
-    <h1>What's your <span class="accent">route?</span></h1>
-    <p class="lede">Finish the score in three darts or fewer, ending on a double or the bull. Sixty seconds on the clock: how many can you take out?</p>
-  </section>
+<Layout title="Checkout trainer" description="Practise darts checkouts from 2 to 170 against the clock." active="play" v2Page>
+  <header class="page-head">
+    <h1>Checkout trainer</h1>
+    <p class="page-head__dek">Finish the score in three darts or fewer, ending on a double or the bull. Sixty seconds on the clock: how many can you take out?</p>
+    <div class="page-head__actions">
+      <a class="btn" href="/play">All games</a>
+    </div>
+  </header>
 
-  <section class="wrap trainer">
-    <div class="tile tile-ink board">
+  <section class="trainer">
+    <div class="stage on-stage board">
       <div class="top"><span class="lbl">You need</span><span class="lbl" id="c-clock">60s</span></div>
       <b class="poster-num left" id="c-left">–</b>
       <div class="route" id="c-route" aria-live="polite"></div>
@@ -54,8 +56,8 @@ import Layout from '../../layouts/Layout.astro';
   .stats b { color: var(--volt); font-family: var(--poster); font-weight: 400; font-size: 24px; margin-left: 6px; }
   .go { border: 0; border-radius: 14px; background: var(--volt); color: var(--ink); font-weight: 800; font-size: 16px; padding: 14px; cursor: pointer; }
   .go:disabled { opacity: .5; cursor: default; }
-  .pad { background: var(--card); border-radius: var(--tile); padding: 16px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow-sm); }
-  .pad button { font: inherit; font-weight: 800; border: 0; border-radius: 12px; background: var(--paper-2); color: var(--fg); padding: 14px 0; cursor: pointer; touch-action: manipulation; }
+  .pad { background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); }
+  .pad button { font: inherit; font-weight: 700; border: var(--hair) solid var(--rule); border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg); padding: 14px 0; cursor: pointer; touch-action: manipulation; }
   .pad button:active { transform: scale(.95); }
   .mods { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .mods button[aria-pressed='true'] { background: var(--ink); color: var(--volt); }

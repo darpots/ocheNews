@@ -51,15 +51,18 @@ const who = (id: string) => names.get(id) || 'Unknown';
 const link = (id: string) => (slugOf.get(id) ? `/players/${slugOf.get(id)}` : null);
 const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 ---
-<Layout title={`PDC darts records ${season}: best averages, 180s and nine-darters`} description={`The ${season} PDC season's best: highest match averages, most 180s, every 170 checkout and the nine-dart club.`} active="stats">
-  <section class="hero wrap">
-    <span class="eyebrow">{season} season</span>
-    <h1>The <span class="accent">record books.</span></h1>
-    <p class="lede">The best single-match numbers of the season, from {matches.toLocaleString('en-GB')} main-tour matches with full stats. That's {total180.toLocaleString('en-GB')} maximums and counting.</p>
-  </section>
+<Layout title={`PDC darts records ${season}: best averages, 180s and nine-darters`} description={`The ${season} PDC season's best: highest match averages, most 180s, every 170 checkout and the nine-dart club.`} active="stats" v2Page>
+  <header class="page-head">
+    <h1>Season records</h1>
+    <p class="page-head__dek">The best single-match numbers of the {season} season, from {matches.toLocaleString('en-GB')} main-tour matches with full stats ({total180.toLocaleString('en-GB')} maximums and counting).</p>
+    <div class="page-head__actions">
+      <a class="btn" href="/stats">Stats leaders</a>
+      <a class="btn" href="/rankings">Order of Merit</a>
+    </div>
+  </header>
 
-  <section class="wrap rec">
-    <article class="tile tile-ink big">
+  <section class="rec">
+    <article class="stage on-stage big">
       <h2 class="lbl">Highest match averages</h2>
       <ol class="list">
         {topAvg.map((r, i) => (

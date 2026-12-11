@@ -32,9 +32,9 @@ const routes = [
 ];
 import { dartParts } from '../lib/dart.mjs';
 ---
-<Layout title="Page not found" description="That page isn't on the board.">
-  <section class="stage">
-    <div class="wrap nf">
+<Layout title="Page not found" description="That page isn't on the board." v2Page>
+  <section class="stage on-stage">
+    <div class="nf">
       <p class="eyebrow">Error 404 · Bounce out</p>
       <div class="score404">
         <span class="four" aria-hidden="true">4</span>
@@ -83,7 +83,7 @@ import { dartParts } from '../lib/dart.mjs';
     </div>
   </section>
 
-  <section class="wrap out" aria-labelledby="out-h">
+  <section class="out" aria-labelledby="out-h">
     <h2 id="out-h"><span class="eyebrow">Your checkout</span>Three darts back to the action</h2>
     <div class="routes">
       {routes.map(r => (

@@ -153,15 +153,14 @@ const avg12 = (id?: string | null) => {
   return avgCache.get(id)!;
 };
 ---
-<Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="calendar" crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]}>
-  <section class="hero wrap">
-    <span class="eyebrow">The road to the big stages</span>
-    <h1>Qualification <span class="accent">races.</span></h1>
-    <p class="lede">Most TV events don't have qualifiers. They take their players straight from a ranking list on a set date. Here's who is in, and who is just missing out.</p>
+<Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="calendar" crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]} v2Page>
+  <header class="page-head">
+    <h1>Qualification races</h1>
+    <p class="page-head__dek">Most TV events take their players straight from a ranking list on a set date. Here's who is in, and who is just missing out.</p>
     <ListNav here="/races" />
-  </section>
+  </header>
 
-  <section class="wrap how">
+  <section class="how">
     <div class="step"><b class="poster-num">1</b><div><strong>Win prize money</strong><span>Every pound a player wins goes onto the PDC's ranking lists.</span></div></div>
     <div class="step"><b class="poster-num">2</b><div><strong>The list freezes</strong><span>Each event has a cut-off date. The list on that day is the one that counts.</span></div></div>
     <div class="step"><b class="poster-num">3</b><div><strong>The top players go</strong><span>The top 16, 24, 32 or 64 are in. One place below the line and you're watching on TV.</span></div></div>

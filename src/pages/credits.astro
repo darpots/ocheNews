@@ -15,14 +15,13 @@ const list = Object.values(portraits as Record<string, any>).sort((a, b) => a.na
 const nameFor = (k: string) => (portraits as any)[k]?.name || k;
 const extras = Object.entries(extraPhotos as Record<string, any[]>).flatMap(([k, xs]) => xs.map(x => ({ ...x, name: nameFor(k) }))).sort((a, b) => a.name.localeCompare(b.name));
 ---
-<Layout title="Credits" description="Photo credits and data sources for Oche News.">
-  <section class="hero wrap">
-    <span class="eyebrow">Credits</span>
+<Layout title="Credits" description="Photo credits and data sources for Oche News." v2Page>
+  <header class="page-head">
     <h1>Photo credits</h1>
-    <p class="lede">Player photographs are reused under Creative Commons licences from Wikimedia Commons and cropped for display. The cut-out player images are adapted from the same photographs (background removed) and are shared under the same licences.</p>
-    <p class="lede">Small round player pictures across the site, and cut-outs of players with no free photo, are the PDC's official player headshots (© PDC). They are used on this non-commercial fan site and will be licensed or replaced before the site carries any advertising.</p>
-  </section>
-  <section class="wrap">
+    <p class="page-head__dek">Player photographs are reused under Creative Commons licences from Wikimedia Commons and cropped for display. Cut-outs are adapted from the same photographs and shared under the same licences.</p>
+    <p class="note">Small round player pictures across the site, and cut-outs of players with no free photo, are the PDC's official player headshots (© PDC). They are used on this non-commercial fan site and will be licensed or replaced before the site carries any advertising.</p>
+  </header>
+  <section>
     <h2 class="h">Player photographs</h2>
     <ul class="grid">
       {list.map(p => (
@@ -57,7 +56,7 @@ const extras = Object.entries(extraPhotos as Record<string, any[]>).flatMap(([k,
   .h { font-size: 22px; margin: 28px 0 12px; }
   .src { color: var(--fg-2); }
   .grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
-  .grid li { display: flex; gap: 12px; align-items: center; padding: 10px; font-size: 13px; }
+  .grid li { display: flex; gap: 12px; align-items: center; padding: 10px; font-size: 13px; background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); }
   .grid img { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: 50% 18%; }
   .grid img.sq { border-radius: 10px; object-position: 50% 50%; }
   .grid div { display: flex; flex-direction: column; }

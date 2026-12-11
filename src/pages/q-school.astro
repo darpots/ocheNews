@@ -13,19 +13,18 @@ const next = q?.next as { season: number; start: string } | null;
 const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const pointsRows = (s: any): Row[] => s.ranking.slice(0, 40).map((r: any) => ({ pos: r.pos, id: r.id, name: r.name, country: r.country, value: `${r.pts} pt${r.pts === 1 ? '' : 's'}` }));
 ---
-<Layout title={`PDC Q-School ${q?.season ?? ''}: Tour Card tracker`} description="PDC Qualifying School: who has won a Tour Card each day at the UK & Ireland and European schools, and the Q-School points list for the rest." active="calendar" crumbs={[['Calendar', '/calendar'], ['Q-School', '/q-school']]}>
-  <section class="hero wrap">
-    <span class="eyebrow">Tour Card tracker</span>
-    <h1>Q-<span class="accent">School.</span></h1>
-    <p class="lede">A week in January decides who gets a two-year PDC Tour Card. Each day of the Final Stage, the last two players standing win a card. The rest go to whoever earns the most points across the week.</p>
+<Layout title={`PDC Q-School ${q?.season ?? ''}: Tour Card tracker`} description="PDC Qualifying School: who has won a Tour Card each day at the UK & Ireland and European schools, and the Q-School points list for the rest." active="calendar" crumbs={[['Calendar', '/calendar'], ['Q-School', '/q-school']]} v2Page>
+  <header class="page-head">
+    <h1>Q-School</h1>
+    <p class="page-head__dek">A week in January decides who gets a two-year PDC Tour Card. Each day of the Final Stage, the last two players standing win a card; the rest go to the points list.</p>
     {next && (
-      <p class="banner"><b>The {next.season} Q-School starts on {longDate(next.start)}.</b> Until then, this is how the {q.season} edition finished. It updates every day through the week once play starts.</p>
+      <p class="note"><strong>The {next.season} Q-School starts on {longDate(next.start)}.</strong> Until then, this is how the {q.season} edition finished.</p>
     )}
     <ListNav here="/q-school" />
-  </section>
+  </header>
 
   {q ? (
-    <section class="wrap schools">
+    <section class="schools">
       {q.schools.map((s: any) => (
         <article class="tile tile-card school">
           <span class="lbl">{q.season} {s.name} Q-School</span>
@@ -54,11 +53,11 @@ const pointsRows = (s: any): Row[] => s.ranking.slice(0, 40).map((r: any) => ({ 
       ))}
     </section>
   ) : (
-    <section class="wrap"><p>Q-School results aren't available right now.</p></section>
+    <section><p class="empty">Q-School results aren't available right now.</p></section>
   )}
 
-  <section class="wrap">
-    <article class="tile tile-ink how">
+  <section>
+    <article class="stage on-stage how">
       <h2 class="lbl">How the Tour Cards go</h2>
       <ul>
         <li>The world's top 64 keep their cards. Everyone else needs a new one.</li>

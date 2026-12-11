@@ -43,8 +43,8 @@ const formMax = form[0]?.avg ?? 100;
 const formMin = Math.min(...form.map(p => p.avg!)) - 1;
 const champLine = latest ? (decided ? `${latest.name} is the new world champion.` : `${latest.name} is the defending champion.`) : '';
 ---
-<Layout title="PDC World Darts Championship: dates, seeds and favourites" description="The PDC World Championship at Alexandra Palace: dates, countdown, seeds, favourites, roll of honour and the latest news." active="calendar">
-  <section class="wc-hero">
+<Layout title="PDC World Darts Championship: dates, seeds and favourites" description="The PDC World Championship at Alexandra Palace: dates, countdown, seeds, favourites, roll of honour and the latest news." active="calendar" v2Page>
+  <section class="wc-hero stage on-stage">
     {champCut && (
       <div class="hero-cut" aria-hidden="true">
         {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 360px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 360px" alt="" fetchpriority="high" />}
@@ -61,14 +61,14 @@ const champLine = latest ? (decided ? `${latest.name} is the new world champion.
         </div>
       )}
       <div class="cta">
-        {wc && <a class="btn volt" href={`/tournament/${wc.id}`}>Schedule, draw &amp; prize money →</a>}
+        {wc && <a class="btn btn--primary" href={`/tournament/${wc.id}`}>Schedule, draw &amp; prize money</a>}
         <a class="btn" href="/play/predictor">Play the predictor</a>
         {wc && <span class="tvb" set:html={tvBadge(wc.broadcaster)} />}
       </div>
     </div>
   </section>
 
-  <section class="wrap">
+  <section>
     <h2 class="sec">The top seeds</h2>
     <div class="top4">
       {topFour.map(p => (

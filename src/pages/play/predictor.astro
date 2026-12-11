@@ -7,15 +7,17 @@ import { jsonForHtml } from '../../lib/play-data';
 
 const t = data.tournament as any;
 ---
-<Layout title="Predictor" description={`Pick the winners at the ${t.name}: points for every right call.`} active="play">
-  <section class="hero wrap">
-    <span class="eyebrow">Predictor · {t.name}</span>
-    <h1>Call it <span class="accent">before they throw.</span></h1>
-    <p class="lede">Tap who wins each match. Picks lock when the match starts, and you score a point for every right call (two if you back the underdog and they deliver).</p>
-  </section>
+<Layout title="Predictor" description={`Pick the winners at the ${t.name}: points for every right call.`} active="play" v2Page>
+  <header class="page-head">
+    <h1>Predictor: {t.name}</h1>
+    <p class="page-head__dek">Tap who wins each match. Picks lock when the match starts, and you score a point for every right call (two for an underdog).</p>
+    <div class="page-head__actions">
+      <a class="btn" href="/play">All games</a>
+    </div>
+  </header>
 
-  <section class="wrap">
-    <div class="score tile tile-ink" id="pscore" aria-live="polite">
+  <section>
+    <div class="score stage on-stage" id="pscore" aria-live="polite">
       <div><b class="poster-num" id="ps-pts">0</b><span class="lbl">Points</span></div>
       <div><b class="poster-num" id="ps-hit">0/0</b><span class="lbl">Right calls</span></div>
       <div><b class="poster-num" id="ps-streak">0</b><span class="lbl">Streak</span></div>
@@ -38,7 +40,7 @@ const t = data.tournament as any;
   .score .lbl { color: var(--on-ink); }
   .share { border: 0; border-radius: 999px; background: var(--volt); color: var(--ink); font-weight: 800; padding: 12px 18px; cursor: pointer; }
   .board :global(.gh) { font-size: 28px; margin: 18px 0 12px; }
-  .board :global(.m) { background: var(--card); border-radius: 18px; padding: 12px 14px; margin-bottom: 10px; box-shadow: var(--shadow-sm); }
+  .board :global(.m) { background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); padding: var(--s3) var(--s4); margin-bottom: var(--s3); }
   .board :global(.meta) { display: flex; gap: 12px; align-items: center; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 8px; }
   .board :global(.meta > :last-child) { margin-left: auto; }
   .board :global(.ok) { color: var(--green-text); font-weight: 800; }

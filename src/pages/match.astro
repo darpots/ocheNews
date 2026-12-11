@@ -8,40 +8,40 @@ import { jsonForScript } from '../lib/html.mjs';
 // Elo ratings for the win chance: { playerId: [rating, Elo ranking] } (players with 20+ matches).
 const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
-<Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." noindex>
-  <section class="mhead" aria-live="polite">
-    <div class="wrap mh-in" id="mh"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
+<Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." active="live" noindex v2Page>
+  <section class="mhead stage on-stage" aria-live="polite">
+    <div class="mh-in" id="mh"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
   </section>
 
   <!-- Once a match starts: two tabs, Match stats (default) and Head to head & form -->
   <div id="mtabbed">
-  <div class="wrap mtabs" id="mtabs" role="tablist" aria-label="Match sections" hidden>
+  <div class="mtabs" id="mtabs" role="tablist" aria-label="Match sections" hidden>
     <button class="mt" role="tab" data-mt="stats" aria-selected="true">Match stats</button>
     <button class="mt" role="tab" data-mt="h2h" aria-selected="false">Head to head &amp; form</button>
   </div>
-  <p class="wrap muted mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
+  <p class="muted mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
 
   <!-- Before and during a match: each player's chance of winning, from their Elo ratings -->
-  <section class="wrap h2h wchance" id="wc" hidden>
+  <section class="h2h wchance" id="wc" hidden>
     <h2>Match odds</h2>
     <p class="sub" id="wc-sub"></p>
     <div id="wc-box"></div>
   </section>
   <script is:inline type="application/json" id="elo-r" set:html={jsonForScript(eloRatings)}></script>
 
-  <section class="wrap h2h" id="h2h" hidden>
+  <section class="h2h" id="h2h" hidden>
     <h2>Head to head</h2>
     <p class="sub" id="hh-sub"></p>
     <div id="hh"></div>
   </section>
 
-  <section class="wrap tape" id="tape" hidden>
+  <section class="tape" id="tape" hidden>
     <h2>Form</h2>
     <p class="sub">How the two players have gone in PDC main-tour events over the last 12 months.</p>
     <div class="cmp" id="tp"></div>
   </section>
 
-  <div class="wrap mbody" id="mb" hidden>
+  <div class="mbody" id="mb" hidden>
     <section class="block">
       <h2>Match stats</h2>
       <div class="cmp" id="cmp"></div>
@@ -67,8 +67,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 </Layout>
 
 <style>
-  .mhead { color: #fff; background: var(--ink); border-top: 1px solid var(--ink-2); }
-  .mh-in { padding: 24px 0 0; min-height: 300px; }
+  .mhead { color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
+  .mh-in { padding: var(--s5) 0 0; min-height: 300px; }
   .mh-in :global(.loading) { padding: 80px 0; text-align: center; color: rgba(255, 255, 255, .75); }
   .mh-in :global(.spinner) { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #fff; animation: rot .8s linear infinite; margin-right: 10px; vertical-align: middle; }
   @keyframes rot { to { transform: rotate(360deg); } }
