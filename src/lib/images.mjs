@@ -3,6 +3,7 @@
 // a = avatar, c = Creative Commons cut-out, p = PDC cut-out, h = PDC headshot.
 import { esc } from './html.mjs';
 import index from '../data/player-images.json' with { type: 'json' };
+import cutoutSizes from '../data/cutout-sizes.json' with { type: 'json' };
 import { keyName } from './pdc.mjs';
 
 const flags = name => (name ? index[keyName(name)] || '' : '');
@@ -12,7 +13,7 @@ export function avatarSrc(name) {
   return flags(name).includes('a') ? `/avatars/${keyName(name)}.webp` : null;
 }
 
-/** Transparent cut-out at 400px wide (800px for retina), or null. prefer: 'cc' (default) or 'pdc' (studio shot, used by news panels). */
+/** Transparent cut-out at 200/400/800px wide, or null. prefer: 'cc' (default) or 'pdc' (studio shot, used by news panels). */
 export function cutout(name, prefer = 'cc') {
   const f = flags(name),
     k = keyName(name || '');
@@ -20,7 +21,14 @@ export function cutout(name, prefer = 'cc') {
     pdc = f.includes('p') ? `/cutouts/${k}-pdc` : null;
   const base = prefer === 'pdc' ? pdc || cc : cc || pdc;
   if (!base) return null;
-  return { src: `${base}-400.webp`, srcset: `${base}-400.webp 400w, ${base}-800.webp 800w`, licensed: f.includes('c') };
+  const [w, h] = cutoutSizes[base.slice('/cutouts/'.length)] || [400, 540];
+  return {
+    src: `${base}-400.webp`,
+    srcset: `${base}-200.webp 200w, ${base}-400.webp 400w, ${base}-800.webp 800w`,
+    w,
+    h,
+    licensed: f.includes('c'),
+  };
 }
 
 /** <img> markup for a cut-out; `sizes` is how wide it is shown. */
@@ -28,7 +36,7 @@ export function cutoutImg(name, cls = '', sizes = '300px', alt = '', prefer = 'c
   const c = cutout(name, prefer);
   if (!c) return '';
   // Studio cut-outs are full length: tagged 'studio' so a page can crop them to head and chest.
-  return `<img class="${cls}${c.src.includes('-pdc-') ? ' studio' : ''}" src="${c.src}" srcset="${c.srcset}" sizes="${sizes}" alt="${esc(alt)}"${priority ? ' fetchpriority="high"' : ' decoding="async"'}>`;
+  return `<img class="${cls}${c.src.includes('-pdc-') ? ' studio' : ''}" src="${c.src}" srcset="${c.srcset}" sizes="${sizes}" width="${c.w}" height="${c.h}" alt="${esc(alt)}"${priority ? ' fetchpriority="high"' : ' decoding="async"'}>`;
 }
 
 /** For a pair shown side by side: PDC studio cut-outs when both players have one (same framing), else the default. */

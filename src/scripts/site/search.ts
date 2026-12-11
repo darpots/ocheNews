@@ -2,21 +2,39 @@
 import { esc } from '../../lib/html.mjs';
 
 let index: any[] | null = null;
+let loading: Promise<void> | null = null;
+let failed = false;
 const kind: Record<string, string> = { p: 'Player', e: 'Event', n: 'News' };
+function loadIndex() {
+  if (index || loading) return;
+  failed = false;
+  loading = fetch('/search.json')
+    .then(r => {
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      return r.json();
+    })
+    .then(d => {
+      index = d;
+      failed = false;
+    })
+    .catch(() => {
+      failed = true;
+    })
+    .finally(() => {
+      loading = null;
+      const dlg = document.getElementById('search') as HTMLDialogElement | null;
+      const q = document.getElementById('sq') as HTMLInputElement | null;
+      if (dlg?.open && q) render(q.value);
+    });
+}
 function openSearch() {
   const dlg = document.getElementById('search') as HTMLDialogElement;
   const q = document.getElementById('sq') as HTMLInputElement;
   if (!dlg.open) dlg.showModal();
   q.value = '';
+  loadIndex();
   render('');
   q.focus();
-  if (!index)
-    fetch('/search.json')
-      .then(r => r.json())
-      .then(d => {
-        index = d;
-        render(q.value);
-      });
 }
 // The input is a combobox over the results list: it says whether results are showing and which one Enter opens.
 function current(i: number | null) {
@@ -30,7 +48,9 @@ function render(v: string) {
   current(null);
   const terms = v.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!index) {
-    ul.innerHTML = '<li class="s-empty" role="none">Loading…</li>';
+    ul.innerHTML = failed
+      ? '<li class="s-empty" role="none">Search isn\'t available offline. Check your connection and try again.</li>'
+      : '<li class="s-empty" role="none">Loading…</li>';
     return;
   }
   if (!terms.length) {
@@ -89,4 +109,12 @@ document.addEventListener('keydown', e => {
 });
 document.addEventListener('input', e => {
   if ((e.target as HTMLElement).id === 'sq') render((e.target as HTMLInputElement).value);
+});
+window.addEventListener('online', () => {
+  if (!index && failed) {
+    loadIndex();
+    const dlg = document.getElementById('search') as HTMLDialogElement | null;
+    const q = document.getElementById('sq') as HTMLInputElement | null;
+    if (dlg?.open && q) render(q.value);
+  }
 });

@@ -25,6 +25,8 @@ export interface CoverImage {
   cut?: boolean;
   srcset?: string;
   tone?: string;
+  w?: number;
+  h?: number;
 }
 
 // Dark, rich panel tones (bright lime washed out the players).
@@ -40,7 +42,7 @@ const hash = (s: string) => {
 };
 const cutFor = (name: string, tone: string): CoverImage | null => {
   const c = cutout(name, 'pdc');
-  return c ? { src: c.src, srcset: c.srcset, alt: name, focus: 'center top', cut: true, tone } : null;
+  return c ? { src: c.src, srcset: c.srcset, w: c.w, h: c.h, alt: name, focus: 'center top', cut: true, tone } : null;
 };
 
 const EXTRA = extraPhotos as Record<string, { file: string; face: { x: number; y: number; h: number } }[]>;

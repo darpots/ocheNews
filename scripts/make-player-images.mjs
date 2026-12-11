@@ -1,6 +1,6 @@
 // Player images for every ranked player and everyone in the current event:
 //  - avatars:   public/avatars/<key>.webp, 112px square head-and-shoulders (every ranked player)
-//  - cut-outs:  public/cutouts/<key>-400.webp and -800.webp (transparent)
+//  - cut-outs:  public/cutouts/<key>-200.webp, -400.webp and -800.webp (transparent)
 // Sources, in order of preference:
 //  - cut-outs: our Creative Commons cut-outs (public/cutouts/<key>.webp), else PDC's official headshot
 //  - avatars:  PDC's official headshot (consistent studio shots), else our CC portrait
@@ -92,7 +92,7 @@ for (let i = 0; i < ids.length; i += 6) {
           const trimmed = await sharp(buf).trim({ threshold: 1 }).png().toBuffer();
           await sharp(await headSquare(trimmed, 112)).toFile(`${ROOT}public/avatars/${key}.webp`);
           // PDC cut-outs for everyone with a headshot: news panels use them (sharp, consistent studio shots).
-          for (const w of [400, 800])
+          for (const w of [200, 400, 800])
             await sharp(trimmed).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${ROOT}public/cutouts/${key}-pdc-${w}.webp`);
           cache[key] = file;
           fetched++;
@@ -115,7 +115,7 @@ for (let i = 0; i < ids.length; i += 6) {
       if (existsSync(`${ROOT}public/avatars/${key}.webp`)) flags.add('a');
       // Cut-outs: CC first (with smaller copies), else PDC.
       if (existsSync(`${ROOT}public/cutouts/${key}.webp`)) {
-        for (const w of [400, 800]) {
+        for (const w of [200, 400, 800]) {
           const o = `${ROOT}public/cutouts/${key}-${w}.webp`;
           if (!existsSync(o)) {
             await sharp(`${ROOT}public/cutouts/${key}.webp`).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(o);

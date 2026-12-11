@@ -65,7 +65,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
         <CalendarMonths entries={earlier} />
       </details>
     )}
-    <CalendarMonths entries={ahead} />
+    <CalendarMonths entries={ahead} eagerCount={2} />
     <p class="empty" id="cal-empty" hidden>
       No events match this filter.
     </p>

@@ -104,6 +104,7 @@ for (const [key, { venue, city }] of venues) {
     const buf = Buffer.from(await res.arrayBuffer());
     await sharp(buf).resize({ width: 1400, withoutEnlargement: true }).jpeg({ quality: 78, mozjpeg: true }).toFile(`${ROOT}public/venues/${key}.jpg`);
     await sharp(buf).resize({ width: 700, withoutEnlargement: true }).webp({ quality: 72 }).toFile(`${ROOT}public/venues/${key}-600.webp`);
+    await sharp(buf).resize({ width: 1200, withoutEnlargement: true }).webp({ quality: 74 }).toFile(`${ROOT}public/venues/${key}-1200.webp`);
     out[key] = {
       venue,
       file: c.title,

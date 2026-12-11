@@ -54,11 +54,11 @@ function guessBroadcaster(name) {
 }
 
 export const BROADCASTER_INFO = {
-  sky: { label: 'Sky Sports', short: 'Sky', logo: '/brand/sky-sports.svg' },
-  itv: { label: 'ITV', short: 'ITV', logo: '/brand/itv.svg' },
-  pdctv: { label: 'PDCTV', short: 'PDCTV', logo: '/brand/pdctv.png' },
+  sky: { label: 'Sky Sports', short: 'Sky', logo: '/brand/sky-sports.svg', w: 72, h: 15 },
+  itv: { label: 'ITV', short: 'ITV', logo: '/brand/itv.svg', w: 36, h: 18 },
+  pdctv: { label: 'PDCTV', short: 'PDCTV', logo: '/brand/pdctv.webp', w: 45, h: 13 },
   // A new televised event whose UK channel isn't confirmed yet.
-  tv: { label: 'TV (channel to be confirmed)', short: 'TV', logo: null },
+  tv: { label: 'TV (channel to be confirmed)', short: 'TV', logo: null, w: 0, h: 0 },
 };
 
 /** Broadcaster logo badge (HTML string), shared by build-time pages and browser scripts. */
@@ -66,7 +66,7 @@ export function tvBadge(b) {
   const info = BROADCASTER_INFO[b];
   if (!info) return '';
   if (!info.logo) return `<span class="tv tv-${b}" title="${info.label}">On TV</span>`;
-  return `<span class="tv tv-${b}" title="Live on ${info.label}"><img src="${info.logo}" alt="${info.label}" height="16" decoding="async"></span>`;
+  return `<span class="tv tv-${b}" title="Live on ${info.label}"><img src="${info.logo}" alt="${info.label}" width="${info.w}" height="${info.h}" decoding="async"></span>`;
 }
 
 /** "2026 ET14 - Swiss Darts Trophy" -> { name: "Swiss Darts Trophy", tag: "European Tour 14" } */

@@ -26,6 +26,8 @@ export interface PlayPlayer {
   walkOn: string | null;
   nine: number;
   cut: string | null;
+  cutW: number | null;
+  cutH: number | null;
   avatar: string | null;
   started: number | null;
   hand: 'left' | 'right';
@@ -43,6 +45,7 @@ export function playPlayers(limit = 128): PlayPlayer[] {
   return rankings.players.slice(0, limit).map(r => {
     const p = loadProfile(r.id) || {};
     const st = p.season?.stats || {};
+    const cut = cutout(r.name, 'pdc');
     return {
       id: String(r.id),
       name: r.name,
@@ -63,7 +66,9 @@ export function playPlayers(limit = 128): PlayPlayer[] {
       darts: p.darts || null,
       walkOn: p.walkOn || null,
       nine: p.nineDarters || 0,
-      cut: cutout(r.name, 'pdc')?.src || null,
+      cut: cut?.src || null,
+      cutW: cut?.w || null,
+      cutH: cut?.h || null,
       avatar: avatarSrc(r.name) || null,
       started: p.started || null,
       hand: p.leftHanded ? 'left' : 'right',

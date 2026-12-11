@@ -4,6 +4,7 @@
 // colour panel. Faces stay in frame at every size: photos are positioned on
 // their detected face, cut-outs sit on the bottom edge.
 import { chooseCover } from '../lib/covers';
+import { imageDims } from '../lib/image-dims';
 
 interface Props {
   story: { slug: string; headline: string; tags: string[]; players: string[]; image?: string; kind?: string };
@@ -16,23 +17,65 @@ interface Props {
 const { story, label, class: cls = '', eager = false, sizes } = Astro.props;
 const shots = chooseCover(story);
 const panel = shots[0]?.cut;
-const photoSizes = sizes || (shots.length > 1 ? '(max-width: 760px) 50vw, 400px' : '(max-width: 760px) 100vw, 700px');
+const scaleSizes = (value: string, factor: number) =>
+  value
+    .split(',')
+    .map(part =>
+      part.replace(/(\d+(?:\.\d+)?)(px|vw)\s*$/, (_, n, unit) => `${Math.max(1, Math.round(Number(n) * factor))}${unit}`),
+    )
+    .join(',');
+const baseSizes = sizes || '(max-width: 760px) 100vw, 700px';
+const photoSizes = shots.length > 1 ? scaleSizes(baseSizes, 0.5) : baseSizes;
+const isV2 = /\bv2-news-art\b/.test(cls);
+const cutSizesFor = (s: { w?: number; h?: number }) => {
+  const ratio = (s.w || 400) / (s.h || 600);
+  // Cut-outs are rendered taller than their box (112% in v2 cards, 185–190% in the default panel),
+  // so compute the rendered image width from the box height and intrinsic aspect ratio (capped per half in v2).
+  const heightFactor = isV2 ? 1.12 * 0.72 : (shots.length > 1 ? 1.9 : 1.85) * 0.67;
+  const factor = isV2 ? Math.min(shots.length > 1 ? 0.5 : 1, heightFactor * ratio) : heightFactor * ratio;
+  return scaleSizes(baseSizes, factor);
+};
 ---
 <div class:list={['art', cls, { split: shots.length > 1, panel }, panel && `t-${shots[0].tone}`]}>
   {panel ? (
     <>
       {shots.map(s => (
         <span class="half">
-          <img class="cut" src={s.src} srcset={s.srcset} sizes={shots.length > 1 ? '(max-width: 760px) 50vw, 340px' : '(max-width: 760px) 80vw, 520px'}
-            alt={s.alt} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />
+          <img
+            class="cut"
+            src={s.src}
+            srcset={s.srcset}
+            sizes={cutSizesFor(s)}
+            width={s.w || 400}
+            height={s.h || 600}
+            alt={s.alt}
+            loading={eager ? 'eager' : 'lazy'}
+            decoding="async"
+            fetchpriority={eager ? 'high' : 'auto'}
+          />
         </span>
       ))}
       {shots.length > 1 && <span class="vs" aria-hidden="true">V</span>}
     </>
-  ) : shots.map(s => (
-    <img class="photo" src={s.src.replace('.jpg', '-1200.webp')} srcset={`${s.src.replace('.jpg', '-600.webp')} 600w, ${s.src.replace('.jpg', '-1200.webp')} 1200w`}
-      sizes={photoSizes} alt={s.alt} style={`object-position:${s.focus}`} loading={eager ? 'eager' : 'lazy'} decoding="async" fetchpriority={eager ? 'high' : 'auto'} />
-  ))}
+  ) : shots.map(s => {
+    const src1200 = s.src.replace('.jpg', '-1200.webp');
+    const dims = imageDims(src1200);
+    return (
+      <img
+        class="photo"
+        src={src1200}
+        srcset={`${s.src.replace('.jpg', '-600.webp')} 600w, ${src1200} 1200w`}
+        sizes={photoSizes}
+        width={dims.width}
+        height={dims.height}
+        alt={s.alt}
+        style={`object-position:${s.focus}`}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+        fetchpriority={eager ? 'high' : 'auto'}
+      />
+    );
+  })}
   {label && <span class="lbl">{label}</span>}
 </div>
 <style>

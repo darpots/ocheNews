@@ -45,6 +45,10 @@ function init() {
   };
   const img = document.getElementById('g-img') as HTMLImageElement;
   img.src = p.cut;
+  if (p.cutW && p.cutH) {
+    img.width = p.cutW;
+    img.height = p.cutH;
+  }
   img.hidden = false;
   const over = () => state.won || state.tries.length >= 6;
   function draw() {

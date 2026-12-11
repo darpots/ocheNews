@@ -4,6 +4,7 @@ import Layout from '../../layouts/Layout.astro';
 import NewsArt from '../../components/NewsArt.astro';
 import DayResults from '../../components/DayResults.astro';
 import { galleryImage } from '../../lib/covers';
+import { imageDims } from '../../lib/image-dims';
 import { sectionOf, kindLabel } from '../../lib/news';
 import { SITE } from '../../lib/site.mjs';
 import { flag } from '../../lib/pdc.mjs';
@@ -126,20 +127,26 @@ const jsonld = {
               <footer>{quote.by}</footer>
             </blockquote>
           )}
-          {galleryAt.get(i)?.map(g => (
-            <figure class="art-shot">
-              <img
-                src={g.img!.src.replace('.jpg', '-1200.webp')}
-                srcset={`${g.img!.src.replace('.jpg', '-600.webp')} 600w, ${g.img!.src.replace('.jpg', '-1200.webp')} 1200w`}
-                sizes="(max-width: 780px) 100vw, 780px"
-                alt={g.img!.alt}
-                style={`object-position:${g.img!.focus}`}
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption>{g.caption}</figcaption>
-            </figure>
-          ))}
+          {galleryAt.get(i)?.map(g => {
+            const gSrc = g.img!.src.replace('.jpg', '-1200.webp');
+            const dims = imageDims(gSrc);
+            return (
+              <figure class="art-shot">
+                <img
+                  src={gSrc}
+                  srcset={`${g.img!.src.replace('.jpg', '-600.webp')} 600w, ${gSrc} 1200w`}
+                  sizes="(max-width: 780px) 100vw, 780px"
+                  width={dims.width}
+                  height={dims.height}
+                  alt={g.img!.alt}
+                  style={`object-position:${g.img!.focus}`}
+                  loading="lazy"
+                  decoding="async"
+                />
+                <figcaption>{g.caption}</figcaption>
+              </figure>
+            );
+          })}
           {story.video && i === Math.min(1, paras.length - 1) && (
             <figure class="art-video">
               <div class="yt">
@@ -210,7 +217,7 @@ const jsonld = {
   .art-keys span { display: block; color: var(--mut); font-size: var(--t-xs); margin-top: 2px; }
   .art-keys .btn { margin-left: auto; }
   .art-shot, .art-video { margin: var(--s6) 0; }
-  .art-shot img { width: 100%; border-radius: var(--r-md); }
+  .art-shot img { width: 100%; height: auto; border-radius: var(--r-md); }
   .art-shot figcaption, .art-video figcaption { margin-top: var(--s2); font-size: var(--t-xs); color: var(--mut); }
   .yt { position: relative; aspect-ratio: 16/9; border-radius: var(--r-md); overflow: hidden; background: var(--stage); }
   .yt iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }

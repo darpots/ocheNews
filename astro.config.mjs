@@ -24,15 +24,14 @@ function pruneUnusedImages() {
         await visit(root);
         // Everything the site can ask for: pages, scripts, styles and data files.
         let text = '';
-        for (const f of files) if (/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) text += await readFile(f, 'utf8');
+        for (const f of files) if (/\.(html|js|css|json|xml|txt|webmanifest)$/.test(f)) text += '\n' + (await readFile(f, 'utf8'));
         let removed = 0,
           bytes = 0;
         for (const f of files) {
-          const rel = relative(root, f);
+          const rel = relative(root, f).replace(/\\/g, '/');
           // Only originals: the webp sizes are often named in the browser from a player key, so they always stay.
           if (!IMAGE_DIRS.includes(rel.split('/')[0]) || !/\.(jpe?g|png)$/i.test(rel)) continue;
-          const name = rel.split('/').pop();
-          if (text.includes(name)) continue;
+          if (text.includes(`/${rel}`)) continue;
           bytes += (await stat(f)).size;
           await unlink(f);
           removed++;

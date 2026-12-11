@@ -55,7 +55,7 @@ const kindOf = (s: any) => {
           {second.map(s => (
             <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
               <div class="cover" aria-hidden="true">
-                <NewsArt story={s} class="v2-news-art" sizes="160px" />
+                <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 140px" />
               </div>
               <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
               <p class="story__meta">
@@ -78,7 +78,7 @@ const kindOf = (s: any) => {
                 <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
                   <div class="story__pic" aria-hidden="true">
                     <div class="cover">
-                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 720px) 120px, 240px" />
+                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 240px" />
                     </div>
                   </div>
                   <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
