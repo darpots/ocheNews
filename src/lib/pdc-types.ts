@@ -40,6 +40,7 @@ export interface Fixture {
 
 export interface Visit {
   order: number;
+  visitNumber?: number;
   isParticipant1: boolean;
   score?: number;
   remaining?: number;
@@ -72,6 +73,8 @@ export interface PlayerStats {
 }
 
 export interface TimelineAttributes {
+  resultMetric?: 'sets' | 'legs';
+  set?: number;
   legs: Leg[];
   stage?: TournamentStage;
   fixtureMeta?: { participant1Data?: PlayerStats; participant2Data?: PlayerStats };

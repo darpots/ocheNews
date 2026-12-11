@@ -7,15 +7,14 @@ import { watchWins, watch180, flashWin, heldThrow } from '../../lib/leg-flash.mj
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
 import { esc, ukDate } from '../../lib/html.mjs';
-import type { Fixture, Leg, LiveMatch, PlayerStats, Timeline } from '../../lib/pdc-types';
+import type { Fixture, Leg, LiveMatch, PlayerStats } from '../../lib/pdc-types';
 import { fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
 import { compare, legend, runAvg, legTable, wireTip, wireLegs } from './charts';
 import { winChanceBox, headToHead, formTape } from './form';
 import { demoOn, demoFrame, DEMO_TICK } from './demo';
+import { completeTimeline, fixtureUrl, matchFormat, readTimeline, type TimelineDoc } from './timeline';
 
-const FX = 'https://fixtures.darts.web.gc.pdcservices.co.uk/v2/';
-type TimelineDoc = { data: Timeline } | null;
 type LiveStats = NonNullable<LiveMatch['stats']>[number];
 
 let timer: number | undefined;
@@ -25,8 +24,7 @@ const legCache = new Map<string, Map<string, Leg>>();
 // While PDC is pushing a match, the fixture and timeline barely change: reused for a short while.
 let ftCache: { id: string | null; at: number; f: { data: Fixture } | null; t: TimelineDoc } = { id: null, at: 0, f: null, t: null };
 
-const setCount = (t: TimelineDoc, f: Fixture) => t?.data?.attributes?.stage?.numberOfSets || f.attributes.tournamentStage?.numberOfSets || 0;
-const ensureTimeline = (t: TimelineDoc): { data: Timeline } => (t?.data ? t : { data: { attributes: { legs: [] } } });
+const ensureTimeline = (t: TimelineDoc): NonNullable<TimelineDoc> => (t?.data ? t : { data: { attributes: { legs: [] } } });
 
 let holdKey: string | null = null;
 const showHolding = () => {
@@ -54,10 +52,7 @@ async function load() {
       ? [demo.fd, demo.t]
       : reuse
         ? [structuredClone(ftCache.f!), structuredClone(ftCache.t)]
-        : await Promise.all([
-            fetch(FX + id, { cache: 'no-store' }).then(r => r.json()),
-            fetch(`${FX}${id}/timeline`, { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)),
-          ]);
+        : await Promise.all([fetch(fixtureUrl(id), { cache: 'no-store' }).then(r => r.json()), readTimeline(id).catch(() => null)]);
     const fd = loaded[0];
     let t = loaded[1];
     if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
@@ -76,26 +71,31 @@ async function load() {
     const yesterday = ukDate(new Date(Date.now() - 86_400_000));
     const sync = !demo && tid && (a.startDate >= yesterday || !/result/i.test(a.status)) ? await syncedMatch(String(tid), id) : null;
     const m: LiveMatch | null = sync ? (sync.match ?? null) : recorded;
+    const { stage, setPlay } = matchFormat(a, t?.data.attributes);
     if (sync?.legs) {
       t = ensureTimeline(t);
       t.data.attributes.legs = sync.legs;
       // The official fixture and timeline can both be ahead of the TV.
       delete t.data.attributes.fixtureMeta;
       delete a.winnerParticipantID;
-      const [s1, s2] = m ? liveScore(m, setCount(t, f) > 1) : [0, 0];
+      const [s1, s2] = m ? liveScore(m, setPlay) : [0, 0];
       Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m?.status === 'live' ? 'Live' : 'Upcoming' });
     }
+    if (!demo && m && m.status !== 'upcoming' && !/result/i.test(a.status)) {
+      const [s1, s2] = liveScore(m, setPlay);
+      Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m.status === 'live' ? 'Live' : 'Result' });
+      if (m.status === 'result' && s1 !== s2) a.winnerParticipantID = (s1 > s2 ? a.participant1 : a.participant2)?.participantID;
+    }
+    const completedSetPlay = !demo && !sync?.legs && setPlay && /result/i.test(a.status);
+    const setTotal = (a.participant1Score ?? 0) + (a.participant2Score ?? 0);
+    if (completedSetPlay) t = await completeTimeline(id, t, a);
     let liveStats = false;
     if (!demo && m && m.status !== 'upcoming') {
-      if (!/result/i.test(a.status)) {
-        const [s1, s2] = liveScore(m, (sync ? setCount(t, f) : t?.data?.attributes?.stage?.numberOfSets || 0) > 1);
-        Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m.status === 'live' ? 'Live' : 'Result' });
-        if (m.status === 'result' && s1 !== s2) a.winnerParticipantID = (s1 > s2 ? a.participant1 : a.participant2)?.participantID;
-      }
       // Every visit of every leg so far, when the official timeline doesn't have them yet.
       const official = t?.data?.attributes?.legs || [];
       const stale = official.some(l => !(l.visits || []).some(x => x.remaining === 0) && !((l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg));
-      if (!sync?.legs && (!official.length || stale)) {
+      const missingSet = completedSetPlay && new Set(official.map(l => l.setNumber)).size < setTotal;
+      if (!sync?.legs && (!official.length || stale || missingSet)) {
         if (!legCache.has(id)) legCache.set(id, new Map());
         // With push running, only finished legs are fetched (once); the leg in play comes from push below.
         const lg: Leg[] = await liveLegs(
@@ -106,7 +106,14 @@ async function load() {
         ).catch(() => []);
         if (lg.length) {
           t = ensureTimeline(t);
-          t.data.attributes.legs = lg;
+          if (completedSetPlay) {
+            const byLeg = new Map(lg.filter(leg => leg.visits.some(v => v.remaining === 0)).map(leg => [`${leg.setNumber}.${leg.legNumber}`, leg]));
+            for (const leg of official) {
+              const key = `${leg.setNumber}.${leg.legNumber}`;
+              if (!byLeg.has(key) || leg.visits.some(v => v.remaining === 0)) byLeg.set(key, leg);
+            }
+            t.data.attributes.legs = [...byLeg.values()];
+          } else t.data.attributes.legs = lg;
         }
       }
       if (m.stats && !t?.data?.attributes?.fixtureMeta?.participant1Data) {
@@ -139,17 +146,14 @@ async function load() {
     const legs = t?.data ? legData(t.data.attributes) : [];
     // PDC saves the checkout a moment before the match score: count won legs so the
     // score never lags the leg that has just been won (legs format only).
-    if (!sync && m?.status === 'live' && !(setCount(t, f) > 1)) {
+    if (!sync && m?.status === 'live' && !setPlay) {
       const won = [0, 1].map(k => legs.filter(l => l.winner === k).length);
       if (won[0] + won[1] > (a.participant1Score ?? 0) + (a.participant2Score ?? 0)) Object.assign(a, { participant1Score: won[0], participant2Score: won[1] });
     }
     // "Leg · name" flash when a leg or set is won; "Match · name" for the winning leg
     // (also when that leg arrives with the result, so the page saw it live first).
     if (m?.status === 'live' || m?.status === 'result') {
-      const ts = a.tournamentStage || {};
-      const nSets = setCount(t, f),
-        setPlay = nSets > 1;
-      const fmt = { sets: setPlay, bestOf: setPlay ? nSets : ts.numberOfLegsPerSet, twoClear: ts.twoClearLegsToWin };
+      const fmt = { sets: setPlay, bestOf: setPlay ? stage.numberOfSets : stage.numberOfLegsPerSet, twoClear: stage.twoClearLegsToWin };
       const score = [a.participant1Score ?? 0, a.participant2Score ?? 0];
       watchWins(id, setPlay ? m.legs || [0, 0] : score, setPlay ? m.sets || score : null, names, '#mh .lb-mid > b:not(.lb-legs), #mh .score', {
         fmt,
@@ -180,7 +184,7 @@ async function load() {
     const brk = !!playing && onBreak(playing, prevLeg?.lastAt);
 
     // Built as one string and patched in, so a live update changes only what moved.
-    let html = header(f, m?.status === 'live' ? m : null, playing, brk, hold?.k ?? null);
+    let html = header(f, m?.status === 'live' ? m : null, playing, brk, hold?.k ?? null, { stage, setPlay });
     // Key numbers under the score: 180s, breaks of throw, best checkout, shortest leg.
     const meta = t?.data?.attributes?.fixtureMeta;
     if (meta?.participant1Data && legs.length) {
@@ -197,6 +201,7 @@ async function load() {
     const noLegs = !allLegs.length;
     const isResult = /result/i.test(a.status);
     const isLive = /live|progress/i.test(a.status);
+    const incompleteSets = completedSetPlay && (legs.some(l => l.winner == null) || new Set(legs.map(l => l.set)).size < setTotal);
     if (isResult && noLegs)
       html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring; the' : 'The PDC adds averages and'} leg-by-leg detail follows when the PDC publishes it. This page checks again every two minutes and fills in on its own.</p>`;
     if (!document.getElementById('tp')!.innerHTML) formTape([a.participant1, a.participant2]);
@@ -236,8 +241,7 @@ async function load() {
           names,
         ),
       );
-      const format = { ...a.tournamentStage, ...t.data.attributes.stage, numberOfSets: setCount(t, f) };
-      patch(document.getElementById('lt'), legTable(legs, names, format, [a.participant1Score ?? 0, a.participant2Score ?? 0]));
+      patch(document.getElementById('lt'), legTable(legs, names, setPlay, stage, [a.participant1Score ?? 0, a.participant2Score ?? 0]));
       wireTip();
       wireLegs();
     }
@@ -250,7 +254,7 @@ async function load() {
     if ((isLive || holdKey || isLiveNow(id)) && tid) watchLive(String(tid), [String(id)], onPush);
     if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
     else if (!isResult && a.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
-    else if (isResult && noLegs) timer = window.setTimeout(load, 120_000);
+    else if (isResult && (noLegs || incompleteSets)) timer = window.setTimeout(load, 120_000);
   } catch {
     holdKey = null;
     showHolding();

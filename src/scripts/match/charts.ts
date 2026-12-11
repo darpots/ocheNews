@@ -6,6 +6,7 @@ import { esc, jsonForScript } from '../../lib/html.mjs';
 import type { PlayerStats, TimelineAttributes, TournamentStage } from '../../lib/pdc-types';
 import type { LegSummary } from './header';
 import { COLOURS } from './names';
+import { scoreLegs } from './scoring.mjs';
 
 type Row = [label: string, value1: number | null | undefined, value2: number | null | undefined, show: (v: number) => string];
 
@@ -132,39 +133,26 @@ function throwsLine(side: LegSummary['a'], name: string, colour: string, won: bo
   return `<div class="th-line"><span class="th-who"><i class="dot" style="background:${colour}"></i>${esc(name)}<small>${avg} avg${t80 ? ` · ${t80}×180` : ''}</small></span><span class="th-v">${chips || '<span class="muted">No darts yet</span>'}</span></div>`;
 }
 
-export function legTable(legs: LegSummary[], names: string[], format: TournamentStage, matchScore: [number, number]) {
-  const multiSet = (format.numberOfSets ?? 0) > 1 || legs.some(l => l.set > 1);
-  const setScore = [0, 0];
-  const legsToWin = Math.ceil((format.numberOfLegsPerSet ?? 5) / 2);
-  let tally = [0, 0];
+export function legTable(legs: LegSummary[], names: string[], multiSet: boolean, format: TournamentStage, matchScore: [number, number]) {
+  const scores = scoreLegs(legs, multiSet, format, matchScore);
   return `<thead><tr><th>Leg</th><th>Winner</th><th class="n">Darts</th><th class="n"><span class="wide-only">Checkout</span><span class="narrow-only">Out</span></th>${multiSet ? '<th class="n">Sets</th><th class="n">Legs</th>' : '<th class="n">Score</th>'}</tr></thead><tbody>${legs
     .map((l, i) => {
-      if (multiSet && l.set !== legs[i - 1]?.set) tally = [0, 0];
+      const { number, sets, legs: tally, broken } = scores[i];
       const w = l.winner,
         ws = w == null ? null : w ? l.b : l.a;
-      if (w != null) {
-        tally[w]++;
-        if (multiSet && legs[i + 1]?.set !== l.set) {
-          // A following set confirms the previous one ended. For the latest set,
-          // use the feed score (including sudden death) or the format if it lags.
-          const deciding = format.twoClearLegsToWin && l.set === format.numberOfSets;
-          const wonByFormat = tally[w] >= legsToWin && (!deciding || tally[w] - tally[1 - w] >= 2);
-          if (legs[i + 1] || matchScore[w] > setScore[w] || wonByFormat) setScore[w]++;
-        }
-      }
       const score = multiSet
-        ? `<td class="n sc">${scoreHtml(setScore[0], setScore[1])}</td><td class="n sc">${scoreHtml(tally[0], tally[1])}</td>`
+        ? `<td class="n sc">${scoreHtml(sets[0], sets[1])}</td><td class="n sc">${scoreHtml(tally[0], tally[1])}</td>`
         : `<td class="n sc">${w == null ? '' : scoreHtml(tally[0], tally[1])}</td>`;
       const key = `${l.set}.${l.n}`,
         open = openLegs.has(key);
       const who =
         w == null
           ? `<span class="ip">In play</span>`
-          : `<i class="dot" style="background:${COLOURS[w]}"></i>${esc(names[w])}${w !== l.starter ? ' <span class="brk">Break</span>' : ''}`;
+          : `<i class="dot" style="background:${COLOURS[w]}"></i>${esc(names[w])}${broken ? ' <span class="brk">Break</span>' : ''}`;
       const first = l.starter === 0 ? [0, 1] : [1, 0];
       const sides = [l.a, l.b];
       const detail = `<tr class="lg-more" id="lg-${key.replace('.', '-')}"${open ? '' : ' hidden'}><td colspan="${multiSet ? 6 : 5}">${first.map(k => throwsLine(sides[k], names[k], COLOURS[k], w === k)).join('')}</td></tr>`;
-      return `<tr class="lg-row${w == null ? ' open' : ''}${open ? ' shown' : ''}"><td class="lg-n"><button type="button" class="lg-tog" data-leg="${key}" aria-expanded="${open}" aria-controls="lg-${key.replace('.', '-')}" aria-label="Leg ${multiSet ? `${l.set}.` : ''}${l.n}: show every throw">${multiSet ? `${l.set}.` : ''}${l.n}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td><td class="lg-w">${who}</td><td class="n">${ws?.darts ?? '–'}</td><td class="n">${ws?.checkout ?? '–'}</td>${score}</tr>${detail}`;
+      return `<tr class="lg-row${w == null ? ' open' : ''}${open ? ' shown' : ''}"><td class="lg-n"><button type="button" class="lg-tog" data-leg="${key}" aria-expanded="${open}" aria-controls="lg-${key.replace('.', '-')}" aria-label="Leg ${number}: show every throw">${number}<svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button></td><td class="lg-w">${who}</td><td class="n">${ws?.darts ?? '–'}</td><td class="n">${ws?.checkout ?? '–'}</td>${score}</tr>${detail}`;
     })
     .join('')}</tbody>`;
 }

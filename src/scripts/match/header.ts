@@ -6,6 +6,7 @@ import { startDart, dartPips, lastVisitDarts, cardLeft } from '../../lib/throw-m
 import { cutoutImg, avatarSrc, pairPrefer } from '../../lib/images.mjs';
 import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, Participant, TimelineAttributes, Visit } from '../../lib/pdc-types';
+import { matchFormat } from './timeline';
 import { backHref, fullName, nameHtml, shareIcon } from './names';
 
 /** One player's side of a finished or running leg. */
@@ -58,11 +59,17 @@ export function legData(t: TimelineAttributes): LegSummary[] {
 }
 
 /** The header HTML. `hold`: the player a 180 sticker is holding the throw on. */
-export function header(f: Fixture, live: LiveMatch | null = null, leg: Leg | null = null, brk = false, hold: number | null = null) {
+export function header(
+  f: Fixture,
+  live: LiveMatch | null = null,
+  leg: Leg | null = null,
+  brk = false,
+  hold: number | null = null,
+  format = matchFormat(f.attributes),
+) {
   const a = f.attributes,
     ps: Participant[] = [a.participant1, a.participant2];
-  const ts = a.tournamentStage || {};
-  const sets = (ts.numberOfSets || 0) > 1;
+  const { stage: ts, setPlay: sets } = format;
   const fmt = formatLabel({ sets, bestOf: sets ? ts.numberOfSets : ts.numberOfLegsPerSet, twoClear: ts.twoClearLegsToWin });
   const status = /result/i.test(a.status) ? 'Result' : /live|progress/i.test(a.status) ? 'Live' : 'Upcoming';
   const pic = (p: Participant) => {
