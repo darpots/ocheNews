@@ -3,12 +3,12 @@
 // build time when we have the data and kept up to date live from the PDC
 // feed while the event is on.
 import Layout from '../../layouts/Layout.astro';
-import NewsArt from '../../components/NewsArt.astro';
+import NewsFeed from '../../components/NewsFeed.astro';
 import { getCollection } from 'astro:content';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { tvBadge } from '../../lib/pdc.mjs';
-import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
+import { dateRange, avatarColours, initials } from '../../lib/format.mjs';
 import { kindLabel } from '../../lib/news';
 import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
@@ -143,14 +143,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
 
   <section class="wrap tnews" id="tnews" hidden>
     {news.length ? (
-      <div class="tn-grid">
-        {news.map(n => (
-          <a class="tn card lift" href={`/news/${n.slug}`}>
-            <NewsArt story={n} class="tn-art" sizes="(max-width: 760px) 100vw, 380px" label={n.kind === 'recap' ? 'Round-up' : undefined} />
-            <div class="tn-copy"><time datetime={n.date}>{kindLabel(n)} · {newsDate(n.date)}</time><h3>{n.headline}</h3><p>{n.standfirst}</p></div>
-          </a>
-        ))}
-      </div>
+      <NewsFeed stories={news} idBase="tn" eager={false} />
     ) : <div class="empty"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them.</p></div>}
   </section>
 
@@ -243,17 +236,8 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .cnt { font-size: 12px; background: var(--bg-3); border-radius: var(--r-sm); padding: 1px 7px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
   .vt[aria-selected='true'] .cnt { background: var(--board-red); color: #fff; }
 
-  /* ---------- News ---------- */
-  .tnews { padding-block: var(--s5) var(--s7); }
-  .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s5); }
-  .tn { display: flex; flex-direction: column; overflow: hidden; text-decoration: none; color: inherit; background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); box-shadow: none; transition: border-color var(--dur); }
-  .tn:hover { border-color: var(--rule-2); transform: none; box-shadow: none; }
-  .tn:hover h3 { text-decoration: underline; text-underline-offset: 3px; }
-  .tn :global(.tn-art) { aspect-ratio: 16 / 8; }
-  .tn-copy { padding: var(--s4) var(--s4) var(--s5); display: flex; flex-direction: column; gap: 6px; }
-  .tn time { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--p1); }
-  .tn h3 { font-size: var(--t-lg); line-height: 1.2; }
-  .tn p { margin: 0; color: var(--mut); font-size: var(--t-sm); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  /* ---------- News: the same feed as /news (NewsFeed) ---------- */
+  .tnews { padding-block: var(--s6) var(--s7); }
 
   /* ---------- Live blog: a timeline down the left, newest at the top ---------- */
   .tblog { padding-block: var(--s5) var(--s7); }

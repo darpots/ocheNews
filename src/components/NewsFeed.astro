@@ -1,0 +1,98 @@
+---
+// The one news layout, used on /news and on an event's News tab: a lead story with a big
+// picture, four more beside it, then everything older by day (headline and standfirst left,
+// picture right). Stories come in the order to show them; the lead is the first that isn't a
+// preview. Every story is one link (the headline), and the whole row opens it.
+import NewsArt from './NewsArt.astro';
+import { newsDate } from '../lib/format.mjs';
+import { expiresAt, sectionOf, kindLabel } from '../lib/news';
+
+interface Props {
+  stories: any[];
+  /** id prefix for the day headings, so two feeds on one page never clash */
+  idBase?: string;
+  /** load the lead picture straight away (off when the feed starts hidden, as in a tab) */
+  eager?: boolean;
+}
+const { stories, idBase = 'd', eager = true } = Astro.props;
+
+const lead = stories.find(s => s.kind !== 'preview') || stories[0];
+const rest = stories.filter(s => s !== lead);
+const second = rest.slice(0, 4);
+const older = rest.slice(4).sort((a, b) => b.date.localeCompare(a.date));
+const byDay = new Map<string, any[]>();
+for (const s of older) {
+  const d = s.date.slice(0, 10);
+  byDay.set(d, [...(byDay.get(d) ?? []), s]);
+}
+const dayHeading = (d: string) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const tagsOf = (s: any) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
+// "News" is the default kind: only the others are worth saying.
+const kindOf = (s: any) => {
+  const l = s.kind === 'recap' ? 'Round-up' : kindLabel(s);
+  return l === 'News' ? null : l;
+};
+---
+
+{lead && (
+  <>
+    <section class="news-top" aria-label="Latest">
+      <article class="story row-link story--lead" data-tags={tagsOf(lead)}>
+        <div class="cover" style="aspect-ratio: 16/9" aria-hidden="true">
+          <NewsArt story={lead} class="v2-news-art" eager={eager} sizes="(max-width: 720px) 100vw, 760px" />
+        </div>
+        <h2 class="story__title"><a class="row-link__target" href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
+        <p class="story__dek">{lead.standfirst}</p>
+        <p class="story__meta">
+          {kindOf(lead) && <span>{kindOf(lead)}</span>}
+          <time datetime={lead.date}>{newsDate(lead.date)}</time>
+        </p>
+      </article>
+
+      {second.length > 0 && (
+        <ol class="news-top__list">
+          {second.map(s => (
+            <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+              <div class="cover" aria-hidden="true">
+                <NewsArt story={s} class="v2-news-art" sizes="160px" />
+              </div>
+              <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+              <p class="story__meta">
+                {kindOf(s) && <span>{kindOf(s)}</span>}
+                <time datetime={s.date}>{newsDate(s.date)}</time>
+              </p>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
+
+    {byDay.size > 0 && (
+      <div class="news-days">
+        {[...byDay].map(([d, list]) => (
+          <section class="news-day" aria-labelledby={`${idBase}-${d}`}>
+            <h2 id={`${idBase}-${d}`} class="news-day__h">{dayHeading(d)}</h2>
+            <ul>
+              {list.map(s => (
+                <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+                  <div class="story__pic" aria-hidden="true">
+                    <div class="cover">
+                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 720px) 120px, 240px" />
+                    </div>
+                  </div>
+                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                  <p class="story__dek">{s.standfirst}</p>
+                  <p class="story__meta">
+                    {kindOf(s) && <span>{kindOf(s)}</span>}
+                    <time datetime={s.date}>{newsDate(s.date)}</time>
+                  </p>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))}
+      </div>
+    )}
+  </>
+)}

@@ -1,9 +1,8 @@
 ---
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import NewsArt from '../../components/NewsArt.astro';
-import { newsDate } from '../../lib/format.mjs';
-import { isStale, expiresAt, EXPIRE_SCRIPT, sectionOf, SECTIONS, kindLabel } from '../../lib/news';
+import NewsFeed from '../../components/NewsFeed.astro';
+import { isStale, EXPIRE_SCRIPT, sectionOf, SECTIONS } from '../../lib/news';
 import calendar from '../../data/calendar.json';
 import rankings from '../../data/rankings.json';
 
@@ -16,16 +15,6 @@ const stories = (await getCollection('news'))
 const live = stories.filter(s => !isStale(s));
 const lead = live.find(s => s.kind !== 'preview') || live[0];
 const rest = live.filter(s => s !== lead);
-const second = rest.slice(0, 4);
-const older = rest.slice(4);
-
-const byDay = new Map<string, typeof stories>();
-for (const s of older) {
-  const d = s.date.slice(0, 10);
-  byDay.set(d, [...(byDay.get(d) ?? []), s]);
-}
-const dayHeading = (d: string) =>
-  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 
 const known = new Set([
   ...calendar.events.map(e => e.name.toLowerCase()),
@@ -45,11 +34,6 @@ const tags = [...counts]
   .sort((a, b) => b[1] - a[1])
   .map(([t]) => t)
   .slice(0, 6);
-const tagsOf = (s: (typeof stories)[number]) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
-const kindOf = (s: (typeof stories)[number]) => {
-  const l = kindLabel(s);
-  return l === 'News' ? null : l;
-};
 ---
 <Layout
   title="PDC darts news, results and interviews"
@@ -72,59 +56,7 @@ const kindOf = (s: (typeof stories)[number]) => {
         {tags.map(t => <button type="button" class="btn btn--sm btn--sub" data-tag={t} aria-pressed="false">{t}</button>)}
       </div>
 
-      <section class="news-top" aria-label="Latest">
-        <article class="story row-link story--lead" data-tags={tagsOf(lead)}>
-          <div class="cover" style="aspect-ratio: 16/9" aria-hidden="true">
-            <NewsArt story={lead} class="v2-news-art" eager sizes="(max-width: 720px) 100vw, 760px" />
-          </div>
-          <h2 class="story__title"><a class="row-link__target" href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
-          <p class="story__dek">{lead.standfirst}</p>
-          <p class="story__meta">
-            {kindOf(lead) && <span>{kindOf(lead)}</span>}
-            <time datetime={lead.date}>{newsDate(lead.date)}</time>
-          </p>
-        </article>
-
-        <ol class="news-top__list">
-          {second.map(s => (
-            <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-              <div class="cover" aria-hidden="true">
-                <NewsArt story={s} class="v2-news-art" sizes="160px" />
-              </div>
-              <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-              <p class="story__meta">
-                {kindOf(s) && <span>{kindOf(s)}</span>}
-                <time datetime={s.date}>{newsDate(s.date)}</time>
-              </p>
-            </li>
-          ))}
-        </ol>
-      </section>
-
-      <div class="news-days">
-        {[...byDay].map(([d, list]) => (
-          <section class="news-day" aria-labelledby={`d-${d}`}>
-            <h2 id={`d-${d}`} class="news-day__h">{dayHeading(d)}</h2>
-            <ul>
-              {list.map(s => (
-                <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-                  <div class="story__pic" aria-hidden="true">
-                    <div class="cover">
-                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 720px) 120px, 240px" />
-                    </div>
-                  </div>
-                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-                  <p class="story__dek">{s.standfirst}</p>
-                  <p class="story__meta">
-                    {kindOf(s) && <span>{kindOf(s)}</span>}
-                    <time datetime={s.date}>{newsDate(s.date)}</time>
-                  </p>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      <NewsFeed stories={[lead, ...rest]} />
       <p class="credit"><a href="/credits">Photo credits</a></p>
     </>
   )}
