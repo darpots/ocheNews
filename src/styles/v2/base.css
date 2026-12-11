@@ -2703,24 +2703,6 @@ a:hover .cover__pane img {
   font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--mut);
 }
-/* The live race's biggest climber, lit by the follow-spot (production's highlighted mover row). */
-.mini-rank li.is-mover {
-  background: var(--spot);
-  border-radius: var(--r-md);
-  border-bottom-color: transparent;
-  padding-inline: var(--s3);
-  margin-inline: calc(var(--s3) * -1);
-}
-.mini-rank li.is-mover,
-.mini-rank li.is-mover a,
-.mini-rank li.is-mover .mini-rank__pos,
-.mini-rank li.is-mover .mini-rank__m,
-.mini-rank li.is-mover .move {
-  color: var(--on-spot);
-}
-.mini-rank li.is-mover:is(:hover, :focus-within) {
-  --on-spot: var(--fg);
-}
 .mini-rank a {
   color: var(--fg);
   font-weight: 600;

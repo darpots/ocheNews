@@ -96,7 +96,6 @@ const officialTop = rankings.players.slice(0, 10).map(p => ({ ...p, live: p.pos,
 
 const lrd = liveRaceData as any;
 const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate >= today;
-const raceMover = liveOn ? lrd.race.slice(4, 32).filter((p: any) => p.move > 0).sort((a: any, b: any) => b.move - a.move)[0] : null;
 const raceUpdated = liveOn ? new Date(lrd.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
 // During an event the home page leads with the live race (our own projection), as production did;
 // otherwise it shows the official Order of Merit. Countries and photos come from the official list.
@@ -350,8 +349,8 @@ const playCards = [
         ))}
       </ol>
       <ol class="mini-rank" start="4">
-        {[...top.slice(3, 10), ...(raceMover && raceMover.live > 10 ? [{ ...raceMover, pos: raceMover.live, country: countryOf.get(String(raceMover.id)) }] : [])].map((r: any) => (
-          <li class:list={['row-link', { 'is-mover': raceMover && r.id === raceMover.id }]}>
+        {top.slice(3, 10).map((r: any) => (
+          <li class="row-link">
             <span class="num mini-rank__pos">{r.pos}</span>
             <a class="row-link__target" href={`/players/${r.slug}`}>
               {r.name} {r.country && <Fragment set:html={flag(r.country)} />}

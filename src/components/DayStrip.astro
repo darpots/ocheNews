@@ -77,7 +77,7 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
             <li>
               <a href={i.href}>
                 {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
-                <span class="ds-txt"><b>{x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>} {i.name}</b><small>{i.line}</small></span>
+                <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small>{i.line}</small></span>
                 <span class="ds-go" aria-hidden="true">→</span>
               </a>
             </li>
