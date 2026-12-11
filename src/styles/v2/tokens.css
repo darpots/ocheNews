@@ -1,0 +1,128 @@
+/* Oche News V2 tokens: "Big night spotlight in board colours".
+   Dark is the primary theme (second screen, lights low). Light is "house lights up":
+   a neutral chalk ground for daytime reading, where the stage blocks stay dark islands. */
+@import '@fontsource-variable/bricolage-grotesque/wdth.css';
+@import '@fontsource-variable/onest/index.css';
+
+:root {
+  /* type */
+  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --font-ui: 'Onest Variable', system-ui, sans-serif;
+  --wdth-tight: 78; /* player names, big numbers */
+  --wdth-head: 86; /* headings */
+
+  --t-xs: 0.8125rem; /* 13 */
+  --t-sm: 0.875rem; /* 14 */
+  --t-md: 1rem; /* 16 body */
+  --t-lg: 1.1875rem; /* 19 */
+  --t-xl: 1.5rem; /* 24 */
+  --t-2xl: clamp(1.75rem, 1.3rem + 1.6vw, 2.5rem);
+  --t-3xl: clamp(2.5rem, 1.6rem + 3.6vw, 4.5rem);
+  --t-name: clamp(3rem, 1.6rem + 5vw, 6rem);
+
+  /* space: 4px base */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --gutter: clamp(16px, 3vw, 40px);
+  --maxw: 1280px;
+
+  --r-sm: 4px;
+  --r-md: 8px;
+  --hair: 1px;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur: 220ms;
+
+  /* board colours, fixed in both themes */
+  --board-red: #e5392f;
+  --board-green: #25a35c;
+  --board-cream: #f3e6c8;
+  --board-black: #13110f;
+
+  /* stage: always dark, used by the lit hero blocks in either theme */
+  --stage: #13110f;
+  --stage-2: #1b1815;
+  --stage-rule: #302a24;
+  --stage-fg: #f7f1e6;
+  --stage-mut: #a79d8f;
+  --stage-dim: #7c7368;
+  --spot-glow: 243 230 200;
+}
+
+/* Dark (primary theme) */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #13110f;
+  --bg-2: #1b1815;
+  --bg-3: #25211d;
+  --rule: #302a24;
+  --rule-2: #4a4239;
+  --edge: #756b60; /* form-field edges: 3:1 against the ground (WCAG 1.4.11) */
+  --fg: #f7f1e6;
+  --fg-2: #d3c9ba;
+  --mut: #a79d8f;
+  --spot: #f3e6c8; /* the follow-spot: lit player, primary buttons, focus */
+  --on-spot: #13110f;
+  --p1: #ff5a4e; /* player one text (board red, lifted for contrast) */
+  --p1-fill: #e5392f;
+  --p1-solid: #c62a21;
+  --p2: #3cc274; /* player two text (board green, lifted) */
+  --p2-fill: #25a35c;
+  --live: #ff5a4e;
+  --link: #f3e6c8;
+  --sel: rgb(243 230 200 / 0.28);
+  --shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f5f4f1;
+  --bg-2: #ffffff;
+  --bg-3: #ebe8e2;
+  --rule: #dad6cf;
+  --rule-2: #b9b3a9;
+  --edge: #8a8378;
+  --fg: #17140f;
+  --fg-2: #3e3832;
+  --mut: #6b6459;
+  --spot: #17140f;
+  --on-spot: #f3e6c8;
+  --p1: #c62a21;
+  --p1-fill: #d1322a;
+  --p2: #0f7a45;
+  --p2-fill: #16934f;
+  --live: #c62a21;
+  --link: #17140f;
+  --sel: rgb(209 50 42 / 0.18);
+  --shadow: 0 10px 30px -10px rgb(40 30 20 / 0.25);
+}
+
+/* A stage block re-scopes the theme to dark, whatever the page theme is. */
+.on-stage {
+  color-scheme: dark;
+  --bg: var(--stage);
+  --bg-2: var(--stage-2);
+  --bg-3: #25211d;
+  --rule: var(--stage-rule);
+  --rule-2: #4a4239;
+  --edge: #756b60;
+  --fg: var(--stage-fg);
+  --fg-2: #d3c9ba;
+  --mut: var(--stage-mut);
+  --spot: #f3e6c8;
+  --on-spot: #13110f;
+  --p1: #ff5a4e;
+  --p1-fill: #e5392f;
+  --p2: #3cc274;
+  --p2-fill: #25a35c;
+  --link: #f3e6c8;
+  background: var(--bg);
+  color: var(--fg);
+}

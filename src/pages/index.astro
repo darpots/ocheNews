@@ -1,6 +1,5 @@
 ---
-import Layout from '../layouts/LayoutV2.astro';
-import Icon from '../components/v2/Icon.astro';
+import Layout from '../layouts/Layout.astro';
 import '../styles/v2/home.css';
 import { getCollection } from 'astro:content';
 import calendar from '../data/calendar.json';
@@ -11,6 +10,8 @@ import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
 import { newsDate, dateRange, money, shortDate, scoreHtml, ukClock, ukZone } from '../lib/format.mjs';
 import { matchday, featureTile, nextTileInner } from '../lib/feature.mjs';
+import { isStale, kindLabel } from '../lib/news';
+import { ukDate, jsonForScript } from '../lib/html.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
 import { loadProfile } from '../lib/players';
@@ -24,117 +25,173 @@ const isOn = t.start <= today && t.end >= today;
 const md = matchday(t, today, nowHHMM);
 const feature = isOn ? (md.now ? { f: md.now, mode: 'now' } : md.next ? { f: md.next, mode: 'next' } : md.results[0] ? { f: md.results[0], mode: 'result' } : null) : null;
 const nextUp = isOn ? (md.now ? md.next : md.next && feature?.f !== md.next ? md.next : md.todays.find(f => f.status !== 'result' && f !== feature?.f) || null) : null;
-// Newest first, topped up from earlier days so the tile is never one lonely row.
 const resultsList = md.results.slice(0, 6);
 
-// Everything still to start, including the current tournament before its first day
-// (excluding it always skipped straight past an event starting in a few days).
+// Tale of the tape for the featured match (real 12-month stats from player profiles).
+const featP1 = feature?.f?.p1 ? loadProfile(feature.f.p1.id) : null;
+const featP2 = feature?.f?.p2 ? loadProfile(feature.f.p2.id) : null;
+const s1 = featP1?.season?.stats;
+const s2 = featP2?.season?.stats;
+const num = (v?: number | null) => (v != null ? v.toFixed(2) : '–');
+const pct = (v?: number | null) => (v != null ? `${v.toFixed(1)}%` : '–');
+const tape: [string, string, string][] =
+  feature && (s1 || s2)
+    ? [
+        [num(s1?.avg), 'Average, last 12 months', num(s2?.avg)],
+        [String(s1?.t80 ?? '–'), '180s', String(s2?.t80 ?? '–')],
+        [pct(s1?.co), 'Checkout', pct(s2?.co)],
+      ]
+    : [];
+
 const upcoming = calendar.events.filter(e => e.start > today);
 const nextEvent = upcoming[0];
-// The side tile: when the big tile is already counting down to nextEvent, the one after it.
 const sideEvent = feature ? nextEvent : upcoming[1] || null;
 
-// The next event's first day, when it is the tournament we already have the draw for:
-// the countdown runs to its first match, and the side column lists the opening matches.
 const allFixtures = ((t.stages || []) as any[]).flatMap(s => s.fixtures.map((f: any) => ({ ...f, stage: s.name }))).filter((f: any) => f.p1 && f.p2);
-const firstDay = !feature && nextEvent && String(nextEvent.id) === String(t.id)
-  ? allFixtures.filter((f: any) => f.date === nextEvent.start).sort((a: any, b: any) => (a.time || '99').localeCompare(b.time || '99'))
-  : [];
+const firstDay =
+  !feature && nextEvent && String(nextEvent.id) === String(t.id)
+    ? allFixtures.filter((f: any) => f.date === nextEvent.start).sort((a: any, b: any) => (a.time || '99').localeCompare(b.time || '99'))
+    : [];
 const firstTime = firstDay.find((f: any) => f.time)?.time as string | undefined;
-// "Opening night" for an evening start, otherwise "First day".
 const firstLabel = firstTime && firstTime >= '17:00' ? 'Opening night' : 'First day';
-// The countdown's target as a UK clock time (a match time, else midday): "2026-12-11T19:15:00+00:00".
 const countTo = nextEvent ? `${nextEvent.start}T${firstTime || '12:00'}:00${ukZone(nextEvent.start) === 'BST' ? '+01:00' : '+00:00'}` : '';
 
-// The countdown hero: the venue behind, and last year's champion standing on the right.
-const neBg = nextEvent ? (() => {
-  const small = bgFor(nextEvent as any);
-  const big = small.replace(/-600\.webp$/, '.jpg');
-  return existsSync(`public${big}`) ? big : small;
-})() : null;
-// Previews leave the homepage once their matches are within 90 minutes (builds run hourly).
-const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale(s, Date.now() + 90 * 6e4)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
-const neChamp = nextEvent ? (calendar.events as any[]).filter(e => e.name === nextEvent.name && e.end < today && e.winner).sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null : null;
-// Not when the lead story already shows the same player (he'd be on screen twice).
-const neCut = neChamp && !news[0]?.players?.includes(neChamp.name) ? cutout(neChamp.name, 'pdc') : null;
-const neStudio = !!neCut?.src.includes('-pdc-'); // full-length studio cut-out: shown head and chest
+const neBg = nextEvent
+  ? (() => {
+      const small = bgFor(nextEvent as any);
+      const big = small.replace(/-600\.webp$/, '.jpg');
+      return existsSync(`public${big}`) ? big : small;
+    })()
+  : null;
 
-// When the official list last changed (the PDC republishes it after each ranking event).
+const news = (await getCollection('news'))
+  .map(n => n.data)
+  .filter(s => !isStale(s, Date.now() + 90 * 6e4))
+  .sort((a, b) => b.date.localeCompare(a.date))
+  .slice(0, 5);
+
+const neChamp = nextEvent
+  ? (calendar.events as any[])
+      .filter(e => e.name === nextEvent.name && e.end < today && e.winner)
+      .sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null
+  : null;
+const neCut = neChamp && !news[0]?.players?.includes(neChamp.name) ? cutout(neChamp.name, 'pdc') : null;
+const neStudio = !!neCut?.src.includes('-pdc-');
+
 const rankedOn = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-const top = rankings.players.slice(0, 7).map(p => ({ ...p, photo: cutout(p.name) }));
-// Live race from the daily snapshot (scripts/refresh-live-race.mjs), shown while its event is on.
+const top = rankings.players.slice(0, 10).map(p => ({ ...p, photo: cutout(p.name) }));
+
 const lrd = liveRaceData as any;
 const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate >= today;
 const raceTop = liveOn ? lrd.race.slice(0, 4) : [];
 const raceMover = liveOn ? lrd.race.slice(4, 32).filter((p: any) => p.move > 0).sort((a: any, b: any) => b.move - a.move)[0] : null;
 const raceUpdated = liveOn ? new Date(lrd.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : '';
-// Spotlight: a ranked player with a cut-out photo and a season's stats. Someone playing
-// today (or on the next event's first day) when we can, so the pick means something;
-// otherwise one for the day. Picked at build only, so nothing swaps after the page draws.
+
 const spotList = rankings.players.flatMap(p => {
-  const c = cutout(p.name), prof = c && loadProfile(p.id);
-  return c && prof?.season?.stats ? [{ id: String(p.id), slug: prof.slug, name: prof.name, pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }] : [];
+  const c = cutout(p.name),
+    prof = c && loadProfile(p.id);
+  return c && prof?.season?.stats
+    ? [{ id: String(p.id), slug: prof.slug, name: prof.name, last: surnameOf({ name: prof.name }), pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }]
+    : [];
 });
 const spotDay = isOn ? md.todays.filter(f => f.status !== 'result') : firstDay;
 const spotPlaying = spotList.filter(p => spotDay.some((f: any) => f.id !== feature?.f.id && (String(f.p1?.id) === p.id || String(f.p2?.id) === p.id)));
 const order = isOn ? md.todays : firstDay;
 const orderDate = isOn ? today : nextEvent?.start;
 const dayIndex = Math.round(Date.parse(today) / 864e5);
-// Not the champion already standing in the countdown hero.
 const notHero = (list: typeof spotList) => list.filter(p => !neChamp || p.name !== neChamp.name);
 const spotPool = notHero(spotPlaying).length ? notHero(spotPlaying) : notHero(spotList);
 const spotPick = spotPool[dayIndex % Math.max(1, spotPool.length)] || null;
-// Coming up: the hero already counts down to the next event, so the list starts after it.
-// Coming up: everything after what the hero and the side tile already show.
+
 const comingUp = upcoming.filter(e => (feature || e !== nextEvent) && e !== sideEvent).slice(0, 3);
-const eventPhotos = [...(sideEvent ? [sideEvent] : []), ...comingUp].map((event, i) => {
+const eventPhotos = [...(sideEvent ? [sideEvent] : []), ...comingUp].slice(0, 4).map((event, i) => {
   const venue = bgFor(event);
-  const editorial = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'][i];
+  const editorial = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'][i % 4];
   return { event, photo: venue.startsWith('/venues/bg-') ? `/news-img/${editorial}-600.webp` : venue };
 });
-// Followed players (kept on this device): the browser looks for them in the next two match days.
+const dayParts = (d: string) => ({
+  d: Number(d.slice(8, 10)),
+  m: new Date(`${d}T12:00:00Z`).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' }),
+});
+
 const mineDays = [...new Set(allFixtures.filter((f: any) => f.status !== 'result' && f.date >= today).map((f: any) => f.date as string))].sort().slice(0, 2);
 const mineData = allFixtures
   .filter((f: any) => mineDays.includes(f.date) && f.status !== 'result')
   .map((f: any) => ({ id: f.id, d: f.date, t: f.time || '', a: String(f.p1.id), b: String(f.p2.id), an: surnameOf(f.p1), bn: surnameOf(f.p2) }));
-// The spotlight's match, when the pick is playing: "Opening night · v Fidler · 10:15pm".
+
 const spotFix = spotPick ? (spotDay as any[]).find(f => String(f.p1?.id) === spotPick.id || String(f.p2?.id) === spotPick.id) : null;
 const spotOpp = spotFix ? surnameOf(String(spotFix.p1.id) === spotPick!.id ? spotFix.p2 : spotFix.p1) : '';
-const spotWhen = spotFix ? [isOn ? 'Today' : firstLabel, `v ${spotOpp}`, spotFix.time ? ukClock(spotFix.time) : ''].filter(Boolean) : ['Player spotlight'];
-// News labels: the story's type, or for plain news its subject (the first tag that isn't a player).
-const newsKick = (s: any) => { const k = kindLabel(s); return k !== 'News' ? k : (s.tags || []).find((t: string) => !(s.players || []).includes(t)) || 'News'; };
-import { isStale, kindLabel } from '../lib/news';
-import { ukDate, jsonForScript } from '../lib/html.mjs';
-// Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
+const spotWhen = spotFix ? [isOn ? 'Tonight' : firstLabel, spotFix.time ? ukClock(spotFix.time) : '', `v ${spotOpp}`].filter(Boolean) : ['Player spotlight'];
+const newsKick = (s: any) => {
+  const k = kindLabel(s);
+  return k !== 'News' ? k : (s.tags || []).find((tg: string) => !(s.players || []).includes(tg)) || 'News';
+};
+
 const wcEvent = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
 const wcStart = wcEvent?.start;
 const daysTo = (d?: string) => (d ? Math.max(0, Math.round((Date.parse(d) - Date.parse(today)) / 864e5)) : null);
 const wcDays = daysTo(wcStart);
-// Matches open to call: today's while the event is on, else the first day's once the draw is out.
 const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : firstDay.length;
 const callWhen = isOn ? 'today' : `on ${firstLabel.toLowerCase()}`;
-// Each card leads with a number of this visitor's own (the browser swaps in picks, streak, best).
-const playCards: { key: string; href: string; title: string; text: string; num: string; unit: string }[] = [
-  { key: 'predictor', href: '/play/predictor', title: isOn ? "Call tonight's winners" : 'Predict the winners', text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
-    num: openToday ? String(openToday) : '', unit: openToday ? `match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out' },
-  { key: 'guess', href: '/play/guess', title: 'Guess the player', text: 'A new mystery player every day. Six clues, six guesses.',
-    num: '6', unit: "clues to today's player" },
-  { key: 'checkout', href: '/play/checkout', title: 'Checkout trainer', text: 'How many finishes can you take out before the clock runs down?',
-    num: '60', unit: 'seconds on the clock' },
-  { key: 'wc', href: '/world-championship', title: 'Worlds hub', text: 'Seeds, the form players and the road to the Sid\u00a0Waddell\u00a0Trophy.',
-    num: wcStart ? (wcDays === 0 ? 'On' : String(wcDays)) : '', unit: wcStart ? (wcDays === 0 ? 'now at the Ally Pally' : wcDays === 1 ? 'day to go' : 'days to go') : 'Roll of honour and more' },
+const playCards = [
+  {
+    key: 'predictor',
+    href: '/play/predictor',
+    title: isOn ? "Call tonight's winners" : 'Predict the winners',
+    text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
+    num: openToday ? String(openToday) : '',
+    unit: openToday ? `match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out',
+  },
+  {
+    key: 'guess',
+    href: '/play/guess',
+    title: 'Guess the player',
+    text: 'A new mystery player every day. Six clues, six guesses.',
+    num: '6',
+    unit: "clues to today's player",
+  },
+  {
+    key: 'checkout',
+    href: '/play/checkout',
+    title: 'Checkout trainer',
+    text: 'How many finishes can you take out before the clock runs down?',
+    num: '60',
+    unit: 'seconds on the clock',
+  },
+  {
+    key: 'wc',
+    href: '/world-championship',
+    title: 'Worlds hub',
+    text: 'Seeds, the form players and the road to the Sid\u00a0Waddell\u00a0Trophy.',
+    num: wcStart ? (wcDays === 0 ? 'On' : String(wcDays)) : '',
+    unit: wcStart ? (wcDays === 0 ? 'now at the Ally Pally' : wcDays === 1 ? 'day to go' : 'days to go') : 'Roll of honour and more',
+  },
 ];
 ---
-<Layout title="Oche News: PDC darts news, live scores and results" description="PDC darts news and live scores: the match on now, results, the live rankings race and every event on Sky Sports, ITV and PDCTV." active="home"
+<Layout
+  title="Oche News: PDC darts news, live scores and results"
+  description="PDC darts news and live scores: the match on now, results, the live rankings race and every event on Sky Sports, ITV and PDCTV."
+  active="home"
+  v2Page
+  wide
   jsonld={[
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Oche News', url: Astro.site?.href },
     { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: 'Oche News', url: Astro.site?.href, logo: new URL('/icon-512.png', Astro.site).href },
-  ]}>
-  <div class="v2-wrap v2-home">
-    <div class="v2-matchday">
-      <section class="feature on-stage" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} data-mode={feature?.mode || ''} data-built={Date.now()}>
-        {/* Redrawn in place by the live script; display: contents keeps the tile's own layout */}
-        <div class="ft-in" id="feature-in">
+  ]}
+>
+  {!feature && <h1 class="visually-hidden">Oche News: PDC darts news, live scores and results</h1>}
+  <div class="home">
+    <section
+      class="home-stage stage on-stage feature"
+      id="feature"
+      data-live-push
+      data-id={t.id}
+      data-name={t.name}
+      data-on={isOn ? '1' : ''}
+      data-mode={feature?.mode || ''}
+      data-built={Date.now()}
+    >
+      <div class="ft-in" id="feature-in">
         {feature ? (
           <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [])} />
         ) : nextEvent ? (
@@ -146,233 +203,345 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
               </span>
             )}
             <span class="ne-kick">Next event</span>
-            <h1 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h1>
+            <h2 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h2>
             <p class="ne-meta">{dateRange(nextEvent.start, nextEvent.end)} · {nextEvent.venue || nextEvent.city}</p>
             {firstTime && <p class="ne-first">{firstLabel} · <span class="nw">first match <b>{ukClock(firstTime)}</b></span></p>}
-            <div class="ne-count" data-count={countTo}>{['d', 'h', 'm'].map(u => <div><b class="poster-num" data-u={u}>–</b><span class="lbl">{{ d: 'Days', h: 'Hours', m: 'Mins' }[u]}</span></div>)}</div>
+            <div class="ne-count" data-count={countTo}>
+              {['d', 'h', 'm'].map(u => (
+                <div><b class="poster-num" data-u={u}>–</b><span class="lbl">{{ d: 'Days', h: 'Hours', m: 'Mins' }[u]}</span></div>
+              ))}
+            </div>
             <p class="ne-soon" hidden>Starting now. Scores land here as soon as the first leg is on.</p>
             <span class="ne-tv"><Fragment set:html={tvBadge(nextEvent.broadcaster)} /></span>
           </a>
         ) : (
-          <div class="v2-no-fixtures"><h1>Oche News</h1><p>No matches scheduled today.</p><a href="/calendar">View the calendar</a></div>
+          <div class="v2-no-fixtures">
+            <h2>Oche News</h2>
+            <p>No matches scheduled today.</p>
+            <a class="btn btn--primary" href="/calendar">View the calendar</a>
+          </div>
         )}
-        </div>
-        <p class="ft-fresh" id="ft-fresh" hidden></p>
-        <!-- What the live tile's marks mean (hover titles don't exist on phones); shown while a leg is on -->
-        <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts thrown · <span class="k-vt">60</span> this visit</p>
-        <p class="sr-only" id="ft-status" aria-live="polite"></p>
-      </section>
-
-      <div class="v2-stage-meta">
-        {isOn && <span set:html={tvBadge(t.broadcaster)} />}
-        <a href="/credits">Photo credits</a>
       </div>
 
-      <aside class="v2-matchday-side">
-        <section aria-labelledby="order-h">
-          <div class="v2-section-head"><h2 id="order-h">Order of play</h2><a href={`/tournament/${t.id}${orderDate ? `?day=${orderDate}` : ''}`}>Schedule <Icon name="arrow" size={16} /></a></div>
-          {order.length > 0 ? (
-            <ol class="v2-order">
-              {order.slice(0, 6).map((f: any) => (
-                <li><a href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
-                  <span class="v2-order-time">{f.time ? <time datetime={f.time}>{ukClock(f.time)}</time> : 'TBC'}</span>
-                  <span>{f.p1.name} <small>v</small> {f.p2.name}</span>
-                </a></li>
-              ))}
-            </ol>
-          ) : <p class="v2-order-empty">No matches scheduled today.</p>}
-          {order.length > 6 && <p class="v2-order-empty">{order.length - 6} more matches on the schedule.</p>}
-        </section>
-        {spotPick && (
-          <a class="v2-spot on-stage" id="spot" href={`/players/${spotPick.slug}`}>
-            <img class:list={['v2-spot-photo', { studio: spotPick.src.includes('-pdc-') }]} src={spotPick.src} srcset={spotPick.srcset} sizes="220px" alt="" loading="lazy" />
-            <div>
-              <p>{spotWhen.join(' · ')}</p>
-              <h2>{spotPick.name}</h2>
-              <b class="v2-spot-avg">{spotPick.avg}</b>
-              <p>Average · Last 12 months<br />World No. {spotPick.pos}</p>
+      {tape.length > 0 && feature && (
+        <div class="tape home-stage__tape num" role="table" aria-label="Tale of the tape">
+          <div class="tape__row" role="row">
+            <b role="columnheader">{surnameOf(feature.f.p1)}</b>
+            <span role="columnheader"><span class="visually-hidden">Statistic</span></span>
+            <b role="columnheader">{surnameOf(feature.f.p2)}</b>
+          </div>
+          {tape.map(([x, label, y]) => (
+            <div class="tape__row" role="row">
+              <b role="cell">{x}</b>
+              <span role="rowheader">{label}</span>
+              <b role="cell">{y}</b>
             </div>
-          </a>
-        )}
-      </aside>
-    </div>
-    <div class="daycell">
-        <DayStrip />
-        <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
-        <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
-        <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
-    </div>
+          ))}
+        </div>
+      )}
 
-    <div class="v2-results">
-      {isOn && <a class="v2-next" href={nextUp ? `/match?id=${nextUp.id}` : `/tournament/${t.id}`} id="nextup" hidden={!nextUp} set:html={nextUp ? nextTileInner(nextUp, t.name, feature) : ''} />}
+      {feature && (
+        <div class="home-stage__act">
+          <a class="btn btn--primary" href={`/match?id=${feature.f.id}`}>Match centre</a>
+          <a class="btn" href="/play/predictor">Pick a winner</a>
+          {featP1?.slug && featP2?.slug && <a class="btn" href={`/h2h?a=${featP1.slug}&b=${featP2.slug}`}>Head to head</a>}
+          {isOn && <span class="stage-tv" set:html={tvBadge(t.broadcaster)} />}
+        </div>
+      )}
+
+      <p class="ft-fresh" id="ft-fresh" hidden></p>
+      <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts thrown · <span class="k-vt">60</span> this visit</p>
+      <p class="visually-hidden" id="ft-status" aria-live="polite"></p>
+      <p class="board__credit"><a href="/credits">Photo credits</a></p>
+    </section>
+
+    <aside class="home-side">
+      <section class="side-block" aria-labelledby="oop-h">
+        <div class="side-block__head">
+          <h2 id="oop-h">Order of play</h2>
+          <a class="more" href={`/tournament/${t.id}${orderDate ? `?day=${orderDate}` : ''}`}>Schedule</a>
+        </div>
+        {order.length > 0 ? (
+          <ol class="oop">
+            {order.slice(0, 6).map((f: any) => (
+              <li class:list={[{ 'is-lead': feature?.f?.id === f.id }]}>
+                <time class="num" datetime={f.time || ''}>{f.time ? ukClock(f.time) : 'TBC'}</time>
+                <a class="oop__pair" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
+                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__v">v</span> {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} />
+                </a>
+                <span class="oop__rk num">{f.p1.ranking ?? 'Q'} v {f.p2.ranking ?? 'Q'}</span>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p class="note">No matches scheduled today.</p>
+        )}
+        <p class="note">All times UK.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
+      </section>
+
+      {spotPick && (
+        <a class="spot stage on-stage" id="spot" href={`/players/${spotPick.slug}`}>
+          <span class="spot__ctx">{spotWhen.join(', ')}</span>
+          <span class="spot__name">{spotPick.last}</span>
+          <img
+            class:list={['spot__cut', { studio: spotPick.src.includes('-pdc-') }]}
+            src={spotPick.src}
+            srcset={spotPick.srcset}
+            sizes="260px"
+            alt=""
+            width="400"
+            height="540"
+            loading="lazy"
+          />
+          <span class="spot__stat">
+            <strong class="num">{spotPick.avg}</strong>
+            <span>Average, last 12 months. World no. {spotPick.pos}</span>
+          </span>
+        </a>
+      )}
+    </aside>
+
+    <div class="home-strip">
+      <DayStrip />
+      <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
+      <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
+      <div class="home-results">
+        {isOn && (
+          <a class="v2-next" href={nextUp ? `/match?id=${nextUp.id}` : `/tournament/${t.id}`} id="nextup" hidden={!nextUp} set:html={nextUp ? nextTileInner(nextUp, t.name, feature) : ''} />
+        )}
         <section class="res" id="restile" hidden={!resultsList.length}>
-          <div class="th"><h2 class="lbl" id="reshead">{md.results.some(f => f.date === today) ? 'Today’s results' : 'Latest results'}</h2><a href={`/tournament/${t.id}`}>All →</a></div>
-          <ol id="results">
+          <div class="sec-head">
+            <h2 id="reshead">{md.results.some(f => f.date === today) ? 'Today’s results' : 'Latest results'}</h2>
+            <a class="more" href={`/tournament/${t.id}`}>All results</a>
+          </div>
+          <ol id="results" class="res-list">
             {resultsList.map(f => (
-              <li><a href={`/match?id=${f.id}`}>
-                <span class="rd">{shortDate(f.date)}</span>
-                <span class:list={['rn', { w: f.winner === f.p1.id }]}>{surnameOf(f.p1)}</span>
-                <span class="poster-num rs" set:html={scoreHtml(f.s1, f.s2)} />
-                <span class:list={['rn', 'r', { w: f.winner === f.p2.id }]}>{surnameOf(f.p2)}</span>
-              </a></li>
+              <li>
+                <a href={`/match?id=${f.id}`}>
+                  <span class="rd">{shortDate(f.date)}</span>
+                  <span class:list={['rn', { w: f.winner === f.p1.id }]}>{surnameOf(f.p1)}</span>
+                  <span class="num rs" set:html={scoreHtml(f.s1, f.s2)} />
+                  <span class:list={['rn', 'r', { w: f.winner === f.p2.id }]}>{surnameOf(f.p2)}</span>
+                </a>
+              </li>
             ))}
           </ol>
         </section>
+      </div>
     </div>
 
     {news.length > 0 && (
-      <section class="v2-section" aria-labelledby="news-h">
-        <div class="v2-section-head"><h2 id="news-h">Latest news</h2><a href="/news">All news <Icon name="arrow" size={16} /></a></div>
-        <div class="v2-news-grid">
-          {news.map((story, i) => (
-            <article class:list={['v2-story', { lead: i === 0 }]}>
-              <a href={`/news/${story.slug}`}>
-                <NewsArt story={story} class="v2-cover" sizes={i === 0 ? '(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 625px' : '(max-width: 720px) 46vw, 320px'} />
-                <p class="v2-byline">{newsKick(story)} · {newsDate(story.date)}</p>
-                <h3>{story.headline}</h3>
-                {i === 0 && <p class="v2-standfirst">{story.standfirst}</p>}
-              </a>
-            </article>
+      <section class="home-news" aria-labelledby="ed-h">
+        <div class="sec-head">
+          <h2 id="ed-h">Latest news</h2>
+          <a class="more" href="/news">All news</a>
+        </div>
+        <div class="news-grid">
+          {news.map((st, i) => (
+            <a class:list={['ncard', { 'ncard--lead': i === 0 }]} href={`/news/${st.slug}`}>
+              <div class="cover" style={i === 0 ? 'aspect-ratio: 16/9' : undefined}>
+                <NewsArt story={st} class="v2-news-art" sizes={i === 0 ? '(max-width: 720px) 100vw, 760px' : '(max-width: 720px) 120px, 300px'} />
+              </div>
+              <span class="ncard__body">
+                <span class="story__meta"><span>{newsKick(st)}</span><span>{newsDate(st.date)}</span></span>
+                <span class="ncard__h">{st.headline}</span>
+                {i === 0 && <span class="ncard__dek">{st.standfirst}</span>}
+              </span>
+            </a>
           ))}
         </div>
-        <a class="v2-credit" href="/credits">Photo credits</a>
+        <p class="credit"><a href="/credits">Photo credits</a></p>
       </section>
     )}
 
-    <section class="v2-section" aria-labelledby="rank-h">
-      <div class="v2-section-head"><h2 id="rank-h">Order of Merit</h2><a href="/rankings#official">Full rankings <Icon name="arrow" size={16} /></a></div>
-      <ol class="v2-podium">
-        {top.slice(0, 3).map(p => (
-          <li class="on-stage">
-            <a href={`/players/${p.slug}`}>
-              <span class="v2-rank" aria-label={`Rank ${p.pos}`}>{p.pos}</span>
-              {p.photo && <img class:list={[{ studio: p.photo.src.includes('-pdc-') }]} src={p.photo.src} srcset={p.photo.srcset} sizes="(max-width: 720px) 30vw, 270px" alt="" loading="lazy" />}
-              <div><b>{p.name}</b><span>{money(p.money)}</span></div>
+    <section class="home-rank" aria-labelledby="rk-h">
+      <div class="sec-head">
+        <h2 id="rk-h">Order of Merit</h2>
+        <a class="more" href="/rankings#official">Full rankings</a>
+      </div>
+      <ol class="podium">
+        {top.slice(0, 3).map(r => (
+          <li class="podium__card stage on-stage">
+            <a href={`/players/${r.slug}`}>
+              <span class="podium__pos num" aria-label={`Number ${r.pos}`}>{r.pos}</span>
+              {r.photo && (
+                <img
+                  class:list={['podium__cut', { studio: r.photo.src.includes('-pdc-') }]}
+                  src={r.photo.src}
+                  srcset={r.photo.srcset}
+                  sizes="(max-width: 720px) 45vw, 270px"
+                  alt=""
+                  width="400"
+                  height="540"
+                  loading="lazy"
+                />
+              )}
+              <span class="podium__who">
+                <span class="podium__name"><Fragment set:html={flag(r.country)} /> {r.name}</span>
+                <span class="num podium__m">{money(r.money)}</span>
+              </span>
             </a>
           </li>
         ))}
       </ol>
-      <ol class="v2-ranking-list" start="4">
-        {top.slice(3).map(p => (
-          <li><a href={`/players/${p.slug}`}><span>{p.pos}</span><b><Fragment set:html={flag(p.country)} /> {p.name}</b><span>{money(p.money)}</span></a></li>
+      <ol class="mini-rank" start="4">
+        {top.slice(3, 10).map(r => (
+          <li>
+            <span class="num mini-rank__pos">{r.pos}</span>
+            <a href={`/players/${r.slug}`}><Fragment set:html={flag(r.country)} /> {r.name}</a>
+            <span class="num mini-rank__m">{money(r.money)}</span>
+          </li>
         ))}
       </ol>
-      <p class="v2-byline">Official PDC rankings · As of {rankedOn}</p>
-      <a class="v2-credit" href="/credits">Photo credits</a>
+      <p class="note">Official PDC rankings, as of {rankedOn}. <a href="/credits">Photo credits</a></p>
+
       {liveOn && (
-        <section class="v2-live-race" aria-labelledby="race-h">
-          <div class="v2-section-head"><h3 id="race-h">Live Order of Merit</h3><a href="/rankings#live">Full race <Icon name="arrow" size={16} /></a></div>
-          <ol class="v2-ranking-list">
+        <div class="home-race">
+          <div class="sec-head">
+            <h3>Live Order of Merit</h3>
+            <a class="more" href="/rankings#live">Full race</a>
+          </div>
+          <ol class="mini-rank">
             {[...raceTop, ...(raceMover ? [raceMover] : [])].map((p: any) => (
-              <li><a href={`/players/${p.slug}`}><span>{p.live}</span><b>{p.name}{p.move ? <small> · {p.move > 0 ? 'up' : 'down'} {Math.abs(p.move)}</small> : null}</b><span>{money(p.money)}</span></a></li>
+              <li>
+                <span class="num mini-rank__pos">{p.live}</span>
+                <a href={`/players/${p.slug}`}>
+                  {p.name}
+                  {p.move ? <span class={`move ${p.move > 0 ? 'up' : 'down'}`}>{Math.abs(p.move)}</span> : null}
+                </a>
+                <span class="num mini-rank__m">{money(p.money)}</span>
+              </li>
             ))}
           </ol>
-          <p class="v2-byline">Projected after the {lrd.event.name.replace(/^\d{4}\s+/, '')} · Updated hourly ({raceUpdated})</p>
-        </section>
+          <p class="note">Projected after the {lrd.event.name.replace(/^\d{4}\s+/, '')} · Updated hourly ({raceUpdated})</p>
+        </div>
       )}
     </section>
 
     {eventPhotos.length > 0 && (
-      <section class="v2-section" aria-labelledby="events-h">
-        <div class="v2-section-head"><h2 id="events-h">Coming up</h2><a href="/calendar">Full calendar <Icon name="arrow" size={16} /></a></div>
-        <ol class="v2-events">
-          {eventPhotos.map(({ event: e, photo }) => (
-            <li class="on-stage">
-              <a href={`/tournament/${e.id}`}>
-                <img src={photo} alt="" loading="lazy" />
-                <div class="v2-event-text">
-                  <p>{dateRange(e.start, e.end)}</p>
-                  <h3>{e.name}{e.tag && <small> · {e.tag}</small>}</h3>
-                  <p>{e.venue || e.city}</p>
-                </div>
-              </a>
-            </li>
-          ))}
+      <section class="home-next" aria-labelledby="nx-h">
+        <div class="sec-head">
+          <h2 id="nx-h">Coming up</h2>
+          <a class="more" href="/calendar">Full calendar</a>
+        </div>
+        <ol class="ev-cards">
+          {eventPhotos.map(({ event: e, photo }) => {
+            const d = dayParts(e.start);
+            return (
+              <li>
+                <a class="ev-card" href={`/tournament/${e.id}`}>
+                  <img class="ev-card__bg" src={photo} alt="" loading="lazy" />
+                  <span class="ev-card__date num"><b>{d.d}</b>{d.m}</span>
+                  <span class="ev-card__txt">
+                    <span class="ev-card__name">{e.name}</span>
+                    <span class="ev-card__meta">{dateRange(e.start, e.end)}{e.venue || e.city ? `, ${e.venue || e.city}` : ''}</span>
+                  </span>
+                </a>
+              </li>
+            );
+          })}
         </ol>
-        <a class="v2-credit" href="/credits">Photo credits</a>
+        <p class="credit"><a href="/credits">Photo credits</a></p>
       </section>
     )}
 
-    <!-- Games and tools: each card says what it is and something live from this device (picks, streak, best) -->
-    <section class="v2-section" aria-labelledby="play-h" data-play data-tid={t.id} data-wc={wcStart || ''}>
-      <div class="v2-section-head"><h2 id="play-h">Games and tools</h2><a href="/play">Play <Icon name="arrow" size={16} /></a></div>
-      <div class="v2-play">
-      {playCards.map(c => (
-        <a class={`pc pc-${c.key}`} href={c.href} data-card={c.key}>
-          <span class="pc-stat" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}><b class="poster-num pc-num" data-num hidden={!c.num}>{c.num}</b><span class="pc-unit" data-unit>{c.unit}</span></span>
-          <b class="pc-t">{c.title}</b>
-          <span class="pc-x">{c.text}</span>
-          <Icon name="arrow" size={18} />
-        </a>
-      ))}
+    <section class="home-play" aria-labelledby="play-h" data-play data-tid={t.id} data-wc={wcStart || ''}>
+      <div class="sec-head">
+        <h2 id="play-h">Games and tools</h2>
+        <a class="more" href="/play">All games</a>
+      </div>
+      <div class="play-cards">
+        {playCards.map(c => (
+          <a class="play-card" href={c.href} data-card={c.key}>
+            <span class="play-card__stat" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}>
+              <strong class="num" data-num hidden={!c.num}>{c.num}</strong>
+              <span data-unit>{c.unit}</span>
+            </span>
+            <span class="play-card__title">{c.title}</span>
+            <span class="play-card__text">{c.text}</span>
+          </a>
+        ))}
       </div>
     </section>
   </div>
 
   <script>
     import { ukDate } from '../lib/html.mjs';
-    // Play cards: replace the starting line with this visitor's own state (all from this device).
     function playState() {
       const box = document.querySelector<HTMLElement>('[data-play]');
       if (!box) return;
-      // Each card: a big number and what it counts ("4" · "matches to call today").
       const set = (k: string, num: string | number, unit: string) => {
         const card = box.querySelector(`[data-card="${k}"]`);
-        const n = card?.querySelector<HTMLElement>('[data-num]'), u = card?.querySelector('[data-unit]');
+        const n = card?.querySelector<HTMLElement>('[data-num]'),
+          u = card?.querySelector('[data-unit]');
         if (!n || !u) return;
         n.textContent = String(num);
         n.hidden = num === '';
         u.textContent = unit;
       };
-      const read = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
-      // Predictor: how many of the open matches are already picked.
+      const read = (k: string) => {
+        try {
+          return JSON.parse(localStorage.getItem(k) || 'null');
+        } catch {
+          return null;
+        }
+      };
       const picks = read('oche:picks') || {};
       const mine = Object.values(picks).filter((x: any) => x.t === box.dataset.tid).length;
       const pl = box.querySelector<HTMLElement>('[data-card="predictor"] [data-live]');
       const open = Number(pl?.dataset.open || 0);
       if (mine && open) set('predictor', mine, `pick${mine === 1 ? '' : 's'} in · ${open} to call ${pl?.dataset.when || 'today'}`);
       else if (mine) set('predictor', mine, `pick${mine === 1 ? '' : 's'} made this event`);
-      // Guess the player: today's result and streak.
       const day = ukDate();
       const g = read('oche:guess');
       if (g && g.day === day && g.won) set('guess', g.tries.length, `guess${g.tries.length === 1 ? '' : 'es'} today · streak ${g.streak}`);
       else if (g && g.day === day && g.tries?.length >= 6) set('guess', 0, 'guesses left · back tomorrow');
       else if (g && g.day === day && g.tries?.length) set('guess', 6 - g.tries.length, 'guesses left today');
       else if (g?.streak) set('guess', g.streak, 'day streak to keep going');
-      // Checkout trainer: personal best.
-      let best = 0; try { best = Number(localStorage.getItem('oche:checkout-best') || 0); } catch { /* private mode */ }
+      let best = 0;
+      try {
+        best = Number(localStorage.getItem('oche:checkout-best') || 0);
+      } catch {
+        /* private mode */
+      }
       if (best) set('checkout', best, 'your best in 60 seconds');
     }
     document.addEventListener('astro:page-load', playState);
 
-    // Your players: followed players' matches in the next two match days (My Oche, this device only).
     function yourPlayers() {
       const box = document.getElementById('mine') as HTMLAnchorElement | null;
       const list = document.getElementById('mine-list');
       if (!box || !list) return;
       let fav: string[] = [];
-      try { fav = (JSON.parse(localStorage.getItem('oche:follow') || '[]') as { id: string }[]).map(p => String(p.id)); } catch { /* private mode */ }
-      // A star on followed players' matches in the order of play, as in the live bar.
+      try {
+        fav = (JSON.parse(localStorage.getItem('oche:follow') || '[]') as { id: string }[]).map(p => String(p.id));
+      } catch {
+        /* private mode */
+      }
       document.querySelectorAll<HTMLElement>('[data-pl]').forEach(a => a.classList.toggle('fav', a.dataset.pl!.split(' ').some(id => fav.includes(id))));
       const all = JSON.parse(document.getElementById('mine-data')?.textContent || '[]') as { id: string; d: string; t: string; a: string; b: string; an: string; bn: string }[];
       const hits = fav.length ? all.filter(f => fav.includes(f.a) || fav.includes(f.b)).sort((x, y) => `${x.d}${x.t}`.localeCompare(`${y.d}${y.t}`)) : [];
-      if (!hits.length) { box.hidden = true; return; }
+      if (!hits.length) {
+        box.hidden = true;
+        return;
+      }
       const today = ukDate();
       const when = (f: { d: string; t: string }) => {
-        const tomorrow = new Date(Date.parse(today + 'T12:00:00Z') + 864e5).toISOString().slice(0, 10);
-        const day = f.d === today ? 'Today' : f.d === tomorrow ? 'Tomorrow' : new Date(f.d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
+        const tomorrow = new Date(Date.parse(`${today}T12:00:00Z`) + 864e5).toISOString().slice(0, 10);
+        const day = f.d === today ? 'Today' : f.d === tomorrow ? 'Tomorrow' : new Date(`${f.d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
         if (!f.t) return day;
         const [h, m] = f.t.split(':').map(Number);
         return `${day} ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
       };
-      list.replaceChildren(...hits.slice(0, 3).map(f => {
-        const s = document.createElement('span');
-        const b = document.createElement('b');
-        b.textContent = `${f.an} v ${f.bn}`;
-        s.append(b, ` · ${when(f)}`);
-        return s;
-      }));
-      // One match: straight to it; several: My Oche.
+      list.replaceChildren(
+        ...hits.slice(0, 3).map(f => {
+          const s = document.createElement('span');
+          const b = document.createElement('b');
+          b.textContent = `${f.an} v ${f.bn}`;
+          s.append(b, ` · ${when(f)}`);
+          return s;
+        }),
+      );
       box.href = hits.length === 1 ? `/match?id=${hits[0].id}` : '/my';
       box.hidden = false;
     }

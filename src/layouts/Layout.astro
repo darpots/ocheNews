@@ -1,124 +1,145 @@
 ---
-import { qschoolInSeason } from '../lib/lists';
-import { dartIcon } from '../lib/dart.mjs';
-import { jsonForScript } from '../lib/html.mjs';
-import calendar from '../data/calendar.json';
-import { ClientRouter } from 'astro:transitions';
+import '../styles/v2/tokens.css';
+import '../styles/v2/base.css';
+import '../styles/global.css';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
-import '../styles/global.css';
-import Logo from '../components/Logo.astro';
+import Icon from '../components/v2/Icon.astro';
+import Wordmark from '../components/v2/Wordmark.astro';
 import current from '../data/tournament.json';
-// Preloaded so the big numbers and body text don't flash or shift as fonts arrive.
-import antonFont from '@fontsource/anton/files/anton-latin-400-normal.woff2?url';
-import interFont from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
-import headlineFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2?url';
 import { SITE } from '../lib/site.mjs';
-import { shortEvent } from '../lib/pdc.mjs';
+import { jsonForScript, ukDate } from '../lib/html.mjs';
 
 interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'play';
+  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'play' | 'my' | 'live';
   /** Share image path (1200×630), defaults to the site card. */
   image?: string;
   /** 'article' for news stories. */
   type?: 'website' | 'article' | 'profile';
   /** Structured data for search engines (JSON-LD object or list). */
   jsonld?: object | object[];
-  /** The trail above this page for search results ("Home › News › …"): [name, path] pairs after Home. */
+  /** Breadcrumb trail: [name, path] pairs after Home. */
   crumbs?: [name: string, path: string][];
-  /** Keep the page out of search results (pages that are empty until a script fills them, or personal to each visitor). */
+  /** Keep the page out of search results. */
   noindex?: boolean;
+  /** Use V2 prototype .page container on <main>. */
+  v2Page?: boolean;
+  /** Edge-to-edge stage on mobile (.page--wide). */
+  wide?: boolean;
 }
-const { title, description = 'PDC darts on TV, live matches, news and the Order of Merit.', active, image = '/og/default.jpg', type = 'website', jsonld, crumbs, noindex } = Astro.props;
+
+const {
+  title,
+  description = 'PDC darts on TV, live matches, news and the Order of Merit.',
+  active,
+  image = '/og/default.jpg',
+  type = 'website',
+  jsonld,
+  crumbs,
+  noindex,
+  v2Page = false,
+  wide = false,
+} = Astro.props;
+
 const breadcrumbs = crumbs?.length
   ? {
       '@context': 'https://schema.org',
       '@type': 'BreadcrumbList',
-      itemListElement: [['Home', '/'] as [string, string], ...crumbs].map(([name, path], i) => ({ '@type': 'ListItem', position: i + 1, name, item: new URL(path, Astro.site).href })),
+      itemListElement: [['Home', '/'] as [string, string], ...crumbs].map(([name, path], i) => ({
+        '@type': 'ListItem',
+        position: i + 1,
+        name,
+        item: new URL(path, Astro.site).href,
+      })),
     }
   : null;
 const structured = [...(Array.isArray(jsonld) ? jsonld : jsonld ? [jsonld] : []), ...(breadcrumbs ? [breadcrumbs] : [])];
 const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
 const shareImage = new URL(image, Astro.site).href;
-// Desktop menu. Events, Rankings and Play open a dropdown (the link itself still goes to the page).
-// Home is left out of the top menu (the logo goes home) but kept for the phone tab bar.
-type Sub = { href: string; label: string; text: string };
-// Seasonal links: the World Championship hub from 1 November until the final; Q-School in December and January.
-const ukToday = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-const worlds = (calendar.events as { name: string; start: string; end: string }[]).filter(e => /world championship/i.test(e.name) && e.end >= ukToday).sort((x, y) => x.start.localeCompare(y.start))[0];
-const worldsInSeason = !!worlds && ukToday >= `${worlds.start.slice(0, 4)}-11-01`;
-const eventsMenu: Sub[] = [
-  { href: '/calendar', label: 'Calendar', text: 'Every PDC event on TV, and who won' },
-  ...(worldsInSeason ? [{ href: '/world-championship', label: 'Worlds hub', text: 'Countdown, seeds and the road to Ally Pally' }] : []),
-  { href: '/races', label: 'Qualification races', text: "Who's in for the Masters, Matchplay and more" },
-  ...(qschoolInSeason() ? [{ href: '/q-school', label: 'Q-School', text: 'The Tour Card tracker, day by day' }] : []),
+const isProd = process.env.VERCEL_ENV === 'production' && Astro.url.hostname === 'ochenews.com';
+const robots = !isProd
+  ? 'noindex, nofollow'
+  : noindex
+    ? 'noindex, follow'
+    : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
+
+const t = current.tournament;
+const today = ukDate();
+const nav = [
+  { key: 'matches', label: 'Matches', href: `/tournament/${t.id}`, icon: 'bracket' },
+  { key: 'live', label: 'Live', href: '/matches', icon: 'live' },
+  { key: 'news', label: 'News', href: '/news', icon: 'news' },
+  { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
+  { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
+  { key: 'stats', label: 'Stats', href: '/stats', icon: 'avg' },
+  { key: 'play', label: 'Play', href: '/play', icon: 'play' },
+  { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
+];
+const tabs = [
+  { key: 'home', label: 'Home', href: '/', icon: 'home' },
+  { key: 'matches', label: 'Matches', href: `/tournament/${t.id}`, icon: 'live' },
+  { key: 'news', label: 'News', href: '/news', icon: 'news' },
+  { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
+];
+const groups = [
+  {
+    label: 'Sections',
+    links: [
+      { key: 'home', label: 'Home', href: '/', icon: 'home' },
+      ...nav,
+    ],
+  },
+  {
+    label: 'Events and players',
+    links: [
+      { label: 'Worlds hub', href: '/world-championship' },
+      { label: 'Qualification races', href: '/races' },
+      { label: 'Q-School', href: '/q-school' },
+      { label: 'Live Order of Merit', href: '/rankings#live' },
+      { label: 'Form guide', href: '/rankings#form' },
+      { label: 'Records', href: '/records' },
+      { label: 'Head to head', href: '/h2h' },
+    ],
+  },
+  {
+    label: 'Fan tools',
+    links: [
+      { label: 'Predictor', href: '/play/predictor' },
+      { label: 'Guess the player', href: '/play/guess' },
+      { label: 'Checkout trainer', href: '/play/checkout' },
+    ],
+  },
+  {
+    label: 'Oche News',
+    links: [
+      { label: 'About & contact', href: '/about' },
+      { label: 'Photo credits & data', href: '/credits' },
+      { label: 'Privacy & cookies', href: '/privacy' },
+      { label: 'RSS feed', href: '/rss.xml' },
+    ],
+  },
 ];
 
-const nav: { key: string; href: string; label: string; phone?: string; title?: string; menu?: Sub[] }[] = [
-  { key: 'home', href: '/', label: 'Home' },
-  { key: 'news', href: '/news', label: 'News' },
-  // The current or next event, by name: "Grand Slam", "Worlds"…
-  { key: 'matches', href: `/tournament/${current.tournament.id}`, label: shortEvent(current.tournament.name).desk, phone: shortEvent(current.tournament.name).phone, title: `${current.tournament.name}: schedule, live scores, draw and results` },
-  // Events: what's on and how players get there. The link itself still opens the calendar.
-  { key: 'calendar', href: '/calendar', label: 'Events', phone: 'Calendar', menu: eventsMenu },
-  // Rankings: the player numbers. The three Order of Merit links open the rankings page on that view.
-  { key: 'rankings', href: '/rankings', label: 'Rankings', menu: [
-    { href: '/rankings#official', label: 'Order of Merit', text: 'The official PDC list: prize money over two years' },
-    { href: '/rankings#live', label: 'Live Order of Merit', text: 'How the list moves with every match of a ranking event' },
-    { href: '/rankings#form', label: 'Form guide', text: "Who's playing best right now, last 12 months" },
-    { href: '/stats', label: 'Stats leaders', text: 'Averages, 180s and checkouts, last 12 months' },
-    { href: '/records', label: 'Records', text: 'The best single-match numbers of the season' },
-    { href: '/h2h', label: 'Head to head', text: 'Any two players, side by side' },
-  ] },
-  // Play: games and personal things.
-  { key: 'play', href: '/play', label: 'Play', menu: [
-    { href: '/play/predictor', label: 'Predictor', text: 'Pick the winners before they throw' },
-    { href: '/play/guess', label: 'Guess the player', text: 'A mystery player every day, six clues' },
-    { href: '/play/checkout', label: 'Checkout trainer', text: '60 seconds: how many can you take out?' },
-    { href: '/my', label: 'My Oche', text: 'Your followed players in one place' },
-  ] },
-];
-// Stats and Records live under Rankings in the menu.
-const act = active === 'stats' ? 'rankings' : active;
-// Phone tab bar: Home, the current event, News, Calendar, Rankings, and Play: a sheet
-// with the same Play menu as the desktop (plus the rest of the site and settings below it).
-const tabs = [nav[0], nav[2], nav[1], nav[3], nav[4]];
-const playMenu = nav.find(n => n.key === 'play')!.menu!;
-const moreGroups: { title: string; links: { href: string; label: string }[] }[] = [
-  { title: 'Events', links: eventsMenu.map(({ href, label }) => ({ href, label })) },
-  { title: 'Rankings', links: nav.find(n => n.key === 'rankings')!.menu!.map(({ href, label }) => ({ href, label })) },
-  { title: SITE.name, links: [{ href: '/about', label: 'About & contact' }, { href: '/privacy', label: 'Privacy' }, { href: '/rss.xml', label: 'RSS feed' }] },
-];
-const inMore = ['play'].includes(active || '') ;
-const t = current.tournament;
-const icons: Record<string, string> = {
-  home: '<path d="M4 11l8-7 8 7v8a2 2 0 0 1-2 2h-3v-6H9v6H6a2 2 0 0 1-2-2z"/>',
-  calendar: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
-  matches: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/>',
-  news: '<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h5"/>',
-  rankings: '<path d="M5 20V11M12 20V5M19 20v-6"/>',
-  more: '<circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/>',
-  // The site's dart (src/lib/dart.mjs), flying up to the right.
-  play: dartIcon(),
-};
-const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name}`;
+const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}`;
 ---
 <!doctype html>
-<html lang="en-GB">
+<html lang="en-GB" class="oche-v2" data-theme="dark">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
-    <!-- Large pictures in Google Discover and image results; full-length snippets. -->
-    <meta name="robots" content={noindex ? 'noindex, follow' : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'} />
-    <meta name="theme-color" content="#0b0c10" />
+    <meta name="robots" content={robots} />
+    <meta name="color-scheme" content="dark light" />
+    <meta name="theme-color" content="#13110f" />
     <script is:inline>
-      // Theme before first paint: the viewer's pick (footer switch), else the device's own setting.
-      let pref = 'auto'; try { pref = localStorage.getItem('oche-theme') || 'auto'; } catch (e) {}
-      document.documentElement.dataset.theme = pref === 'light' || pref === 'dark' ? pref : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      try {
+        const theme = localStorage.getItem('oche-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch { /* storage is unavailable */ }
+      if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
     </script>
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -127,9 +148,6 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <link rel="manifest" href="/site.webmanifest" />
     <link rel="canonical" href={canonical} />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.name} news`} href="/rss.xml" />
-    <link rel="preload" href={antonFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={interFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={headlineFont} as="font" type="font/woff2" crossorigin />
     <meta property="og:site_name" content={SITE.name} />
     <meta property="og:title" content={fullTitle} />
     <meta property="og:description" content={description} />
@@ -142,334 +160,187 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
-    {structured.length > 0 && <script type="application/ld+json" set:html={jsonForScript(structured.length === 1 ? structured[0] : structured)} />}
-    <ClientRouter />
-    <!-- Vercel Web Analytics (cookie-free visitor counts) and Speed Insights (real-visitor load times); both only report on the Vercel deployment -->
+    {structured.length > 0 && (
+      <script type="application/ld+json" set:html={jsonForScript(structured.length === 1 ? structured[0] : structured)} />
+    )}
     <Analytics />
     <SpeedInsights />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="top" transition:persist transition:name="site-header" transition:animate="none">
-      <div class="wrap bar">
-        <a href="/" class="brand" aria-label={`${SITE.name} home`}><Logo size={40} tone="light" /></a>
-        <nav aria-label="Main" data-current={current.tournament.id}>
-          {nav.filter(n => n.key !== 'home').map(n => n.menu ? (
-            <div class="dd" data-dd={n.key}>
-              <a href={n.href} class:list={['nav', 'has-dd', { on: act === n.key }]} aria-current={act === n.key ? 'page' : undefined} data-nav={n.key}>{n.label}</a>
-              <!-- The link goes to the section's page; the arrow opens its menu (keyboard: Enter, then Tab through it; Esc closes) -->
-              <button type="button" class="dd-btn" aria-expanded="false" aria-controls={`dd-${n.key}`} aria-label={`${n.label} menu`}><svg class="dd-chev" viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M2.5 4.5L6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
-              <!-- Opens on hover, or from the arrow button; closed, its links are out of the Tab order -->
-              <div class="dd-panel" id={`dd-${n.key}`}>
-                {n.menu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}
-              </div>
-            </div>
-          ) : (
-            <a href={n.href} class:list={['nav', { on: act === n.key }]} aria-current={act === n.key ? 'page' : undefined} data-nav={n.key} title={n.title}>{n.label}</a>
-          ))}
-          <span class="pill" aria-hidden="true"></span>
-          <!-- Shown by the live bar script while a match is in play; goes to that match -->
-          <a class="livenav" id="livenav" href="/" hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
+
+    <header class="site-head">
+      <div class="site-head__in">
+        <a class="site-head__brand" href="/" aria-label="Oche News, home"><Wordmark /></a>
+        <nav class="site-nav" aria-label="Main" data-current={t.id}>
+          <ul>
+            {nav.map(n => (
+              <li>
+                <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>
+              </li>
+            ))}
+          </ul>
+          <a class="livenav" id="livenav" href="/matches" hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
         </nav>
-        <button class="searchbtn" type="button" data-open-search title="Search players, events and news">
-          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-          <span>Search</span><kbd aria-hidden="true">⌘K</kbd>
-        </button>
-      </div>
-      <!-- Live bar: shown site-wide while the current event has matches on today -->
-      <div class="livebar" id="livebar" hidden data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}>
-        <div class="wrap lb-row">
-          <div class="lb-in" aria-live="polite"><a class="lb-ev" href={`/tournament/${t.id}`}>{t.name}</a></div>
-          <!-- TV sync: hold live scores back to match this viewer's TV (src/lib/tv-delay.mjs) -->
-          <span class="lb-stale" id="lb-stale" hidden>Reconnecting…</span>
-          <!-- Keep the screen on (phones that support it): the same setting as in the More sheet -->
-          <button class="tvs-btn awake-btn" type="button" data-awake-toggle aria-pressed="false" hidden title="Stop your phone dimming or locking while the site is open">Screen on</button>
-          <button class="tvs-btn" type="button" id="tvs-btn" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">TV sync</button>
-          <div class="tvs-pop" id="tvs-pop" hidden>
-            <b class="tvs-h">Match the scores to your TV</b>
-            <p class="tvs-p">Live scores usually arrive before you see the darts on TV. Hold them back so they land as they happen on your screen. Saved on this device only.</p>
-            <button class="tvs-sync" type="button" id="tvs-sync">Sync to my TV</button>
-            <p class="tvs-p tvs-tip" id="tvs-tip">Tap it the moment you see a leg won on TV.</p>
-            <div class="tvs-opts" role="group" aria-label="Delay">
-              <button type="button" data-tvs="0">Off</button><button type="button" data-tvs="5">5s</button><button type="button" data-tvs="10">10s</button><button type="button" data-tvs="20">20s</button><button type="button" data-tvs="30">30s</button><button type="button" data-tvs="45">45s</button><button type="button" data-tvs="60">60s</button>
-            </div>
-            <div class="tvs-fine"><button type="button" data-tvs-step="-1" aria-label="One second less">−1s</button><span id="tvs-now">Off</span><button type="button" data-tvs-step="1" aria-label="One second more">+1s</button></div>
-          </div>
+        <div class="site-tools">
+          <button class="tool tv-delay" type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">
+            <Icon name="tv" /><span class="tool__label" data-tvs-label>TV sync</span>
+          </button>
+          <button class="tool search-open" type="button" data-open-search aria-haspopup="dialog" aria-controls="search" title="Search players, events and news">
+            <Icon name="search" /><span class="tool__label">Search</span><kbd class="tool__kbd">⌘K</kbd>
+          </button>
+          <button class="tool theme" type="button" data-theme-toggle aria-label="Switch colour theme" aria-pressed="false">
+            <Icon name="theme" />
+          </button>
         </div>
       </div>
-      <script is:inline>
-        // Show the bar before the first paint on event days, so the page doesn't jump when scores arrive.
-        (function () {
-          const b = document.getElementById('livebar'); if (!b) return;
-          const p = {}; new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
-          const d = p.year + '-' + p.month + '-' + p.day;
-          if (b.dataset.start <= d && b.dataset.end >= d) b.hidden = false;
-        })();
-      </script>
+      <div class="livebar" id="livebar" hidden={today < t.start || today > t.end} data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}>
+        <div class="livebar__in">
+          <div class="lb-in" aria-live="polite"><a class="lb-ev" href={`/tournament/${t.id}`}>{t.name}</a></div>
+          <span id="lb-stale" hidden>Reconnecting…</span>
+          <button type="button" data-awake-toggle aria-pressed="false" hidden title="Keep screen on while Oche News is open">Screen on</button>
+        </div>
+      </div>
     </header>
 
-    <nav class="tabbar" aria-label="Main">
-      {tabs.map(n => (
-        <a href={n.href} class:list={['tab', { on: act === n.key }]} data-tab={n.key}>
-          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons[n.key]} />
-          <span>{n.phone || n.label}</span>
-        </a>
-      ))}
-      <button class:list={['tab', { on: inMore }]} type="button" data-tab="more" data-open-more aria-haspopup="dialog" aria-controls="more">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" set:html={icons.more} />
-        <span>More</span>
-      </button>
-    </nav>
-
-    <!-- Phones: "More": the Play menu (as on the desktop), then everything else that isn't a tab, as a sheet from the bottom -->
-    <dialog class="more" id="more" aria-label="More">
-      <div class="more-in">
-        <div class="more-head"><b>More</b><button type="button" class="more-x" data-close-more aria-label="Close">✕</button></div>
-        <button type="button" class="more-search" data-open-search><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>Search players, events and news</button>
-        <h2 class="play-h">Play</h2>
-        <div class="play-links">{playMenu.map(m => <a href={m.href}><b>{m.label}</b><span>{m.text}</span></a>)}</div>
-        {moreGroups.map(g => (
-          <section><h2>{g.title}</h2><div class="more-links">{g.links.map(l => <a href={l.href}>{l.label}</a>)}</div></section>
-        ))}
-        <section><h2>Theme</h2><span class="theme big" role="group" aria-label="Colour theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span></section>
-        <section class="awake-set"><h2>Keep screen on</h2><span class="theme big" role="group" aria-label="Keep the screen on while the site is open"><button type="button" data-awake-set="on">On</button><button type="button" data-awake-set="off">Off</button></span><p class="awake-note">Stops your phone dimming or locking while Oche News is open. Ends when you leave the site or lock the phone.</p></section>
-        <!-- Close within thumb reach -->
-        <button type="button" class="more-close" data-close-more>Close</button>
-      </div>
-    </dialog>
-
-    <dialog class="search" id="search" aria-label="Search">
-      <div class="s-box">
-        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" role="combobox" aria-label="Search players, events and news" aria-autocomplete="list" aria-expanded="false" aria-controls="sr" />
-        <button type="button" class="s-close" data-close-search aria-label="Close search"><span class="k-esc">Esc</span><span class="k-cancel">Cancel</span></button>
-      </div>
-      <ul id="sr" class="s-res" role="listbox" aria-label="Search results"></ul>
-    </dialog>
-
-    <main id="main" tabindex="-1" transition:animate="fade">
+    <main id="main" tabindex="-1" class:list={[{ page: v2Page, 'page--wide': wide }]}>
       <slot />
     </main>
 
-    <footer class="foot">
-      <div class="wrap foot-in">
-        <div class="foot-brand">
-          <Logo size={42} />
-          <p>{SITE.tagline}. An independent fan site, not affiliated with the PDC, Sky Sports or ITV.</p>
+    <footer class="site-foot">
+      <div class="site-foot__in">
+        <div>
+          <Wordmark />
+          <p>{SITE.tagline}. An independent fan site, not affiliated with or endorsed by the PDC, any broadcaster or any player.</p>
         </div>
-        <nav class="foot-links" aria-label="Site">
-          <div><b>Events</b><a href="/">Today</a><a href={`/tournament/${t.id}`}>{shortEvent(t.name).desk}</a><a href="/calendar">Calendar</a><a href="/world-championship">Worlds hub</a><a href="/races">Qualification races</a><a href="/q-school">Q-School</a></div>
-          <div><b>Rankings</b><a href="/rankings#official">Order of Merit</a><a href="/rankings#live">Live Order of Merit</a><a href="/rankings#form">Form guide</a><a href="/stats">Stats leaders</a><a href="/records">Records</a><a href="/h2h">Head to head</a></div>
-          <div><b>Play</b><a href="/play/predictor">Predictor</a><a href="/play/guess">Guess the player</a><a href="/play/checkout">Checkout trainer</a><a href="/my">My Oche</a></div>
-          <div><b>News</b><a href="/news">Latest news</a><a href="/rss.xml">RSS feed</a></div>
-          <div><b>About</b><a href="/about">About &amp; contact</a><a href="/privacy">Privacy &amp; cookies</a><a href="/credits">Photo credits &amp; data</a></div>
-        </nav>
+        <div class="site-foot__cols">
+          {groups.map(group => (
+            <div>
+              <h2>{group.label}</h2>
+              {group.links.map(link => <a href={link.href}>{link.label}</a>)}
+            </div>
+          ))}
+        </div>
       </div>
-      <div class="wrap foot-base"><span>© {new Date().getFullYear()} {SITE.name}</span>
-        <span class="theme" role="group" aria-label="Colour theme"><button type="button" data-theme-set="auto">Auto</button><button type="button" data-theme-set="light">Light</button><button type="button" data-theme-set="dark">Dark</button></span><span>Scores and data from PDC live scoring · times are UK time</span></div>
+      <p class="site-foot__base">Scores and data from PDC live scoring · Times are UK time</p>
     </footer>
 
+    <nav class="tabbar" aria-label="Main (phone)">
+      {tabs.map(tab => (
+        <a href={tab.href} aria-current={active === tab.key ? 'page' : undefined}>
+          <Icon name={tab.icon} /><span>{tab.label}</span>
+        </a>
+      ))}
+      <button type="button" data-v2-dialog="v2-menu" aria-haspopup="dialog" aria-controls="v2-menu">
+        <Icon name="menu" /><span>Menu</span>
+      </button>
+    </nav>
+
+    <dialog id="v2-menu" class="dialog menu-dialog" aria-labelledby="v2-menu-title">
+      <div class="tv-dialog__head">
+        <h2 id="v2-menu-title">Menu</h2>
+        <form method="dialog"><button class="btn btn--ghost" aria-label="Close menu">Close</button></form>
+      </div>
+      <div class="menu-group">
+        <h3>Sections</h3>
+        <ul class="menu-list">
+          {groups[0].links.map(link => (
+            <li>
+              <a href={link.href} aria-current={'key' in link && link.key === active ? 'page' : undefined}>
+                {'icon' in link && link.icon && <Icon name={link.icon} />}{link.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+      {groups.slice(1).map(group => (
+        <div class="menu-group">
+          <h3>{group.label}</h3>
+          <ul class="menu-list">
+            {group.links.map(link => (
+              <li><a href={link.href}>{link.label}</a></li>
+            ))}
+          </ul>
+        </div>
+      ))}
+      <div class="menu-group awake-set" hidden>
+        <h3>Keep screen on</h3>
+        <div class="awake-row" role="group" aria-label="Keep screen on">
+          <button type="button" data-awake-set="on">On</button>
+          <button type="button" data-awake-set="off">Off</button>
+        </div>
+      </div>
+    </dialog>
+
+    <dialog id="search" class="dialog search-dialog" aria-label="Search">
+      <div class="search-form" role="search">
+        <label class="visually-hidden" for="sq">Search players, events and news</label>
+        <Icon name="search" />
+        <input
+          id="sq"
+          type="search"
+          placeholder="Search players, events and news"
+          autocomplete="off"
+          role="combobox"
+          aria-label="Search players, events and news"
+          aria-autocomplete="list"
+          aria-expanded="false"
+          aria-controls="sr"
+        />
+        <button class="btn btn--ghost" type="button" data-close-search>Close</button>
+      </div>
+      <ul id="sr" role="listbox" aria-label="Search results"></ul>
+    </dialog>
+
+    <dialog id="tvs-pop" class="dialog tv-dialog" aria-labelledby="tvs-title">
+      <div class="tv-dialog__head">
+        <h2 id="tvs-title">Match your TV</h2>
+        <form method="dialog"><button class="btn btn--ghost" aria-label="Close TV delay">Close</button></form>
+      </div>
+      <p>Streams and satellite run behind the live scores. Hold the live scores back to match your TV. Saved on this device.</p>
+      <div class="tv-sync">
+        <h3 class="tv-sync__title">Sync to a game shot</h3>
+        <p>Tap the moment you see a leg won on your TV. We'll hold the scores back by exactly that gap.</p>
+        <button class="btn btn--sync" type="button" id="tvs-sync"><Icon name="tv" /> Game shot on my TV</button>
+        <div class="tv-fine">
+          <button class="btn" type="button" data-tvs-step="-1" aria-label="One second less">−1s</button>
+          <span class="tv-fine__now"><strong id="tvs-now">Off</strong></span>
+          <button class="btn" type="button" data-tvs-step="1" aria-label="One second more">+1s</button>
+        </div>
+        <p class="note" id="tvs-tip" role="status">Tap it the moment you see a leg won on TV.</p>
+      </div>
+      <p class="lbl">Or pick a delay</p>
+      <div class="tv-presets" role="group" aria-label="Delay presets">
+        {[0, 5, 10, 20, 30, 45, 60].map(s => (
+          <button type="button" data-tvs={s}>{s ? `${s}s` : 'Off'}</button>
+        ))}
+      </div>
+      <form method="dialog" class="dialog__actions"><button class="btn btn--primary" value="ok">Done</button></form>
+    </dialog>
+
     <script>
-      import '../scripts/site/index';
+      import '../scripts/site/tv-sync';
+      import '../scripts/site/preferences';
+      import '../scripts/site/live-bar';
+      import '../scripts/site/search';
+
+      document.querySelectorAll<HTMLButtonElement>('[data-v2-dialog]').forEach(button => {
+        const dialog = document.getElementById(button.dataset.v2Dialog!) as HTMLDialogElement | null;
+        button.addEventListener('click', () => dialog?.showModal());
+      });
+      const search = document.querySelector<HTMLDialogElement>('#search');
+      search?.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          search.close();
+        }
+      });
+      // Fire astro:page-load on initial load so all page scripts initialise cleanly.
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', () => document.dispatchEvent(new Event('astro:page-load')));
+      } else {
+        document.dispatchEvent(new Event('astro:page-load'));
+      }
     </script>
   </body>
 </html>
-
-<style>
-  /* Keyboard: the first Tab offers a jump past the menus */
-  .skip { position: fixed; z-index: 100; left: 12px; top: 10px; padding: 10px 16px; border-radius: 999px; background: var(--volt); color: #0b0c10; font-weight: 800; text-decoration: none; transform: translateY(-160%); transition: transform .2s; }
-  .skip:focus { transform: none; }
-  main:focus { outline: none; }
-  .top { position: sticky; top: 0; z-index: 50; background: var(--ink); color: #fff; }
-  .bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 68px; }
-  .brand { display: inline-flex; text-decoration: none; }
-  nav { position: relative; display: flex; gap: 2px; padding: 4px; border-radius: 999px; }
-  .nav { position: relative; z-index: 1; padding: 10px 18px; border-radius: 999px; text-decoration: none; font-weight: 600; font-size: 14px; color: #fff; transition: color .3s; }
-  .nav:hover { color: var(--volt); }
-  .nav.on { color: var(--ink); font-weight: 800; }
-  /* Until the sliding pill is placed, the active item carries its own highlight (no invisible label on first paint) */
-  nav:not(.ready) .nav.on:not(.has-dd), nav:not(.ready) .dd:has(.nav.on) { background: var(--volt); border-radius: 999px; }
-  .pill { position: absolute; z-index: 0; left: 0; top: 4px; bottom: 4px; border-radius: 999px; background: var(--volt); opacity: 0; transition: transform .55s var(--spring), width .55s var(--spring), opacity .2s; }
-  .nav { transition: color .3s .1s; }
-  /* Dropdowns: the panel is positioned against the whole menu (placeMenus), so .dd stays unpositioned */
-  .dd { display: flex; align-items: center; }
-  .nav.has-dd { padding-right: 6px; }
-  .dd-btn { position: relative; z-index: 1; display: inline-grid; place-items: center; width: 26px; height: 36px; margin-right: 6px; padding: 0; border: 0; border-radius: 999px; background: none; color: #fff; cursor: pointer; }
-  .dd-btn:hover { color: var(--volt); }
-  /* On the volt pill: the arrow is ink like the label */
-  .nav.on + .dd-btn, .nav.on + .dd-btn:hover { color: var(--ink); }
-  .dd-chev { opacity: .7; transition: transform .25s var(--ease); }
-  .dd:hover .dd-chev, .dd.open .dd-chev { transform: rotate(180deg); }
-  .dd-panel { position: absolute; z-index: 70; top: calc(100% + 12px); left: 0; width: 300px; display: grid; gap: 2px; padding: 8px; border-radius: 18px; background: var(--ink-2); border: 1px solid rgba(255, 255, 255, .08); box-shadow: 0 24px 60px rgba(0, 0, 0, .45); opacity: 0; visibility: hidden; transform: translateY(-6px); transition: opacity .18s, transform .22s var(--ease), visibility 0s .22s; }
-  /* A bridge over the gap so the pointer can travel from the link to the panel */
-  .dd-panel::before { content: ''; position: absolute; left: 0; right: 0; top: -14px; height: 14px; }
-  .dd:hover .dd-panel, .dd.open .dd-panel { opacity: 1; visibility: visible; transform: none; transition: opacity .18s, transform .22s var(--ease), visibility 0s; }
-  .dd-panel a { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 12px; text-decoration: none; color: #fff; }
-  .dd-panel a:hover, .dd-panel a:focus-visible { background: rgba(255, 255, 255, .07); }
-  .dd-panel a:hover b { color: var(--volt); }
-  .dd-panel b { font-size: 14px; font-weight: 800; }
-  .dd-panel span { font-size: 12.5px; color: var(--on-ink); line-height: 1.35; }
-
-  /* More sheet (phones) */
-  /* Phones: the menu covers the whole screen, and the page behind it can't scroll */
-  .more { margin: 0; inset: 0; width: 100%; max-width: 100%; height: 100dvh; max-height: 100dvh; border: 0; padding: 0; border-radius: 0; background: var(--ink-2); color: #fff; overflow-y: auto; overscroll-behavior: contain; }
-  :global(html:has(dialog.more[open])) { overflow: hidden; }
-  .more::backdrop { background: rgba(0, 0, 0, .55); }
-  .more[open] { animation: sheet-up .28s var(--ease); }
-  @keyframes sheet-up { from { transform: translateY(40px); opacity: .4; } }
-  .more-in { padding: calc(10px + env(safe-area-inset-top)) 18px calc(22px + env(safe-area-inset-bottom)); }
-  .more-head { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; justify-content: space-between; padding: 8px 0 10px; background: var(--ink-2); }
-  .more .play-h { margin-top: 6px; }
-  .more-head b { font-family: var(--display); font-size: 20px; }
-  .more-x { border: 0; background: rgba(255, 255, 255, .1); color: #fff; width: 44px; height: 44px; border-radius: 50%; font-size: 15px; cursor: pointer; }
-  .more-search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 4px 0 16px; padding: 0 14px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .1); color: var(--on-ink); font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; }
-  .more-close { position: sticky; bottom: calc(8px + env(safe-area-inset-bottom)); display: block; width: 100%; min-height: 52px; margin-top: 18px; border: 0; border-radius: 16px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 800; cursor: pointer; box-shadow: 0 -8px 24px rgba(0, 0, 0, .35); }
-  .more section { padding: 12px 0; border-top: 1px solid rgba(255, 255, 255, .08); }
-  .more h2 { font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); margin: 0 0 8px; line-height: 1; }
-  .more-links { display: grid; grid-template-columns: 1fr; gap: 6px; }
-  .more-links a { padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .06); color: #fff; text-decoration: none; font-weight: 700; font-size: 15px; }
-  .more-links a:active { background: rgba(255, 255, 255, .12); }
-  .play-links { display: grid; gap: 6px; padding: 6px 0 14px; }
-  .play-links a { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 14px; background: rgba(255, 255, 255, .08); color: #fff; text-decoration: none; }
-  .play-links a:active { background: rgba(255, 255, 255, .14); }
-  .play-links b { font-size: 16px; }
-  .play-links span { font-size: 13px; color: var(--on-ink-2); }
-  .theme.big { background: rgba(255, 255, 255, .06); }
-  .theme.big button { padding: 8px 18px; font-size: 14px; }
-  .awake-note { margin: 8px 0 0; font-size: 12px; color: rgba(255, 255, 255, .55); }
-  .awake-set[hidden] { display: none; }
-
-  .searchbtn { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--ink-3); color: var(--on-ink); border-radius: 999px; padding: 11px 12px 11px 16px; font-weight: 600; font-size: 14px; cursor: pointer; transition: color .2s, background .2s; }
-  .searchbtn:hover { color: #fff; background: var(--ink-2); }
-  .searchbtn kbd { font: inherit; font-size: 11px; background: var(--ink); border: 1px solid var(--ink-2); border-radius: 6px; padding: 1px 6px; }
-
-  .livebar { background: var(--ink); color: #fff; border-top: 1px solid var(--ink-2); }
-  /* Scores that stopped arriving: dimmed, with a plain "Reconnecting…" */
-  .livebar.stale .lb-in { opacity: .5; }
-  .lb-stale { flex: none; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: #fff; }
-  .lb-stale::before { content: ''; display: inline-block; width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: var(--red); }
-  .awake-btn[aria-pressed='true'] { border-color: rgba(255, 255, 255, .6); color: #fff; }
-  /* TV sync */
-  .tvs-btn { flex: none; border: 1px solid rgba(255, 255, 255, .25); background: none; color: rgba(255, 255, 255, .85); border-radius: 999px; padding: 3px 10px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; }
-  .tvs-btn.on { background: var(--volt); border-color: var(--volt); color: var(--ink); }
-  .tvs-pop { position: absolute; z-index: 80; right: 0; top: 46px; width: min(340px, calc(100vw - 24px)); background: var(--ink-2); color: #fff; border: 1px solid rgba(255, 255, 255, .12); border-radius: 16px; padding: 16px; box-shadow: 0 20px 50px rgba(0, 0, 0, .5); }
-  .tvs-h { display: block; font-size: 15px; margin-bottom: 6px; }
-  .tvs-p { margin: 0 0 12px; font-size: 13px; line-height: 1.45; color: rgba(255, 255, 255, .75); }
-  .tvs-tip { margin: 6px 0 14px; font-size: 12px; }
-  .tvs-sync { width: 100%; border: 0; border-radius: 12px; padding: 11px; background: var(--volt); color: var(--ink); font-weight: 800; font-size: 14px; cursor: pointer; }
-  .tvs-opts { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-  .tvs-opts button, .tvs-fine button { border: 1px solid rgba(255, 255, 255, .2); background: none; color: #fff; border-radius: 999px; padding: 5px 11px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .tvs-opts button[aria-pressed='true'] { background: #fff; color: var(--ink); border-color: #fff; }
-  .tvs-fine { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tvs-fine span { font-family: var(--poster); font-size: 24px; font-variant-numeric: tabular-nums; }
-  .lb-row { position: relative; display: flex; align-items: center; gap: 10px; }
-  .lb-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; overflow-x: auto; scrollbar-width: none; font-size: 13px; white-space: nowrap; }
-  .lb-in :global(.lb-ev) { color: #fff; font-weight: 800; text-decoration: none; margin-right: 4px; }
-  .lb-in :global(.lb-tag) { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 2px 8px; }
-  .lb-in :global(.lb-tag.live) { background: var(--red); }
-  .lb-in :global(.lb-sep) { color: rgba(255, 255, 255, .55); font-size: 12px; margin-left: 6px; }
-  .lb-in :global(.lb-m) { display: inline-flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .85); text-decoration: none; padding: 4px 10px; border-radius: 999px; transition: background .2s; }
-  .lb-in :global(.lb-m:hover) { background: rgba(255, 255, 255, .1); color: #fff; }
-  .lb-in :global(.lb-m b) { font-family: var(--poster); font-weight: 400; font-size: 17px; font-variant-numeric: tabular-nums; color: #fff; }
-  .lb-in :global(.lb-m.now b) { color: var(--volt); }
-  .lb-in :global(.lb-fav) { font-style: normal; color: var(--volt); margin-right: -2px; }
-  .lb-in :global(.lb-v) { font-style: normal; color: rgba(255, 255, 255, .5); font-size: 12px; }
-  .lb-in :global(.lb-t) { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: rgba(255, 255, 255, .85); border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
-  /* LIVE in the menu while a match is on */
-  .livenav { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; padding: 8px 14px; border-radius: 999px; background: var(--red); color: #fff; text-decoration: none; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; transition: background .2s; }
-  .livenav:hover { background: #ff4a3d; }
-  .livenav[hidden] { display: none; }
-  .ln-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: lnblink 1.4s ease-in-out infinite; will-change: opacity; }
-  @keyframes lnblink { 50% { opacity: .25; } }
-  @media (prefers-reduced-motion: reduce) { .ln-dot { animation: none; } }
-
-  .tabbar { display: none; }
-
-  .search { border: 0; padding: 0; width: min(620px, 100% - 24px); margin-top: 12vh; border-radius: 20px; background: var(--card); color: var(--fg); box-shadow: var(--shadow-lg); }
-  .search::backdrop { background: rgba(20, 22, 31, .5); }
-  .s-box { display: flex; align-items: center; gap: 10px; padding: 14px 16px; border-bottom: 1px solid var(--line); color: var(--muted); }
-  .s-box input { flex: 1; border: 0; outline: 0; font: inherit; font-size: 17px; background: none; color: var(--fg); }
-  .s-close { border: 1px solid var(--line); background: var(--paper-2); border-radius: 6px; font-size: 12px; padding: 2px 8px; cursor: pointer; }
-  .s-close .k-cancel { display: none; }
-  /* Touch screens: a plain "Cancel" at a thumb-sized 44px, and no second (native) clear button */
-  @media (pointer: coarse) {
-    .s-close { min-height: 44px; padding: 0 12px; border: 0; background: none; font-size: 15px; font-weight: 700; color: var(--fg); }
-    .s-close .k-esc { display: none; }
-    .s-close .k-cancel { display: inline; }
-    .s-box input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-    .theme button { min-height: 44px; padding: 0 14px; }
-  }
-  .s-res { list-style: none; margin: 0; padding: 6px; max-height: 56vh; overflow-y: auto; }
-  .s-res :global(li[role='option'] a) { display: grid; grid-template-columns: 64px 1fr; align-items: center; gap: 10px; padding: 10px; border-radius: 12px; text-decoration: none; }
-  .s-res :global(li[aria-selected='true'] a), .s-res :global(li[role='option'] a:hover) { background: var(--paper-2); }
-  .s-res :global(.s-k) { font-size: 11px; font-weight: 800; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
-  .s-res :global(.s-n) { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .s-res :global(.s-t) { display: flex; flex-direction: column; min-width: 0; }
-  .s-res :global(.s-s) { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .s-res :global(.s-empty) { padding: 18px; color: var(--muted); font-size: 14px; }
-  .s-res :global(.s-empty a) { color: var(--fg); font-weight: 700; }
-
-  main { min-height: 70vh; }
-  .foot { margin-top: 96px; padding: 40px 0 32px; border-top: 1px solid var(--line); font-size: 14px; background: var(--paper-2); }
-  .foot-in { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 32px; }
-  .foot-brand p { margin: 12px 0 0; max-width: 380px; color: var(--muted); }
-  .foot-links { display: flex; gap: 40px; flex-wrap: wrap; }
-  .foot-links div { display: flex; flex-direction: column; gap: 8px; }
-  .foot-links b { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
-  .foot-links a { text-decoration: none; font-weight: 600; }
-  /* The small red word under the footer logo sits on the darker footer: a deeper red in the light theme */
-  :global(:root[data-theme='light']) .foot-brand :global(.logo .the) { color: #a8211a; }
-  .foot-links a:hover { color: var(--red-text); }
-  .theme { display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--card); }
-  .theme button { border: 0; background: none; border-radius: 999px; padding: 4px 10px; font-size: 12px; font-weight: 700; color: var(--muted); cursor: pointer; }
-  .theme button[aria-pressed='true'] { background: var(--ink); color: var(--volt); }
-  .foot-base { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
-  /* Phones: the link groups in two fixed columns, so the second row lines up with the first */
-  /* Between phone and wide desktop the full menu only just fits: search shrinks to its icon,
-     menu items tighten up and never wrap (at 768px the search box ran off the screen) */
-  @media (min-width: 761px) and (max-width: 1100px) {
-    .bar { gap: 10px; }
-    .nav { padding: 10px 11px; white-space: nowrap; }
-    .livenav { white-space: nowrap; }
-    .searchbtn { padding: 13px; }
-    .searchbtn kbd { display: none; }
-    /* Icon only, but the word stays as the button's name for screen readers */
-    .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  }
-  @media (max-width: 760px) { .foot-in { grid-template-columns: 1fr; } .foot-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 20px; } .foot-links div { gap: 0; } .foot-links a { padding: 11px 0; } }
-  /* Phones and small tablets: compact top bar and the bottom tab bar (the full menu needs ~760px) */
-  @media (max-width: 760px) {
-    .bar { height: 58px; }
-    .bar nav .nav, .bar nav .pill, .bar nav .dd { display: none; }
-    /* Search moves from the tab bar to an icon in the top bar */
-    .searchbtn { padding: 13px; }
-    .searchbtn kbd { display: none; }
-    /* Icon only, but the word stays as the button's name for screen readers */
-    .searchbtn span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-    .bar nav { padding: 0; }
-    /* A native-style tab bar: full width on the bottom edge, translucent, clear of the home indicator */
-    .tabbar {
-      display: grid; grid-template-columns: repeat(6, 1fr); position: fixed; z-index: 60; left: 0; right: 0; bottom: 0;
-      padding: 6px max(4px, env(safe-area-inset-left)) calc(4px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-right));
-      background: rgba(11, 12, 16, .94); -webkit-backdrop-filter: blur(20px) saturate(180%); backdrop-filter: blur(20px) saturate(180%);
-      border-top: .5px solid rgba(255, 255, 255, .14); border-radius: 0; gap: 0;
-    }
-    /* Live bar: the scores get the room (the event name is in the tab bar) */
-    .lb-in :global(.lb-ev) { display: none; }
-    .tvs-btn { padding: 3px 8px; font-size: 10px; letter-spacing: .04em; }
-    .tab { position: relative; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px 0 2px; border: 0; background: none; color: rgba(255, 255, 255, .74); text-decoration: none; font-size: 12px; font-weight: 600; letter-spacing: -.01em; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: color .15s, transform .12s; }
-    .tab svg { width: 24px; height: 24px; }
-    .tab:active { transform: scale(.92); }
-    /* Current page: icon and label tinted, a short bar above */
-    .tab.on { color: var(--volt); }
-    .tab.on svg { stroke-width: 2.2; }
-    .tab.on::before { content: ''; position: absolute; top: -6px; left: 50%; width: 22px; height: 3px; margin-left: -11px; border-radius: 0 0 3px 3px; background: var(--volt); }
-    .tab span { max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    /* Room at the bottom of every page so nothing sits under the bar */
-    :global(body) { padding-bottom: calc(58px + env(safe-area-inset-bottom)); }
-  }
-  @media (max-width: 360px) {
-    .tab { font-size: 11px; letter-spacing: -.02em; }
-    .search { margin-top: 8vh; }
-  }
-</style>

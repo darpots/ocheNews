@@ -1,152 +1,98 @@
-/* Fonts: Latin and Latin-extended only (accented names such as Sedláček or Ratajski), so
-   the build ships no Cyrillic, Greek or Vietnamese files. Copied from the fontsource packages. */
-@font-face {
-  font-family: 'Bricolage Grotesque Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Bricolage Grotesque Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 200 800;
-  src: url(../../node_modules/@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Inter Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url(../../node_modules/@fontsource-variable/inter/files/inter-latin-ext-wght-normal.woff2) format('woff2-variations');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Inter Variable';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 100 900;
-  src: url(../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2) format('woff2-variations');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(../../node_modules/@fontsource/anton/files/anton-latin-ext-400-normal.woff2) format('woff2');
-  unicode-range:
-    U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB,
-    U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Anton';
-  font-style: normal;
-  font-display: swap;
-  font-weight: 400;
-  src: url(../../node_modules/@fontsource/anton/files/anton-latin-400-normal.woff2) format('woff2');
-  unicode-range:
-    U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215,
-    U+FEFF, U+FFFD;
+/* Legacy-to-V2 token bridge: maps production's existing page utility classes onto the
+   Oche News V2 "Big night spotlight in board colours" design system (tokens live in v2/tokens.css). */
+
+:root,
+:root[data-theme='dark'] {
+  --paper: var(--bg, #13110f);
+  --paper-2: var(--bg-2, #1b1815);
+  --card: var(--bg-2, #1b1815);
+  --ink: var(--stage, #13110f);
+  --ink-2: var(--stage-2, #1b1815);
+  --ink-3: #25211d;
+  --fg: #f7f1e6;
+  --fg-2: #d3c9ba;
+  --red-text: var(--p1, #ff5a4e);
+  --green-text: var(--p2, #3cc274);
+  --track: #302a24;
+  --hover: #25211d;
+  --on-ink: #d3c9ba;
+  --on-ink-2: #a79d8f;
+  --muted: #a79d8f;
+  --line: #302a24;
+  --red: #e5392f;
+  --red-soft: #361816;
+  --volt: #f3e6c8;
+  --volt-text: #f3e6c8;
+  --p1: #ff5a4e;
+  --p2: #3cc274;
+  --green: #25a35c;
+  --green-soft: #13291d;
+  --gold: #d9a74a;
+  --gold-soft: #2e2514;
+  --gold-text: #f3e6c8;
+  --sky: #5b7bff;
+  --sky-soft: #182038;
+  --sky-text: #9fb2ff;
+  --itv: #2fb8b0;
+  --itv-soft: #122a2a;
+  --pdctv: #e5392f;
+  --pdctv-soft: #361816;
+  --radius: 8px;
+  --tile: 8px;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.72);
+  --display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --poster: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
+  --body: 'Onest Variable', system-ui, sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --spring: cubic-bezier(0.16, 1, 0.3, 1);
+  color-scheme: dark;
 }
 
-:root {
-  /* Floodlight Bento: chalk ground, ink tiles, volt for live numbers, red for urgency */
-  --paper: #eeebe4;
-  --paper-2: #e4e0d6;
+:root[data-theme='light'] {
+  --paper: #f5f4f1;
+  --paper-2: #ebe8e2;
   --card: #ffffff;
-  --ink: #0b0c10;
-  --ink-2: #23252d;
-  --ink-3: #1c1e25;
-  /* Text on the page and on cards (--ink stays the dark tile colour in both themes) */
-  --fg: #0b0c10;
-  --fg-2: #23252d;
-  --red-text: #c4271f; /* red for small text: 4.5:1 on chalk */
-  --green-text: #075c3f;
-  --track: #d9d2c4;
-  --hover: #fffaf0; /* row hover */
-  --on-ink: #b9bdc9;
-  --on-ink-2: #8e93a0;
-  --muted: #5d6170;
-  --line: #e2ddd2;
-  --red: #e8362d;
-  --red-soft: #fde5e3;
-  --volt: #c8ff2e;
-  --volt-text: #4a6600; /* volt for text and marks on light cards: 6:1 on white */
-  --p1: #2b4bff;
-  --p2: #e8362d;
-  --green: #0e8a5f;
+  --ink: #13110f;
+  --ink-2: #1b1815;
+  --ink-3: #25211d;
+  --fg: #17140f;
+  --fg-2: #3e3832;
+  --red-text: #c62a21;
+  --green-text: #0f7a45;
+  --track: #dad6cf;
+  --hover: #ebe8e2;
+  --on-ink: #d3c9ba;
+  --on-ink-2: #a79d8f;
+  --muted: #6b6459;
+  --line: #dad6cf;
+  --red: #d1322a;
+  --red-soft: #fce8e6;
+  --volt: #17140f;
+  --volt-text: #17140f;
+  --p1: #c62a21;
+  --p2: #0f7a45;
+  --green: #16934f;
   --green-soft: #e3f4ec;
-  --gold: #c99a1c;
-  --gold-soft: #fbf1d4;
-  --gold-text: #86620f;
+  --gold: #9a7014;
+  --gold-soft: #f6ecd2;
+  --gold-text: #7a580f;
   --sky: #1d3fd6;
   --sky-soft: #e6ebfd;
   --sky-text: #1b2f8f;
-  --itv: #0b8a8f;
+  --itv: #0b7a7f;
   --itv-soft: #ddf3f3;
   --pdctv: #b4152b;
   --pdctv-soft: #fbe3e6;
-  --radius: 24px;
-  --tile: 28px;
-  --shadow-sm: 0 1px 2px rgba(20, 22, 31, 0.05), 0 2px 8px rgba(20, 22, 31, 0.04);
-  --shadow: 0 2px 4px rgba(20, 22, 31, 0.04), 0 12px 32px -8px rgba(20, 22, 31, 0.12);
-  --shadow-lg: 0 30px 80px -20px rgba(20, 22, 31, 0.28);
-  --display: 'Bricolage Grotesque Variable', 'Inter Variable', system-ui, sans-serif;
-  --poster: 'Anton', Impact, 'Arial Narrow', sans-serif;
-  --body: 'Inter Variable', system-ui, -apple-system, sans-serif;
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --shadow-sm: 0 1px 2px rgb(23 20 15 / 0.06);
+  --shadow: 0 10px 30px -10px rgb(40 30 20 / 0.2);
+  --shadow-lg: 0 24px 60px -16px rgb(40 30 20 / 0.25);
   color-scheme: light;
 }
-/* Dark unless <html data-theme="light">: the theme script in Layout.astro sets it from the visitor's
-   pick (Auto / Light / Dark in the footer), and on Auto from the device's own setting */
-:root:not([data-theme='light']) {
-  --volt-text: var(--volt);
-  --paper: #121419;
-  --paper-2: #1a1d24;
-  --card: #1d2029;
-  --line: #2b2f3a;
-  --ink: #07080b;
-  --ink-2: #262a34;
-  --ink-3: #1f222b;
-  --fg: #eef0f4;
-  --fg-2: #cdd1da;
-  --muted: #9ca2b0;
-  --on-ink: #b9bdc9;
-  --red-text: #ff6b61;
-  --red-soft: #3a1715;
-  --green: #1fae7a;
-  --green-soft: #10291f;
-  --green-text: #74d8ad;
-  --gold-soft: #302712;
-  --gold-text: #c99a1c;
-  --sky: #5b7bff;
-  --sky-soft: #161e40;
-  --sky-text: #9fb2ff;
-  --itv-soft: #0f2c2d;
-  --pdctv-soft: #33141a;
-  --track: #3a3f4b;
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.5);
-  --shadow-lg: 0 30px 80px -20px rgba(0, 0, 0, 0.7);
-  color-scheme: dark;
-  --hover: #252935;
-}
-/* Ink tiles sit on a dark page in the dark theme: a hairline keeps their edges */
+
 :root:not([data-theme='light']) .tile-ink {
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+  box-shadow: inset 0 0 0 1px var(--rule);
 }
 
 *,
@@ -188,23 +134,20 @@ h2,
 h3,
 h4 {
   font-family: var(--display);
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-variation-settings: 'wdth' var(--wdth-head, 86);
+  letter-spacing: -0.015em;
+  line-height: 1.08;
   margin: 0;
 }
-/* Poster type: big condensed numbers and headlines */
-/* Type system:
-   - Anton (--poster): page titles, section titles and big numbers only
-   - Bricolage (--display): story headlines and card titles (.headline, h3)
-   - Inter (--body): everything else */
 h1,
 h2,
 .poster {
-  font-family: var(--poster);
-  font-weight: 400;
-  letter-spacing: 0.005em;
-  text-transform: uppercase;
-  line-height: 0.92;
+  font-family: var(--display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' var(--wdth-tight, 78);
+  letter-spacing: -0.025em;
+  text-transform: none;
+  line-height: 0.96;
 }
 .headline {
   font-family: var(--display);
@@ -481,21 +424,7 @@ h3 {
 }
 
 /* ---------- reveal on scroll ---------- */
-/* Short and early: things start revealing a quarter-screen before they scroll in, so a fast scroll never shows blank cards */
 [data-reveal] {
-  opacity: 0;
-  transform: translateY(10px);
-  transition:
-    opacity 0.35s var(--ease),
-    transform 0.35s var(--ease);
-  transition-delay: var(--d, 0ms);
-}
-@media (max-width: 640px) {
-  [data-reveal] {
-    transition-delay: 0ms;
-  }
-}
-[data-reveal].in {
   opacity: 1;
   transform: none;
 }
