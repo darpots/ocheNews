@@ -127,7 +127,8 @@ function throwsLine(side: LegSummary['a'], name: string, colour: string, won: bo
     .map((v, i) => {
       const out = won && i === side.visits.length - 1;
       const cls = v.bust ? 'bust' : out ? 'out' : v.score === 180 ? 'max' : v.score >= 140 ? 'big' : '';
-      return `<span class="v${cls ? ` ${cls}` : ''}" title="${v.bust ? 'Bust' : out ? `Checkout ${v.score}` : `${v.score} scored`}">${v.bust ? 'Bust' : v.score}</span>`;
+      // The checkout is filled in the player's own colour (red or green), like the rest of the page.
+      return `<span class="v${cls ? ` ${cls}` : ''}"${out ? ` style="--out:${colour}"` : ''} title="${v.bust ? 'Bust' : out ? `Checkout ${v.score}` : `${v.score} scored`}">${v.bust ? 'Bust' : v.score}</span>`;
     })
     .join('');
   return `<div class="th-line"><span class="th-who"><i class="dot" style="background:${colour}"></i>${esc(name)}<small>${avg} avg${t80 ? ` · ${t80}×180` : ''}</small></span><span class="th-v">${chips || '<span class="muted">No darts yet</span>'}</span></div>`;

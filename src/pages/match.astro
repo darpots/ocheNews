@@ -68,7 +68,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 </Layout>
 
 <style>
-  .mhead { color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
+  .mhead { margin-top: 0; color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
   .mh-in { padding: var(--s5) 0 0; min-height: 300px; }
   .mh-in :global(.loading) { padding: 80px 0; text-align: center; color: rgba(255, 255, 255, .75); }
   .mh-in :global(.spinner) { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #fff; animation: rot .8s linear infinite; margin-right: 10px; vertical-align: middle; }
@@ -319,7 +319,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .lt :global(.v) { min-width: 38px; padding: 3px 6px; border-radius: 7px; background: var(--card); border: 1px solid var(--line); text-align: center; font-weight: 700; font-size: 13px; }
   .lt :global(.v.big) { border-color: var(--volt-text); }
   .lt :global(.v.max) { background: var(--volt); color: #0b0c10; border-color: var(--volt); }
-  .lt :global(.v.out) { background: var(--green); color: #fff; border-color: var(--green); }
+  .lt :global(.v.out) { background: var(--out, var(--green)); color: #fff; border-color: var(--out, var(--green)); }
   .lt :global(.v.bust) { color: var(--red-text); border-style: dashed; }
   .lt :global(.lg-w) { font-weight: 700; }
   .lt :global(.sc) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 18px; }
@@ -340,7 +340,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .lt :global(.brk) { display: inline-block; font-size: 9px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
     .lt :global(.sc) { font-size: 16px; }
     .lt :global(.th-line) { grid-template-columns: 1fr; gap: 4px; }
-    .lt :global(.v) { min-width: 34px; font-size: 12px; }
+    /* Seven visits to a row on a phone */
+    .lt :global(.th-v) { gap: 4px; }
+    .lt :global(.v) { flex: 0 0 calc((100% - 24px) / 7); min-width: 0; padding: 3px 0; font-size: 12px; }
     .lt :global(.wide-only) { display: none; }
     .lt :global(.narrow-only) { display: inline; }
   }
