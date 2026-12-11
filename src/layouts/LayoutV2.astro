@@ -28,7 +28,7 @@ const t = current.tournament;
 const today = ukDate();
 const sections = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
-  { key: 'matches', label: 'Matches', href: '/matches', icon: 'live' },
+  { key: 'matches', label: 'Matches', href: `/tournament/${t.id}`, icon: 'live' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'calendar', label: 'Calendar', href: '/calendar' },
   { key: 'rankings', label: 'Rankings', href: '/rankings' },
