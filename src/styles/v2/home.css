@@ -231,6 +231,12 @@
   color: var(--board-cream);
   white-space: nowrap;
 }
+/* Scores are white; names carry the cream */
+.home-stage .ft-score,
+.home-stage .ft-legs {
+  color: var(--stage-fg);
+  white-space: nowrap;
+}
 .home-stage .ft-score span,
 .home-stage .ft-legs span {
   color: var(--stage-mut);
@@ -816,7 +822,7 @@
   font-weight: 800;
 }
 .oop__sc {
-  color: var(--board-cream);
+  color: var(--fg);
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }

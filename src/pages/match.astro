@@ -112,9 +112,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.pic .por) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 30px; }
   .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--volt); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .35); }
   .mh-in :global(.who) { display: flex; flex-direction: column; gap: 4px; padding-bottom: 26px; min-width: 0; }
-  .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); color: #fff; text-decoration: none; line-height: .92; }
-  /* Only once there's a winner does the other name dim; before and during the match both are white */
-  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { color: var(--on-ink); }
+  .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); color: var(--name); text-decoration: none; line-height: .92; }
+  /* Names are board cream. Only once there's a winner does the other name dim */
+  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { opacity: .6; }
   .mh-in :global(.who a:hover) { text-decoration: underline; }
   /* Phones: first name, then surname, on two lines */
   @media (max-width: 640px) { .mh-in :global(.who .nf), .mh-in :global(.who .nl) { display: block; } }
@@ -129,11 +129,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.board .w0 .av) { box-shadow: inset 3px 0 0 #2b4bff; }
   .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 #e8362d; align-self: flex-end; align-items: flex-end; }
   .mh-in :global(.score) { display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; font-family: var(--display); }
-  .mh-in :global(.sc-n) { display: flex; align-items: baseline; gap: 10px; }
+  .mh-in :global(.sc-n) { display: flex; align-items: center; gap: 10px; }
   /* Set play: "Sets · Set 3, legs 2–1" under the sets score */
   .mh-in :global(.sc-sub) { margin: 8px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-2); }
   .mh-in :global(.sc-sub b) { font-size: 26px; letter-spacing: 0; color: #fff; margin-left: 4px; }
-  .mh-in :global(.score b) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(110px, 16vw, 260px); line-height: .86; color: var(--volt); font-variant-numeric: tabular-nums; }
+  .mh-in :global(.score b) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(110px, 16vw, 260px); line-height: .86; color: #fff; font-variant-numeric: tabular-nums; }
   .mh-in :global(.score b.vs) { color: #fff; }
   .mh-in :global(.score .vs) { font-size: 56px; color: rgba(255, 255, 255, .5); }
   .mh-in :global(.score span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(60px, 8vw, 140px); color: rgba(255, 255, 255, .45); }
@@ -257,7 +257,6 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.kpis > div) { padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
   .mh-in :global(.kpis > div + div) { border-left: 1px solid var(--ink-2); }
   .mh-in :global(.kpis b) { font-size: clamp(34px, 4vw, 54px); }
-  .mh-in :global(.kpis b.hi) { color: var(--volt); }
   .mh-in :global(.kpis .lbl) { color: var(--on-ink-2); }
   .mbody { margin-top: 28px; }
   .block + .block { margin-top: 36px; }
