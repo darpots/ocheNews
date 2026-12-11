@@ -14,6 +14,8 @@ function init() {
   clearInterval(timer);
   clearInterval(staleTimer);
   const box = document.getElementById('feature');
+  // Players with a profile here: their picture and name in the feature link to it.
+  const profileLinks = JSON.parse(document.getElementById('profile-links')?.textContent || '{}') as Record<string, string>;
   if (!box) return;
   // The tile's content (redrawn in place); the freshness line and status sit outside it.
   const inner = document.getElementById('feature-in') || box;
@@ -123,7 +125,7 @@ function init() {
             holdTimer = window.setTimeout(refresh, hold.left + 50);
           }
         }
-        if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : []));
+        if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks));
         const nu = document.getElementById('nextup') as HTMLAnchorElement | null;
         const after = md.todays.find(
           (f: any) =>

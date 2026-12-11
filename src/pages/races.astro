@@ -66,7 +66,7 @@ const mastersRace: Race = {
   status: masters ? `Live race · ${daysTo(masters.start)} days to go` : 'Live race',
   how: "The world's top 24 on the cut-off date go straight in, with the top 16 seeded. Eight more come through preliminary rounds on the day before. The cut-off is mid-January (12 January in 2026), so the World Championship can still shake this up.",
   list: 'the PDC Order of Merit: prize money over two years',
-  rows: fromList(world, 24, 16, p => `World no. ${p.pos}`),
+  rows: fromList(world, 24, 16, p => `World #${p.pos}`),
   size: 24,
 };
 
@@ -76,7 +76,7 @@ const inTop = new Set(top16.map(p => p.id));
 const ptRest = protour.filter(p => !inTop.has(p.id));
 const ptLine = ptRest[15]?.money ?? 0;
 const matchplayRows: Row[] = [
-  ...top16.map((p, i) => ({ ...p, seat: i + 1, group: 'seed' as const, via: `World no. ${p.pos}`, gap: null })),
+  ...top16.map((p, i) => ({ ...p, seat: i + 1, group: 'seed' as const, via: `World #${p.pos}`, gap: null })),
   ...ptRest.slice(0, 22).map((p, i) => ({
     ...p,
     seat: 17 + i,

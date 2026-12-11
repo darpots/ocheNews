@@ -27,7 +27,7 @@ function init() {
     return `<div class="duel__side duel__side--${k ? 'b' : 'a'}">
       <div class="duel__fig">${fig}</div>
       <a class="duel__name" href="/players/${esc(p.slug)}">${esc(last(p.name))}</a>
-      <span class="duel__sub">${esc(p.country)} · World no. ${esc(p.pos)}</span>
+      <span class="duel__sub">${esc(p.country)} · World #${esc(p.pos)}</span>
     </div>`;
   }
 

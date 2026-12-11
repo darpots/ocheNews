@@ -178,7 +178,7 @@ const jsonld = {
             {named.map(p => (
               <li>
                 <a href={`/players/${p.slug}`}><Fragment set:html={flag(p.country)} /> {p.name}</a>
-                <span class="num">World no. {p.pos}</span>
+                <span class="num">World #{p.pos}</span>
               </li>
             ))}
           </ul>

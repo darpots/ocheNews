@@ -714,3 +714,16 @@
   margin-top: 0;
   margin-bottom: var(--s5);
 }
+
+/* The featured players' pictures and names open their profiles */
+.home-stage .ft-plink {
+  display: contents;
+}
+.home-stage .ft-id b a {
+  color: inherit;
+  transition: color var(--dur);
+}
+.home-stage .ft-id b a:hover,
+.home-stage .ft-p:has(.ft-plink:hover) ~ .ft-who .ft-id b a {
+  color: var(--p1);
+}

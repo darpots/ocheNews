@@ -15,6 +15,7 @@ import { ukDate, jsonForScript } from '../lib/html.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
 import { loadProfile } from '../lib/players';
+import { playerLink } from '../lib/lists';
 import { bgFor } from '../lib/calendar-cards';
 import { existsSync } from 'node:fs';
 
@@ -23,6 +24,14 @@ const today = ukDate();
 const nowHHMM = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
 const isOn = t.start <= today && t.end >= today;
 const md = matchday(t, today, nowHHMM);
+// Profile pages for every player in the event, so the live feature can link its players.
+const profileLinks: Record<string, string> = {};
+for (const st of (t.stages || []) as any[])
+  for (const f of st.fixtures || [])
+    for (const p of [f.p1, f.p2]) {
+      const href = p?.id ? playerLink(String(p.id)) : null;
+      if (href) profileLinks[p.id] = href;
+    }
 const feature = isOn ? (md.now ? { f: md.now, mode: 'now' } : md.next ? { f: md.next, mode: 'next' } : md.results[0] ? { f: md.results[0], mode: 'result' } : null) : null;
 const nextUp = isOn ? (md.now ? md.next : md.next && feature?.f !== md.next ? md.next : md.todays.find(f => f.status !== 'result' && f !== feature?.f) || null) : null;
 const resultsList = md.results.slice(0, 6);
@@ -187,7 +196,7 @@ const playCards = [
     >
       <div class="ft-in" id="feature-in">
         {feature ? (
-          <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [])} />
+          <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [], profileLinks)} />
         ) : nextEvent ? (
           <a class:list={['ne', { 'has-cut': neCut }]} href={`/tournament/${nextEvent.id}`}>
             {neBg && <img class="ne-bg" src={neBg} alt="" fetchpriority="high" decoding="async" />}
@@ -237,8 +246,6 @@ const playCards = [
       {feature && (
         <div class="home-stage__act">
           <a class="btn btn--primary" href={`/match?id=${feature.f.id}`}>Match centre</a>
-          <a class="btn" href="/play/predictor">Pick a winner</a>
-          {featP1?.slug && featP2?.slug && <a class="btn" href={`/h2h?a=${featP1.slug}&b=${featP2.slug}`}>Head to head</a>}
           {isOn && <span class="stage-tv" set:html={tvBadge(t.broadcaster)} />}
         </div>
       )}
@@ -246,7 +253,6 @@ const playCards = [
       <p class="ft-fresh" id="ft-fresh" hidden></p>
       <p class="ft-key" aria-hidden="true"><span class="k-dart">Dart</span> threw first · <span class="k-pips"><i></i><i></i><i></i></span> darts thrown · <span class="k-vt">60</span> this visit</p>
       <p class="visually-hidden" id="ft-status" aria-live="polite"></p>
-      <p class="board__credit"><a href="/credits">Photo credits</a></p>
     </section>
 
     <aside class="home-side">
@@ -261,7 +267,7 @@ const playCards = [
               <li class:list={[{ 'is-lead': feature?.f?.id === f.id }]}>
                 <time class="num" datetime={f.time || ''}>{f.time ? ukClock(f.time) : 'TBC'}</time>
                 <a class="oop__pair" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
-                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__rk num">{f.p1.ranking ?? 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <span class="oop__rk num">{f.p2.ranking ?? 'Q'}</span> <Fragment set:html={flag(f.p2.country)} />
+                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__rk num">{f.p1.ranking ? `#${f.p1.ranking}` : 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <span class="oop__rk num">{f.p2.ranking ? `#${f.p2.ranking}` : 'Q'}</span> <Fragment set:html={flag(f.p2.country)} />
                 </a>
               </li>
             ))}
@@ -269,7 +275,7 @@ const playCards = [
         ) : (
           <p class="note">No matches scheduled today.</p>
         )}
-        <p class="note">All times UK. Numbers are world rankings; Q is a qualifier.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
+        <p class="note">All times UK. # is the world ranking; Q is a qualifier.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
       </section>
 
       {spotPick && (
@@ -288,7 +294,7 @@ const playCards = [
           />
           <span class="spot__stat">
             <strong class="num">{spotPick.avg}</strong>
-            <span>Average, last 12 months. World no. {spotPick.pos}</span>
+            <span>Average, last 12 months.<br />World #{spotPick.pos}</span>
           </span>
         </a>
       )}
@@ -296,6 +302,7 @@ const playCards = [
 
     <div class="home-strip">
       <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
+      <script is:inline type="application/json" id="profile-links" set:html={jsonForScript(profileLinks)}></script>
       <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
       <div class="home-results">
         {isOn && (

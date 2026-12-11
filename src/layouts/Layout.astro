@@ -67,8 +67,8 @@ const robots = !isProd
     : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const t = current.tournament;
-// Five destinations, one word each. The current event (with its live scores) gets its own short
-// name (production's "Worlds"); "Live" is a status pill, never a section. Stats sit with Rankings.
+// Five destinations, one word each, in the owner's order. On phones the tab bar adds the current event
+// (with its live scores) under its short name (production's "Worlds"); "Live" is a status pill, never a section.
 const eventShort: Record<string, string> = {
   'World Championship': 'Worlds',
   'Grand Slam of Darts': 'Grand Slam',
@@ -79,13 +79,13 @@ const eventShort: Record<string, string> = {
 };
 const eventLabel = eventShort[t.name] || t.name;
 const nav = [
-  { key: 'matches', label: eventLabel, href: `/tournament/${t.id}`, icon: 'bracket' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
-  { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
   { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
+  { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
+  { key: 'stats', label: 'Stats', href: '/stats', icon: 'rank' },
   { key: 'play', label: 'Play', href: '/play', icon: 'play' },
 ];
-const navActive = active === 'stats' ? 'rankings' : active === 'live' ? 'matches' : active;
+const navActive = active === 'live' ? 'matches' : active;
 const tabs = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
   { key: 'matches', label: eventLabel, href: `/tournament/${t.id}`, icon: 'bracket' },

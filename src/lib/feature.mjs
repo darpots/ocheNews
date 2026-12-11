@@ -80,7 +80,10 @@ function legParts(l, k, s) {
 }
 
 /** HTML for the feature tile. mode: 'now' | 'next' | 'result'. also: other matches live now. */
-export function featureTile(f, mode, eventName, also = []) {
+/** links: { playerId: '/players/slug' } for players with a profile here; their picture and name link to it. */
+export function featureTile(f, mode, eventName, also = [], links = {}) {
+  const href = p => (p?.id && links[p.id]) || null;
+  const toProfile = (p, html) => (href(p) ? `<a class="ft-plink" href="${esc(href(p))}" tabindex="-1" aria-hidden="true">${html}</a>` : html);
   const done = f.status === 'result';
   const w1 = done && f.winner === f.p1.id,
     w2 = done && f.winner === f.p2.id;
@@ -112,7 +115,7 @@ export function featureTile(f, mode, eventName, also = []) {
         : '<div class="ft-score ft-vs poster-num">v</div><div class="lbl ft-sub">Waiting for the first dart</div>';
   // Name, flag and ranking sit over the bottom of the player's picture; a result's average goes under it.
   const side = (p, won, s, k) => `<div class="ft-who ${k ? 'r' : 'l'}${won ? ' won' : ''}">
-      <div class="ft-id"><b>${nameLines(p)}</b><small>${flag(p.country)} ${p.ranking ? `#${p.ranking}` : ''}</small></div>
+      <div class="ft-id"><b>${href(p) ? `<a href="${esc(href(p))}">${nameLines(p)}</a>` : nameLines(p)}</b><small>${flag(p.country)} ${p.ranking ? `#${p.ranking}` : ''}</small></div>
     </div>${playing || s?.avg == null ? '' : `<div class="ft-avgcell ${k ? 'r' : 'l'}"><div class="ft-avg" title="Three-dart average"><i>Average</i>${Number(s.avg).toFixed(2)}</div></div>`}`;
   const fmt = formatLabel(f.fmt);
   // Phones get the short form ("First to 3 sets"); the deciding-set rule stays on wider screens.
@@ -125,9 +128,9 @@ export function featureTile(f, mode, eventName, also = []) {
   return `<h1 class="sr-only">${esc(`${f.p1.name} v ${f.p2.name}`)}</h1>
     <div class="ft-top">${tag}<span class="lbl ft-stage">${esc(f.stage || '')}${fmtHtml}${inPlay && f.legNow ? ` · Leg ${f.legNow.leg}` : ''}</span></div>
     <div class="ft-stage-row${playing ? ' play' : ''}${brk ? ' brk' : ''}">
-      <div class="ft-p l">${pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name))}</div>
+      <div class="ft-p l">${toProfile(f.p1, pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name)))}</div>
       <div class="ft-mid">${centre}</div>
-      <div class="ft-p r">${pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name))}</div>
+      <div class="ft-p r">${toProfile(f.p2, pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name)))}</div>
       ${playing && parts ? parts[0].big + parts[1].big : ''}
       ${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}
     </div><a class="ft-link" href="/match?id=${esc(f.id)}" aria-label="Match centre: ${esc(`${f.p1.name} v ${f.p2.name}`)}">Match centre</a>${others}`;
