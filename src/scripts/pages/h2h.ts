@@ -1,5 +1,6 @@
 // Browser script for /h2h (moved out of the page so it can be checked and tested on its own).
 import { fetchH2H, h2hSummary, renderH2H } from '../../lib/h2h.mjs';
+import { surnameOf } from '../../lib/pdc.mjs';
 import { esc } from '../../lib/html.mjs';
 
 function init() {
@@ -11,7 +12,7 @@ function init() {
   const ia = document.getElementById('h-a') as HTMLInputElement;
   const ib = document.getElementById('h-b') as HTMLInputElement;
   const out = document.getElementById('h-out')!;
-  const last = (n: string) => n.split(' ').slice(-1)[0] || n;
+  const last = (n: string) => surnameOf({ name: n }) || n;
   const ini = (n: string) =>
     n
       .split(/\s+/)

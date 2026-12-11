@@ -1,8 +1,8 @@
 ---
-// Live match centre listing: today's real PDC matches in V2 prototype layout.
+// Live match centre listing: today's real PDC matches in V2 prototype layout with real-time score polling.
 import Layout from '../layouts/Layout.astro';
 import data from '../data/tournament.json';
-import { flag, surnameOf, formatLabel } from '../lib/pdc.mjs';
+import { flag, surnameOf, formatLabel, tvBadge } from '../lib/pdc.mjs';
 import { cutout, avatarSrc } from '../lib/images.mjs';
 import { ukClock, scoreHtml } from '../lib/format.mjs';
 import { ukDate } from '../lib/html.mjs';
@@ -16,7 +16,6 @@ const active = [...(md.now ? [md.now] : []), ...md.also];
 const upcoming = md.todays.filter(f => !active.includes(f) && f.status !== 'result');
 const done = md.results.filter(f => f.date === today);
 const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : null);
-const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : 'TBC');
 ---
 <Layout
   title={`Live scores · ${t.name}`}
@@ -24,13 +23,14 @@ const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV'
   active="live"
   v2Page
 >
-  <header class="page-head">
+  <header class="page-head" data-live-page data-tid={t.id}>
     <h1>Live</h1>
     <p class="page-head__dek">
-      {t.fullName || t.name}{t.venue ? `, ${t.venue}` : ''} on {tvName(t.broadcaster)}. All times UK.
+      {t.fullName || t.name}{t.venue ? `, ${t.venue}` : ''}. All times UK.
     </p>
     <div class="page-head__actions">
       <a class="btn btn--primary" href={`/tournament/${t.id}`}>Full tournament draw &amp; schedule</a>
+      {t.broadcaster && <span class="live-tv" set:html={tvBadge(t.broadcaster)} />}
     </div>
   </header>
 
@@ -42,19 +42,19 @@ const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV'
           const fa = face(f.p1?.name),
             fb = face(f.p2?.name);
           return (
-            <li>
+            <li data-fid={f.id} data-sets={f.fmt?.sets ? '1' : '0'}>
               <a class="live-row" href={`/match?id=${f.id}`}>
                 <span class="live-row__p live-row__p--a">
                   {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" />}
                   <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
                 </span>
-                <strong class="live-row__score num" set:html={f.status === 'live' ? scoreHtml(f.s1, f.s2) : 'v'} />
+                <strong class="live-row__score num" data-score set:html={f.status === 'live' ? scoreHtml(f.s1, f.s2) : 'v'} />
                 <span class="live-row__p live-row__p--b">
                   <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
                   {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" />}
                 </span>
                 <span class="live-row__meta">
-                  <span class="state-pill" data-state="live">{f.status === 'live' ? 'Live' : 'On now'}</span>
+                  <span class="state-pill" data-state="live" data-pill>{f.status === 'live' ? 'Live' : 'On now'}</span>
                   <span>{f.stage}{f.fmt ? ` · ${formatLabel(f.fmt).replace(/\s*\(.*\)$/, '')}` : ''}</span>
                 </span>
                 <span class="live-row__go">Match centre</span>
@@ -74,19 +74,19 @@ const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV'
           const fa = face(f.p1?.name),
             fb = face(f.p2?.name);
           return (
-            <li>
+            <li data-fid={f.id} data-sets={f.fmt?.sets ? '1' : '0'}>
               <a class="live-row" href={`/match?id=${f.id}`}>
                 <span class="live-row__p live-row__p--a">
                   {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" loading="lazy" />}
                   <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
                 </span>
-                <strong class="live-row__score num">{f.time ? ukClock(f.time) : 'TBC'}</strong>
+                <strong class="live-row__score num" data-score>{f.time ? ukClock(f.time) : 'TBC'}</strong>
                 <span class="live-row__p live-row__p--b">
                   <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
                   {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" loading="lazy" />}
                 </span>
                 <span class="live-row__meta">
-                  <span>{f.stage}</span>
+                  <span data-pill>{f.stage}</span>
                   <span>{f.fmt ? formatLabel(f.fmt).replace(/\s*\(.*\)$/, '') : ''}</span>
                 </span>
                 <span class="live-row__go">Match centre</span>
@@ -118,4 +118,64 @@ const tvName = (b?: string) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV'
   )}
 
   <p class="credit"><a href="/credits">Photo credits</a></p>
+
+  <script>
+    import { liveFor, watchLive, isPushing, LIVE_TICK, PUSH_TICK } from '../lib/live-client.mjs';
+    import { liveScore } from '../lib/pdc.mjs';
+    import { scoreHtml } from '../lib/format.mjs';
+
+    function init() {
+      const head = document.querySelector<HTMLElement>('[data-live-page]');
+      const tid = head?.dataset.tid;
+      if (!tid) return;
+      const items = [...document.querySelectorAll<HTMLElement>('.live-list li[data-fid]')];
+      const ids = items.map(el => el.dataset.fid!).filter(Boolean);
+      if (!ids.length) return;
+
+      let timer: number | undefined;
+      async function tick() {
+        if (document.hidden) return;
+        try {
+          const lv = await liveFor(tid!, ids);
+          const liveIds: string[] = [];
+          items.forEach(el => {
+            const m = lv.get(el.dataset.fid!);
+            if (!m || m.status === 'upcoming') return;
+            const [s1, s2] = liveScore(m, el.dataset.sets === '1');
+            const sc = el.querySelector<HTMLElement>('[data-score]');
+            if (sc) sc.innerHTML = scoreHtml(s1, s2);
+            const pill = el.querySelector<HTMLElement>('[data-pill]');
+            if (m.status === 'live') {
+              liveIds.push(el.dataset.fid!);
+              if (pill) {
+                pill.className = 'state-pill';
+                pill.dataset.state = 'live';
+                pill.textContent = 'Live';
+              }
+            } else if (m.status === 'result' && pill) {
+              pill.className = 'state-pill';
+              pill.removeAttribute('data-state');
+              pill.textContent = 'Final';
+            }
+          });
+          if (liveIds.length) watchLive(tid!, liveIds, tick);
+        } catch {
+          /* ignore transient feed errors */
+        }
+        timer = window.setTimeout(tick, isPushing() ? PUSH_TICK : LIVE_TICK);
+      }
+      tick();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          clearTimeout(timer);
+          tick();
+        }
+      });
+    }
+    document.addEventListener('astro:page-load', init);
+  </script>
 </Layout>
+
+<style>
+  .live-tv { display: inline-flex; align-items: center; }
+</style>

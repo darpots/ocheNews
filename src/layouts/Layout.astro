@@ -2,6 +2,8 @@
 import '../styles/global.css';
 import '../styles/v2/tokens.css';
 import '../styles/v2/base.css';
+import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
+import bodyFont from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Icon from '../components/v2/Icon.astro';
@@ -141,6 +143,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
       } catch { /* storage is unavailable */ }
       if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
     </script>
+    <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />

@@ -1,5 +1,5 @@
 ---
-// PDC Order of Merit & Live Race in exact V2 prototype layout, wired to real production data.
+// PDC Order of Merit & Live Race in V2 prototype layout with sparklines, defending-money chips and event filter.
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/v2/Icon.astro';
 import data from '../data/rankings.json';
@@ -10,10 +10,28 @@ import { money } from '../lib/format.mjs';
 import { loadProfile } from '../lib/players';
 
 const prev = (data.previous || {}) as Record<string, number>;
+const hist = ((data as any).history || []) as { d: string; pos: Record<string, number> }[];
+const spark = (id: string) => {
+  const v = hist.map(h => h.pos[id]).filter(Boolean) as number[];
+  if (v.length < 2) return null;
+  const lo = Math.min(...v),
+    hi = Math.max(...v),
+    W = 56,
+    H = 18;
+  const pts = v.map((r, i) => `${((i / (v.length - 1)) * (W - 4) + 2).toFixed(1)},${(hi === lo ? H / 2 : 2 + ((r - lo) / (hi - lo)) * (H - 4)).toFixed(1)}`).join(' ');
+  return `<svg class="rk-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Ranking trend: ${v.map(r => '#' + r).join(', ')}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+};
+const shortMoney = (n?: number | null) => {
+  if (!n) return '';
+  if (n >= 1000) return `£${n % 1000 === 0 ? n / 1000 : (n / 1000).toFixed(1)}k`;
+  return `£${n}`;
+};
+
 const eloById = new Map<string, any>(((eloData as any).players || []).map((p: any) => [String(p.id), p]));
 const lr = liveRaceData as any;
 const liveById = new Map<string, any>((lr.race || []).map((p: any) => [String(p.id), p]));
 const hasLive = !!lr.event && (lr.race || []).length > 0;
+const eventShort = hasLive ? lr.event.name.replace(/^\d{4}(\/\d{2})?\s+/, '') : '';
 const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateString('en-GB', {
   day: 'numeric',
   month: 'long',
@@ -28,7 +46,7 @@ const rows = data.players.map(p => {
   return {
     id: String(p.id),
     pos: p.pos,
-    move: prev[p.id] ? prev[p.id] - p.pos : null,
+    move: prev[p.id] ? prev[p.id] - p.pos : 0,
     name: p.name,
     slug: prof?.slug || p.slug,
     hasProfile: !!prof,
@@ -37,11 +55,17 @@ const rows = data.players.map(p => {
     countryName: countryName(p.country) || '',
     money: p.money,
     avg: prof?.season?.stats?.avg ?? null,
+    spark: spark(String(p.id)),
     elo: elo ? Math.round(elo.rating) : null,
     age: age(prof?.dob ?? p.dob),
+    inEvent: !!live?.round,
     livePos: live?.live ?? p.pos,
     liveMoney: live?.money ?? p.money,
     liveMove: live?.move ?? 0,
+    round: live?.round || '',
+    alive: !!live?.alive,
+    plus: live?.plus || 0,
+    minus: live?.minus || 0,
   };
 });
 const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(2) : '–');
@@ -56,7 +80,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     <h1>Order of Merit</h1>
     <p class="page-head__dek">
       Prize money won over the last two years. Official list as of {changedAt}.
-      {hasLive && ` Live race projected for ${lr.event.name.replace(/^\d{4}\s+/, '')}.`}
+      {hasLive && ` Live race projected for ${eventShort}.`}
     </p>
     <div class="page-head__actions">
       <a class="btn" href="/stats">Stats leaders</a>
@@ -84,6 +108,11 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       <label><input type="radio" name="band" value="64" checked /><span>Top 64</span></label>
       <label><input type="radio" name="band" value="999" /><span>All</span></label>
     </fieldset>
+    {hasLive && (
+      <label class="check" data-rank-event-wrap hidden>
+        <input type="checkbox" data-rank-event /> <span>In {eventShort} only</span>
+      </label>
+    )}
     <label class="check"><input type="checkbox" data-rank-follows /> <span>Only players I follow</span></label>
   </div>
 
@@ -95,7 +124,8 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
           <th scope="col" class="num" aria-sort="ascending"><button type="button" data-sort="pos">Rank</button></th>
           <th scope="col">Player</th>
           <th scope="col" class="num"><button type="button" data-sort="money">Prize money</button></th>
-          <th scope="col" class="num hide-sm"><button type="button" data-sort="avg">Average</button></th>
+          {hasLive && <th scope="col" class="hide-sm" data-ev-col hidden>This event</th>}
+          <th scope="col" class="num hide-sm"><button type="button" data-sort="avg">12-month avg</button></th>
           <th scope="col" class="num hide-sm"><button type="button" data-sort="elo">Form rating</button></th>
           <th scope="col" class="hide-md">Age</th>
           <th scope="col"><span class="visually-hidden">Follow</span></th>
@@ -105,24 +135,23 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         {rows.map(r => (
           <tr
             data-pos={r.pos}
+            data-move={r.move}
             data-live-pos={r.livePos}
+            data-live-move={r.liveMove}
             data-money={r.money}
             data-live-money={r.liveMoney}
             data-avg={r.avg ?? 0}
             data-elo={r.elo ?? 0}
+            data-in-event={r.inEvent ? '1' : '0'}
             data-id={r.id}
             data-name={`${r.name} ${r.nick || ''} ${r.countryName} ${r.country}`.toLowerCase()}
             hidden={r.pos > 64}
           >
             <td class="num rank-cell">
               <strong data-pos-out>{r.pos}</strong>
-              {r.move ? (
-                <span class={`move ${r.move > 0 ? 'up' : 'down'}`} data-move-out>
-                  <span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span> {Math.abs(r.move)}
-                </span>
-              ) : (
-                <span class="move" data-move-out hidden></span>
-              )}
+              <span class={r.move ? `move ${r.move > 0 ? 'up' : 'down'}` : 'move'} data-move-out hidden={!r.move}>
+                {r.move ? Math.abs(r.move) : ''}
+              </span>
             </td>
             <th scope="row" class="player-cell">
               <Fragment set:html={flag(r.country)} />{' '}
@@ -130,7 +159,17 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
               {r.nick && <span class="nick">{r.nick}</span>}
             </th>
             <td class="num" data-money-out>{money(r.money)}</td>
-            <td class="num hide-sm">{num(r.avg)}</td>
+            {hasLive && (
+              <td class="hide-sm rk-ev" data-ev-col hidden>
+                {r.round && <span class:list={['rk-pill', { alive: r.alive }]}>{r.round}</span>}
+                {r.plus > 0 && <span class="rk-delta up">+{shortMoney(r.plus)}</span>}
+                {r.minus > 0 && <span class="rk-delta down">−{shortMoney(r.minus)}</span>}
+              </td>
+            )}
+            <td class="num hide-sm rk-avg">
+              {r.spark && <Fragment set:html={r.spark} />}
+              <span>{num(r.avg)}</span>
+            </td>
             <td class="num hide-sm">{r.elo ?? '–'}</td>
             <td class="hide-md">{r.age ?? '–'}</td>
             <td>
@@ -151,7 +190,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     </table>
     <p class="empty" data-rank-empty hidden>No players match. Clear the search or show more of the list.</p>
   </div>
-  <p class="note">Average: darts-weighted three-dart average over the last 12 months. Form rating: Oche News Elo.</p>
+  <p class="note">Average: darts-weighted three-dart average over the last 12 months. Sparkline: recent ranking trend. Form rating: Oche News Elo.</p>
 
   <script>
     import { followed, toggleFollow } from '../lib/follow.mjs';
@@ -163,6 +202,9 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       const rows = [...tbody.querySelectorAll<HTMLTableRowElement>('tr')];
       const filterInput = document.querySelector<HTMLInputElement>('[data-rank-filter]');
       const followsCb = document.querySelector<HTMLInputElement>('[data-rank-follows]');
+      const eventWrap = document.querySelector<HTMLElement>('[data-rank-event-wrap]');
+      const eventCb = document.querySelector<HTMLInputElement>('[data-rank-event]');
+      const evCols = [...table.querySelectorAll<HTMLElement>('[data-ev-col]')];
       const empty = document.querySelector<HTMLElement>('[data-rank-empty]');
       let band = 64;
       let view: 'official' | 'live' = location.hash === '#live' ? 'live' : 'official';
@@ -182,19 +224,28 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       const apply = () => {
         const q = (filterInput?.value || '').trim().toLowerCase();
         const onlyFollows = !!followsCb?.checked;
+        const onlyEvent = view === 'live' && !!eventCb?.checked;
         const favIds = onlyFollows ? new Set(followed().map((p: any) => String(p.id))) : null;
 
-        // Update displayed rank/money for official vs live view
+        if (eventWrap) eventWrap.hidden = view !== 'live';
+        evCols.forEach(el => (el.hidden = view !== 'live'));
+
         rows.forEach(tr => {
           const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+          const mv = view === 'live' ? Number(tr.dataset.liveMove) : Number(tr.dataset.move);
           const m = view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
           const po = tr.querySelector('[data-pos-out]');
           const mo = tr.querySelector('[data-money-out]');
+          const mvo = tr.querySelector<HTMLElement>('[data-move-out]');
           if (po) po.textContent = String(pos);
           if (mo) mo.textContent = fmtMoney(m);
+          if (mvo) {
+            mvo.hidden = !mv;
+            mvo.className = mv ? `move ${mv > 0 ? 'up' : 'down'}` : 'move';
+            mvo.textContent = mv ? String(Math.abs(mv)) : '';
+          }
         });
 
-        // Sort
         const val = (tr: HTMLTableRowElement) => {
           if (sortKey === 'pos') return view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
           if (sortKey === 'money') return view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
@@ -206,7 +257,11 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         let shown = 0;
         sorted.forEach(tr => {
           const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
-          const ok = (!q || tr.dataset.name!.includes(q)) && (q ? true : pos <= band) && (!favIds || favIds.has(tr.dataset.id!));
+          const ok =
+            (!q || tr.dataset.name!.includes(q)) &&
+            (q || onlyEvent ? true : pos <= band) &&
+            (!onlyEvent || tr.dataset.inEvent === '1') &&
+            (!favIds || favIds.has(tr.dataset.id!));
           tr.hidden = !ok;
           if (ok) shown++;
         });
@@ -228,6 +283,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       });
       filterInput?.addEventListener('input', apply);
       followsCb?.addEventListener('change', apply);
+      eventCb?.addEventListener('change', apply);
 
       table.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -257,3 +313,14 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
+
+<style>
+  .rk-avg { white-space: nowrap; }
+  .rk-avg :global(.rk-spark) { display: inline-block; vertical-align: middle; color: var(--mut); margin-right: 10px; }
+  .rk-ev { white-space: nowrap; }
+  .rk-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 700; margin-right: 6px; }
+  .rk-pill.alive { background: var(--spot); color: var(--on-spot); }
+  .rk-delta { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
+  .rk-delta.up { color: var(--p2); }
+  .rk-delta.down { color: var(--p1); }
+</style>

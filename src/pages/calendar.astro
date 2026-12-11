@@ -2,6 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import calendar from '../data/calendar.json';
 import { dateRange } from '../lib/format.mjs';
+import { tvBadge } from '../lib/pdc.mjs';
 import { bgFor } from '../lib/calendar-cards';
 import { qschoolInSeason } from '../lib/lists';
 import { ukDate } from '../lib/html.mjs';
@@ -73,7 +74,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
                 <span class="cal__date num">{dateRange(e.start, e.end)}</span>
                 <a class="cal__name" href={`/tournament/${e.id}`}>{e.name}{e.tag ? ` ${e.tag}` : ''}</a>
                 <span class="cal__where">{e.venue || e.city || ''}</span>
-                <span class="cal__tv">{tvName(e.broadcaster)}</span>
+                <span class="cal__tv">{e.broadcaster ? <Fragment set:html={tvBadge(e.broadcaster)} /> : tvName(e.broadcaster)}</span>
                 <span class="cal__state">
                   {state === 'now' ? (
                     <span class="state-pill" data-state="live">On now</span>
@@ -100,7 +101,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
                   <span class="cal__date num">{dateRange(e.start, e.end)}</span>
                   <a class="cal__name" href={`/tournament/${e.id}`}>{e.name}{e.tag ? ` ${e.tag}` : ''}</a>
                   <span class="cal__where">{e.venue || e.city || ''}</span>
-                  <span class="cal__tv">{tvName(e.broadcaster)}</span>
+                  <span class="cal__tv">{e.broadcaster ? <Fragment set:html={tvBadge(e.broadcaster)} /> : tvName(e.broadcaster)}</span>
                   <span class="cal__state">{e.winner ? <span>Won by {e.winner.name}</span> : null}</span>
                 </li>
               ))}

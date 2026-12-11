@@ -1,15 +1,18 @@
 ---
-// Tournament & Matches page in exact V2 prototype layout, wired to real production data.
+// Tournament & Matches page in V2 prototype layout with venue stage banner, Live blog, and real-time score updates.
 import Layout from '../../layouts/Layout.astro';
 import { getCollection } from 'astro:content';
+import { existsSync } from 'node:fs';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
-import { flag, formatLabel } from '../../lib/pdc.mjs';
+import { flag, formatLabel, tvBadge } from '../../lib/pdc.mjs';
 import { dateRange, newsDate, ukClock, scoreHtml } from '../../lib/format.mjs';
+import { cutout } from '../../lib/images.mjs';
+import { kindLabel } from '../../lib/news';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
 import ledger from '../../data/ranking-ledger.json';
-import { renderDraw, renderPrize } from '../../lib/render-matches.mjs';
+import { matchDays, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
 
 export function getStaticPaths() {
   const seen = new Set<string>();
@@ -27,12 +30,19 @@ const { ev } = Astro.props as { ev: any };
 const isCurrent = ev.id === (data.tournament as any).id;
 const t: any = isCurrent ? data.tournament : { ...ev, fullName: [ev.name, ev.tag].filter(Boolean).join(' '), stages: [] };
 const place = t.venue && t.city && t.venue.includes(t.city) ? t.venue : [t.venue, t.city].filter(Boolean).join(', ');
-const tvName = (b?: string | null) =>
-  b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : b ? b.toUpperCase() : 'TBC';
 const buildDay = new Date().toISOString().slice(0, 10);
+const isLive = t.start <= buildDay && t.end >= buildDay;
 const race = raceFor({ name: t.name, start: t.start }, buildDay);
 const stages = (t.stages || []) as any[];
+const { days, def } = matchDays(t, buildDay);
 const drawHtml = renderDraw(t);
+const champCut = t.winner ? cutout(t.winner.name) : null;
+
+const heroBg = (() => {
+  const small = bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t);
+  const big = small.replace(/-600\.webp$/, '.jpg');
+  return existsSync(`public${big}`) ? big : small;
+})();
 
 const winnerPrize = (() => {
   const rows = Object.values((ledger as any).byPlayer).flatMap((pl: any) => pl.rows as any[]);
@@ -59,6 +69,9 @@ const news = (await getCollection('news'))
       : n.tags.some(tag => tag.toLowerCase() === String(t.name).toLowerCase()) && n.date.slice(0, 10) >= shift(t.start, -7) && n.date.slice(0, 10) <= shift(t.end, 3),
   )
   .sort((a, b) => b.date.localeCompare(a.date));
+
+const blogNews = news.map(n => ({ slug: n.slug, headline: n.headline, date: n.date, label: kindLabel(n) }));
+const blogHtml = days.length ? renderBlog(t, def, blogNews, isLive) : '';
 
 const stageLabel = (n: string) =>
   n === 'Last 128'
@@ -95,16 +108,31 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
   }}
   v2Page
 >
-  <header class="page-head">
-    <h1>{t.fullName || t.name}</h1>
-    <p class="page-head__dek">
-      {dateRange(t.start, t.end)}{place ? `, ${place}` : ''}. {tvName(t.broadcaster)}.
-      {t.winner ? ` Won by ${t.winner.name}.` : ''}
-    </p>
-    <div class="page-head__actions">
-      {isCurrent && <a class="btn btn--primary" href="/matches">Live scores</a>}
-      <a class="btn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>Add to calendar</a>
-      {race && <a class="btn" href={`/races#${race.key}`}>Qualification race</a>}
+  <header class="stage on-stage tour-hero" data-tid={t.id} data-live={isLive ? '1' : ''}>
+    <img class="tour-hero__bg" src={heroBg} alt="" fetchpriority="high" decoding="async" />
+    {champCut && (
+      <img
+        class:list={['tour-hero__cut', { studio: champCut.src.includes('-pdc-') }]}
+        src={champCut.src}
+        srcset={champCut.srcset}
+        sizes="(max-width: 720px) 180px, 300px"
+        alt=""
+        fetchpriority="high"
+      />
+    )}
+    <div class="tour-hero__in">
+      <div class="tour-hero__meta">
+        {isLive && <span class="state-pill" data-state="live">Live updates</span>}
+        {t.broadcaster && <Fragment set:html={tvBadge(t.broadcaster)} />}
+        <span>{dateRange(t.start, t.end)}{place ? ` · ${place}` : ''}</span>
+      </div>
+      <h1>{t.fullName || t.name}</h1>
+      {t.winner && <p class="tour-hero__champ">Won by <strong>{t.winner.name}</strong></p>}
+      <div class="page-head__actions">
+        {isCurrent && <a class="btn btn--primary" href="/matches">Live scores</a>}
+        <a class="btn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>Add to calendar</a>
+        {race && <a class="btn" href={`/races#${race.key}`}>Qualification race</a>}
+      </div>
     </div>
   </header>
 
@@ -112,6 +140,7 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
     <>
       <div class="tabs" role="tablist" aria-label="Tournament views" data-tour-tabs>
         <button type="button" role="tab" aria-selected="true" data-tp="schedule">Schedule &amp; results</button>
+        {blogHtml && <button type="button" role="tab" aria-selected="false" data-tp="blog">{isLive ? 'Live blog' : 'Day blog'}</button>}
         {drawHtml && <button type="button" role="tab" aria-selected="false" data-tp="draw">Draw</button>}
         {prizeHtml && <button type="button" role="tab" aria-selected="false" data-tp="prize">Prize money</button>}
         {news.length > 0 && <button type="button" role="tab" aria-selected="false" data-tp="news">News ({news.length})</button>}
@@ -138,8 +167,16 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
                   const hasBoth = f.p1?.name && f.p2?.name;
                   const inner = (
                     <>
-                      <span class="fx__when num">{f.date ? `${shortDate(f.date)}${f.time ? ` ${ukClock(f.time)}` : ''}` : 'To be scheduled'}</span>
-                      <span class:list={['fx__p', { 'is-won': f.winner && f.winner === f.p1?.id }]}>
+                      <span class="fx__when num" data-fx-when>
+                        {f.status === 'live' ? (
+                          <span class="state-pill" data-state="live">Live</span>
+                        ) : f.date ? (
+                          `${shortDate(f.date)}${f.time ? ` ${ukClock(f.time)}` : ''}`
+                        ) : (
+                          'To be scheduled'
+                        )}
+                      </span>
+                      <span class:list={['fx__p', { 'is-won': f.winner && f.winner === f.p1?.id }]} data-fx-p1>
                         {f.p1?.name ? (
                           <>
                             <Fragment set:html={flag(f.p1.country)} /> {f.p1.name}
@@ -149,8 +186,8 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
                           'To be decided'
                         )}
                       </span>
-                      <strong class="fx__score num" set:html={f.status === 'upcoming' || (f.s1 == null && f.s2 == null) ? 'v' : scoreHtml(f.s1, f.s2)} />
-                      <span class:list={['fx__p fx__p--b', { 'is-won': f.winner && f.winner === f.p2?.id }]}>
+                      <strong class="fx__score num" data-fx-score set:html={f.status === 'upcoming' || (f.s1 == null && f.s2 == null) ? 'v' : scoreHtml(f.s1, f.s2)} />
+                      <span class:list={['fx__p fx__p--b', { 'is-won': f.winner && f.winner === f.p2?.id }]} data-fx-p2>
                         {f.p2?.name ? (
                           <>
                             {f.p2.ranking && <small class="num">{f.p2.ranking}</small>}
@@ -163,7 +200,7 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
                     </>
                   );
                   return (
-                    <li class="fx" data-status={f.status}>
+                    <li class="fx" data-status={f.status} data-fid={f.id || ''} data-sets={s.sets ? '1' : '0'}>
                       {hasBoth && f.id ? <a class="fx__link" href={`/match?id=${f.id}`}>{inner}</a> : inner}
                     </li>
                   );
@@ -174,6 +211,7 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
         })}
       </div>
 
+      {blogHtml && <section class="v2-blog" data-tp-panel="blog" hidden set:html={blogHtml} />}
       {drawHtml && <section data-tp-panel="draw" hidden set:html={drawHtml} />}
       {prizeHtml && <section data-tp-panel="prize" hidden set:html={prizeHtml} />}
       {news.length > 0 && (
@@ -211,24 +249,115 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
   )}
 
   <script>
+    import { liveFor, watchLive, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+    import { liveScore } from '../../lib/pdc.mjs';
+    import { scoreHtml } from '../../lib/format.mjs';
+
     function init() {
       const bar = document.querySelector('[data-tour-tabs]');
-      if (!bar) return;
-      const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-tp]')];
-      const panels = [...document.querySelectorAll<HTMLElement>('[data-tp-panel]')];
-      tabs.forEach(tab =>
-        tab.addEventListener('click', () => {
-          const id = tab.dataset.tp;
-          tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
-          panels.forEach(p => (p.hidden = p.dataset.tpPanel !== id));
-        }),
-      );
+      if (bar) {
+        const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-tp]')];
+        const panels = [...document.querySelectorAll<HTMLElement>('[data-tp-panel]')];
+        tabs.forEach(tab =>
+          tab.addEventListener('click', () => {
+            const id = tab.dataset.tp;
+            tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+            panels.forEach(p => (p.hidden = p.dataset.tpPanel !== id));
+          }),
+        );
+      }
+
+      const hero = document.querySelector<HTMLElement>('.tour-hero');
+      const tid = hero?.dataset.tid;
+      if (!tid || hero?.dataset.live !== '1') return;
+
+      const rows = [...document.querySelectorAll<HTMLElement>('.fx[data-fid]')].filter(r => r.dataset.fid);
+      if (!rows.length) return;
+      const ids = rows.filter(r => r.dataset.status !== 'result').map(r => r.dataset.fid!);
+      if (!ids.length) return;
+
+      let timer: number | undefined;
+      async function refresh() {
+        if (document.hidden) return;
+        try {
+          const lv = await liveFor(tid!, ids);
+          const liveIds: string[] = [];
+          rows.forEach(row => {
+            const m = lv.get(row.dataset.fid!);
+            if (!m || m.status === 'upcoming') return;
+            const [s1, s2] = liveScore(m, row.dataset.sets === '1');
+            const sc = row.querySelector<HTMLElement>('[data-fx-score]');
+            if (sc) sc.innerHTML = scoreHtml(s1, s2);
+            if (m.status === 'live') {
+              liveIds.push(row.dataset.fid!);
+              row.dataset.status = 'live';
+              const wh = row.querySelector<HTMLElement>('[data-fx-when]');
+              if (wh && !wh.querySelector('.state-pill')) wh.innerHTML = '<span class="state-pill" data-state="live">Live</span>';
+            }
+          });
+          if (liveIds.length) watchLive(tid!, liveIds, refresh);
+        } catch {
+          /* ignore transient feed errors */
+        }
+        timer = window.setTimeout(refresh, isPushing() ? PUSH_TICK : LIVE_TICK);
+      }
+      refresh();
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          clearTimeout(timer);
+          refresh();
+        }
+      });
     }
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
 
 <style>
+  .tour-hero {
+    position: relative;
+    padding: var(--s6) var(--s5);
+    margin-bottom: var(--s6);
+    min-height: 220px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .tour-hero__bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0.42;
+  }
+  .tour-hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, rgb(19 17 15 / 0.35), rgb(19 17 15 / 0.94) 85%);
+  }
+  .tour-hero__cut {
+    position: absolute;
+    right: var(--s5);
+    bottom: 0;
+    z-index: 0;
+    height: 92%;
+    width: auto;
+    pointer-events: none;
+    filter: drop-shadow(0 12px 28px rgb(0 0 0 / 0.55));
+  }
+  .tour-hero__cut.studio { object-position: top; }
+  .tour-hero__in { position: relative; z-index: 1; display: grid; gap: var(--s3); max-width: 72ch; }
+  .tour-hero__meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2) var(--s3); color: var(--fg-2); font-size: var(--t-sm); }
+  .tour-hero__champ { color: var(--board-cream); font-size: var(--t-lg); }
   .fx__link { display: contents; color: inherit; text-decoration: none; }
   .fx:has(.fx__link):hover { background: var(--bg-2); }
+  .v2-blog :global(.blog) { display: grid; gap: var(--s4); border-left: 2px solid var(--rule-2); padding-left: var(--s4); }
+  .v2-blog :global(.be) { padding-bottom: var(--s3); border-bottom: var(--hair) solid var(--rule); }
+  @media (max-width: 720px) {
+    .tour-hero { padding: var(--s5) var(--s4); }
+    .tour-hero__cut { opacity: 0.35; height: 75%; }
+  }
 </style>

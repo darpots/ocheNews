@@ -5,7 +5,7 @@ import Icon from '../../components/v2/Icon.astro';
 import { getCollection } from 'astro:content';
 import { cutout } from '../../lib/images.mjs';
 import { rankedProfiles, playerHref } from '../../lib/players';
-import { flag, countryName, age, formatLabel } from '../../lib/pdc.mjs';
+import { flag, countryName, age, formatLabel, cleanName } from '../../lib/pdc.mjs';
 import tournament from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import eloData from '../../data/elo.json';
@@ -56,6 +56,23 @@ const stories = (await getCollection('news'))
   .slice(0, 5);
 
 const career = Object.entries((p.career || {}) as Record<string, number>);
+const tourAvgs = rankedProfiles()
+  .map(x => x.profile.season?.stats)
+  .filter((x: any) => x?.avg && x.matches >= 10)
+  .map((x: any) => x.avg as number)
+  .sort((a, b) => b - a);
+const avgPlace = st?.avg && st.matches >= 10 ? tourAvgs.findIndex(a => a <= st.avg) + 1 : 0;
+const SPONSORS = /^(cazoo|bet365|betvictor|unibet|william hill|mr vegas|paddy power|boylesports|ladbrokes|coral|betfred|partypoker|winmau|sky bet|grand slam of darts sponsored by)\s+/i;
+const titleName = (h: any) => {
+  const c = cleanName(h.name);
+  return { name: c.name.replace(SPONSORS, '').replace(/^European Tour \d+ - /, ''), tag: c.tag || h.tag };
+};
+const careerWins = (p.history || []).filter((h: any) => h.label === 'Winner').map((h: any) => ({ ...titleName(h), season: h.season, id: h.id }));
+const titleGroups = [
+  { label: 'Majors', items: careerWins.filter((h: any) => !h.tag && !/masters$|world series/i.test(h.name)) },
+  { label: 'World Series', items: careerWins.filter((h: any) => /masters$|world series/i.test(h.name) && !/^the masters$/i.test(h.name)) },
+  { label: 'European Tour', items: careerWins.filter((h: any) => /^European Tour/.test(h.tag || '')) },
+].filter(g => g.items.length > 0);
 const shortDate = (d?: string) =>
   d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
 ---
@@ -140,7 +157,10 @@ const shortDate = (d?: string) =>
     <section class="profile__season" aria-labelledby="season-h">
       <h2 id="season-h">Last 12 months</h2>
       <dl class="stat-row">
-        <div><dt>Average</dt><dd class="num">{num(st.avg)}</dd></div>
+        <div>
+          <dt>Average{avgPlace ? ` (${ord(avgPlace)} of ${tourAvgs.length})` : ''}</dt>
+          <dd class="num">{num(st.avg)}</dd>
+        </div>
         <div><dt>First 9</dt><dd class="num">{num(st.f9)}</dd></div>
         <div><dt>180s</dt><dd class="num">{st.t80 ?? '–'}</dd></div>
         <div><dt>Checkout</dt><dd class="num">{pct(st.co)}</dd></div>
@@ -241,12 +261,29 @@ const shortDate = (d?: string) =>
       </section>
     )}
 
-    {career.length > 0 && (
+    {(career.length > 0 || titleGroups.length > 0) && (
       <section aria-labelledby="career-h">
         <h2 id="career-h">Career titles</h2>
-        <dl class="stat-row">
-          {career.map(([k, v]) => <div><dt>{k}</dt><dd class="num">{v}</dd></div>)}
-        </dl>
+        {career.length > 0 && (
+          <dl class="stat-row">
+            {career.map(([k, v]) => <div><dt>{k}</dt><dd class="num">{v}</dd></div>)}
+          </dl>
+        )}
+        {titleGroups.length > 0 && (
+          <div class="prof-titles">
+            {titleGroups.map(g => (
+              <p class="titles">
+                <strong>{g.label}:</strong>{' '}
+                {g.items.map((h: any, i: number) => (
+                  <>
+                    {i > 0 && ', '}
+                    {evHref(h.id) ? <a href={evHref(h.id)!}>{h.name} ({h.season})</a> : `${h.name} (${h.season})`}
+                  </>
+                ))}
+              </p>
+            ))}
+          </div>
+        )}
       </section>
     )}
 
