@@ -29,13 +29,27 @@
     grid-row: auto;
   }
   /* Phones and tablets: what's on and which channel comes straight after the hero, then the order of play. */
-  .home-stage { order: 0; }
-  .home-strip { order: 1; }
-  .home-side { order: 2; }
-  .home-news { order: 3; }
-  .home-rank { order: 4; }
-  .home-next { order: 5; }
-  .home-play { order: 6; }
+  .home-stage {
+    order: 0;
+  }
+  .home-strip {
+    order: 1;
+  }
+  .home-side {
+    order: 2;
+  }
+  .home-news {
+    order: 3;
+  }
+  .home-rank {
+    order: 4;
+  }
+  .home-next {
+    order: 5;
+  }
+  .home-play {
+    order: 6;
+  }
 }
 .rank-live-note {
   margin: calc(var(--s2) * -1) 0 var(--s4);

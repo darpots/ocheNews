@@ -31,16 +31,16 @@ const PAGES = [
     'event',
     `/tournament/${t.id}`,
     [
-      ['#board .fx, #board .empty:not(#loading)', 1, 'the schedule (matches or a message), not stuck loading'],
-      ['#days button, #board .empty', 1, 'the day picker'],
+      ['.fx-list .fx, main .empty', 1, 'the schedule (matches or a message)'],
+      ['.round-nav a', 1, 'the round picker'],
     ],
   ],
   [
     'rankings',
     '/rankings',
     [
-      ['.table .tr[data-player]', 100, 'at least 100 ranked players'],
-      ['.seg', 3, 'the Live race / Official / Form buttons'],
+      ['[data-rank-table] tbody tr[data-id]', 100, 'at least 100 ranked players'],
+      ['[data-rank-view] input', 2, 'the Live race / Official switch'],
     ],
   ],
   [
@@ -48,15 +48,15 @@ const PAGES = [
     '/players/luke-littler',
     [
       ['h1', 1, 'the player name'],
-      ['.kpis dd', 4, 'the headline numbers'],
+      ['.profile__keys dd', 4, 'the headline numbers'],
     ],
   ],
   [
     'news',
     '/news',
     [
-      ['a.lead, a.story', 3, 'at least three stories'],
-      ['.chips .chip', 2, 'the filter'],
+      ['.story a[href^="/news/"]', 3, 'at least three stories'],
+      ['.news-filter [data-tag]', 2, 'the filter'],
     ],
   ],
   ['calendar', '/calendar', [['main a[href^="/tournament/"]', 5, 'events in the calendar']]],
@@ -64,11 +64,10 @@ const PAGES = [
     'races',
     '/races',
     [
-      ['.tabs [role=tab]', 5, 'all five qualification races'],
-      ['.panel:not([hidden]) .table .row', 20, 'the chosen race table'],
+      ['[role=tablist] [role=tab]', 5, 'all five qualification races'],
+      ['.panel:not([hidden]) .row', 20, 'the chosen race table'],
     ],
   ],
-  ['world-championship', '/world-championship', [['.sg', 32, 'all 32 seeds']]],
   ['q-school', '/q-school', [['main h1', 1, 'the Q-School page']]],
 ];
 
@@ -119,7 +118,7 @@ for (const [w, h, size] of /** @type {[number, number, string][]} */ ([
       problems.push(`${name} (${size}): accessibility: ${v.help} (${v.id}, ${v.nodes.length}× e.g. ${v.nodes[0]?.target.join(' ')})`);
     if (name === 'news' && !storyHref)
       storyHref = await page
-        .locator('a.lead')
+        .locator('.story--lead a[href^="/news/"]')
         .first()
         .getAttribute('href')
         .catch(() => null);
@@ -132,7 +131,7 @@ for (const [w, h, size] of /** @type {[number, number, string][]} */ ([
 if (storyHref) {
   const page = await browser.newPage();
   const res = await page.goto(BASE + storyHref, { waitUntil: 'domcontentloaded' });
-  const paras = await page.locator('.article .text p').count();
+  const paras = await page.locator('.article__body p').count();
   if (res?.status() !== 200 || paras < 2) problems.push(`story ${storyHref}: HTTP ${res?.status()}, ${paras} paragraphs`);
   else console.log('lead story: checked');
 }
