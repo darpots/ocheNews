@@ -1,0 +1,36 @@
+{
+  "slug": "the-nuke-returns-to-the-palace-as-morris-lights-the-fuse",
+  "date": "2026-12-11T13:00:00.000Z",
+  "headline": "The Nuke returns to the Palace as Morris lights the fuse",
+  "standfirst": "Opening night at the World Championship: Luke Littler starts the hunt for a third straight title against Christian Kist, and debutant Tommy Morris gets the first walk-on.",
+  "body": [
+    "The wait is over. The World Championship starts tonight at Alexandra Palace, and as tradition demands the champion is on the bill. Luke Littler meets Christian Kist at 9:15pm GMT, the first step towards a third successive world title.",
+    "On paper it is a mismatch. Littler is the world number one, has averaged 101.26 over the last 12 months and won 14 titles in that time. Kist is ranked 81st, averages 89.41 and has won one of his last five matches. They have met once before, and Littler won it.",
+    "And yet. Look at The Nuke's recent results and there are a few more Ls than usual: beaten by Jermaine Wattimena, Niels Zonneveld and Krzysztof Ratajski in his last five. Nobody at the Palace will mistake that for a slump, but a first-round set format is where nerves live, and Kist has been on this stage before. He only needs three sets.",
+    "Before that, the honour of the opening walk-on goes to Tommy Morris, making his first appearance at the event against Joe Cullen at 7:15pm. This is the tie of the night for us. Morris has won four of his last five, including wins over Stephen Bunting and Ryan Searle, and picked up a title this year. Cullen, ranked 32nd and a last-16 man in 2023, has lost four of his last five. The Rockstar's 12-month average of 93.28 is barely ahead of Morris's 92.35. The crowd will be loud for the debutant.",
+    "At 8:15pm Max Hopp, ranked 63rd and a last-64 player here in 2025, faces Greg Ritchie, ranked 100th. Hopp has won both of their previous meetings, and Ritchie has won 18 of 51 matches over the last year.",
+    "The night closes at 10:15pm with Jeffrey De Graaf against David Fidler, playing at the event for the first time on our records. De Graaf reached the last 16 in 2024 and beat Gian van Veen in his last five, but he has lost four of those five matches. Losers in every tie tonight take home £15,000.",
+    "Our view: Littler should be fine, though Kist will have his moments. The upset, if one comes, is earlier. Morris has the form, the crowd and nothing to lose, and Cullen has looked short of rhythm for weeks."
+  ],
+  "tags": ["World Championship", "Preview", "Luke Littler"],
+  "players": ["Tommy Morris", "Joe Cullen", "Luke Littler", "Christian Kist", "Max Hopp", "Greg Ritchie", "Jeffrey De Graaf", "David Fidler"],
+  "sources": [
+    { "name": "PDC", "url": "https://www.pdc.tv/matches/518514" },
+    { "name": "PDC", "url": "https://www.pdc.tv/matches/518512" },
+    { "name": "PDC", "url": "https://www.pdc.tv/news/2026/december/11/further-history-beckons-for-littler/", "title": "Further history beckons for Littler" },
+    { "name": "Sky Sports", "url": "https://www.skysports.com/darts/news/12288/13622245/world-darts-championship-2027-schedule-fixtures-results-and-order-of-play-from-alexandra-palace-as-luke-littler-defends-title", "title": "World Darts Championship: Friday's fixtures and day-by-day schedule" }
+  ],
+  "originalTitles": ["Further history beckons for Littler", "World Darts Championship: Friday's fixtures and day-by-day schedule"],
+  "writtenBy": "Oche News newsdesk",
+  "kind": "preview",
+  "facts": "10873-2026-12-11-preview",
+  "tournament": "10873",
+  "matches": ["518514", "518573", "518512", "518523"],
+  "keyNumbers": [
+    { "value": "101.26", "label": "Littler 12-month average" },
+    { "value": "4/5", "label": "Morris wins in last five" },
+    { "value": "£15,000", "label": "First-round losers' prize" }
+  ],
+  "verdict": { "pick": "Tommy Morris", "score": "3-2" },
+  "covers": ["518514", "518573", "518512", "518523"]
+}

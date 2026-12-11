@@ -1,0 +1,208 @@
+{
+ "event": "World Championship",
+ "date": "2026-12-11",
+ "kind": "preview",
+ "matches": [
+  {
+   "fixture": "518523",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "10:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Jeffrey De Graaf",
+     "worldRank": 40,
+     "last12Months": {
+      "average": 93.44,
+      "won": 55,
+      "played": 101,
+      "titles": 1
+     },
+     "last5": [
+      "L 4-6 v Sebastian Bialecki",
+      "W 6-4 v Gian van Veen",
+      "L 4-5 v Michael van Gerwen",
+      "L 4-5 v Henry Coates",
+      "L 5-6 v Derek Coulson"
+     ],
+     "previousBestAtEvent": "Last 16 (2024)"
+    },
+    {
+     "name": "David Fidler",
+     "worldRank": null,
+     "last12Months": null,
+     "last5": [],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Jeffrey De Graaf": 0,
+     "David Fidler": 0
+    }
+   }
+  },
+  {
+   "fixture": "518514",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "7:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Joe Cullen",
+     "worldRank": 32,
+     "last12Months": {
+      "average": 93.28,
+      "won": 55,
+      "played": 105,
+      "titles": 0
+     },
+     "last5": [
+      "L 2-6 v Chris Dobey",
+      "W 6-3 v Richard Veenstra",
+      "L 2-5 v Luke Humphries",
+      "L 2-5 v Paolo Nebrida",
+      "L 4-6 v Archie Self"
+     ],
+     "previousBestAtEvent": "Last 16 (2023)"
+    },
+    {
+     "name": "Tommy Morris",
+     "worldRank": 69,
+     "last12Months": {
+      "average": 92.35,
+      "won": 49,
+      "played": 83,
+      "titles": 1
+     },
+     "last5": [
+      "L 8-11 v Martin Schindler",
+      "W 10-6 v Stephen Bunting",
+      "W 10-7 v Ryan Searle",
+      "W 6-5 v James Hurrell",
+      "W 6-3 v Callan Rydz"
+     ],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Joe Cullen": 0,
+     "Tommy Morris": 0
+    }
+   }
+  },
+  {
+   "fixture": "518573",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "8:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Max Hopp",
+     "worldRank": 63,
+     "last12Months": {
+      "average": 91.47,
+      "won": 44,
+      "played": 82,
+      "titles": 0
+     },
+     "last5": [
+      "L 5-6 v Stephen Bunting",
+      "L 2-6 v Cam Crabtree",
+      "L 1-6 v Danny Noppert",
+      "W 6-2 v Arno Merk",
+      "L 3-6 v Keane Barry"
+     ],
+     "previousBestAtEvent": "Last 64 (2025)"
+    },
+    {
+     "name": "Greg Ritchie",
+     "worldRank": 100,
+     "last12Months": {
+      "average": 86.05,
+      "won": 18,
+      "played": 51,
+      "titles": 0
+     },
+     "last5": [
+      "L 2-6 v Justin Hood",
+      "L 5-6 v Tommy Lishman",
+      "W 6-2 v Jonny Clayton",
+      "L 3-6 v Nick Kenny",
+      "W 6-3 v Samuel Price"
+     ],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 2,
+    "wins": {
+     "Max Hopp": 2,
+     "Greg Ritchie": 0
+    }
+   }
+  },
+  {
+   "fixture": "518512",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "9:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Luke Littler",
+     "worldRank": 1,
+     "last12Months": {
+      "average": 101.26,
+      "won": 85,
+      "played": 106,
+      "titles": 14
+     },
+     "last5": [
+      "L 8-10 v Jermaine Wattimena",
+      "L 4-5 v Niels Zonneveld",
+      "W 5-2 v Beau Greaves",
+      "L 6-10 v Krzysztof Ratajski",
+      "W 10-5 v Nathan Aspinall"
+     ],
+     "previousBestAtEvent": "Winner (2025)"
+    },
+    {
+     "name": "Christian Kist",
+     "worldRank": 81,
+     "last12Months": {
+      "average": 89.41,
+      "won": 35,
+      "played": 71,
+      "titles": 0
+     },
+     "last5": [
+      "L 3-6 v Beau Greaves",
+      "L 3-6 v Jonny Clayton",
+      "L 4-6 v Rob Cross",
+      "L 3-6 v Cameron Menzies",
+      "W 6-4 v Callan Rydz"
+     ],
+     "previousBestAtEvent": "Last 96 (2024)"
+    }
+   ],
+   "headToHead": {
+    "meetings": 1,
+    "wins": {
+     "Luke Littler": 1,
+     "Christian Kist": 0
+    }
+   }
+  }
+ ]
+}
