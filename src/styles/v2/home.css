@@ -86,11 +86,9 @@
   text-decoration: none;
   font-weight: 600;
 }
-.oop a.oop__pair:hover {
-  text-decoration: underline;
-}
-.oop a.oop__pair.fav::after {
+.oop a.oop__pair.fav::before {
   content: '★';
+  order: 1;
   color: var(--spot);
   font-size: var(--t-xs);
 }

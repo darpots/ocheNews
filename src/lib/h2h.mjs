@@ -56,10 +56,10 @@ export function renderH2H(games, names) {
     <ol class="hh-list">${games
       .slice(0, 6)
       .map(
-        g => `<li>
+        g => `<li class="row-link">
       <span class="hh-date">${day(dateOf(g))}</span>
       <span class="hh-ev">${esc(evName(g.tournament?.name))}<small>${esc(g.stage?.name || '')}</small></span>
-      <a class="hh-sc" href="/match?id=${esc(g.id)}"><b${g.w === 0 ? ` style="color:${COLOURS[0]}"` : ''}>${g.s[0]}</b><span>–</span><b${g.w === 1 ? ` style="color:${COLOURS[1]}"` : ''}>${g.s[1]}</b></a>
+      <a class="hh-sc row-link__target" href="/match?id=${esc(g.id)}" aria-label="${esc(`${names[0]} ${g.s[0]}–${g.s[1]} ${names[1]}: match centre`)}"><b${g.w === 0 ? ` style="color:${COLOURS[0]}"` : ''}>${g.s[0]}</b><span>–</span><b${g.w === 1 ? ` style="color:${COLOURS[1]}"` : ''}>${g.s[1]}</b></a>
     </li>`,
       )
       .join('')}</ol>`;

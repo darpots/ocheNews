@@ -183,9 +183,9 @@ const shortDate = (d?: string) =>
             </thead>
             <tbody>
               {p.form.slice(0, 10).map((f: any) => (
-                <tr>
+                <tr class="row-link">
                   <td>{shortDate(f.date)}</td>
-                  <th scope="row">{f.opp}<small>{f.event}{f.stage ? `, ${f.stage}` : ''}</small></th>
+                  <th scope="row">{f.id ? <a class="row-link__target" href={`/match?id=${f.id}`}>{f.opp}</a> : f.opp}<small>{f.event}{f.stage ? `, ${f.stage}` : ''}</small></th>
                   <td><span class={`result ${f.won ? 'w' : 'l'}`}>{f.won ? 'Won' : 'Lost'}</span> <span class="num">{f.my}–{f.their}</span></td>
                   <td class="num">{num(f.avg)}</td>
                 </tr>
@@ -221,9 +221,16 @@ const shortDate = (d?: string) =>
               <table class="data-table">
                 <thead><tr><th scope="col">Event</th><th scope="col">Round reached</th><th scope="col" class="num">Average</th></tr></thead>
                 <tbody>
-                  {evAvg.slice().reverse().map((e: any) => (
-                    <tr><th scope="row">{e.name}</th><td>{e.label}</td><td class="num">{num(e.avg)}</td></tr>
-                  ))}
+                  {evAvg.slice().reverse().map((e: any) => {
+                    const href = evHref(e.id);
+                    return (
+                      <tr class="row-link">
+                        <th scope="row">{href ? <a class="row-link__target" href={href}>{e.name}</a> : e.name}</th>
+                        <td>{e.label}</td>
+                        <td class="num">{num(e.avg)}</td>
+                      </tr>
+                    );
+                  })}
                 </tbody>
               </table>
             </details>
@@ -246,9 +253,9 @@ const shortDate = (d?: string) =>
               {p.history.slice(0, 20).map((h: any) => {
                 const href = evHref(h.id);
                 return (
-                  <tr>
+                  <tr class="row-link">
                     <td>{shortDate(h.date)}</td>
-                    <th scope="row">{href ? <a href={href}>{h.name}</a> : h.name}</th>
+                    <th scope="row">{href ? <a class="row-link__target" href={href}>{h.name}</a> : h.name}</th>
                     <td>{h.label}</td>
                     <td class="num">{h.w}–{h.l}</td>
                     <td class="num">{num(h.avg)}</td>
@@ -292,8 +299,8 @@ const shortDate = (d?: string) =>
         <h2 id="pnews-h">Latest news on {p.name}</h2>
         <ul class="link-list">
           {stories.map(x => (
-            <li>
-              <a href={`/news/${x.slug}`}>{x.headline}</a>
+            <li class="row-link">
+              <a class="row-link__target" href={`/news/${x.slug}`}>{x.headline}</a>
               <time datetime={x.date}>{newsDate(x.date)}</time>
             </li>
           ))}

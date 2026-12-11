@@ -303,7 +303,7 @@ export function renderBlog(t, day, stories = [], live = false) {
     const round = esc(/^group/i.test(f.stage) ? f.stage : f.stage);
     if (f.status === 'live') {
       const legs = f.liveLegs ? ` (legs ${f.liveLegs[0]}–${f.liveLegs[1]} in this set)` : '';
-      return `<li class="bl live"><span class="bl-t"><span class="live-dot">Live</span></span><div><p class="bl-h">${round}: ${name(f.p1)} ${f.s1 ?? 0}–${f.s2 ?? 0} ${name(f.p2)}${legs}</p>${link ? `<a href="${link}">Follow it in the match centre →</a>` : ''}</div></li>`;
+      return `<li class="bl live row-link"><span class="bl-t"><span class="live-dot">Live</span></span><div><p class="bl-h">${round}: ${name(f.p1)} ${f.s1 ?? 0}–${f.s2 ?? 0} ${name(f.p2)}${legs}</p>${link ? `<a class="row-link__target" href="${link}">Follow it in the match centre →</a>` : ''}</div></li>`;
     }
     if (f.status === 'result' && f.winner) {
       const w = f.winner === f.p1?.id ? 0 : 1;
@@ -318,7 +318,7 @@ export function renderBlog(t, day, stories = [], live = false) {
       const hi = Math.max(aw?.hi || 0, al?.hi || 0);
       if (hi >= 100) bits.push(`best checkout ${hi} from ${esc(surnameOf((aw?.hi || 0) >= (al?.hi || 0) ? W : L))}`);
       const close = Math.abs(sw - sl) === 1;
-      return `<li class="bl"><span class="bl-t">${round}</span><div><p class="bl-h"><b>${name(W)}</b> ${close ? 'edges past' : sl === 0 ? 'whitewashes' : 'beats'} ${name(L)} ${sw}–${sl}</p>${bits.length ? `<p>${bits.join('; ')}.</p>` : ''}${link ? `<a href="${link}">Leg by leg →</a>` : ''}</div></li>`;
+      return `<li class="bl row-link"><span class="bl-t">${round}</span><div><p class="bl-h"><b>${name(W)}</b> ${close ? 'edges past' : sl === 0 ? 'whitewashes' : 'beats'} ${name(L)} ${sw}–${sl}</p>${bits.length ? `<p>${bits.join('; ')}.</p>` : ''}${link ? `<a class="row-link__target" href="${link}">Leg by leg →</a>` : ''}</div></li>`;
     }
     return '';
   };
@@ -342,7 +342,7 @@ export function renderBlog(t, day, stories = [], live = false) {
       const upNext = s.fixtures.find(f => f.status === 'upcoming' && f.p1 && f.p2);
       const items = s.fixtures.slice().reverse().map(entry).filter(Boolean);
       const next = upNext
-        ? `<li class="bl next"><span class="bl-t">Up next</span><div><p class="bl-h">${esc(upNext.stage)}: ${name(upNext.p1)} v ${name(upNext.p2)}</p><a href="/match?id=${esc(upNext.id)}">Head to head and form →</a></div></li>`
+        ? `<li class="bl next row-link"><span class="bl-t">Up next</span><div><p class="bl-h">${esc(upNext.stage)}: ${name(upNext.p1)} v ${name(upNext.p2)}</p><a class="row-link__target" href="/match?id=${esc(upNext.id)}">Head to head and form →</a></div></li>`
         : '';
       const status = s.fixtures.some(f => f.status === 'live')
         ? '<span class="live-dot">On now</span>'

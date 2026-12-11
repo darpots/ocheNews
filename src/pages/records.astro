@@ -65,13 +65,16 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
     <article class="stage on-stage big">
       <h2 class="lbl">Highest match averages</h2>
       <ol class="list">
-        {topAvg.map((r, i) => (
-          <li>
-            <span class="n poster-num">{i + 1}</span>
-            <span class="w">{link(r.pid) ? <a href={link(r.pid)!}>{who(r.pid)}</a> : who(r.pid)}<small>v {who(r.opp)} · {r.score} · {ev(r.tid)} {r.stage && `· ${r.stage}`} · {day(r.date)}</small></span>
-            <a class="v poster-num" href={`/match?id=${r.fid}`}>{r.avg.toFixed(2)}</a>
-          </li>
-        ))}
+        {topAvg.map((r, i) => {
+          const profile = link(r.pid);
+          return (
+            <li class:list={[{ 'row-link': !profile }]}>
+              <span class="n poster-num">{i + 1}</span>
+              <span class="w">{profile ? <a href={profile}>{who(r.pid)}</a> : who(r.pid)}<small>v {who(r.opp)} · {r.score} · {ev(r.tid)} {r.stage && `· ${r.stage}`} · {day(r.date)}</small></span>
+              <a class:list={['v poster-num', { 'row-link__target': !profile }]} href={`/match?id=${r.fid}`}>{r.avg.toFixed(2)}</a>
+            </li>
+          );
+        })}
       </ol>
     </article>
 
@@ -79,7 +82,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       <h2 class="lbl">Most 180s in a match</h2>
       <ol class="list">
         {top180.map((r, i) => (
-          <li><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num" href={`/match?id=${r.fid}`}>{r.t80}</a></li>
+          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.t80} maximums: ${who(r.pid)} v ${who(r.opp)}`}>{r.t80}</a></li>
         ))}
       </ol>
     </article>
@@ -88,7 +91,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       <h2 class="lbl">Best first-nine average</h2>
       <ol class="list">
         {topF9.map((r, i) => (
-          <li><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num" href={`/match?id=${r.fid}`}>{r.f9!.toFixed(2)}</a></li>
+          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.f9!.toFixed(2)} first-nine average: ${who(r.pid)} v ${who(r.opp)}`}>{r.f9!.toFixed(2)}</a></li>
         ))}
       </ol>
     </article>
@@ -97,7 +100,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       <h2 class="lbl">The 170 club · {ton70.length} this season</h2>
       <ol class="list">
         {kings170.map(([id, n], i) => (
-          <li><span class="n poster-num">{i + 1}</span><span class="w">{link(id) ? <a href={link(id)!}>{who(id)}</a> : who(id)}</span><b class="v poster-num">{n}</b></li>
+          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{link(id) ? <a class="row-link__target" href={link(id)!}>{who(id)}</a> : who(id)}</span><b class="v poster-num">{n}</b></li>
         ))}
       </ol>
       <p class="latest">Latest: {ton70.slice(0, 4).map(r => `${who(r.pid)} (${ev(r.tid)}, ${day(r.date)})`).join(' · ')}</p>
@@ -107,7 +110,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       <h2 class="lbl">Nine-dart club · career, televised and floor</h2>
       <ol class="list">
         {nine.map((p, i) => (
-          <li><span class="n poster-num">{i + 1}</span><span class="w"><a href={`/players/${p.slug}`}>{p.name}</a></span><b class="v poster-num">{p.nine}</b></li>
+          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w"><a class="row-link__target" href={`/players/${p.slug}`}>{p.name}</a></span><b class="v poster-num">{p.nine}</b></li>
         ))}
       </ol>
     </article>
@@ -124,6 +127,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
   .list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
   .tile-ink .list li { border-color: rgba(255, 255, 255, .1); }
   .tile-volt .list li { border-color: rgba(11, 12, 16, .15); }
+  .tile-volt .row-link:has(.row-link__target):is(:hover, :focus-within) { color: var(--fg); }
   .n { font-size: 24px; opacity: .6; }
   .w { font-weight: 700; min-width: 0; }
   .w a { text-decoration: none; }

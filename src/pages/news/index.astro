@@ -73,13 +73,11 @@ const kindOf = (s: (typeof stories)[number]) => {
       </div>
 
       <section class="news-top" aria-label="Latest">
-        <article class="story story--lead" data-tags={tagsOf(lead)}>
-          <a href={`/news/${lead.slug}`} tabindex="-1" aria-hidden="true">
-            <div class="cover" style="aspect-ratio: 16/9">
-              <NewsArt story={lead} class="v2-news-art" eager sizes="(max-width: 720px) 100vw, 760px" />
-            </div>
-          </a>
-          <h2 class="story__title"><a href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
+        <article class="story row-link story--lead" data-tags={tagsOf(lead)}>
+          <div class="cover" style="aspect-ratio: 16/9" aria-hidden="true">
+            <NewsArt story={lead} class="v2-news-art" eager sizes="(max-width: 720px) 100vw, 760px" />
+          </div>
+          <h2 class="story__title"><a class="row-link__target" href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
           <p class="story__dek">{lead.standfirst}</p>
           <p class="story__meta">
             {kindOf(lead) && <span>{kindOf(lead)}</span>}
@@ -89,13 +87,11 @@ const kindOf = (s: (typeof stories)[number]) => {
 
         <ol class="news-top__list">
           {second.map(s => (
-            <li class="story story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-              <a href={`/news/${s.slug}`} tabindex="-1" aria-hidden="true">
-                <div class="cover">
-                  <NewsArt story={s} class="v2-news-art" sizes="160px" />
-                </div>
-              </a>
-              <h3 class="story__title"><a href={`/news/${s.slug}`}>{s.headline}</a></h3>
+            <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+              <div class="cover" aria-hidden="true">
+                <NewsArt story={s} class="v2-news-art" sizes="160px" />
+              </div>
+              <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
               <p class="story__meta">
                 {kindOf(s) && <span>{kindOf(s)}</span>}
                 <time datetime={s.date}>{newsDate(s.date)}</time>
@@ -111,13 +107,13 @@ const kindOf = (s: (typeof stories)[number]) => {
             <h2 id={`d-${d}`} class="news-day__h">{dayHeading(d)}</h2>
             <ul>
               {list.map(s => (
-                <li class="story story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-                  <a class="story__pic" href={`/news/${s.slug}`} tabindex="-1" aria-hidden="true">
+                <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+                  <div class="story__pic" aria-hidden="true">
                     <div class="cover">
                       <NewsArt story={s} class="v2-news-art" sizes="(max-width: 720px) 120px, 240px" />
                     </div>
-                  </a>
-                  <h3 class="story__title"><a href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                  </div>
+                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
                   <p class="story__dek">{s.standfirst}</p>
                   <p class="story__meta">
                     {kindOf(s) && <span>{kindOf(s)}</span>}

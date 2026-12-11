@@ -264,9 +264,9 @@ const playCards = [
         {order.length > 0 ? (
           <ol class="oop">
             {order.slice(0, 6).map((f: any) => (
-              <li class:list={[{ 'is-lead': feature?.f?.id === f.id }]}>
+              <li class:list={['row-link', { 'is-lead': feature?.f?.id === f.id }]}>
                 <time class="num" datetime={f.time || ''}>{f.time ? ukClock(f.time) : 'TBC'}</time>
-                <a class="oop__pair" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
+                <a class="oop__pair row-link__target" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
                   {surnameOf(f.p1)} <Fragment set:html={flag(f.p1.country)} /> <span class="oop__rk num">{f.p1.ranking ? `#${f.p1.ranking}` : 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} /> <span class="oop__rk num">{f.p2.ranking ? `#${f.p2.ranking}` : 'Q'}</span>
                 </a>
               </li>
@@ -392,9 +392,9 @@ const playCards = [
       </ol>
       <ol class="mini-rank" start="4">
         {[...top.slice(3, 10), ...(raceMover && raceMover.live > 10 ? [{ ...raceMover, pos: raceMover.live, country: countryOf.get(String(raceMover.id)) }] : [])].map((r: any) => (
-          <li class:list={[{ 'is-mover': raceMover && r.id === raceMover.id }]}>
+          <li class:list={['row-link', { 'is-mover': raceMover && r.id === raceMover.id }]}>
             <span class="num mini-rank__pos">{r.pos}</span>
-            <a href={`/players/${r.slug}`}>
+            <a class="row-link__target" href={`/players/${r.slug}`}>
               {r.name} {r.country && <Fragment set:html={flag(r.country)} />}
               {r.move ? <span class={`move ${r.move > 0 ? 'up' : 'down'}`}><span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span>{Math.abs(r.move)}</span> : null}
             </a>

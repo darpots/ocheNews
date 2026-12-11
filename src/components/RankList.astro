@@ -13,10 +13,10 @@ const { rows, cut, cutLabel = 'Qualification line', head = ['Player', 'Prize mon
   <tbody>
     {rows.map((r, i) => (
       <>
-        <tr class:list={[r.mark && `m-${r.mark}`]}>
+        <tr class:list={['row-link', r.mark && `m-${r.mark}`]}>
           <td class="p poster-num">{r.pos}</td>
           <td class="n">
-            {playerLink(r.id) ? <a href={playerLink(r.id)}>{r.name}</a> : <span>{r.name}</span>}
+            {playerLink(r.id) ? <a class="row-link__target" href={playerLink(r.id)}>{r.name}</a> : <span>{r.name}</span>}
             {r.country && <span class="fl" title={countryName(r.country)} set:html={flag(r.country)} />}
             {r.note && <small>{r.note}</small>}
           </td>

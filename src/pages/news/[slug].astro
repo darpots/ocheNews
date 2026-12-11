@@ -176,8 +176,8 @@ const jsonld = {
           <h2>In this story</h2>
           <ul class="people">
             {named.map(p => (
-              <li>
-                <a href={`/players/${p.slug}`}>{p.name} <Fragment set:html={flag(p.country)} /></a>
+              <li class="row-link">
+                <a class="row-link__target" href={`/players/${p.slug}`}>{p.name} <Fragment set:html={flag(p.country)} /></a>
                 <span class="num">World #{p.pos}</span>
               </li>
             ))}
@@ -189,8 +189,8 @@ const jsonld = {
           <h2>More news</h2>
           <ul class="link-list">
             {more.map(x => (
-              <li>
-                <a href={`/news/${x.slug}`}>{x.headline}</a>
+              <li class="row-link">
+                <a class="row-link__target" href={`/news/${x.slug}`}>{x.headline}</a>
                 <time datetime={x.date}>{newsDate(x.date)}</time>
               </li>
             ))}

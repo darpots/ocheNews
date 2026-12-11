@@ -1442,6 +1442,9 @@ a.duel__name:hover {
   grid-area: pic;
   align-self: start;
 }
+.story.row-link .cover {
+  isolation: isolate;
+}
 .story--lead .cover {
   margin-bottom: var(--s4);
 }
@@ -1452,7 +1455,7 @@ a.duel__name:hover {
   column-gap: var(--s4);
   align-items: start;
 }
-.story--thumb > a:first-child {
+.story--thumb > .cover {
   grid-row: 1 / span 2;
 }
 .story--thumb .story__title {
@@ -2552,8 +2555,16 @@ a:hover .cover__pane img {
   color: var(--fg-2);
   font-size: var(--t-sm);
 }
-.podium__card a:hover .podium__name {
-  text-decoration: underline;
+.podium__card a:is(:hover, :focus-visible) {
+  background: var(--bg-3);
+}
+.podium__card a:is(:hover, :focus-visible) .podium__name {
+  color: var(--p1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium__card a {
+    transition: none;
+  }
 }
 
 /* Event cards: venue photo, date block, name */
@@ -2659,6 +2670,9 @@ a:hover .cover__pane img {
 .mini-rank li.is-mover .mini-rank__m,
 .mini-rank li.is-mover .move {
   color: var(--on-spot);
+}
+.mini-rank li.is-mover:is(:hover, :focus-within) {
+  --on-spot: var(--fg);
 }
 .mini-rank a {
   color: var(--fg);
@@ -3344,4 +3358,33 @@ p a:not([class]):hover,
 .article__body a:hover,
 .prose a:hover {
   color: var(--p1);
+}
+
+/* Keep the native link and let its hit area cover the row. */
+.row-link:has(.row-link__target) {
+  position: relative;
+  isolation: isolate;
+}
+.row-link__target::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.row-link__control {
+  position: relative;
+  z-index: 1;
+}
+.row-link:has(.row-link__target):hover,
+.row-link:has(.row-link__target:focus-visible) {
+  background: var(--bg-3);
+}
+.row-link:has(.row-link__target) .row-link__target:focus-visible,
+.row-link:has(.row-link__target):hover .row-link__target {
+  color: var(--p1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-link__target {
+    transition: none;
+  }
 }
