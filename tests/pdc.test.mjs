@@ -101,6 +101,73 @@ test('under the throw dot: the running total of the visit when the live data has
   assert.equal(visitShown(legFromTurns([], 1, 2), 0), null);
 });
 
+test('a delayed leg includes only turns due on the viewer’s TV', async () => {
+  const { legFromTurns } = await import('../src/lib/pdc.mjs');
+  const due = Date.parse('2026-12-11T20:00:00Z');
+  const turns = [
+    { globalTurnIndex: 1, scoringParticipant: 0, score: 441, timestamp: '2026-12-11T19:59:59Z' },
+    { globalTurnIndex: 2, scoringParticipant: 1, activeParticipant: 0, score: 401, timestamp: { toMillis: () => due } },
+    { globalTurnIndex: 3, scoringParticipant: 0, score: 381, isComplete: false, dartsThrown: 2, timestamp: due + 1 },
+    { globalTurnIndex: 4, score: 0 },
+  ];
+  const shown = legFromTurns(turns, 1, 1, due);
+  assert.deepEqual(
+    shown.visits.map(v => v.remaining),
+    [441, 401],
+  );
+  assert.equal(shown.throwing, 0);
+  assert.equal(shown.dartsIn, 0);
+  assert.equal(shown.lastAt, due);
+  const all = legFromTurns(turns, 1, 1);
+  assert.deepEqual(
+    all.visits.map(v => v.remaining),
+    [441, 401, 0],
+  );
+  assert.equal(legFromTurns(turns.slice(0, 3), 1, 1, due + 1).running, 60);
+});
+
+test('the scoreboard changes sets on the same tick as the delayed checkout', async () => {
+  const { legFromTurns, matchAtTime } = await import('../src/lib/pdc.mjs');
+  const due = Date.parse('2026-12-11T20:00:00Z');
+  const opening = legFromTurns(
+    [
+      { globalTurnIndex: 1, scoringParticipant: 0, score: 40, timestamp: due - 1000 },
+      { globalTurnIndex: 2, scoringParticipant: 0, score: 0, timestamp: due },
+    ],
+    1,
+    1,
+  );
+  const next = legFromTurns([{ globalTurnIndex: 3, scoringParticipant: 1, score: 401, timestamp: due + 1000 }], 2, 1);
+  const raw = { id: '1', status: 'live', set: 2, leg: 1, sets: [1, 0], legs: [0, 0] };
+  const before = matchAtTime(raw, [opening, next], due - 1, undefined);
+  assert.equal(before?.match.set, 1);
+  assert.deepEqual(before?.match.sets, [0, 0]);
+  assert.deepEqual(before?.match.legs, [0, 0]);
+  assert.deepEqual(
+    before?.legs[0].visits.map(v => v.remaining),
+    [40],
+  );
+
+  const after = matchAtTime(raw, [opening, next], due, undefined);
+  assert.equal(after?.match.set, 2);
+  assert.deepEqual(after?.match.sets, [1, 0]);
+  assert.deepEqual(after?.match.legs, [0, 0]);
+  assert.deepEqual(after?.legs[1].visits, []);
+
+  const final = { ...raw, status: 'result', set: 1, legs: [1, 0] };
+  assert.equal(matchAtTime(final, [opening], due - 1, undefined)?.match.status, 'live');
+  assert.equal(matchAtTime(final, [opening], due, undefined)?.match.status, 'result');
+});
+
+test('an untimed checkout needs a recorded score that puts it in the past', async () => {
+  const { legFromTurns, matchAtTime } = await import('../src/lib/pdc.mjs');
+  const opening = legFromTurns([{ globalTurnIndex: 1, scoringParticipant: 0, score: 0 }], 1, 1);
+  const next = legFromTurns([], 1, 2);
+  const raw = { id: '1', status: 'live', set: 1, leg: 2, sets: [0, 0], legs: [1, 0] };
+  assert.equal(matchAtTime(raw, [opening, next], 2000, undefined), null);
+  assert.deepEqual(matchAtTime(raw, [opening, next], 2000, raw)?.match.legs, [1, 0]);
+});
+
 test("event dates: the matches' own dates win when the PDC's event dates are wrong", async () => {
   const { trueDates } = await import('../src/lib/pdc.mjs');
   // 2026/27 World Championship: listed 11-30 Nov, matches 11 Dec - 3 Jan.

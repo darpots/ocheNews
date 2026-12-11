@@ -1,12 +1,12 @@
 // Match centre (/match?id=…): loads the fixture and its timeline from the PDC, fills in
 // live scores and legs from PDC's live layer, and redraws only what changed.
 import { onBreak, withSchedule, liveScore, liveLegs } from '../../lib/pdc.mjs';
-import { liveFor, watchLive, unwatch, isPushing, pushedLegFor, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { liveFor, watchLive, unwatch, isPushing, pushedLegFor, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { scoreHtml } from '../../lib/format.mjs';
 import { watchWins, watch180, flashWin, heldThrow } from '../../lib/leg-flash.mjs';
-import { getDelay } from '../../lib/tv-delay.mjs';
-import { patch } from '../../lib/morph.mjs';
-import { esc } from '../../lib/html.mjs';
+import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
+import { patch, setText } from '../../lib/morph.mjs';
+import { esc, ukDate } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, PlayerStats, Timeline } from '../../lib/pdc-types';
 import { fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
@@ -27,6 +27,16 @@ let ftCache: { id: string | null; at: number; f: { data: Fixture } | null; t: Ti
 
 const setCount = (t: TimelineDoc, f: Fixture) => t?.data?.attributes?.stage?.numberOfSets || f.attributes.tournamentStage?.numberOfSets || 0;
 const ensureTimeline = (t: TimelineDoc): { data: Timeline } => (t?.data ? t : { data: { attributes: { legs: [] } } });
+
+let holdKey: string | null = null;
+const showHolding = () => {
+  const note = document.getElementById('mh-sync');
+  if (!note) return;
+  const label = holdingLabel(holdKey);
+  setText(note, label);
+  note.hidden = !label;
+};
+onDelayTick(showHolding);
 
 async function load() {
   // The demo (preview site only): made-up matches played on a loop, in place of the PDC's data.
@@ -60,18 +70,32 @@ async function load() {
 
     // PDC's live data fills the score and stats until the official feed has them.
     const tid = a.tournament?.tournamentID;
-    const m: LiveMatch | null = demo ? demo.m : tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
+    const recorded: LiveMatch | null = demo ? demo.m : tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
+    // A historical, confirmed result can go straight to the official timeline.
+    // Include the previous UK date for matches that ran past midnight.
+    const yesterday = ukDate(new Date(Date.now() - 86_400_000));
+    const sync = !demo && tid && (a.startDate >= yesterday || !/result/i.test(a.status)) ? await syncedMatch(String(tid), id) : null;
+    const m: LiveMatch | null = sync ? (sync.match ?? null) : recorded;
+    if (sync?.legs) {
+      t = ensureTimeline(t);
+      t.data.attributes.legs = sync.legs;
+      // The official fixture and timeline can both be ahead of the TV.
+      delete t.data.attributes.fixtureMeta;
+      delete a.winnerParticipantID;
+      const [s1, s2] = m ? liveScore(m, setCount(t, f) > 1) : [0, 0];
+      Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m?.status === 'live' ? 'Live' : 'Upcoming' });
+    }
     let liveStats = false;
     if (!demo && m && m.status !== 'upcoming') {
       if (!/result/i.test(a.status)) {
-        const [s1, s2] = liveScore(m, (t?.data?.attributes?.stage?.numberOfSets || 0) > 1);
+        const [s1, s2] = liveScore(m, (sync ? setCount(t, f) : t?.data?.attributes?.stage?.numberOfSets || 0) > 1);
         Object.assign(a, { participant1Score: s1, participant2Score: s2, status: m.status === 'live' ? 'Live' : 'Result' });
         if (m.status === 'result' && s1 !== s2) a.winnerParticipantID = (s1 > s2 ? a.participant1 : a.participant2)?.participantID;
       }
       // Every visit of every leg so far, when the official timeline doesn't have them yet.
       const official = t?.data?.attributes?.legs || [];
       const stale = official.some(l => !(l.visits || []).some(x => x.remaining === 0) && !((l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg));
-      if (!official.length || stale) {
+      if (!sync?.legs && (!official.length || stale)) {
         if (!legCache.has(id)) legCache.set(id, new Map());
         // With push running, only finished legs are fetched (once); the leg in play comes from push below.
         const lg: Leg[] = await liveLegs(
@@ -102,7 +126,7 @@ async function load() {
       }
     }
     // The leg in play straight from pushed data when it's flowing (every dart, no extra fetch).
-    const pushed: Leg | null = !demo && m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
+    const pushed: Leg | null = !demo && !sync && m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
     if (pushed) {
       t = ensureTimeline(t);
       const legs = t.data.attributes.legs || (t.data.attributes.legs = []);
@@ -115,7 +139,7 @@ async function load() {
     const legs = t?.data ? legData(t.data.attributes) : [];
     // PDC saves the checkout a moment before the match score: count won legs so the
     // score never lags the leg that has just been won (legs format only).
-    if (m?.status === 'live' && !(setCount(t, f) > 1)) {
+    if (!sync && m?.status === 'live' && !(setCount(t, f) > 1)) {
       const won = [0, 1].map(k => legs.filter(l => l.winner === k).length);
       if (won[0] + won[1] > (a.participant1Score ?? 0) + (a.participant2Score ?? 0)) Object.assign(a, { participant1Score: won[0], participant2Score: won[1] });
     }
@@ -137,7 +161,11 @@ async function load() {
     const allLegs = t?.data?.attributes?.legs || [];
     const playing = m?.status === 'live' ? (allLegs.find(l => (l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg) ?? null) : null;
     const prevLeg =
-      playing && !playing.visits?.length ? allLegs.find(l => (l.setNumber ?? 1) === (playing.setNumber ?? 1) && l.legNumber === playing.legNumber - 1) : null;
+      playing && !playing.visits?.length
+        ? sync
+          ? allLegs[allLegs.indexOf(playing) - 1]
+          : allLegs.find(l => (l.setNumber ?? 1) === (playing.setNumber ?? 1) && l.legNumber === playing.legNumber - 1)
+        : null;
     // Nobody has thrown yet in the new leg: players alternate who starts each leg.
     if (playing && playing.throwing == null && !playing.visits.length) {
       const first = prevLeg?.visits?.slice().sort((x, y) => x.order - y.order)[0];
@@ -174,9 +202,11 @@ async function load() {
     if (!document.getElementById('tp')!.innerHTML) formTape([a.participant1, a.participant2]);
     headToHead(f);
     winChanceBox(f, !isResult);
-    if (started && noLegs && !m?.stats)
+    if (started && noLegs && !m?.stats && !sync?.holdKey)
       html += `<p class="inplay"><span class="live-dot">On now</span> Scores will show here as soon as the game is in play.</p>`;
     patch(mh, html);
+    holdKey = sync?.holdKey ?? null;
+    showHolding();
 
     // Before a match: head to head and form only. Once it starts: tabs, with Match stats first.
     const mb = document.getElementById('mb')!;
@@ -216,11 +246,13 @@ async function load() {
       return;
     }
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
-    if (isLive && tid) watchLive(String(tid), [String(id)], onPush);
+    if ((isLive || holdKey) && tid) watchLive(String(tid), [String(id)], onPush);
     if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
     else if (!isResult && a.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
     else if (isResult && noLegs) timer = window.setTimeout(load, 120_000);
   } catch {
+    holdKey = null;
+    showHolding();
     patch(mh, '<div class="loading">This match could not be loaded. Please try again shortly.</div>');
   }
 }
@@ -242,6 +274,7 @@ const onPush = () => {
 document.addEventListener('astro:before-swap', () => unwatch(onPush));
 document.addEventListener('astro:page-load', () => {
   clearTimeout(timer);
+  holdKey = null;
   if (document.getElementById('mh')) load();
 });
 // Preview the leg-won flash: /match?id=…&demo=leg plays it for each player in turn.

@@ -1,11 +1,12 @@
 // Browser script for /index (moved out of the page so it can be checked and tested on its own).
-import { normaliseTournament, applyLive, surnameOf } from '../../lib/pdc.mjs';
+import { normaliseTournament, applyLive, surnameOf, legResult, legSummary } from '../../lib/pdc.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
-import { liveFor, liveDown, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { liveFor, liveDown, watchLive, unwatch, isPushing, isLiveNow, currentLeg, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { matchday, featureTile, nextTileInner } from '../../lib/feature.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
 import { shortDate, scoreHtml } from '../../lib/format.mjs';
 import { ukDate } from '../../lib/html.mjs';
+import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 
 let timer: number | undefined;
 let staleTimer: number | undefined;
@@ -55,6 +56,15 @@ function init() {
       said = '';
     const fresh = document.getElementById('ft-fresh');
     const status = document.getElementById('ft-status');
+    const note = document.getElementById('ft-sync');
+    let holdKey: string | null = null;
+    const showHolding = () => {
+      if (!note) return;
+      const label = holdingLabel(holdKey);
+      setText(note, label);
+      note.hidden = !label;
+    };
+    const stopHolding = onDelayTick(showHolding);
     const clock = (ms: number) =>
       new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
     // "Updated 21:42:10" after every good refresh; after a minute without one while a match
@@ -95,16 +105,55 @@ function init() {
           .filter((f: any) => f.date === today())
           .map((f: any) => f.id);
         const lv = await liveFor(box.dataset.id!, ids);
-        const t = applyLive(structuredClone(base), lv);
+        const t = structuredClone(base);
+        const synced = new Map<string, NonNullable<Awaited<ReturnType<typeof syncedMatch>>>>();
+        if (getDelay()) {
+          const scheduled = matchday(t, today(), hhmm());
+          // Check the latest result too: the schedule can mark a match finished
+          // before the winning dart reaches the viewer's TV.
+          const candidates = new Set([scheduled.now, ...scheduled.todays.filter(f => isLiveNow(f.id)), scheduled.results.find(f => f.date === today())]);
+          await Promise.all(
+            [...candidates].filter(Boolean).map(async f => {
+              const id = String(f.id);
+              const view = await syncedMatch(box.dataset.id!, id);
+              if (view) synced.set(id, view);
+            }),
+          );
+          for (const stage of t.stages)
+            for (const f of stage.fixtures) {
+              const id = String(f.id);
+              const view = synced.get(id);
+              if (!view) continue;
+              if (view.match) lv.set(id, view.match);
+              else lv.delete(id);
+              if (!view.legs) continue;
+              // Clear the schedule's undelayed result and let the TV score fill it in.
+              Object.assign(f, { status: view.holdKey && !view.match ? 'live' : 'upcoming', s1: null, s2: null, stats: null, winner: null });
+            }
+        }
+        applyLive(t, lv);
         const md = matchday(t, today(), hhmm());
         // Matches under way: have PDC push every change to us.
         const inPlay = [md.now, ...md.also].filter(Boolean).map((f: any) => f.id);
         if (inPlay.length) watchLive(box.dataset.id!, inPlay, refresh);
         const pick = md.now ? [md.now, 'now'] : md.next ? [md.next, 'next'] : md.results[0] ? [md.results[0], 'result'] : null;
         // The leg in play: what each player needs.
-        if (md.now?.status === 'live') (md.now as any).legNow = await currentLeg(box.dataset.id!, lv.get(String(md.now.id))).catch(() => null);
+        if (md.now?.status === 'live') {
+          const id = String(md.now.id);
+          const view = synced.get(id);
+          if (view?.legs) {
+            const leg = view.legs.find(l => l.setNumber === (view.match?.set || 1) && l.legNumber === view.match?.leg);
+            if (leg) {
+              const prev = view.legs[view.legs.indexOf(leg) - 1];
+              const first = prev?.visits[0];
+              md.now.legNow = legSummary(leg, view.match, first ? (first.isParticipant1 ? 0 : 1) : null, prev?.lastAt, legResult(prev));
+            }
+          } else {
+            md.now.legNow = await currentLeg(box.dataset.id!, lv.get(id)).catch(() => null);
+          }
+        }
         // "Leg · name" flash when a leg or set is won in the featured match.
-        if (md.now?.status === 'live')
+        if (md.now?.status === 'live' && (!synced.has(String(md.now.id)) || synced.get(String(md.now.id))?.match))
           watchWins(
             md.now.id,
             md.now.fmt?.sets ? (md.now as any).liveLegs || [0, 0] : [md.now.s1 ?? 0, md.now.s2 ?? 0],
@@ -126,6 +175,8 @@ function init() {
           }
         }
         if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks));
+        holdKey = pick ? (synced.get(String((pick[0] as any).id))?.holdKey ?? null) : null;
+        showHolding();
         const nu = document.getElementById('nextup') as HTMLAnchorElement | null;
         const after = md.todays.find(
           (f: any) =>
@@ -177,7 +228,14 @@ function init() {
     timer = window.setInterval(() => {
       if (!isPushing() || Date.now() - lastRun > PUSH_TICK) refresh();
     }, LIVE_TICK);
-    document.addEventListener('astro:before-swap', () => unwatch(refresh), { once: true });
+    document.addEventListener(
+      'astro:before-swap',
+      () => {
+        unwatch(refresh);
+        stopHolding();
+      },
+      { once: true },
+    );
   }
 }
 document.addEventListener('astro:page-load', init);

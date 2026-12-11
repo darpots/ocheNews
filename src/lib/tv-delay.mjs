@@ -5,22 +5,70 @@
 //
 // Every live value the site reads goes through here: record(key, value) keeps a
 // short history, at(key) returns the value as it was `delay` ago. With no
-// history that old yet (page just opened), nothing is returned: the newest value
+// history that old yet, nothing is returned: the newest value
 // we have is ahead of the viewer's TV, so showing it would spoil the score.
-// The delay is per device (localStorage), off by default.
+// The delay is per device (localStorage), and the history stays in this tab.
 
 const KEY = 'oche-tv-delay';
+const HISTORY_KEY = 'oche-tv-history';
+const HISTORY_LIMIT = 500_000;
 const hist = new Map(); // key -> [{ t, v, s }] oldest first (s = JSON, to skip repeats)
 const listeners = new Set();
 let delayMs = 0,
   ticker = 0,
   lastLegAt = 0;
+/** @type {ReturnType<typeof setTimeout> | undefined} */
+let saveTimer;
 
 try {
   delayMs = Math.max(0, Math.min(180_000, Number(localStorage.getItem(KEY)) || 0));
 } catch {
   /* private mode */
 }
+
+function prune(list, now) {
+  // Keep what the delay needs, plus an older entry to fall back on. Keep two
+  // minutes even with sync off, so a viewer can turn it on without waiting.
+  const keep = now - Math.max(delayMs, 120_000) - 15_000;
+  while (list.length > 2 && list[1].t < keep) list.shift();
+}
+
+try {
+  const now = Date.now();
+  for (const [key, list] of JSON.parse(sessionStorage.getItem(HISTORY_KEY) || '[]')) {
+    const entries = list.map(([t, v]) => ({ t, v, s: JSON.stringify(v) }));
+    prune(entries, now);
+    if (entries.length) hist.set(key, entries);
+  }
+} catch {
+  /* unavailable or unreadable storage */
+}
+
+function saveHistory() {
+  clearTimeout(saveTimer);
+  saveTimer = undefined;
+  try {
+    const now = Date.now();
+    const recent = [...hist].sort(([, a], [, b]) => b.at(-1).t - a.at(-1).t);
+    const saved = [];
+    let size = 2;
+    for (const [key, list] of recent) {
+      prune(list, now);
+      const entry = JSON.stringify([key, list.map(({ t, v }) => [t, v])]);
+      if (size + entry.length + 1 > HISTORY_LIMIT) continue;
+      saved.push(entry);
+      size += entry.length + 1;
+    }
+    sessionStorage.setItem(HISTORY_KEY, `[${saved.join(',')}]`);
+  } catch {
+    /* keep using in-memory history if storage is unavailable */
+  }
+}
+
+if (typeof window !== 'undefined')
+  window.addEventListener('pagehide', () => {
+    if (saveTimer !== undefined) saveHistory();
+  });
 
 /** Current delay in ms (0 = off). */
 export const getDelay = () => delayMs;
@@ -78,10 +126,10 @@ export function record(key, v) {
     const prev = list[list.length - 1]?.v;
     if (key.startsWith('m:') && prev && v && (String(prev.legs) !== String(v.legs) || String(prev.sets) !== String(v.sets))) lastLegAt = now;
     list.push({ t: now, v, s });
+    // Batch a burst of match and leg updates into one storage write.
+    if (typeof window !== 'undefined') saveTimer ??= setTimeout(saveHistory, 250);
   }
-  // Keep what the delay still needs, plus one older entry to fall back on.
-  const keep = now - Math.max(delayMs, 120_000) - 15_000; // two minutes always, so a delay can be raised straight away
-  while (list.length > 2 && list[1].t < keep) list.shift();
+  prune(list, now);
   hist.set(key, list);
   return at(key);
 }
@@ -109,6 +157,12 @@ export function holdingFor(key) {
   const list = hist.get(key);
   if (!delayMs || !list?.length) return 0;
   return Math.max(0, list[0].t + delayMs - Date.now());
+}
+
+/** Countdown for a score that still needs history before it can be shown. */
+export function holdingLabel(key) {
+  const seconds = key ? Math.ceil(holdingFor(key) / 1000) : 0;
+  return seconds ? `TV sync: live scores in ${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}` : '';
 }
 
 /** "Now" as the viewer sees it (for time-based checks such as breaks). */

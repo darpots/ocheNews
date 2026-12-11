@@ -177,6 +177,15 @@ th.num {
   font-size: var(--t-xs);
   font-weight: 500;
 }
+.tv-holding {
+  margin-block: var(--s2);
+  color: var(--stage-mut);
+  font-size: var(--t-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
 
 /* ---------- header ---------- */
 .site-head {

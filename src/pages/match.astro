@@ -9,8 +9,9 @@ import { jsonForScript } from '../lib/html.mjs';
 const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
 <Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." active="live" noindex v2Page>
-  <section class="mhead stage on-stage" aria-live="polite">
-    <div class="mh-in" id="mh"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
+  <section class="mhead stage on-stage">
+    <div class="mh-in" id="mh" aria-live="polite"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
+    <p class="tv-holding" id="mh-sync" hidden></p>
   </section>
 
   <!-- Once a match starts: two tabs, Match stats (default) and Head to head & form -->

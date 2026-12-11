@@ -133,7 +133,13 @@ const listDocs = async path => {
   }));
 };
 
-/** One leg's visits from the live data, in the official timeline's shape. */
+// Keep the source turns alongside live legs so the same push/REST data can be
+// projected at a different TV time each second.
+const sourceTurns = new WeakMap();
+// REST uses ISO strings, and push uses Firestore Timestamps.
+const ms = x =>
+  (x == null ? 0 : typeof x === 'string' ? Date.parse(x) : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds ? x.seconds * 1000 : Number(x)) || 0;
+
 /**
  * A leg from its live turn documents. How PDC's scorer writes them: when a
  * player steps up, a turn is added straight away (isComplete false,
@@ -141,9 +147,15 @@ const listDocs = async path => {
  * dart); it gets its score and isComplete true after the visit. activeParticipant
  * is the *other* player (who throws next). So the thrower is the scorer of an
  * unfinished turn, or the next player after a finished one.
+ * @param {any[]} turns
+ * @param {number} set
+ * @param {number} leg
+ * @param {number} [until]
  */
-export function legFromTurns(turns, set, leg) {
-  const sorted = turns.slice().sort((a, b) => a.globalTurnIndex - b.globalTurnIndex);
+export function legFromTurns(turns, set, leg, until) {
+  const sorted = (until === undefined ? turns.slice() : turns.filter(x => ms(x.timestamp) && ms(x.timestamp) <= until)).sort(
+    (a, b) => a.globalTurnIndex - b.globalTurnIndex,
+  );
   const visits = sorted
     .filter(x => x.isComplete !== false)
     .map(x => ({
@@ -162,10 +174,6 @@ export function legFromTurns(turns, set, leg) {
   const inVisit = last && last.isComplete === false;
   const throwing = !last ? null : inVisit ? (last.scoringParticipant === 0 ? 0 : 1) : last.activeParticipant === 0 ? 0 : 1;
   // When the last dart of this leg went in (ms), for spotting breaks.
-  // PDC's turn time comes as an ISO string from the REST API and as a Firestore
-  // Timestamp object from the push client: read either.
-  const ms = x =>
-    (x == null ? 0 : typeof x === 'string' ? Date.parse(x) : typeof x.toMillis === 'function' ? x.toMillis() : x.seconds ? x.seconds * 1000 : Number(x)) || 0;
   const lastAt = sorted.reduce((t, x) => Math.max(t, ms(x.timestamp)), 0) || null;
   // The visit in progress, as a running total, when PDC's scorer has already saved
   // the score left after the darts so far (it doesn't always: then it's null).
@@ -174,7 +182,67 @@ export function legFromTurns(turns, set, leg) {
     const before = visits.filter(v => v.isParticipant1 === (last.scoringParticipant === 0)).at(-1)?.remaining ?? 501;
     if (last.score < before) running = before - last.score;
   }
-  return { setNumber: set, legNumber: leg, visits, throwing, dartsIn: inVisit ? Math.min(3, last.dartsThrown || 0) : 0, running, lastAt };
+  const data = { setNumber: set, legNumber: leg, visits, throwing, dartsIn: inVisit ? Math.min(3, last.dartsThrown || 0) : 0, running, lastAt };
+  if (until === undefined) sourceTurns.set(data, sorted);
+  return data;
+}
+
+/** When the winning dart was saved, if the feed gives it a time. */
+export function checkoutAt(leg) {
+  const turns = sourceTurns.get(leg);
+  return ms(turns?.find(x => x.isComplete !== false && x.score === 0)?.timestamp);
+}
+
+/**
+ * Play back the visits and the match score together. Once a timed checkout is
+ * due, count the win and move to the next leg or set. A recorded match can
+ * also establish that an older, untimed checkout has already been shown.
+ */
+export function matchAtTime(raw, legs, due, recorded) {
+  const sets = [0, 0];
+  let points = [0, 0];
+  const shown = [];
+  let status = 'live';
+  const latestDatedLeg = legs.findLastIndex(leg =>
+    sourceTurns.get(leg)?.some(x => {
+      const t = ms(x.timestamp);
+      return t > 0 && t <= due;
+    }),
+  );
+  for (let i = 0; i < legs.length; i++) {
+    const leg = legs[i];
+    const next = legs[i + 1];
+    const result = legResult(leg);
+    const wonAt = checkoutAt(leg);
+    const recordedWin =
+      i < latestDatedLeg ||
+      recorded?.status === 'result' ||
+      (recorded && (recorded.set || 1) === leg.setNumber && recorded.leg > leg.legNumber) ||
+      (recorded && (recorded.set || 1) > leg.setNumber);
+    if (result && !wonAt && !recordedWin) return null;
+    if (result && (wonAt ? wonAt <= due : recordedWin)) {
+      shown.push(leg);
+      points[result.winner]++;
+      // The last set may finish before the match document advances to a new set.
+      if (next ? next.setNumber > leg.setNumber : raw.sets[0] + raw.sets[1] >= leg.setNumber) {
+        sets[result.winner]++;
+        if (next) points = [0, 0];
+      }
+      if (!next && raw.status === 'result') status = 'result';
+      continue;
+    }
+    if (!result && next) return null; // the scorer hasn't supplied a checkout for a previous leg
+    const turns = sourceTurns.get(leg);
+    if (!turns || turns.some(x => !ms(x.timestamp))) return null;
+    shown.push(legFromTurns(turns, leg.setNumber, leg.legNumber, due));
+    break;
+  }
+  const current = shown.at(-1);
+  if (!current) return null;
+  return {
+    match: { ...raw, status, leg: current.legNumber, set: current.setNumber, legs: points, sets, stats: recorded?.stats ?? null },
+    legs: shown,
+  };
 }
 
 /**
@@ -261,7 +329,7 @@ export function legSummary(leg, m, prevFirst = null, prevLastAt = null, prevResu
  * Every leg of a match from the live data, oldest first. Finished legs are kept
  * in `cache` (a Map) so each poll only re-reads the leg being played.
  */
-export async function liveLegs(tid, mid, m, cache = new Map()) {
+export async function liveLegs(tid, mid, m, cache = new Map(), readLeg = liveLeg) {
   if (!m || m.status === 'upcoming' || m.leg == null) return [];
   const sets = Math.max(1, m.set || 1);
   const want = [];
@@ -285,7 +353,7 @@ export async function liveLegs(tid, mid, m, cache = new Map()) {
       const key = `${s}-${l}`;
       const isCurrent = m.status === 'live' && s === current[0] && l === current[1];
       if (!isCurrent && cache.has(key)) return cache.get(key);
-      const leg = await liveLeg(tid, mid, s, l);
+      const leg = await readLeg(tid, mid, s, l);
       // Keep only legs that have been won: a leg read just before its checkout was
       // saved would otherwise stay "in play" for the rest of the match.
       if (!isCurrent && leg.visits.some(v => v.remaining === 0)) cache.set(key, leg);

@@ -8,8 +8,21 @@
 //    fallback if it ever drops (blocked network, old browser).
 // Pages keep their own timers; while push is running they only need a slow
 // safety check, and watchLive() calls them back the moment a score changes.
-import { record, at as delayed, onDelayTick } from './tv-delay.mjs';
-import { liveMatches, liveLeg, slimLiveData, legFromTurns, legSummary, legResult, liveCurrentLeg, LIVE_KEY, LIVE_PROJECT } from './pdc.mjs';
+import { record, at as delayed, onDelayTick, shownNow, getDelay, holdingFor } from './tv-delay.mjs';
+import {
+  liveMatches,
+  liveLeg,
+  liveLegs,
+  slimLiveData,
+  legFromTurns,
+  legSummary,
+  legResult,
+  liveCurrentLeg,
+  checkoutAt,
+  matchAtTime,
+  LIVE_KEY,
+  LIVE_PROJECT,
+} from './pdc.mjs';
 
 /** How often the live score is polled when push isn't running (ms). */
 export const LIVE_TICK = 8_000;
@@ -23,6 +36,7 @@ const pushed = new Map(); // fixture id -> slim live match, kept current by the 
 const pushedLeg = new Map(); // fixture id -> { set, leg, data: legFromTurns(...), prevFirst }
 const watching = new Map(); // `${tid}:${id}` -> unsubscribe
 const callbacks = new Set();
+const legKeyFor = (id, set, leg) => `pl:${id}:${set}:${leg}`;
 let dbPromise = null,
   pushOk = false;
 /** @type {ReturnType<typeof setTimeout> | undefined} */
@@ -110,6 +124,8 @@ export function liveFor(tournamentId, ids) {
   });
 }
 const rawLive = new Map(); // fixture id -> latest live document (undelayed)
+/** A match can start before the schedule and delayed score both say it is in play. */
+export const isLiveNow = id => rawLive.get(String(id))?.status === 'live';
 // The live scores come from a different service to the schedule: true while the last request for them failed,
 // so a page doesn't call a refresh good when only the schedule came back (the scores would be frozen).
 let liveFailed = false;
@@ -253,7 +269,7 @@ export async function watchLive(tournamentId, ids, onChange) {
                     leg,
                   );
                   pushedLeg.set(id, { ...cur, data, ready: true });
-                  record(`pl:${id}`, { set, leg, data });
+                  record(legKeyFor(id, set, leg), data);
                   notify();
                 },
                 () => {},
@@ -290,6 +306,58 @@ export async function currentLeg(tournamentId, shown) {
   const v = record(`leg:${shown.id}`, now ?? null);
   return shown.status === 'live' ? v : null;
 }
+
+const syncLegCache = new Map(); // fixture id -> finished legs and past sets
+const syncLegReads = new Map(); // current leg requests shared by redraws
+
+function readSyncLeg(tid, id, set, leg) {
+  const p = pushedLeg.get(String(id));
+  if (isPushing() && !behind.has(String(id)) && p?.ready && p.set === set && p.leg === leg) return Promise.resolve(p.data);
+  const key = legKeyFor(id, set, leg);
+  const now = Date.now();
+  const cached = syncLegReads.get(key);
+  if (cached && now - cached.at < 3_000) return cached.promise;
+  for (const [k, v] of syncLegReads) if (now - v.at >= 3_000) syncLegReads.delete(k);
+  const promise = liveLeg(tid, id, set, leg);
+  syncLegReads.set(key, { at: now, promise });
+  return promise;
+}
+
+/** The same delayed match and legs for the home tile and the match centre. Call after liveFor(). */
+export async function syncedMatch(tid, id) {
+  const raw = rawLive.get(String(id));
+  if (!getDelay() || !raw || raw.status === 'upcoming') return null;
+  const key = `m:${id}`;
+  const legKey = legKeyFor(id, raw.set || 1, raw.leg);
+  const due = shownNow();
+  const match = delayed(key);
+  const current = raw.leg ? await readSyncLeg(tid, id, raw.set || 1, raw.leg).catch(() => null) : null;
+  const ended = raw.status === 'result' && current ? checkoutAt(current) : 0;
+  if (current) {
+    // Polling needs the same fallback as push when the feed leaves out a timestamp.
+    record(legKey, current);
+  }
+  if (ended && ended <= due) return { match: raw, legs: null, holdKey: null };
+  if (!ended && raw.status === 'result' && match?.status === 'result') return { match, legs: null, holdKey: null };
+  if (!syncLegCache.has(id)) syncLegCache.set(id, new Map());
+  const legs = await liveLegs(tid, id, raw, syncLegCache.get(id), readSyncLeg).catch(() => []);
+  const timed = matchAtTime(raw, legs, due, match);
+  if (timed) return { ...timed, holdKey: null };
+
+  // An untimed turn can only be shown from a snapshot. Earlier legs were
+  // already finished when the recorded match moved beyond them.
+  const prior = match?.status === 'live' && legs.filter(l => l.setNumber < (match.set || 1) || (l.setNumber === (match.set || 1) && l.legNumber < match.leg));
+  const shownKey = match?.status === 'live' ? legKeyFor(id, match.set || 1, match.leg) : legKey;
+  const shownLeg = delayed(shownKey);
+  const shown = prior || [];
+  if (match?.status === 'live' && shownLeg) {
+    // The scorer can write the winning dart before the recorded score includes it.
+    if (!legResult(shownLeg) || match.legs[0] + match.legs[1] >= match.leg) shown.push(shownLeg);
+  }
+  const holdKey = [key, shownKey].find(k => holdingFor(k) > 0) || null;
+  return { match, legs: shown, holdKey };
+}
+
 const legMemo = new Map(); // fixture id -> { at, key, p } (one fetch every few seconds when push isn't running)
 
 async function currentLegRaw(tournamentId, m) {
@@ -310,8 +378,10 @@ async function currentLegRaw(tournamentId, m) {
 
 /** The pushed leg in play (as legFromTurns returns it), if push has it for this set and leg. */
 export function pushedLegFor(id, set, leg) {
-  const p = delayed(`pl:${id}`); // as it was `delay` ago (tv-delay.mjs)
-  return isPushing() && !behind.has(String(id)) && p && p.set === set && p.leg === leg ? p.data : null;
+  if (!isPushing() || behind.has(String(id))) return null;
+  if (getDelay()) return delayed(legKeyFor(id, set, leg)) ?? null;
+  const p = pushedLeg.get(String(id));
+  return p?.ready && p.set === set && p.leg === leg ? p.data : null;
 }
 
 // While a TV delay is on, delayed values come due without any new data: redraw every second.
