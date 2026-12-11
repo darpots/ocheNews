@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T22:07:26.561Z",
+ "updatedAt": "2026-12-11T23:07:35.701Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -2132,12 +2132,33 @@
    "estimated": false
   },
   {
+   "id": "31031",
+   "name": "Jeffrey De Graaf",
+   "slug": "jeffrey-de-graaf",
+   "pos": 40,
+   "live": 42,
+   "move": -2,
+   "money": 187000,
+   "plus": 25000,
+   "minus": 35000,
+   "expiring": [
+    {
+     "name": "2025 World Championship",
+     "amount": 35000,
+     "position": 9
+    }
+   ],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "139",
    "name": "Peter Wright",
    "slug": "peter-wright",
    "pos": 36,
-   "live": 42,
-   "move": -6,
+   "live": 43,
+   "move": -7,
    "money": 185000,
    "plus": 15000,
    "minus": 50000,
@@ -2157,8 +2178,8 @@
    "name": "James Hurrell",
    "slug": "james-hurrell",
    "pos": 45,
-   "live": 43,
-   "move": 2,
+   "live": 44,
+   "move": 1,
    "money": 181500,
    "plus": 15000,
    "minus": 15000,
@@ -2167,27 +2188,6 @@
      "name": "2025 World Championship",
      "amount": 15000,
      "position": 33
-    }
-   ],
-   "round": "Last 128",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "31031",
-   "name": "Jeffrey De Graaf",
-   "slug": "jeffrey-de-graaf",
-   "pos": 40,
-   "live": 44,
-   "move": -4,
-   "money": 177000,
-   "plus": 15000,
-   "minus": 35000,
-   "expiring": [
-    {
-     "name": "2025 World Championship",
-     "amount": 35000,
-     "position": 9
     }
    ],
    "round": "Last 128",
@@ -3810,7 +3810,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true
+   "alive": false
   },
   {
    "id": "49046",
