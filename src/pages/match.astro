@@ -9,12 +9,22 @@ import { jsonForScript } from '../lib/html.mjs';
 const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
 <Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." active="live" noindex v2Page>
+  <div class="match-page">
+  <h1 class="visually-hidden" id="match-title">Match centre</h1>
+  <p class="visually-hidden" id="match-score-status" aria-live="polite" aria-atomic="true"></p>
   <section class="mhead stage on-stage">
-    <div class="mh-in" id="mh" aria-live="polite"><div class="loading"><span class="spinner"></span>Loading match…</div></div>
+    <div class="mh-in" id="mh">
+      <div class="match-skeleton">
+        <p role="status">Loading match…</p>
+        <div class="match-skeleton__board" aria-hidden="true"><i></i><i></i><i></i></div>
+      </div>
+    </div>
     <p class="tv-holding" id="mh-sync" hidden></p>
   </section>
+  <div class="match-skeleton__body" id="match-loading-body" aria-hidden="true"><i></i><i></i><i></i></div>
+  <p class="muted" id="match-stale" role="status" hidden>Showing the last available score. Reconnecting…</p>
 
-  <!-- Once a match starts: two tabs, Match stats (default) and Head to head & form -->
+  <!-- Match stats are the default. Head to head and form load on demand. -->
   <div id="mtabbed">
   <div class="mtabs" id="mtabs" role="tablist" aria-label="Match sections" hidden>
     <button class="mt" role="tab" data-mt="stats" aria-selected="true">Match stats</button>
@@ -61,6 +71,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     </section>
   </div>
   </div>
+  </div>
 
   <script>
     import '../scripts/match/index';
@@ -71,8 +82,21 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mhead { margin-top: 0; color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
   .mh-in { padding: var(--s5) 0 0; min-height: 300px; }
   .mh-in :global(.loading) { padding: 80px 0; text-align: center; color: rgba(255, 255, 255, .75); }
-  .mh-in :global(.spinner) { display: inline-block; width: 22px; height: 22px; border-radius: 50%; border: 3px solid rgba(255, 255, 255, .2); border-top-color: #fff; animation: rot .8s linear infinite; margin-right: 10px; vertical-align: middle; }
-  @keyframes rot { to { transform: rotate(360deg); } }
+  /* Loading and short match states keep the footer below the first viewport. */
+  .match-page { min-block-size: 100svh; }
+  .match-skeleton { min-block-size: 490px; padding-bottom: var(--s5); text-align: center; }
+  .match-skeleton p { margin: 0; }
+  .match-skeleton__board { display: grid; grid-template-columns: 1fr minmax(56px, 22%) 1fr; align-items: center; gap: var(--s4); margin: var(--s5) auto; max-width: 760px; }
+  .match-skeleton__board i { display: block; height: 270px; border-radius: var(--r-md); background: rgb(255 255 255 / .06); }
+  .match-skeleton__board i:nth-child(2) { height: 80px; }
+  .match-skeleton__body { padding-top: 22px; }
+  .match-skeleton__body i { display: block; height: 38px; margin-bottom: var(--s3); border-radius: var(--r-md); background: var(--bg-2); }
+  .match-skeleton__body i:first-child { width: min(320px, 100%); }
+  .mh-in :global(.loading .btn) { display: block; margin: var(--s4) auto 0; }
+  @media (max-width: 760px) {
+    .match-skeleton { min-block-size: 410px; }
+    .match-skeleton__board i { height: 170px; }
+  }
   .mh-in :global(.back) { color: rgba(255, 255, 255, .75); text-decoration: none; font-weight: 600; font-size: 14px; }
   .mh-in :global(.back:hover) { color: #fff; }
   .mh-in :global(.stg) { margin: 10px 0 0; font-weight: 700; color: rgba(255, 255, 255, .8); }
@@ -240,13 +264,13 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.inplay a) { color: #fff; font-weight: 700; }
   .mh-in :global(.inplay .live-dot) { color: #ff8a98; margin-right: 6px; }
   .tape, .h2h { margin-top: 28px; }
-  /* Match tabs (once a match has started) */
+  /* Match tabs */
   .mtabs { display: flex; gap: 6px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
   .mt { border: 0; background: none; padding: 12px 16px; font-weight: 800; font-size: 15px; color: var(--muted); cursor: pointer; position: relative; white-space: nowrap; }
   .mt::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--red); transform: scaleX(0); transition: transform .35s var(--spring); }
   .mt[aria-selected='true'] { color: var(--fg); }
   .mt[aria-selected='true']::after { transform: scaleX(1); }
-  #mtabbed[data-tab='stats'] .h2h, #mtabbed[data-tab='stats'] .tape { display: none; }
+  #mtabbed[data-tab='stats'] #h2h, #mtabbed[data-tab='stats'] .tape { display: none; }
   .wchance :global(.hh-sum) { border-radius: var(--tile); }
   .wchance :global(.wc-elo) { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
   #mtabbed[data-tab='h2h'] .mbody, #mtabbed[data-tab='h2h'] .mb-wait { display: none; }

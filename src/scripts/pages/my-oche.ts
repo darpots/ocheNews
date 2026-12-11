@@ -7,15 +7,13 @@ async function init() {
   const root = document.getElementById('my');
   if (!root) return;
   const { t, players, news } = JSON.parse(document.getElementById('my-data')!.textContent!);
+  const suggestions = root.innerHTML;
+  let revision = 0;
   const draw = async () => {
+    const current = ++revision;
     const mine = followed();
     if (!mine.length) {
-      // Nobody followed yet: one tap on a top player to start.
-      root.innerHTML = `<div class="empty"><h3>Follow a few players to start</h3><p>Tap to follow, or find anyone with search.</p></div>
-        <div class="sugg">${players
-          .slice(0, 16)
-          .map((p: any) => `<button type="button" class="chip" data-add="${esc(p.id)}" data-name="${esc(p.name)}">☆ ${esc(p.name)}</button>`)
-          .join('')}</div>`;
+      if (!root.querySelector('.sugg')) root.innerHTML = suggestions;
       return;
     }
     const ids = new Set(mine.map((p: any) => p.id));
@@ -72,6 +70,7 @@ async function init() {
         ${theirs.length ? `<ul class="nw">${theirs.map((n: any) => `<li><a href="/news/${esc(n.slug)}">${esc(n.headline)}</a></li>`).join('')}</ul>` : ''}
       </article>`;
     };
+    if (current !== revision) return;
     root.innerHTML = `<div class="cards">${mine.map((p: any, i: number) => card(p, profiles[i])).join('')}</div>`;
   };
   root.onclick = e => {

@@ -23,6 +23,7 @@ const news = (await getCollection('news'))
   .map(s => ({ slug: s.slug, headline: s.headline, date: s.date, players: s.players }));
 ---
 <Layout title="My Oche" description="The players you follow: their matches, form and news in one place." active="my" noindex v2Page>
+  <div class="follows">
   <header class="page-head">
     <h1>My Oche</h1>
     <p class="page-head__dek">Your players and settings. Everything here stays in this browser; nothing is sent anywhere.</p>
@@ -30,8 +31,14 @@ const news = (await getCollection('news'))
 
   <section aria-labelledby="fol-h">
     <h2 id="fol-h">Players you follow</h2>
-    <div id="my"><p class="empty">Loading…</p></div>
+    <div id="my">
+      <div class="empty"><h3>Follow a few players to start</h3><p>Tap to follow, or find anyone with search.</p></div>
+      <div class="sugg">{players.slice(0, 16).map(p => (
+        <button type="button" class="chip" data-add={p.id} data-name={p.name}>☆ {p.name}</button>
+      ))}</div>
+    </div>
   </section>
+  </div>
 
   <section aria-labelledby="set-h">
     <h2 id="set-h">Settings</h2>
@@ -69,6 +76,8 @@ const news = (await getCollection('news'))
 </Layout>
 
 <style>
+  /* Keep Settings below the initial viewport while the personalized cards load. */
+  .follows { min-block-size: calc(100svh - 90px); }
   #my :global(.sugg) { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
   #my :global(.cards) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
   #my :global(.pc) { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); border: var(--hair) solid var(--rule); border-radius: var(--r-md); background: var(--bg-2); }

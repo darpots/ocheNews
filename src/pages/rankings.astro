@@ -120,7 +120,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       <label><input type="radio" name="band" value="999" /><span>All</span></label>
     </fieldset>
     {hasLive && (
-      <label class="check" data-rank-event-wrap hidden>
+      <label class="check" data-rank-event-wrap hidden={!liveNow}>
         <input type="checkbox" data-rank-event /> <span>In {eventShort} only</span>
       </label>
     )}
@@ -146,7 +146,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
           <th scope="col" class="num" aria-sort="ascending"><button type="button" data-sort="pos">Rank</button></th>
           <th scope="col">Player</th>
           <th scope="col" class="num"><button type="button" data-sort="money">Prize money</button></th>
-          {hasLive && <th scope="col" class="hide-sm" data-ev-col hidden>This event</th>}
+          {hasLive && <th scope="col" class="hide-sm" data-ev-col hidden={!liveNow}>This event</th>}
           <th scope="col" class="num hide-sm"><button type="button" data-sort="avg">12-month avg</button></th>
           <th scope="col" class="num hide-sm"><button type="button" data-sort="elo">Form rating</button></th>
           <th scope="col" class="hide-md">Age</th>
@@ -192,7 +192,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
             </th>
             <td class="num" data-money-out>{money(r.money)}</td>
             {hasLive && (
-              <td class="hide-sm rk-ev" data-ev-col hidden>
+              <td class="hide-sm rk-ev" data-ev-col hidden={!liveNow}>
                 {r.round && <span class:list={['rk-pill', { alive: r.alive }]}>{r.round}</span>}
                 {r.plus > 0 && <span class="rk-delta up">+{shortMoney(r.plus)}</span>}
                 {r.minus > 0 && <span class="rk-delta down">−{shortMoney(r.minus)}</span>}

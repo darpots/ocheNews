@@ -1,6 +1,7 @@
 ---
 // Head to head: any two ranked players, their last-12-month numbers side by side
 // and every PDC meeting (src/lib/h2h.mjs). Shareable: /h2h?a=<slug>&b=<slug>.
+import { renderComparison } from '../lib/h2h-comparison';
 import Layout from '../layouts/Layout.astro';
 import { playPlayers, jsonForHtml } from '../lib/play-data';
 
@@ -10,7 +11,6 @@ const players = playPlayers(128).map(p => ({
   slug: p.slug,
   pos: p.pos,
   cut: p.cut,
-  avatar: p.avatar,
   country: p.countryName,
   avg: p.avg,
   f9: p.f9,
@@ -32,17 +32,17 @@ const players = playPlayers(128).map(p => ({
   <form class="toolbar" id="h-form" autocomplete="off">
     <label class="field">
       <span>Player one</span>
-      <input id="h-a" list="h-names" placeholder="First player" aria-label="First player" />
+      <input id="h-a" list="h-names" value={players[0].name} placeholder="First player" aria-label="First player" />
     </label>
     <label class="field">
       <span>Player two</span>
-      <input id="h-b" list="h-names" placeholder="Second player" aria-label="Second player" />
+      <input id="h-b" list="h-names" value={players[1].name} placeholder="Second player" aria-label="Second player" />
     </label>
     <datalist id="h-names">{players.map(p => <option value={p.name} />)}</datalist>
     <button class="btn btn--primary" type="submit">Compare</button>
   </form>
 
-  <div id="h-out" aria-live="polite"><p class="empty">Loading players…</p></div>
+  <div id="h-out" aria-live="polite" set:html={renderComparison(players[0], players[1])} />
 
   <script is:inline type="application/json" id="h-data" set:html={jsonForHtml(players)} />
   <script>

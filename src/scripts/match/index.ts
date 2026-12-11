@@ -18,6 +18,11 @@ import { completeTimeline, fixtureUrl, matchFormat, readTimeline, type TimelineD
 type LiveStats = NonNullable<LiveMatch['stats']>[number];
 
 let timer: number | undefined;
+let retryDelay = 8_000;
+let activeLoad: symbol | undefined;
+let currentFixture: Fixture | undefined;
+let formPlayers = '';
+
 let holdTimer: number | undefined; // ends the hold on the throw after a 180
 // Finished legs from the live data, kept between polls (per match).
 const legCache = new Map<string, Map<string, Leg>>();
@@ -29,30 +34,74 @@ const ensureTimeline = (t: TimelineDoc): NonNullable<TimelineDoc> => (t?.data ? 
 let holdKey: string | null = null;
 const showHolding = () => {
   const note = document.getElementById('mh-sync');
-  if (!note) return;
+  if (document.hidden || !note) return;
   const label = holdingLabel(holdKey);
   setText(note, label);
   note.hidden = !label;
 };
 onDelayTick(showHolding);
 
+function pause() {
+  clearTimeout(timer);
+  clearTimeout(holdTimer);
+  activeLoad = undefined;
+  unwatch(onPush);
+}
+
+function refresh() {
+  pause();
+  ftCache.at = 0;
+  void load();
+}
+
+function loadForm() {
+  const tabbed = document.getElementById('mtabbed');
+  if (document.hidden || tabbed?.dataset.tab !== 'h2h' || !currentFixture) return;
+  const { participant1, participant2 } = currentFixture.attributes;
+  if (!participant1?.participantID || !participant2?.participantID) return;
+  const pair = `${participant1.participantID}:${participant2.participantID}`;
+  if (formPlayers === pair) return;
+  formPlayers = pair;
+  void formTape([participant1, participant2]);
+  void headToHead(currentFixture);
+}
+
 async function load() {
+  if (document.hidden || activeLoad) return;
   // The demo (preview site only): made-up matches played on a loop, in place of the PDC's data.
   const demo = demoOn() ? demoFrame() : null;
   const id = demo ? demo.id : new URLSearchParams(location.search).get('id');
   const mh = document.getElementById('mh');
   if (!mh) return;
+  const loadingBody = document.getElementById('match-loading-body')!;
   if (!id) {
+    loadingBody.hidden = true;
     patch(mh, '<div class="loading">No match selected. Open a match from a tournament page.</div>');
     return;
   }
+  clearTimeout(timer);
+  const run = (activeLoad = Symbol());
+  const isCurrent = () => activeLoad === run && !document.hidden && mh.isConnected;
+  const staleNote = document.getElementById('match-stale')!;
   try {
     const reuse = (isPushing() || getDelay() > 0) && ftCache.id === id && Date.now() - ftCache.at < (isPushing() ? PUSH_TICK : LIVE_TICK);
+    const fetchMatch = async (): Promise<[{ data: Fixture }, TimelineDoc]> => {
+      const fixture = fetch(fixtureUrl(id), { cache: 'no-store' }).then(async response => {
+        if (!response.ok) throw new Error(`Fixture request failed (${response.status})`);
+        return (await response.json()) as { data: Fixture };
+      });
+      const completed = fixture.then(
+        fd => /result/i.test(fd.data.attributes.status),
+        () => false,
+      );
+      return Promise.all([fixture, readTimeline(id, undefined, completed)]);
+    };
     const loaded: [{ data: Fixture }, TimelineDoc] = demo
       ? [demo.fd, demo.t]
       : reuse
         ? [structuredClone(ftCache.f!), structuredClone(ftCache.t)]
-        : await Promise.all([fetch(fixtureUrl(id), { cache: 'no-store' }).then(r => r.json()), readTimeline(id).catch(() => null)]);
+        : await fetchMatch();
+    if (!isCurrent()) return;
     const fd = loaded[0];
     let t = loaded[1];
     if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
@@ -66,10 +115,12 @@ async function load() {
     // PDC's live data fills the score and stats until the official feed has them.
     const tid = a.tournament?.tournamentID;
     const recorded: LiveMatch | null = demo ? demo.m : tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
+    if (!isCurrent()) return;
     // A historical, confirmed result can go straight to the official timeline.
     // Include the previous UK date for matches that ran past midnight.
     const yesterday = ukDate(new Date(Date.now() - 86_400_000));
     const sync = !demo && tid && (a.startDate >= yesterday || !/result/i.test(a.status)) ? await syncedMatch(String(tid), id) : null;
+    if (!isCurrent()) return;
     const m: LiveMatch | null = sync ? (sync.match ?? null) : recorded;
     const { stage, setPlay } = matchFormat(a, t?.data.attributes);
     if (sync?.legs) {
@@ -88,7 +139,10 @@ async function load() {
     }
     const completedSetPlay = !demo && !sync?.legs && setPlay && /result/i.test(a.status);
     const setTotal = (a.participant1Score ?? 0) + (a.participant2Score ?? 0);
-    if (completedSetPlay) t = await completeTimeline(id, t, a);
+    if (completedSetPlay) {
+      t = await completeTimeline(id, t, a);
+      if (!isCurrent()) return;
+    }
     let liveStats = false;
     if (!demo && m && m.status !== 'upcoming') {
       // Every visit of every leg so far, when the official timeline doesn't have them yet.
@@ -142,6 +196,7 @@ async function load() {
       else legs.push(pushed);
     }
 
+    if (!isCurrent()) return;
     const names = [surname(a.participant1), surname(a.participant2)];
     const legs = t?.data ? legData(t.data.attributes) : [];
     // PDC saves the checkout a moment before the match score: count won legs so the
@@ -160,7 +215,15 @@ async function load() {
         over: m.status === 'result',
       });
     }
-    document.title = `${fullName(a.participant1)} v ${fullName(a.participant2)} · Oche News`;
+    const title = `${fullName(a.participant1)} v ${fullName(a.participant2)}`;
+    setText(document.getElementById('match-title'), title);
+    document.title = `${title} · Oche News`;
+    const status = document.getElementById('match-score-status')!;
+    const score = `${a.participant1Score ?? 0}:${a.participant2Score ?? 0}`;
+    if (status.dataset.score && status.dataset.score !== score) {
+      setText(status, `${fullName(a.participant1)} ${a.participant1Score ?? 0}, ${fullName(a.participant2)} ${a.participant2Score ?? 0}`);
+    }
+    status.dataset.score = score;
 
     const allLegs = t?.data?.attributes?.legs || [];
     const playing = m?.status === 'live' ? (allLegs.find(l => (l.setNumber ?? 1) === (m.set || 1) && l.legNumber === m.leg) ?? null) : null;
@@ -203,33 +266,30 @@ async function load() {
     const isLive = /live|progress/i.test(a.status);
     const incompleteSets = completedSetPlay && (legs.some(l => l.winner == null) || new Set(legs.map(l => l.set)).size < setTotal);
     if (isResult && noLegs)
-      html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring; the' : 'The PDC adds averages and'} leg-by-leg detail follows when the PDC publishes it. This page checks again every two minutes and fills in on its own.</p>`;
-    if (!document.getElementById('tp')!.innerHTML) formTape([a.participant1, a.participant2]);
-    headToHead(f);
+      html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring. ' : ''}Leg-by-leg detail is currently unavailable.</p>`;
     winChanceBox(f, !isResult);
     if (started && noLegs && !m?.stats && !sync?.holdKey)
       html += `<p class="inplay"><span class="live-dot">On now</span> Scores will show here as soon as the game is in play.</p>`;
-    patch(mh, html);
+    // Replace the skeleton outright so the browser never treats its blocks as moving score content.
+    if (currentFixture) patch(mh, html);
+    else mh.innerHTML = html;
+    loadingBody.hidden = true;
+    staleNote.hidden = true;
+    retryDelay = 8_000;
     holdKey = sync?.holdKey ?? null;
     showHolding();
 
-    // Before a match: head to head and form only. Once it starts: tabs, with Match stats first.
     const mb = document.getElementById('mb')!;
-    const tabbed = document.getElementById('mtabbed')!,
-      tabs = document.getElementById('mtabs')!;
-    if (isLive || isResult) {
-      if (tabs.hidden) tabs.hidden = false;
-      if (!tabbed.dataset.tab) tabbed.dataset.tab = 'stats';
-    } else {
-      if (!tabs.hidden) tabs.hidden = true;
-      delete tabbed.dataset.tab;
-    }
-    // Visibility is only written when it changes (writing the same value still touches the page).
+    const tabbed = document.getElementById('mtabbed')!;
+    document.getElementById('mtabs')!.hidden = false;
+    if (!tabbed.dataset.tab) tabbed.dataset.tab = 'stats';
     const show = (el: HTMLElement, hide: boolean) => {
       if (el.hidden !== hide) el.hidden = hide;
     };
     show(mb, !meta?.participant1Data && noLegs);
-    show(document.getElementById('mb-wait')!, !(mb.hidden && (isLive || isResult)));
+    const wait = document.getElementById('mb-wait')!;
+    setText(wait, isResult ? 'Match stats are currently unavailable.' : 'Match stats appear here after the first leg.');
+    show(wait, !mb.hidden);
     mb.querySelectorAll<HTMLElement>('.block:not(:first-child)').forEach(b => show(b, noLegs));
     if (t?.data) {
       patch(document.getElementById('cmp'), compare(t.data.attributes));
@@ -245,7 +305,8 @@ async function load() {
       wireTip();
       wireLegs();
     }
-    clearTimeout(timer);
+    currentFixture = f;
+    loadForm();
     if (demo) {
       timer = window.setTimeout(load, DEMO_TICK);
       return;
@@ -256,31 +317,52 @@ async function load() {
     else if (!isResult && a.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
     else if (isResult && (noLegs || incompleteSets)) timer = window.setTimeout(load, 120_000);
   } catch {
-    holdKey = null;
-    showHolding();
-    patch(mh, '<div class="loading">This match could not be loaded. Please try again shortly.</div>');
+    if (!isCurrent()) return;
+    ftCache.at = 0;
+    clearTimeout(holdTimer);
+    loadingBody.hidden = true;
+    if (currentFixture) {
+      staleNote.hidden = false;
+    } else {
+      patch(mh, '<div class="loading">This match could not be loaded.<button type="button" class="btn" id="match-retry">Retry</button></div>');
+    }
+    timer = window.setTimeout(load, retryDelay);
+    retryDelay = Math.min(retryDelay * 2, 60_000);
+  } finally {
+    if (activeLoad === run) activeLoad = undefined;
   }
 }
 
 wireShare();
 // Match tabs: remembered while the page is open (each poll keeps the choice).
 document.addEventListener('click', e => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('#mtabs [data-mt]');
+  const target = e.target as HTMLElement;
+  if (target.closest('#match-retry')) {
+    refresh();
+    return;
+  }
+  const b = target.closest<HTMLButtonElement>('#mtabs [data-mt]');
   if (!b) return;
   document.getElementById('mtabbed')!.dataset.tab = b.dataset.mt!;
   document.querySelectorAll('#mtabs [data-mt]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+  loadForm();
 });
 const onPush = () => {
-  if (document.getElementById('mh')) {
-    clearTimeout(timer);
-    load();
-  }
+  // While reconnecting, let the retry timer control the request rate.
+  if (document.getElementById('match-stale')?.hidden) void load();
 };
-document.addEventListener('astro:before-swap', () => unwatch(onPush));
+window.addEventListener('online', refresh);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  else refresh();
+});
+document.addEventListener('astro:before-swap', pause);
 document.addEventListener('astro:page-load', () => {
-  clearTimeout(timer);
+  currentFixture = undefined;
+  formPlayers = '';
   holdKey = null;
-  if (document.getElementById('mh')) load();
+  retryDelay = 8_000;
+  refresh();
 });
 // Preview the leg-won flash: /match?id=…&demo=leg plays it for each player in turn.
 document.addEventListener('astro:page-load', () => {
@@ -288,7 +370,7 @@ document.addEventListener('astro:page-load', () => {
   let n = 0;
   const tick = () => {
     const who = [...document.querySelectorAll('#mh .who a, #mh .who > span')].map(e => (e.textContent || '').trim().split(' ').slice(1).join(' '));
-    if (who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b:not(.lb-legs), #mh .score');
+    if (!document.hidden && who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b:not(.lb-legs), #mh .score');
     if (++n < 5 && document.getElementById('mh')) setTimeout(tick, 4000);
   };
   setTimeout(tick, 1500);
