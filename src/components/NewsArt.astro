@@ -50,7 +50,7 @@ const photoSizes = sizes || (shots.length > 1 ? '(max-width: 760px) 50vw, 400px'
   .panel.split .half + .half { border-left: 1px solid rgba(255, 255, 255, .12); }
   .panel.split .cut { top: 11%; height: 190%; }
   :global(a:hover) .panel .cut { transform: scale(1.03); }
-  .vs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--volt); font-family: var(--poster); font-size: 22px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .15); }
+  .vs { position: absolute; left: 50%; top: 50%; translate: -50% -50%; z-index: 2; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--ink); color: var(--volt); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 22px; box-shadow: 0 0 0 3px rgba(255, 255, 255, .15); }
   .t-ink { --tone: #3b3f4d; --tone-deep: #1a1c24; }
   .t-red { --tone: rgba(232, 54, 45, .75); --tone-deep: #3a0f0d; }
   .t-green { --tone: rgba(14, 138, 95, .8); --tone-deep: #0a2a20; }

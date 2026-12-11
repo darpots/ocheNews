@@ -68,7 +68,7 @@ const robots = !isProd
 
 const t = current.tournament;
 const today = ukDate();
-// Six destinations, one word each. "Scores" is today's matches; the current event gets its own short
+// Five destinations, one word each. The current event (with its live scores) gets its own short
 // name (production's "Worlds"); "Live" is a status pill, never a section. Stats sit with Rankings.
 const eventShort: Record<string, string> = {
   'World Championship': 'Worlds',
@@ -80,17 +80,16 @@ const eventShort: Record<string, string> = {
 };
 const eventLabel = eventShort[t.name] || t.name;
 const nav = [
-  { key: 'live', label: 'Scores', href: '/matches', icon: 'live' },
   { key: 'matches', label: eventLabel, href: `/tournament/${t.id}`, icon: 'bracket' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
   { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
   { key: 'play', label: 'Play', href: '/play', icon: 'play' },
 ];
-const navActive = active === 'stats' ? 'rankings' : active;
+const navActive = active === 'stats' ? 'rankings' : active === 'live' ? 'matches' : active;
 const tabs = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
-  { key: 'live', label: 'Scores', href: '/matches', icon: 'live' },
+  { key: 'matches', label: eventLabel, href: `/tournament/${t.id}`, icon: 'bracket' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
 ];
@@ -189,7 +188,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
               </li>
             ))}
           </ul>
-          <a class="livenav" id="livenav" href="/matches" hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
+          <a class="livenav" id="livenav" href={`/tournament/${t.id}`} hidden><span class="ln-dot" aria-hidden="true"></span>Live</a>
         </nav>
         <div class="site-tools">
           <button class="tool tv-delay" type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">
@@ -236,7 +235,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
 
     <nav class="tabbar" aria-label="Main (phone)">
       {tabs.map(tab => (
-        <a href={tab.href} aria-current={active === tab.key ? 'page' : undefined}>
+        <a href={tab.href} aria-current={navActive === tab.key ? 'page' : undefined}>
           <Icon name={tab.icon} /><span>{tab.label}</span>
         </a>
       ))}

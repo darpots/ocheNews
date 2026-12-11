@@ -6,7 +6,7 @@ import data from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
 import { flag, countryName, age } from '../lib/pdc.mjs';
-import { money, avatarColours, initials } from '../lib/format.mjs';
+import { money, initials } from '../lib/format.mjs';
 import { avatarSrc, cutout } from '../lib/images.mjs';
 import { loadProfile } from '../lib/players';
 
@@ -49,10 +49,6 @@ const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateSt
 const no1 = data.players[0];
 const no1Cut = no1 ? cutout(no1.name, 'pdc') : null;
 const no1Slug = no1 ? loadProfile(no1.id)?.slug || no1.slug : null;
-const av = (name: string) => {
-  const [c1, c2] = avatarColours(name);
-  return `--c1:${c1};--c2:${c2}`;
-};
 
 const rows = data.players.map(p => {
   const prof = loadProfile(p.id);
@@ -202,7 +198,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
             </td>
             <th scope="row" class="player-cell">
               <div class="rk-player">
-                <span class="rk-av" style={av(r.name)}>
+                <span class="avatar rk-av" style="--size:34px">
                   {r.pic ? <img src={r.pic} alt="" width="34" height="34" loading="lazy" decoding="async" /> : initials(r.name)}
                 </span>
                 <div>
@@ -391,9 +387,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
   .rk-pos-wrap strong { text-align: right; }
   .rk-pos-wrap .move { margin-left: 0; text-align: left; }
   .rk-player { display: flex; align-items: center; gap: var(--s3); }
-  .rk-av { flex: none; width: 34px; height: 34px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--c1, #302a24), var(--c2, #1b1815)); border: var(--hair) solid var(--rule); }
-  .rk-av img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
-  .rk-avg { white-space: nowrap; }
+    .rk-avg { white-space: nowrap; }
   .rk-avg :global(.rk-spark) { display: inline-block; vertical-align: middle; color: var(--mut); margin-right: 10px; }
   .rk-ev { white-space: nowrap; }
   .rk-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 700; margin-right: 6px; }
@@ -406,7 +400,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
   /* Phones: a narrower rank column and no nickname line, so names sit on one line */
   @media (max-width: 720px) {
     .rk-pos-wrap { grid-template-columns: 24px 30px; gap: 2px; }
-    .rk-av { width: 28px; height: 28px; }
+    .rk-av { --size: 28px !important; }
     .rk-player { gap: var(--s2); }
     .nick { display: none; }
   }

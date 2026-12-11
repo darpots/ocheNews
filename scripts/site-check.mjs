@@ -31,8 +31,8 @@ const PAGES = [
     'event',
     `/tournament/${t.id}`,
     [
-      ['.fx-list .fx, main .empty', 1, 'the schedule (matches or a message)'],
-      ['.round-nav a', 1, 'the round picker'],
+      ['#board .fx, #board .empty:not(#loading)', 1, 'the schedule (matches or a message), not stuck loading'],
+      ['#days button, #board .empty', 1, 'the day picker'],
     ],
   ],
   [

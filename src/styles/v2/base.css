@@ -3021,45 +3021,6 @@ a:hover .cover__pane img {
   color: var(--mut);
   margin-left: var(--s2);
 }
-.fx-list {
-  margin-top: var(--s3);
-  border-top: var(--hair) solid var(--rule-2);
-}
-.fx {
-  display: grid;
-  grid-template-columns: 120px minmax(0, 1fr) 64px minmax(0, 1fr);
-  gap: var(--s3);
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: var(--hair) solid var(--rule);
-  font-size: 15px;
-}
-.fx__when {
-  color: var(--mut);
-  font-size: var(--t-sm);
-}
-.fx__p {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  justify-content: flex-end;
-  text-align: right;
-}
-.fx__p--b {
-  justify-content: flex-start;
-  text-align: left;
-}
-.fx__p small {
-  color: var(--mut);
-}
-.fx__p.is-won {
-  font-weight: 700;
-}
-.fx__score {
-  text-align: center;
-  font: 700 18px var(--font-display);
-  color: var(--mut);
-}
 @media (max-width: 720px) {
   .live-row {
     grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
@@ -3089,32 +3050,6 @@ a:hover .cover__pane img {
   .live-row__face {
     width: 56px;
     height: 56px;
-  }
-  /* Phones: two left-aligned player lines (seed after the name) with the score on the right */
-  .fx {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'when when' 'p1 score' 'p2 score';
-    row-gap: 6px;
-  }
-  .fx__when {
-    grid-area: when;
-  }
-  .fx__p {
-    grid-area: p1;
-    justify-content: flex-start;
-    text-align: left;
-    min-width: 0;
-  }
-  .fx__p--b {
-    grid-area: p2;
-    flex-direction: row-reverse;
-    justify-content: flex-end;
-  }
-  .fx__score {
-    grid-area: score;
-    align-self: center;
-    min-width: 3ch;
-    text-align: right;
   }
   .round-nav {
     top: 60px;

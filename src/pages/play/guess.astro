@@ -46,7 +46,7 @@ const puzzles = pool.filter(p => p.pos <= 64 && p.cut && p.avg);
   .pic .lbl { position: absolute; top: 16px; left: 16px; color: var(--volt); }
   .clues { list-style: none; counter-reset: c; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
   .clues :global(li) { counter-increment: c; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--paper-2); color: var(--muted); font-weight: 600; }
-  .clues :global(li)::before { content: counter(c); font-family: var(--poster); font-size: 22px; width: 24px; text-align: center; }
+  .clues :global(li)::before { content: counter(c); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 22px; width: 24px; text-align: center; }
   .clues :global(li.on) { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
   .clues :global(li.on)::before { color: var(--red-text); }
   .guess { display: flex; gap: 8px; }
