@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T00:07:41.638Z",
+ "updatedAt": "2026-12-11T20:07:34.008Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -1919,12 +1919,33 @@
    "estimated": false
   },
   {
+   "id": "81",
+   "name": "Joe Cullen",
+   "slug": "joe-cullen",
+   "pos": 32,
+   "live": 31,
+   "move": 1,
+   "money": 282500,
+   "plus": 25000,
+   "minus": 25000,
+   "expiring": [
+    {
+     "name": "2025 World Championship",
+     "amount": 25000,
+     "position": 17
+    }
+   ],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "142",
    "name": "Dave Chisnall",
    "slug": "dave-chisnall",
    "pos": 33,
-   "live": 31,
-   "move": 2,
+   "live": 32,
+   "move": 1,
    "money": 280250,
    "plus": 15000,
    "minus": 15000,
@@ -1944,30 +1965,9 @@
    "name": "Daryl Gurney",
    "slug": "daryl-gurney",
    "pos": 31,
-   "live": 32,
-   "move": -1,
-   "money": 274500,
-   "plus": 15000,
-   "minus": 25000,
-   "expiring": [
-    {
-     "name": "2025 World Championship",
-     "amount": 25000,
-     "position": 17
-    }
-   ],
-   "round": "Last 128",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "81",
-   "name": "Joe Cullen",
-   "slug": "joe-cullen",
-   "pos": 32,
    "live": 33,
-   "move": -1,
-   "money": 272500,
+   "move": -2,
+   "money": 274500,
    "plus": 15000,
    "minus": 25000,
    "expiring": [
@@ -2590,7 +2590,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
