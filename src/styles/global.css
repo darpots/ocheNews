@@ -42,9 +42,9 @@
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.3);
   --shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
   --shadow-lg: 0 24px 60px -16px rgb(0 0 0 / 0.72);
-  --display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
-  --poster: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
-  --body: 'Onest Variable', system-ui, sans-serif;
+  --display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --poster: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --body: 'Archivo Variable', system-ui, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --spring: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: dark;
@@ -134,7 +134,7 @@ h2,
 h3,
 h4 {
   font-family: var(--display);
-  font-variation-settings: 'wdth' var(--wdth-head, 86);
+  font-variation-settings: 'wdth' var(--wdth-head, 88);
   letter-spacing: -0.015em;
   line-height: 1.08;
   margin: 0;
@@ -144,7 +144,7 @@ h2,
 .poster {
   font-family: var(--display);
   font-weight: 800;
-  font-variation-settings: 'wdth' var(--wdth-tight, 78);
+  font-variation-settings: 'wdth' var(--wdth-poster, 66);
   letter-spacing: -0.025em;
   text-transform: none;
   line-height: 0.96;

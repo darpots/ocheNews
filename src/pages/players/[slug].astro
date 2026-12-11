@@ -88,13 +88,13 @@ const shortDate = (d?: string) =>
   <article class="profile">
     <header class="profile__head on-stage">
       <div class="profile__id">
+        <a class="profile__back" href="/rankings">← Rankings</a>
+        <span class="profile__rank num">World #{rank.pos}</span>
         <h1 class="profile__name">{p.name}</h1>
         {p.nick && <p class="profile__nick">“{p.nick}”</p>}
         <p class="profile__meta">
           <Fragment set:html={flag(p.country)} />
-          {countryName(p.country)}
-          {p.hometown ? `, ${p.hometown}` : ''}
-          {yrs ? `. Age ${yrs}` : ''}
+          <span>{[countryName(p.country), p.hometown, yrs ? `Age ${yrs}` : ''].filter(Boolean).join(' · ')}</span>
         </p>
         <div class="profile__actions">
           <button
@@ -137,7 +137,7 @@ const shortDate = (d?: string) =>
           <dt>Form rating</dt>
           <dd class="num">{eloEntry ? Math.round(eloEntry.rating) : '–'}{eloEntry?.pos && <small> ({ord(eloEntry.pos)})</small>}</dd>
         </div>
-        <div><dt>Walk-on</dt><dd>{p.walkOn || '–'}</dd></div>
+        <div><dt>Walk-on</dt><dd class="profile__walk">{p.walkOn || '–'}</dd></div>
       </dl>
     </header>
 

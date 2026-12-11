@@ -18,7 +18,7 @@ const puzzles = pool.filter(p => p.pos <= 64 && p.cut && p.avg);
   </header>
 
   <section class="game">
-    <div class="stage on-stage pic"><img id="g-img" alt="Mystery player" /><span class="lbl" id="g-left">6 guesses left</span></div>
+    <div class="stage on-stage pic"><img id="g-img" alt="Mystery player" hidden /><span class="lbl" id="g-left">6 guesses left</span></div>
     <div class="side">
       <ol class="clues" id="g-clues"></ol>
       <form id="g-form" class="guess" autocomplete="off">

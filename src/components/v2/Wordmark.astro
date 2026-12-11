@@ -1,11 +1,8 @@
 ---
-// The mark is a bull seen under the follow-spot: cream light, green outer bull, red inner bull.
+// The Oche News mark carried over from production: a dartboard roundel with the site's dart in
+// the bull, and the wordmark underlined by the throw line with NEWS beneath, in V2 board colours.
+import Logo from '../Logo.astro';
+interface Props { size?: number }
+const { size = 34 } = Astro.props;
 ---
-<span class="wordmark">
-  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
-    <circle cx="12" cy="12" r="11" fill="#F3E6C8" stroke="#13110F" stroke-opacity="0.2" />
-    <circle cx="12" cy="12" r="6" fill="#25A35C" />
-    <circle cx="12" cy="12" r="2.75" fill="#E5392F" />
-  </svg>
-  <span class="wordmark__text">Oche News</span>
-</span>
+<span class="wordmark"><Logo size={size} /></span>

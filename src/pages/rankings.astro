@@ -32,6 +32,12 @@ const eloById = new Map<string, any>(((eloData as any).players || []).map((p: an
 const lr = liveRaceData as any;
 const liveById = new Map<string, any>((lr.race || []).map((p: any) => [String(p.id), p]));
 const hasLive = !!lr.event && (lr.race || []).length > 0;
+const todayUK = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+// While the race's event is being played, the live race is the default view (production behaviour).
+const liveNow = hasLive && lr.event.startDate <= todayUK && lr.event.endDate >= todayUK;
+const raceStamp = hasLive && lr.updatedAt
+  ? new Date(lr.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+  : '';
 const eventShort = hasLive ? lr.event.name.replace(/^\d{4}(\/\d{2})?\s+/, '') : '';
 const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateString('en-GB', {
   day: 'numeric',
@@ -111,7 +117,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         />
         <span class="rk-no1__tag">
           <strong class="num">#1</strong>
-          <span>{no1.name}<small class="num">{money(no1.money)}</small></span>
+          <span><em class="rk-no1__chip">World number one</em>{no1.name}<small class="num">{money(no1.money)}</small></span>
         </span>
       </a>
     )}
@@ -125,8 +131,8 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     {hasLive && (
       <fieldset class="seg" data-rank-view>
         <legend>List</legend>
-        <label><input type="radio" name="view" value="official" checked /><span>Official</span></label>
-        <label><input type="radio" name="view" value="live" /><span>Live race</span></label>
+        <label><input type="radio" name="view" value="live" checked={liveNow} /><span>Live race</span></label>
+        <label><input type="radio" name="view" value="official" checked={!liveNow} /><span>Official</span></label>
       </fieldset>
     )}
     <fieldset class="seg" data-rank-band>
@@ -143,6 +149,17 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     )}
     <label class="check"><input type="checkbox" data-rank-follows /> <span>Only players I follow</span></label>
   </div>
+
+  {hasLive && (
+    <aside class="rk-how" id="how-live" aria-labelledby="how-live-h" data-rank-how hidden={!liveNow}>
+      <h2 id="how-live-h">How the live race works</h2>
+      <p>
+        The live race shows where the Order of Merit would stand if the {eventShort} ended now. Each player gets the prize money
+        they have already won at this event, and loses the money from last year's edition that drops out of their two-year total.
+        It moves as results come in and updates hourly{raceStamp && <> (last update {raceStamp})</>}. The official list changes only when the PDC publishes it.
+      </p>
+    </aside>
+  )}
 
   <div class="table-wrap">
     <table class="data-table rank-table" data-rank-table>
@@ -244,7 +261,9 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       const evCols = [...table.querySelectorAll<HTMLElement>('[data-ev-col]')];
       const empty = document.querySelector<HTMLElement>('[data-rank-empty]');
       let band = 64;
-      let view: 'official' | 'live' = location.hash === '#live' ? 'live' : 'official';
+      const liveDefault = !!document.querySelector<HTMLInputElement>('[data-rank-view] input[value="live"]')?.checked;
+      let view: 'official' | 'live' = location.hash === '#official' ? 'official' : location.hash === '#live' || location.hash === '#how-live' || liveDefault ? 'live' : 'official';
+      const how = document.querySelector<HTMLElement>('[data-rank-how]');
       let sortKey: 'pos' | 'money' | 'avg' | 'elo' = 'pos';
       let sortDir: 1 | -1 = 1;
 
@@ -265,6 +284,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         const favIds = onlyFollows ? new Set(followed().map((p: any) => String(p.id))) : null;
 
         if (eventWrap) eventWrap.hidden = view !== 'live';
+        if (how) how.hidden = view !== 'live';
         evCols.forEach(el => (el.hidden = view !== 'live'));
 
         rows.forEach(tr => {
@@ -306,8 +326,8 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       };
 
       const viewBox = document.querySelector('[data-rank-view]');
-      if (viewBox && view === 'live') {
-        const r = viewBox.querySelector<HTMLInputElement>('input[value="live"]');
+      if (viewBox) {
+        const r = viewBox.querySelector<HTMLInputElement>(`input[value="${view}"]`);
         if (r) r.checked = true;
       }
       viewBox?.addEventListener('change', e => {
@@ -353,14 +373,19 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
 
 <style>
   .rk-head { grid-template-columns: minmax(0, 1fr) 260px; align-items: end; gap: var(--s5); }
-  .rk-head__txt { display: grid; gap: var(--s3); }
+  .rk-head__txt { display: grid; gap: var(--s3); min-width: 0; }
+  .rk-head__txt :global(.page-head__actions) { flex-wrap: wrap; }
+  .rk-how { margin: 0 0 var(--s5); padding: var(--s4) var(--s5); border: var(--hair) solid var(--rule-2); border-radius: var(--r-md); background: var(--bg-2); max-width: 75ch; }
+  .rk-how h2 { font-size: var(--t-lg); margin-bottom: var(--s2); }
+  .rk-how p { margin: 0; color: var(--fg-2); font-size: var(--t-sm); }
   .rk-no1 { position: relative; display: block; height: 180px; border: var(--hair) solid var(--rule); text-decoration: none; overflow: hidden; }
   .rk-no1::before { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 75% at 70% 90%, rgb(var(--spot-glow) / 0.24), transparent 70%); }
   .rk-no1__cut { position: absolute; right: 0; bottom: 0; height: 96%; width: auto; max-width: 72%; object-fit: contain; object-position: 100% 100%; }
   .rk-no1__cut.studio { object-position: 100% 0%; }
   .rk-no1__tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: var(--s2); padding: var(--s5) var(--s3) var(--s3); background: linear-gradient(transparent, rgb(19 17 15 / 0.94) 55%); }
-  .rk-no1__tag strong { font: 800 32px/1 var(--font-display); font-variation-settings: 'wdth' 80; color: var(--board-red); }
+  .rk-no1__tag strong { font: 850 46px/1 var(--font-display); font-variation-settings: 'wdth' var(--wdth-poster); color: var(--board-red); }
   .rk-no1__tag span { display: grid; font-weight: 700; font-size: var(--t-sm); color: var(--stage-fg); }
+  .rk-no1__chip { font-style: normal; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--spot); }
   .rk-no1__tag small { color: var(--fg-2); font-size: var(--t-xs); font-weight: 500; }
   .rk-pos-wrap { display: inline-grid; grid-template-columns: 32px 34px; align-items: baseline; gap: 4px; }
   .rk-pos-wrap strong { text-align: right; }
@@ -376,5 +401,13 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
   .rk-delta { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
   .rk-delta.up { color: var(--p2); }
   .rk-delta.down { color: var(--p1); }
-  @media (max-width: 760px) { .rk-head { grid-template-columns: minmax(0, 1fr); } .rk-no1 { height: 150px; } }
+  /* As production: the number one card sits beside the title on wide screens only; on phones it was an empty card. */
+  @media (max-width: 760px) { .rk-head { grid-template-columns: minmax(0, 1fr); } .rk-no1 { display: none; } }
+  /* Phones: a narrower rank column and no nickname line, so names sit on one line */
+  @media (max-width: 720px) {
+    .rk-pos-wrap { grid-template-columns: 24px 30px; gap: 2px; }
+    .rk-av { width: 28px; height: 28px; }
+    .rk-player { gap: var(--s2); }
+    .nick { display: none; }
+  }
 </style>

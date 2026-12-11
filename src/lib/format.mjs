@@ -57,12 +57,12 @@ export function ukZone(date) {
   return n === 'GMT' || n === 'BST' ? n : /\+1/.test(n) ? 'BST' : 'GMT';
 }
 
-/** A UK start time ("20:15") on the 12-hour clock: "8:15pm" ("9pm" on the hour). */
+/** A UK start time ("20:15") on the 12-hour clock in scoreboard caps: "8:15PM" ("9PM" on the hour). */
 export function ukClock(hhmm) {
   if (!hhmm) return null;
   const [h, m] = hhmm.slice(0, 5).split(':').map(Number);
   if (!Number.isFinite(h)) return null;
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'AM' : 'PM'}`;
 }
 
 /** Start time with its UK zone: "8:15pm GMT". */

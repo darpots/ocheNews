@@ -1,6 +1,6 @@
 {
   "name": "oche-news",
-  "description": "Oche News \u2014 PDC darts calendar, matches, news and rankings",
+  "description": "Oche News — PDC darts calendar, matches, news and rankings",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build && node scripts/check-csp.mjs",
@@ -36,10 +36,7 @@
   },
   "type": "module",
   "dependencies": {
-    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
-    "@fontsource-variable/inter": "^5.3.0",
-    "@fontsource-variable/onest": "5.3.2",
-    "@fontsource/anton": "^5.3.0",
+    "@fontsource-variable/archivo": "5.3.1",
     "@vercel/analytics": "^2.0.1",
     "@vercel/speed-insights": "^2.1.0",
     "astro": "^7.4.14",

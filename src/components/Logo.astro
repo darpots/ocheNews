@@ -13,19 +13,19 @@ const arc = (r: number, a0: number, a1: number) => {
 ---
 <span class:list={['logo', tone]} style={`--h:${size}px`}>
   <svg class="mark" viewBox="0 0 64 64" width={size} height={size} aria-hidden="true">
-    <circle cx="32" cy="32" r="31" fill="#14161f" />
+    <circle cx="32" cy="32" r="31" fill="#13110f" />
     <g fill="none" stroke-width="4.2">
-      {segs.map(i => <path d={arc(25.5, -Math.PI / 2 - step / 2 + i * step + 0.02, -Math.PI / 2 + step / 2 + i * step - 0.02)} stroke={i % 2 ? '#0e8a5f' : '#d7263d'} />)}
+      {segs.map(i => <path d={arc(25.5, -Math.PI / 2 - step / 2 + i * step + 0.02, -Math.PI / 2 + step / 2 + i * step - 0.02)} stroke={i % 2 ? '#25a35c' : '#e5392f'} />)}
     </g>
-    <circle cx="32" cy="32" r="21" fill="#f3ead2" />
-    <g fill="#1b1d26">
+    <circle cx="32" cy="32" r="21" fill="#f3e6c8" />
+    <g fill="#13110f">
       {segs.filter(i => i % 2).map(i => <path d={`M32 32 L${(32 + Math.cos(-Math.PI / 2 - step / 2 + i * step) * 21).toFixed(2)} ${(32 + Math.sin(-Math.PI / 2 - step / 2 + i * step) * 21).toFixed(2)} A21 21 0 0 1 ${(32 + Math.cos(-Math.PI / 2 + step / 2 + i * step) * 21).toFixed(2)} ${(32 + Math.sin(-Math.PI / 2 + step / 2 + i * step) * 21).toFixed(2)}Z`} />)}
     </g>
-    <circle cx="32" cy="32" r="6.5" fill="#0e8a5f" />
-    <circle cx="32" cy="32" r="3" fill="#d7263d" />
+    <circle cx="32" cy="32" r="6.5" fill="#25a35c" />
+    <circle cx="32" cy="32" r="3" fill="#e5392f" />
     <!-- The site's dart (src/lib/dart.mjs) in the bull, flight up to the right, with a dark edge so it reads on the board. -->
     <g class="dart"><g transform="translate(32.5 31.5) rotate(-45) scale(.37) translate(0 -12)">
-      <g fill="#14161f" stroke="#14161f" stroke-width="5" stroke-linejoin="round">{[DART.point, DART.barrel, DART.shaft, DART.flight].map(d => <path d={d} />)}</g>
+      <g fill="#13110f" stroke="#13110f" stroke-width="5" stroke-linejoin="round">{[DART.point, DART.barrel, DART.shaft, DART.flight].map(d => <path d={d} />)}</g>
       <Fragment set:html={dartParts()} />
     </g></g>
   </svg>
@@ -45,15 +45,15 @@ const arc = (r: number, a0: number, a1: number) => {
   .logo:hover .dart { animation: wobble .6s var(--ease); }
   @keyframes wobble { 30% { transform: rotate(4deg); } 60% { transform: rotate(-2deg); } }
   .word { display: inline-flex; flex-direction: column; justify-content: center; }
-  .the { font-family: var(--body); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-top: calc(var(--h) * .1); padding-left: .1em; }
+  .the { font-family: var(--font-ui, var(--body)); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-top: calc(var(--h) * .1); padding-left: .1em; }
   .oche {
-    position: relative; font-family: var(--display); font-weight: 800; font-size: calc(var(--h) * .74); letter-spacing: -.045em;
+    position: relative; font-family: var(--font-display, var(--display)); font-weight: 850; font-variation-settings: 'wdth' 88; font-size: calc(var(--h) * .74); letter-spacing: -.03em;
     color: var(--fg); padding-bottom: calc(var(--h) * .12);
   }
   /* the oche: the throw line, with a red toe-line edge */
   .oche::after {
     content: ''; position: absolute; left: 0; right: -.12em; bottom: 0; height: calc(var(--h) * .07); border-radius: 2px;
-    background: linear-gradient(90deg, var(--ink) 0 82%, var(--red) 82% 100%);
+    background: linear-gradient(90deg, var(--fg) 0 82%, var(--board-red, var(--red)) 82% 100%);
   }
   .light .oche { color: #fff; }
   /* The small red word on a dark background: a lighter red so it passes 4.5:1 contrast */

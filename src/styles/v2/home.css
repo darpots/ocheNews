@@ -28,6 +28,33 @@
   .home-play {
     grid-row: auto;
   }
+  /* Phones and tablets: what's on and which channel comes straight after the hero, then the order of play. */
+  .home-stage { order: 0; }
+  .home-strip { order: 1; }
+  .home-side { order: 2; }
+  .home-news { order: 3; }
+  .home-rank { order: 4; }
+  .home-next { order: 5; }
+  .home-play { order: 6; }
+}
+.rank-live-note {
+  margin: calc(var(--s2) * -1) 0 var(--s4);
+  color: var(--fg-2);
+  font-size: var(--t-sm);
+  max-width: 75ch;
+}
+.rank-live-note a {
+  color: var(--link);
+  text-underline-offset: 3px;
+}
+.rank-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--live);
+  vertical-align: 1px;
 }
 
 .side-block__head {
@@ -109,6 +136,10 @@
 .home-stage .ft-stage {
   color: var(--stage-mut);
   font-size: var(--t-sm);
+  /* One caps kicker per hero: the round and format read as a plain sentence */
+  text-transform: none;
+  letter-spacing: 0;
+  font-weight: 500;
 }
 .home-stage .fl-short {
   display: none;
@@ -164,7 +195,7 @@
 }
 .home-stage .ft-ini span {
   font: 800 clamp(72px, 10vw, 132px) / 0.85 var(--font-display);
-  font-variation-settings: 'wdth' 75;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--stage-rule);
   padding: 0 var(--s3);
 }
@@ -184,7 +215,7 @@
 .home-stage .ft-score,
 .home-stage .ft-legs {
   font: 800 clamp(44px, 5.5vw, 84px) / 0.9 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   font-variant-numeric: tabular-nums;
   color: var(--board-cream);
   white-space: nowrap;
@@ -197,7 +228,7 @@
 }
 .home-stage .ft-legs-n {
   font: 800 clamp(28px, 3vw, 40px) / 1 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--stage-fg);
 }
 .home-stage .ft-legs-l,
@@ -278,7 +309,7 @@
   align-items: center;
   gap: 8px;
   font: 800 clamp(40px, 5vw, 68px) / 0.95 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--stage-fg);
 }
 .home-stage .ft-big.on .ft-rem {
@@ -412,7 +443,7 @@
 .home-stage .ne-count b {
   display: block;
   font: 800 44px / 0.95 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--board-cream);
 }
 
@@ -477,6 +508,24 @@
   color: var(--fg);
   font-size: var(--t-sm);
 }
+.v2-next .lbl {
+  flex-basis: 100%;
+  color: var(--mut);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+/* The matchup is the biggest thing on the card, not its label */
+.v2-next .nu-names {
+  font: 850 clamp(28px, 2.4vw, 36px) / 0.95 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  text-transform: uppercase;
+  word-spacing: 0.12em;
+  color: var(--fg);
+}
+.v2-next .nu-sub {
+  color: var(--fg-2);
+}
 .v2-next:hover {
   border-color: var(--rule-2);
 }
@@ -513,14 +562,6 @@
   text-align: center;
   min-width: 3ch;
 }
-.home-race {
-  margin-top: var(--s6);
-  padding-top: var(--s5);
-  border-top: var(--hair) solid var(--rule);
-}
-.home-race h3 {
-  font-size: var(--t-xl);
-}
 
 .play-cards {
   display: grid;
@@ -550,8 +591,9 @@
   font-size: var(--t-xs);
 }
 .play-card__stat strong {
-  font: 800 28px / 1 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  /* Production's stat-led tiles: the number is the headline */
+  font: 850 clamp(48px, 4.4vw, 64px) / 0.85 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--spot);
 }
 .play-card__title {
@@ -644,4 +686,11 @@
   .play-cards {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Poster voice on the home stage: names and times in condensed caps (see base.css). */
+.home-stage .ft-id b {
+  font-weight: 850;
+  text-transform: uppercase;
+  letter-spacing: 0;
 }

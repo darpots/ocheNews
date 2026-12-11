@@ -369,6 +369,7 @@ th.num {
 }
 .page-head__actions {
   display: flex;
+  flex-wrap: wrap;
   gap: var(--s2);
 }
 
@@ -771,7 +772,7 @@ fieldset.seg input:focus-visible + span {
   align-items: baseline;
   gap: 0.18em;
   font: 800 clamp(56px, 7vw, 104px)/0.9 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--fg);
 }
 .mid__row strong span:first-child {
@@ -829,7 +830,7 @@ fieldset.seg input:focus-visible + span {
 }
 .duel__initials {
   font: 800 clamp(96px, 14vw, 180px)/0.8 var(--font-display);
-  font-variation-settings: 'wdth' 75;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--rule);
   padding: 0 var(--s4);
 }
@@ -937,7 +938,7 @@ a.duel__name:hover {
 }
 .tape__row b {
   font: 700 28px/1.1 var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font-variation-settings: 'wdth' var(--wdth-num);
   font-variant-numeric: tabular-nums;
 }
 .tape__row b:first-child {
@@ -961,7 +962,7 @@ a.duel__name:hover {
   background: var(--board-cream);
   color: var(--board-black);
   font: 800 24px/1.05 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   padding: 12px 18px;
   box-shadow: var(--shadow);
 }
@@ -1034,7 +1035,7 @@ a.duel__name:hover {
 .board__cell strong {
   display: block;
   font: 800 44px/1 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   font-variant-numeric: tabular-nums;
 }
 .board__cell--left strong {
@@ -1165,7 +1166,7 @@ a.duel__name:hover {
 }
 .tape-table td {
   font: 700 22px/1.1 var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font-variation-settings: 'wdth' var(--wdth-num);
   width: 35%;
 }
 .tape-table td[data-v='0'],
@@ -1365,7 +1366,7 @@ a.duel__name:hover {
 }
 .v strong {
   font: 700 18px var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font-variation-settings: 'wdth' var(--wdth-num);
 }
 .v__left {
   color: var(--mut);
@@ -1716,9 +1717,51 @@ a.duel__name:hover {
   inset: 0;
   background: radial-gradient(closest-side at 72% 55%, rgb(var(--spot-glow) / 0.26), rgb(var(--spot-glow) / 0.06) 60%, transparent);
 }
+/* Production's dartboard backdrop: treble and double rings behind the player, under the spot */
+.profile__head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  right: 6%;
+  top: 50%;
+  width: min(520px, 70vw);
+  aspect-ratio: 1;
+  translate: 0 -46%;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, transparent 0 30%, rgb(var(--spot-glow) / 0.1) 30% 33%, transparent 33% 60%, rgb(var(--spot-glow) / 0.08) 60% 63%, transparent 63%),
+    repeating-conic-gradient(rgb(var(--spot-glow) / 0.035) 0 9deg, transparent 9deg 18deg);
+  -webkit-mask-image: radial-gradient(circle, #000 0 63%, transparent 63.5%);
+  mask-image: radial-gradient(circle, #000 0 63%, transparent 63.5%);
+  pointer-events: none;
+}
 .profile__id {
   align-self: center;
   padding-bottom: var(--s6);
+}
+.profile__back {
+  display: inline-block;
+  margin-bottom: var(--s4);
+  color: var(--mut);
+  font-size: var(--t-sm);
+  text-decoration: none;
+}
+.profile__back:hover {
+  color: var(--fg);
+  text-decoration: underline;
+}
+/* Production's "WORLD #1" chip, in the follow-spot */
+.profile__rank {
+  display: table;
+  margin-bottom: var(--s3);
+  padding: 4px 10px;
+  border-radius: var(--r-sm);
+  background: var(--spot);
+  color: var(--on-spot);
+  font: 850 var(--t-sm) / 1.2 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-num);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 .profile__name {
   font-size: var(--t-name);
@@ -1760,7 +1803,7 @@ a.duel__name:hover {
 }
 .profile__initials {
   font: 800 200px/1 var(--font-display);
-  font-variation-settings: 'wdth' 75;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--rule);
   padding-bottom: var(--s6);
 }
@@ -1779,8 +1822,8 @@ a.duel__name:hover {
   font-size: var(--t-xs);
 }
 .profile__keys dd {
-  font: 700 22px/1.15 var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font: 850 30px/1.05 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
 }
 .profile__keys dd small {
   font: 500 12px var(--font-ui);
@@ -1796,8 +1839,8 @@ a.duel__name:hover {
   border-bottom: var(--hair) solid var(--rule);
 }
 .stat-row dd {
-  font: 700 30px/1.1 var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font: 850 40px/1 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
 }
 .titles {
   margin-top: var(--s4);
@@ -2075,18 +2118,6 @@ a.duel__name:hover {
   display: flex;
   align-items: center;
   gap: 8px;
-}
-.wordmark svg {
-  width: 24px;
-  height: 24px;
-  flex: none;
-}
-.wordmark__text {
-  font: 800 22px/1 var(--font-display);
-  font-variation-settings: 'wdth' 78;
-  letter-spacing: -0.02em;
-  color: var(--fg);
-  white-space: nowrap;
 }
 
 /* ---------- responsive ---------- */
@@ -2375,7 +2406,7 @@ a.duel__name:hover {
 }
 .mid__time {
   font: 800 clamp(48px, 6vw, 88px)/0.9 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--board-cream);
 }
 .home-side {
@@ -2387,7 +2418,7 @@ a.duel__name:hover {
 }
 .oop li {
   display: grid;
-  grid-template-columns: 52px minmax(0, 1fr) auto;
+  grid-template-columns: 4.6em minmax(0, 1fr) auto;
   gap: var(--s3);
   align-items: center;
   padding: 11px 0;
@@ -2553,7 +2584,7 @@ a:hover .cover__pane img {
   position: relative;
   z-index: 1;
   font: 800 clamp(2.5rem, 4vw, 3.5rem)/0.9 var(--font-display);
-  font-variation-settings: 'wdth' 75;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   max-width: 60%;
 }
 .spot__cut {
@@ -2582,7 +2613,7 @@ a:hover .cover__pane img {
 }
 .spot__stat strong {
   font: 800 clamp(3.5rem, 5vw, 4.5rem)/0.85 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--spot);
 }
 .spot__stat span {
@@ -2616,8 +2647,9 @@ a:hover .cover__pane img {
   left: var(--s4);
   top: var(--s3);
   font: 800 120px/0.85 var(--font-display);
-  font-variation-settings: 'wdth' 75;
-  color: var(--stage-rule);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  /* 2nd and 3rd read as quiet cream numerals (was --stage-rule at 1.3:1, effectively invisible) */
+  color: var(--stage-mut);
 }
 .podium__card:first-child .podium__pos {
   color: var(--board-red);
@@ -2708,10 +2740,12 @@ a:hover .cover__pane img {
   font-size: var(--t-xs);
   font-weight: 700;
   line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
 }
 .ev-card__date b {
-  font: 800 28px/1 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font: 850 40px/0.9 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
 }
 .ev-card__txt {
   display: grid;
@@ -2740,8 +2774,24 @@ a:hover .cover__pane img {
   border-bottom: var(--hair) solid var(--rule);
 }
 .mini-rank__pos {
-  font: 700 18px var(--font-display);
+  font: 850 22px var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--mut);
+}
+/* The live race's biggest climber, lit by the follow-spot (production's highlighted mover row). */
+.mini-rank li.is-mover {
+  background: var(--spot);
+  border-radius: var(--r-md);
+  border-bottom-color: transparent;
+  padding-inline: var(--s3);
+  margin-inline: calc(var(--s3) * -1);
+}
+.mini-rank li.is-mover,
+.mini-rank li.is-mover a,
+.mini-rank li.is-mover .mini-rank__pos,
+.mini-rank li.is-mover .mini-rank__m,
+.mini-rank li.is-mover .move {
+  color: var(--on-spot);
 }
 .mini-rank a {
   color: var(--fg);
@@ -2918,7 +2968,7 @@ a:hover .cover__pane img {
 }
 .live-row__score {
   font: 800 36px/1 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   min-width: 3ch;
   text-align: center;
 }
@@ -3040,11 +3090,31 @@ a:hover .cover__pane img {
     width: 56px;
     height: 56px;
   }
+  /* Phones: two left-aligned player lines (seed after the name) with the score on the right */
   .fx {
-    grid-template-columns: minmax(0, 1fr) 48px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'when when' 'p1 score' 'p2 score';
+    row-gap: 6px;
   }
   .fx__when {
-    grid-column: 1 / -1;
+    grid-area: when;
+  }
+  .fx__p {
+    grid-area: p1;
+    justify-content: flex-start;
+    text-align: left;
+    min-width: 0;
+  }
+  .fx__p--b {
+    grid-area: p2;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+  }
+  .fx__score {
+    grid-area: score;
+    align-self: center;
+    min-width: 3ch;
+    text-align: right;
   }
   .round-nav {
     top: 60px;
@@ -3112,7 +3182,7 @@ a:hover .cover__pane img {
 }
 .lb__list strong {
   font: 700 18px var(--font-display);
-  font-variation-settings: 'wdth' 85;
+  font-variation-settings: 'wdth' var(--wdth-num);
 }
 .lb__top a {
   font-weight: 700;
@@ -3235,7 +3305,7 @@ a:hover .cover__pane img {
 .co__target strong {
   display: block;
   font: 800 88px/0.9 var(--font-display);
-  font-variation-settings: 'wdth' 80;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--spot);
 }
 .co__form {
@@ -3362,7 +3432,7 @@ kbd {
 }
 .lost__score {
   font: 800 clamp(96px, 18vw, 200px)/0.85 var(--font-display);
-  font-variation-settings: 'wdth' 75;
+  font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--p1);
 }
 .lost h1 {
@@ -3405,8 +3475,12 @@ kbd {
   gap: 6px;
   font-size: var(--t-xs);
   font-weight: 700;
-  color: var(--live);
+  /* "Next" is neutral; only "On now" carries the live red */
+  color: var(--fg-2);
   white-space: nowrap;
+}
+.livebar__in .lb-tag.live {
+  color: var(--live);
 }
 .livebar__in .lb-dot {
   width: 7px;
@@ -3685,4 +3759,47 @@ kbd {
   padding: 0 var(--gutter) var(--s5);
   color: var(--mut);
   font-size: var(--t-xs);
+}
+
+/* ---------- poster voice ----------
+   Archivo at its narrowest useful width, heavy, in caps: the scoreboard register for page titles,
+   player names and the big numbers. News headlines stay mixed case at the headline width. */
+h1,
+.duel__name,
+.spot__name,
+.profile__name {
+  font-weight: 850;
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 0.9;
+}
+h1.article__title {
+  font-weight: 800;
+  font-variation-settings: 'wdth' var(--wdth-head);
+  text-transform: none;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+h2 {
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+/* My Oche as a header tool on wide screens; phones have it in the bottom bar. */
+.tool--icon {
+  text-decoration: none;
+}
+.tool[aria-current='page'] {
+  color: var(--fg);
+  border-color: var(--rule-2);
+}
+@media (max-width: 720px) {
+  .tool--icon {
+    display: none;
+  }
+}
+.profile__keys dd.profile__walk {
+  font: 600 var(--t-md) / 1.3 var(--font-ui);
+  font-variation-settings: normal;
 }

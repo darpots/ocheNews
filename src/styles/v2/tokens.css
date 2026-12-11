@@ -1,15 +1,19 @@
 /* Oche News V2 tokens: "Big night spotlight in board colours".
    Dark is the primary theme (second screen, lights low). Light is "house lights up":
    a neutral chalk ground for daytime reading, where the stage blocks stay dark islands. */
-@import '@fontsource-variable/bricolage-grotesque/wdth.css';
-@import '@fontsource-variable/onest/index.css';
+@import '@fontsource-variable/archivo/wdth.css';
 
 :root {
   /* type */
-  --font-display: 'Bricolage Grotesque Variable', 'Arial Narrow', sans-serif;
-  --font-ui: 'Onest Variable', system-ui, sans-serif;
-  --wdth-tight: 78; /* player names, big numbers */
-  --wdth-head: 86; /* headings */
+  /* One superfamily, three widths: Archivo is a flat-terminal grotesque with a 62–125 width axis.
+     Poster (66, caps) is the scoreboard voice for names, scores and big numbers; head (88) sets
+     mixed-case headlines; num (80) sets mid-size figures in rows; UI and body run at 100. */
+  --font-display: 'Archivo Variable', 'Arial Narrow', sans-serif;
+  --font-ui: 'Archivo Variable', system-ui, sans-serif;
+  --wdth-poster: 66; /* caps names, scores, big numbers */
+  --wdth-tight: 66; /* alias of poster, kept for existing selectors */
+  --wdth-num: 80; /* mid-size figures in rows and tables */
+  --wdth-head: 88; /* mixed-case headlines */
 
   --t-xs: 0.8125rem; /* 13 */
   --t-sm: 0.875rem; /* 14 */

@@ -79,13 +79,18 @@ const neCut = neChamp && !news[0]?.players?.includes(neChamp.name) ? cutout(neCh
 const neStudio = !!neCut?.src.includes('-pdc-');
 
 const rankedOn = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-const top = rankings.players.slice(0, 10).map(p => ({ ...p, photo: cutout(p.name) }));
+const officialTop = rankings.players.slice(0, 10).map(p => ({ ...p, live: p.pos, move: 0, photo: cutout(p.name) }));
 
 const lrd = liveRaceData as any;
 const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate >= today;
-const raceTop = liveOn ? lrd.race.slice(0, 4) : [];
 const raceMover = liveOn ? lrd.race.slice(4, 32).filter((p: any) => p.move > 0).sort((a: any, b: any) => b.move - a.move)[0] : null;
-const raceUpdated = liveOn ? new Date(lrd.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' }) : '';
+const raceUpdated = liveOn ? new Date(lrd.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' }) : '';
+// During an event the home page leads with the live race (our own projection), as production did;
+// otherwise it shows the official Order of Merit. Countries and photos come from the official list.
+const countryOf = new Map(rankings.players.map(p => [String(p.id), p.country]));
+const top = liveOn
+  ? lrd.race.slice(0, 10).map((p: any) => ({ ...p, pos: p.live, country: countryOf.get(String(p.id)), photo: cutout(p.name) }))
+  : officialTop;
 
 const spotList = rankings.players.flatMap(p => {
   const c = cutout(p.name),
@@ -264,7 +269,7 @@ const playCards = [
         ) : (
           <p class="note">No matches scheduled today.</p>
         )}
-        <p class="note">All times UK.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
+        <p class="note">All times UK. Numbers are world rankings; Q is a qualifier.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
       </section>
 
       {spotPick && (
@@ -344,11 +349,18 @@ const playCards = [
 
     <section class="home-rank" aria-labelledby="rk-h">
       <div class="sec-head">
-        <h2 id="rk-h">Order of Merit</h2>
-        <a class="more" href="/rankings#official">Full rankings</a>
+        <h2 id="rk-h">{liveOn ? 'Live Order of Merit' : 'Order of Merit'}</h2>
+        <a class="more" href={liveOn ? '/rankings#live' : '/rankings#official'}>{liveOn ? 'Full race' : 'Full rankings'}</a>
       </div>
+      {liveOn && (
+        <p class="rank-live-note">
+          <span class="rank-live-dot" aria-hidden="true"></span>
+          Where the rankings would stand if the {lrd.event.name.replace(/^\d{4}(\/\d{2})?\s+/, '')} ended now. Updated {raceUpdated}.
+          <a href="/rankings#how-live">How the live race works</a>
+        </p>
+      )}
       <ol class="podium">
-        {top.slice(0, 3).map(r => (
+        {top.slice(0, 3).map((r: any) => (
           <li class="podium__card stage on-stage">
             <a href={`/players/${r.slug}`}>
               <span class="podium__pos num" aria-label={`Number ${r.pos}`}>{r.pos}</span>
@@ -365,7 +377,7 @@ const playCards = [
                 />
               )}
               <span class="podium__who">
-                <span class="podium__name"><Fragment set:html={flag(r.country)} /> {r.name}</span>
+                <span class="podium__name">{r.country && <Fragment set:html={flag(r.country)} />} {r.name}</span>
                 <span class="num podium__m">{money(r.money)}</span>
               </span>
             </a>
@@ -373,37 +385,20 @@ const playCards = [
         ))}
       </ol>
       <ol class="mini-rank" start="4">
-        {top.slice(3, 10).map(r => (
-          <li>
+        {[...top.slice(3, 10), ...(raceMover && raceMover.live > 10 ? [{ ...raceMover, pos: raceMover.live, country: countryOf.get(String(raceMover.id)) }] : [])].map((r: any) => (
+          <li class:list={[{ 'is-mover': raceMover && r.id === raceMover.id }]}>
             <span class="num mini-rank__pos">{r.pos}</span>
-            <a href={`/players/${r.slug}`}><Fragment set:html={flag(r.country)} /> {r.name}</a>
+            <a href={`/players/${r.slug}`}>
+              {r.country && <Fragment set:html={flag(r.country)} />} {r.name}
+              {r.move ? <span class={`move ${r.move > 0 ? 'up' : 'down'}`}><span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span>{Math.abs(r.move)}</span> : null}
+            </a>
             <span class="num mini-rank__m">{money(r.money)}</span>
           </li>
         ))}
       </ol>
-      <p class="note">Official PDC rankings, as of {rankedOn}. <a href="/credits">Photo credits</a></p>
-
-      {liveOn && (
-        <div class="home-race">
-          <div class="sec-head">
-            <h3>Live Order of Merit</h3>
-            <a class="more" href="/rankings#live">Full race</a>
-          </div>
-          <ol class="mini-rank">
-            {[...raceTop, ...(raceMover ? [raceMover] : [])].map((p: any) => (
-              <li>
-                <span class="num mini-rank__pos">{p.live}</span>
-                <a href={`/players/${p.slug}`}>
-                  {p.name}
-                  {p.move ? <span class={`move ${p.move > 0 ? 'up' : 'down'}`}>{Math.abs(p.move)}</span> : null}
-                </a>
-                <span class="num mini-rank__m">{money(p.money)}</span>
-              </li>
-            ))}
-          </ol>
-          <p class="note">Projected after the {lrd.event.name.replace(/^\d{4}\s+/, '')} · Updated hourly ({raceUpdated})</p>
-        </div>
-      )}
+      <p class="note">
+        {liveOn ? <>Projection. Official PDC rankings as of {rankedOn} are on the <a href="/rankings#official">rankings page</a>.</> : <>Official PDC rankings, as of {rankedOn}.</>} <a href="/credits">Photo credits</a>
+      </p>
     </section>
 
     {eventPhotos.length > 0 && (
@@ -512,7 +507,7 @@ const playCards = [
         const day = f.d === today ? 'Today' : f.d === tomorrow ? 'Tomorrow' : new Date(`${f.d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
         if (!f.t) return day;
         const [h, m] = f.t.split(':').map(Number);
-        return `${day} ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
+        return `${day} ${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'AM' : 'PM'}`;
       };
       list.replaceChildren(
         ...hits.slice(0, 3).map(f => {

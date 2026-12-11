@@ -45,6 +45,7 @@ function init() {
   };
   const img = document.getElementById('g-img') as HTMLImageElement;
   img.src = p.cut;
+  img.hidden = false;
   const over = () => state.won || state.tries.length >= 6;
   function draw() {
     const shown = Math.min(6, state.tries.length + 1);

@@ -2,8 +2,7 @@
 import '../styles/global.css';
 import '../styles/v2/tokens.css';
 import '../styles/v2/base.css';
-import displayFont from '@fontsource-variable/bricolage-grotesque/files/bricolage-grotesque-latin-wdth-normal.woff2?url';
-import bodyFont from '@fontsource-variable/onest/files/onest-latin-wght-normal.woff2?url';
+import displayFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
 import Icon from '../components/v2/Icon.astro';
@@ -69,19 +68,29 @@ const robots = !isProd
 
 const t = current.tournament;
 const today = ukDate();
+// Six destinations, one word each. "Scores" is today's matches; the current event gets its own short
+// name (production's "Worlds"); "Live" is a status pill, never a section. Stats sit with Rankings.
+const eventShort: Record<string, string> = {
+  'World Championship': 'Worlds',
+  'Grand Slam of Darts': 'Grand Slam',
+  'World Matchplay': 'Matchplay',
+  'World Grand Prix': 'Grand Prix',
+  'Players Championship Finals': 'PC Finals',
+  'European Championship': 'Euros',
+};
+const eventLabel = eventShort[t.name] || t.name;
 const nav = [
-  { key: 'matches', label: 'Matches', href: `/tournament/${t.id}`, icon: 'bracket' },
-  { key: 'live', label: 'Live', href: '/matches', icon: 'live' },
+  { key: 'live', label: 'Scores', href: '/matches', icon: 'live' },
+  { key: 'matches', label: eventLabel, href: `/tournament/${t.id}`, icon: 'bracket' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
   { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
-  { key: 'stats', label: 'Stats', href: '/stats', icon: 'avg' },
   { key: 'play', label: 'Play', href: '/play', icon: 'play' },
-  { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
 ];
+const navActive = active === 'stats' ? 'rankings' : active;
 const tabs = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
-  { key: 'matches', label: 'Matches', href: `/tournament/${t.id}`, icon: 'live' },
+  { key: 'live', label: 'Scores', href: '/matches', icon: 'live' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
 ];
@@ -91,6 +100,8 @@ const groups = [
     links: [
       { key: 'home', label: 'Home', href: '/', icon: 'home' },
       ...nav,
+      { key: 'stats', label: 'Stats', href: '/stats', icon: 'avg' },
+      { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
     ],
   },
   {
@@ -139,7 +150,6 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
       if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
     </script>
     <link rel="preload" href={displayFont} as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href={bodyFont} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
@@ -175,7 +185,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           <ul>
             {nav.map(n => (
               <li>
-                <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>
+                <a href={n.href} aria-current={navActive === n.key ? 'page' : undefined}>{n.label}</a>
               </li>
             ))}
           </ul>
@@ -185,6 +195,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           <button class="tool tv-delay" type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">
             <Icon name="tv" /><span class="tool__label" data-tvs-label>TV sync</span>
           </button>
+          <a class="tool tool--icon" href="/my" title="My Oche: the players you follow" aria-current={active === 'my' ? 'page' : undefined}>
+            <Icon name="star" /><span class="visually-hidden">My Oche</span>
+          </a>
           <button class="tool search-open" type="button" data-open-search aria-haspopup="dialog" aria-controls="search" title="Search players, events and news">
             <Icon name="search" /><span class="tool__label">Search</span><kbd class="tool__kbd">⌘K</kbd>
           </button>
