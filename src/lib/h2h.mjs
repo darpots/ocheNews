@@ -4,7 +4,7 @@
 import { API, cleanName } from './pdc.mjs';
 import { esc } from './html.mjs';
 
-const COLOURS = ['#2b4bff', '#e8362d'];
+const COLOURS = ['var(--p1)', 'var(--p2)'];
 // Some meetings carry no date of their own (startDate null): fall back to their event's dates.
 const dateOf = g => g.startDate || g.tournament?.endDate || g.tournament?.startDate || '';
 

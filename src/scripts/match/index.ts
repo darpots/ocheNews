@@ -236,7 +236,8 @@ async function load() {
           names,
         ),
       );
-      patch(document.getElementById('lt'), legTable(legs, names));
+      const format = { ...a.tournamentStage, ...t.data.attributes.stage, numberOfSets: setCount(t, f) };
+      patch(document.getElementById('lt'), legTable(legs, names, format, [a.participant1Score ?? 0, a.participant2Score ?? 0]));
       wireTip();
       wireLegs();
     }

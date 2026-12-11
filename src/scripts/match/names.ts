@@ -2,8 +2,8 @@
 import { esc } from '../../lib/html.mjs';
 import type { Participant } from '../../lib/pdc-types';
 
-/** Player 1 blue, player 2 red (a validated pair), used in every chart and legend. */
-export const COLOURS = ['#2b4bff', '#e8362d'];
+/** Player 1 board red and player 2 board green, used in charts and legends. */
+export const COLOURS = ['var(--p1)', 'var(--p2)'];
 
 export const fullName = (p?: Participant) => [p?.firstName, p?.lastName].filter(Boolean).join(' ');
 export const surname = (p?: Participant) => p?.lastName || fullName(p);

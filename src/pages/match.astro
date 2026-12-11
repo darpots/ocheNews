@@ -123,11 +123,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
   .mh-in :global(.s1 .av) { align-self: flex-end; align-items: flex-end; }
   .mh-in :global(.av i) { font-style: normal; font-family: var(--body); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
-  .mh-in :global(.s0 .av) { box-shadow: inset 3px 0 0 #2b4bff; }
-  .mh-in :global(.s1 .av) { box-shadow: inset -3px 0 0 #e8362d; }
+  .mh-in :global(.s0 .av) { box-shadow: inset 3px 0 0 var(--p1); }
+  .mh-in :global(.s1 .av) { box-shadow: inset -3px 0 0 var(--p2); }
   /* Live scoreboard: the same average boxes under the names */
-  .mh-in :global(.board .w0 .av) { box-shadow: inset 3px 0 0 #2b4bff; }
-  .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 #e8362d; align-self: flex-end; align-items: flex-end; }
+  .mh-in :global(.board .w0 .av) { box-shadow: inset 3px 0 0 var(--p1); }
+  .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 var(--p2); align-self: flex-end; align-items: flex-end; }
   .mh-in :global(.score) { display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; font-family: var(--display); }
   .mh-in :global(.sc-n) { display: flex; align-items: center; gap: 10px; }
   /* Set play: "Sets · Set 3, legs 2–1" under the sets score */
@@ -148,8 +148,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.lb-s) { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 16px; }
   .mh-in :global(.lb-s.s0) { grid-area: b0; }
   .mh-in :global(.lb-s.s1) { grid-area: b1; }
-  .mh-in :global(.lb-s b) { position: relative; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(120px, 13vw, 200px); line-height: .82; color: var(--on-ink); font-variant-numeric: tabular-nums; }
-  .mh-in :global(.lb-s.on b), .mh-in :global(.lb-s.won b) { color: var(--volt); }
+  .mh-in :global(.lb-s b) { position: relative; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(120px, 13vw, 200px); line-height: .82; color: var(--stage-fg); font-variant-numeric: tabular-nums; }
+  .mh-in :global(.lb-s.s0.on b) { color: var(--p1); }
+  .mh-in :global(.lb-s.s1.on b) { color: var(--p2); }
   /* Who started the leg: a small dart beside their score, pointing at it */
   .mh-in :global(.lb-dart) { position: absolute; top: 50%; left: -46px; width: 40px; height: 30px; margin-top: -15px; color: #fff; opacity: .85; }
   .mh-in :global(.lb-s.s1 .lb-dart) { left: auto; right: -46px; transform: scaleX(-1); }
@@ -277,8 +278,8 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .cmp :global(.bars) { height: 8px; display: flex; justify-content: flex-end; }
   .cmp :global(.bars.r) { justify-content: flex-start; }
   .cmp :global(.bars i) { height: 100%; border-radius: 4px; transition: width .6s var(--ease); }
-  .cmp :global(.b0) { background: #1d3fd6; }
-  .cmp :global(.b1) { background: #d7263d; }
+  .cmp :global(.b0) { background: var(--p1-fill); }
+  .cmp :global(.b1) { background: var(--p2-fill); }
 
   .chart { background: var(--card); border-radius: var(--tile); padding: 18px; }
   .chart :global(.svgwrap) { position: relative; touch-action: pan-y; } /* a sideways finger drag moves the tooltip; up and down still scrolls */
@@ -334,8 +335,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .lt :global(th:last-child), .lt :global(td:last-child) { padding-right: 12px; }
     .lt :global(.lg-n) { width: 44px; }
     .lt :global(.lg-tog) { padding: 0 6px 0 8px; gap: 3px; }
+    .lt :global(.lg-w) { white-space: normal; }
     .lt :global(.dot) { margin-right: 5px; width: 8px; height: 8px; }
-    .lt :global(.brk) { font-size: 9px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
+    .lt :global(.brk) { display: inline-block; font-size: 9px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
     .lt :global(.sc) { font-size: 16px; }
     .lt :global(.th-line) { grid-template-columns: 1fr; gap: 4px; }
     .lt :global(.v) { min-width: 34px; font-size: 12px; }

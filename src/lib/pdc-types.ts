@@ -73,7 +73,7 @@ export interface PlayerStats {
 
 export interface TimelineAttributes {
   legs: Leg[];
-  stage?: { numberOfSets?: number };
+  stage?: TournamentStage;
   fixtureMeta?: { participant1Data?: PlayerStats; participant2Data?: PlayerStats };
 }
 
