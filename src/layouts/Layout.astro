@@ -366,7 +366,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .lb-in { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; height: 40px; overflow-x: auto; scrollbar-width: none; font-size: 13px; white-space: nowrap; }
   .lb-in :global(.lb-ev) { color: #fff; font-weight: 800; text-decoration: none; margin-right: 4px; }
   .lb-in :global(.lb-tag) { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; background: rgba(255, 255, 255, .14); border-radius: 999px; padding: 2px 8px; }
-  .lb-in :global(.lb-tag.live) { background: var(--red); }
+  .lb-in :global(.lb-tag.live) { background: var(--red-fill); }
   .lb-in :global(.lb-sep) { color: rgba(255, 255, 255, .55); font-size: 12px; margin-left: 6px; }
   .lb-in :global(.lb-m) { display: inline-flex; align-items: center; gap: 8px; color: rgba(255, 255, 255, .85); text-decoration: none; padding: 4px 10px; border-radius: 999px; transition: background .2s; }
   .lb-in :global(.lb-m:hover) { background: rgba(255, 255, 255, .1); color: #fff; }
@@ -376,8 +376,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
   .lb-in :global(.lb-v) { font-style: normal; color: rgba(255, 255, 255, .5); font-size: 12px; }
   .lb-in :global(.lb-t) { font-size: 11px; font-weight: 800; letter-spacing: .04em; color: rgba(255, 255, 255, .85); border: 1px solid rgba(255, 255, 255, .25); border-radius: 6px; padding: 1px 6px; font-variant-numeric: tabular-nums; }
   /* LIVE in the menu while a match is on */
-  .livenav { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; padding: 8px 14px; border-radius: 999px; background: var(--red); color: #fff; text-decoration: none; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; transition: background .2s; }
-  .livenav:hover { background: #ff4a3d; }
+  .livenav { position: relative; z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-left: 6px; padding: 8px 14px; border-radius: 999px; background: var(--red-fill); color: #fff; text-decoration: none; font-weight: 800; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; transition: background .2s; }
+  .livenav:hover { background: #c4271f; }
   .livenav[hidden] { display: none; }
   .ln-dot { width: 7px; height: 7px; border-radius: 50%; background: #fff; animation: lnblink 1.4s ease-in-out infinite; will-change: opacity; }
   @keyframes lnblink { 50% { opacity: .25; } }

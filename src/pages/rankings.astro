@@ -225,7 +225,7 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   .table.shuffle .tr { animation: shuffle .45s var(--ease); }
   @keyframes shuffle { from { opacity: .3; transform: translateY(6px); } }
   :global(.bump) { animation: bump 1s var(--spring); display: inline-block; }
-  @keyframes bump { 0% { transform: scale(1.25); color: var(--green); } 100% { transform: none; } }
+  @keyframes bump { 0% { transform: scale(1.25); color: var(--green-text); } 100% { transform: none; } }
 
 
   /* Breathing room between the 12-month average and the live/prize column */

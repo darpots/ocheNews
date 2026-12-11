@@ -82,6 +82,7 @@
   --line: #e2ddd2;
   --red: #e8362d;
   --red-soft: #fde5e3;
+  --red-fill: #d9302a; /* red behind white text (pills, tags): 4.8:1, both themes */
   --volt: #c8ff2e;
   --volt-text: #4a6600; /* volt for text and marks on light cards: 6:1 on white */
   --p1: #2b4bff;
