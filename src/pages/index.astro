@@ -101,7 +101,7 @@ const newsKick = (s: any) => { const k = kindLabel(s); return k !== 'News' ? k :
 // The red tile is for news from the last 12 hours; anything older sits in ink.
 const hot = (s: any) => Date.now() - Date.parse(s.date) < 12 * 36e5;
 import { isStale, kindLabel } from '../lib/news';
-import { ukDate } from '../lib/html.mjs';
+import { ukDate, jsonForScript } from '../lib/html.mjs';
 // Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
 const wcEvent = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
 const wcStart = wcEvent?.start;
@@ -135,7 +135,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
         <DayStrip />
         <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
         <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
-        <script is:inline type="application/json" id="mine-data" set:html={JSON.stringify(mineData).replace(/</g, '\\u003c')}></script>
+        <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
       </div>
 
       <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} data-mode={feature?.mode || ''} data-built={Date.now()}>

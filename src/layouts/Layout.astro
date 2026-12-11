@@ -1,6 +1,7 @@
 ---
 import { qschoolInSeason } from '../lib/lists';
 import { dartIcon } from '../lib/dart.mjs';
+import { jsonForScript } from '../lib/html.mjs';
 import calendar from '../data/calendar.json';
 import { ClientRouter } from 'astro:transitions';
 import Analytics from '@vercel/analytics/astro';
@@ -141,7 +142,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name
     <meta name="twitter:title" content={fullTitle} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={shareImage} />
-    {structured.length > 0 && <script type="application/ld+json" set:html={JSON.stringify(structured.length === 1 ? structured[0] : structured).replace(/</g, "\\u003c")} />}
+    {structured.length > 0 && <script type="application/ld+json" set:html={jsonForScript(structured.length === 1 ? structured[0] : structured)} />}
     <ClientRouter />
     <!-- Vercel Web Analytics (cookie-free visitor counts) and Speed Insights (real-visitor load times); both only report on the Vercel deployment -->
     <Analytics />

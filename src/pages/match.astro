@@ -4,6 +4,7 @@
 // every 15 seconds while the match is live.
 import Layout from '../layouts/Layout.astro';
 import eloData from '../data/elo.json';
+import { jsonForScript } from '../lib/html.mjs';
 // Elo ratings for the win chance: { playerId: [rating, Elo ranking] } (players with 20+ matches).
 const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
@@ -26,7 +27,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     <p class="sub" id="wc-sub"></p>
     <div id="wc-box"></div>
   </section>
-  <script is:inline type="application/json" id="elo-r" set:html={JSON.stringify(eloRatings)}></script>
+  <script is:inline type="application/json" id="elo-r" set:html={jsonForScript(eloRatings)}></script>
 
   <section class="wrap h2h" id="h2h" hidden>
     <h2>Head to head</h2>

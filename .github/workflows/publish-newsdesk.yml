@@ -14,6 +14,9 @@ permissions:
 concurrency:
   group: data-commit
   cancel-in-progress: false
+  # Queue every waiting run (up to 100) instead of the default, which keeps one
+  # and cancels the rest. Without this, a data job could be silently dropped.
+  queue: max
 
 jobs:
   publish:
@@ -26,7 +29,7 @@ jobs:
           fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version-file: .nvmrc
           cache: npm
       - name: Check the branch only adds news
         run: |

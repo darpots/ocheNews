@@ -2,7 +2,7 @@
 // its tooltip) and the leg-by-leg table.
 import { scoreHtml } from '../../lib/format.mjs';
 import { scoreBands, BANDS, visitStats } from '../../lib/score-bands.mjs';
-import { esc } from '../../lib/html.mjs';
+import { esc, jsonForScript } from '../../lib/html.mjs';
 import type { PlayerStats, TimelineAttributes } from '../../lib/pdc-types';
 import type { LegSummary } from './header';
 import { COLOURS } from './names';
@@ -109,8 +109,8 @@ export function runAvg(legs: LegSummary[], names: string[]) {
     .join('');
   return (
     `<div class="svgwrap"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Running three-dart average by leg">${grid}${xl}${lines}${ends}<line class="xh" x1="0" x2="0" y1="${T}" y2="${H - B}" hidden/>${hits}</svg><div class="tip" hidden></div></div>` +
-    // eslint-disable-next-line no-useless-escape -- "<\/script>" must not close a script if this is ever inlined
-    `<script type="application/json" class="rd">${JSON.stringify({ pts, names, W, L, R, n: legs.length })}<\/script>`
+    // jsonForScript escapes "<", so player names can't close the element or inject markup.
+    `<script type="application/json" class="rd">${jsonForScript({ pts, names, W, L, R, n: legs.length })}</script>`
   );
 }
 

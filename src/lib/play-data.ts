@@ -72,4 +72,5 @@ export function playPlayers(limit = 128): PlayPlayer[] {
 }
 
 /** JSON for a <script type="application/json"> block (safe inside HTML). */
-export const jsonForHtml = (x: unknown) => JSON.stringify(x).replace(/</g, '\\u003c');
+/** @deprecated Use jsonForScript from ./html.mjs; kept as an alias for existing pages. */
+export { jsonForScript as jsonForHtml } from './html.mjs';
