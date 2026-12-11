@@ -12,9 +12,14 @@ export function followed() {
     return [];
   }
 }
+export function liveNotificationsEnabled() {
+  return 'Notification' in window && Notification.permission === 'granted' && followed().length > 0;
+}
+const followChanged = () => window.dispatchEvent(new Event('oche:follow-changed'));
 const save = list => {
   try {
     localStorage.setItem(KEY, JSON.stringify(list));
+    followChanged();
   } catch {
     /* private mode */
   }
@@ -38,7 +43,10 @@ export function initFollow() {
       const on = toggleFollow(b.dataset.follow, b.dataset.name);
       b.setAttribute('aria-pressed', String(on));
       // Ask once, on the click itself, so the browser shows the prompt.
-      if (on && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {});
+      if (on && 'Notification' in window && Notification.permission === 'default')
+        Notification.requestPermission()
+          .then(followChanged)
+          .catch(() => {});
     });
   });
   markFollowed();

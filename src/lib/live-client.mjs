@@ -8,6 +8,7 @@
 //    fallback if it ever drops (blocked network, old browser).
 // Pages keep their own timers; while push is running they only need a slow
 // safety check, and watchLive() calls them back the moment a score changes.
+import { afterPaint, fetchLive, pollLive } from './live-poll.mjs';
 import { record, at as delayed, onDelayTick, shownNow, getDelay, holdingFor } from './tv-delay.mjs';
 import {
   liveMatches,
@@ -29,9 +30,41 @@ export const LIVE_TICK = 8_000;
 /** Safety check while push is running (ms). */
 export const PUSH_TICK = 30_000;
 
-// Recent batch requests, one per set of fixtures, so the live bar and the page (which
-// ask for different sets) don't keep replacing each other's and refetching on every update.
-const memo = new Map(); // key -> { at, p }
+const tournaments = new Map();
+const fixtures = new Map();
+
+/** Share the tournament response and any pending request across page scripts. */
+export function fetchTournament(id) {
+  const key = String(id);
+  const cached = tournaments.get(key);
+  if (cached && Date.now() < cached.expires) return cached.promise;
+  const promise = fetchLive(`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${key}`, { cache: 'no-store' })
+    .then(async response => {
+      if (!response.ok) throw new Error(`tournament ${response.status}`);
+      const data = await response.json();
+      entry.expires = Date.now() + 28_000;
+      return data;
+    })
+    .catch(error => {
+      tournaments.delete(key);
+      throw error;
+    });
+  const entry = { expires: Infinity, promise };
+  tournaments.set(key, entry);
+  return promise;
+}
+
+// Recovery should revalidate successful responses while still sharing pending requests.
+if (typeof window !== 'undefined') {
+  const invalidate = () => {
+    if (document.hidden) return;
+    for (const [key, entry] of tournaments) if (Number.isFinite(entry.expires)) tournaments.delete(key);
+    for (const [key, entry] of fixtures) if (Number.isFinite(entry.at)) fixtures.delete(key);
+  };
+  window.addEventListener('online', invalidate);
+  document.addEventListener('visibilitychange', invalidate);
+}
+
 const pushed = new Map(); // fixture id -> slim live match, kept current by the listeners
 const pushedLeg = new Map(); // fixture id -> { set, leg, data: legFromTurns(...), prevFirst }
 const watching = new Map(); // `${tid}:${id}` -> unsubscribe
@@ -55,18 +88,16 @@ const QUIET_MS = 15_000;
 const lastLegPush = new Map(); // fixture id -> ms
 const legFresh = id => Date.now() - (lastLegPush.get(String(id)) || 0) < 20_000;
 const behind = new Set(); // fixture ids push is known to be behind on
-const lastCheck = new Map(); // fixture id -> ms
 const stalled = () => behind.size > 0;
 const sigOf = m => (m ? JSON.stringify([m.status, m.set, m.leg, m.legs, m.sets, m.stats?.map(x => x?.avg ?? null)]) : '');
 let restartAt = 0;
 async function check(tid, id) {
-  lastCheck.set(id, Date.now());
-  const now = (await liveMatches(tid, [id]).catch(() => null))?.get(id);
+  const now = (await liveMatches(tid, [id])).get(id);
   if (!now) return;
   let late = sigOf(now) !== sigOf(pushed.get(id));
   const pl = pushedLeg.get(id);
   if (!late && now.status === 'live' && now.leg && pl?.ready && pl.leg === now.leg && pl.set === (now.set || 1)) {
-    const l = await liveLeg(tid, id, now.set || 1, now.leg).catch(() => null);
+    const l = await liveLeg(tid, id, now.set || 1, now.leg);
     if (l && (l.visits.length !== pl.data.visits.length || l.dartsIn !== pl.data.dartsIn)) late = true;
   }
   if (!late) {
@@ -87,79 +118,100 @@ async function check(tid, id) {
     }
   }
 }
-/** @type {ReturnType<typeof setInterval> | 0} */
-let watchdog = 0;
+/** @type {ReturnType<typeof pollLive> | undefined} */
+let watchdog;
 function startWatchdog() {
-  if (watchdog) return;
-  watchdog = setInterval(() => {
-    if (document.hidden) return;
-    for (const key of watching.keys()) {
-      const [tid, id] = key.split(':');
-      if (pushed.get(id)?.status !== 'live') {
-        behind.delete(id);
-        continue;
+  watchdog ??= pollLive(
+    async resumed => {
+      const checks = [];
+      for (const key of watching.keys()) {
+        const [tid, id] = key.split(':');
+        if (pushed.get(id)?.status !== 'live') {
+          behind.delete(id);
+          continue;
+        }
+        const quiet = Date.now() - (lastPush.get(id) || 0) > QUIET_MS;
+        if (resumed || quiet || behind.has(id)) checks.push(check(tid, id));
       }
-      const quiet = Date.now() - (lastPush.get(id) || 0) > QUIET_MS;
-      if ((quiet || behind.has(id)) && Date.now() - (lastCheck.get(id) || 0) > QUIET_MS) check(tid, id);
-    }
-  }, 5_000);
+      const results = await Promise.allSettled(checks);
+      return results.every(result => result.status === 'fulfilled');
+    },
+    () => QUIET_MS,
+  );
 }
 
 /** True while push updates are flowing for every match being watched (pages then poll only as a slow safety check). */
 export const isPushing = () => pushOk && watching.size > 0 && !stalled();
 
 /** Live documents for these fixtures; served from push data when every one is watched, else one shared request per tick. */
-export function liveFor(tournamentId, ids) {
-  // Every live document goes through the TV delay (tv-delay.mjs): pages see each
-  // match as it was `delay` ago; the latest raw one is kept for the leg lookups.
-  return liveForRaw(tournamentId, ids).then(m => {
-    const out = new Map();
-    for (const [id, x] of m) {
-      rawLive.set(String(id), x);
-      // Undefined while the TV delay is still filling: the page then shows no live score yet.
-      const shown = record(`m:${id}`, x);
-      if (shown !== undefined) out.set(id, shown);
-    }
-    return out;
-  });
+export async function liveFor(tournamentId, ids) {
+  // Keep the undelayed document for leg lookups while pages see the TV-delayed score.
+  const { matches, failed } = await liveForRaw(tournamentId, ids);
+  const out = new Map();
+  for (const [id, match] of matches) {
+    rawLive.set(id, match);
+    const shown = record(`m:${id}`, match);
+    if (shown !== undefined) out.set(id, shown);
+  }
+  if (failed) failedBatches.add(out);
+  return out;
 }
 const rawLive = new Map(); // fixture id -> latest live document (undelayed)
 /** A match can start before the schedule and delayed score both say it is in play. */
 export const isLiveNow = id => rawLive.get(String(id))?.status === 'live';
-// The live scores come from a different service to the schedule: true while the last request for them failed,
-// so a page doesn't call a refresh good when only the schedule came back (the scores would be frozen).
-let liveFailed = false;
-export const liveDown = () => liveFailed;
+// Track failure on the returned batch, even when concurrent callers mix cache hits and misses.
+const failedBatches = new WeakSet();
+export const liveDown = batch => failedBatches.has(batch);
 
-function liveForRaw(tournamentId, ids) {
+async function liveForRaw(tournamentId, ids) {
   const list = [...new Set(ids.map(String))];
-  const isWatched = id => watching.has(`${tournamentId}:${id}`) && pushed.has(id) && !behind.has(id);
-  // While push is running, watched matches come from it; the rest (finished or not
-  // started) change rarely, so they're fetched at most every PUSH_TICK.
-  const rest = isPushing() ? list.filter(id => !isWatched(id)) : list;
-  const key = `${tournamentId}:${rest.slice().sort().join(',')}`;
-  // Matches not in play change rarely while push runs; anything else is refetched within a tick.
-  const fresh = isPushing() && !rest.some(id => pushed.get(id)?.status === 'live') ? PUSH_TICK : LIVE_TICK - 1_000;
-  let c = memo.get(key);
-  if (!(c && Date.now() - c.at < fresh)) {
-    c = {
-      at: Date.now(),
-      p: rest.length
-        ? liveMatches(tournamentId, rest).then(
-            m => ((liveFailed = false), m),
-            () => ((liveFailed = true), new Map()),
-          )
-        : Promise.resolve(new Map()),
-    };
-    memo.set(key, c);
-    for (const [k, v] of memo) if (Date.now() - v.at > PUSH_TICK * 2) memo.delete(k);
+  const pushing = isPushing();
+  const out = new Map();
+  const pending = new Map();
+  const missing = [];
+  const now = Date.now();
+  for (const [key, entry] of fixtures) {
+    if (now - entry.at >= PUSH_TICK * 2) fixtures.delete(key);
   }
-  if (rest.length === list.length) return c.p;
-  return c.p.then(m => {
-    const out = new Map(m);
-    for (const id of list) if (isWatched(id)) out.set(id, pushed.get(id));
-    return out;
-  });
+  for (const id of list) {
+    if (pushing && watching.has(`${tournamentId}:${id}`) && pushed.has(id) && !behind.has(id)) {
+      out.set(id, pushed.get(id));
+      continue;
+    }
+    const key = `${tournamentId}:${id}`;
+    const entry = fixtures.get(key);
+    const ttl = pushing && pushed.get(id)?.status !== 'live' ? PUSH_TICK : LIVE_TICK - 1_000;
+    if (entry && now - entry.at < ttl) pending.set(id, entry.promise);
+    else missing.push(id);
+  }
+  if (missing.length && !(typeof document !== 'undefined' && document.hidden)) {
+    const batch = liveMatches(tournamentId, missing);
+    for (const id of missing) {
+      const key = `${tournamentId}:${id}`;
+      const entry = {
+        at: Infinity,
+        promise: batch.then(
+          matches => {
+            entry.at = Date.now();
+            return matches.get(id);
+          },
+          error => {
+            fixtures.delete(key);
+            throw error;
+          },
+        ),
+      };
+      fixtures.set(key, entry);
+      pending.set(id, entry.promise);
+    }
+  }
+  const results = await Promise.allSettled(pending.values());
+  let index = 0;
+  for (const id of pending.keys()) {
+    const result = results[index++];
+    if (result.status === 'fulfilled' && result.value) out.set(id, result.value);
+  }
+  return { matches: out, failed: results.some(result => result.status === 'rejected') };
 }
 
 function db() {
@@ -168,13 +220,6 @@ function db() {
     return { fs, db: fs.getFirestore(a) };
   });
   return dbPromise;
-}
-
-/** Start downloading the push client now (on a page that will need it), so it's ready when the first match is found in play. */
-export function warmPush() {
-  db().catch(() => {
-    dbPromise = null;
-  });
 }
 
 const notify = () => {
@@ -199,15 +244,19 @@ const notify = () => {
  * the leg in play, so every visit arrives as it's thrown.
  */
 export async function watchLive(tournamentId, ids, onChange) {
+  if (document.hidden || !navigator.onLine) return isPushing();
   if (onChange) callbacks.add(onChange);
-  const want = [...new Set(ids.map(String))].filter(id => !watching.has(`${tournamentId}:${id}`));
+  const want = [...new Set(ids.map(String))].filter(id => isLiveNow(id) && !watching.has(`${tournamentId}:${id}`));
   if (!want.length) return isPushing();
-  startWatchdog();
   try {
+    await afterPaint();
+    if (document.hidden || !navigator.onLine || (onChange && !callbacks.has(onChange))) return isPushing();
+    if (!want.some(isLiveNow)) return isPushing();
     const { fs, db: store } = await db();
+    if (document.hidden || !navigator.onLine || (onChange && !callbacks.has(onChange))) return isPushing();
     for (const id of want) {
       const key = `${tournamentId}:${id}`;
-      if (watching.has(key)) continue;
+      if (watching.has(key) || !isLiveNow(id)) continue;
       let legOff = null,
         legKey = '';
       lastPush.set(id, Date.now()); // listening from now: give it time to deliver
@@ -280,6 +329,7 @@ export async function watchLive(tournamentId, ids, onChange) {
         },
         () => {
           pushOk = false;
+          watching.get(key)?.();
           watching.delete(key);
         },
       );
@@ -289,8 +339,10 @@ export async function watchLive(tournamentId, ids, onChange) {
       });
     }
   } catch {
+    dbPromise = null;
     pushOk = false;
   }
+  if (watching.size) startWatchdog();
   return isPushing();
 }
 
@@ -395,4 +447,11 @@ onDelayTick(() => notify());
 /** Remove a page's callback (on navigation). */
 export function unwatch(onChange) {
   callbacks.delete(onChange);
+  if (callbacks.size) return;
+  for (const stop of watching.values()) stop();
+  watching.clear();
+  behind.clear();
+  pushOk = false;
+  watchdog?.stop();
+  watchdog = undefined;
 }

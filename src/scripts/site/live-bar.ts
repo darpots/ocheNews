@@ -1,48 +1,32 @@
 import { liveScore, withSchedule } from '../../lib/pdc.mjs';
-import { notifyLive } from '../../lib/follow.mjs';
-import { liveFor, liveDown, watchLive, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { notifyLive, liveNotificationsEnabled } from '../../lib/follow.mjs';
+import { fetchTournament, liveFor, liveDown, watchLive, unwatch, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { pollLive } from '../../lib/live-poll.mjs';
 import { ukDate } from '../../lib/html.mjs';
 
-// While the current event is on, track which matches are in play: it lights the Live pill in
-// the home page's "What's on" strip and sends followed-player notifications. The schedule is re-read every 30 seconds;
-// live scores come from PDC's live data every few seconds.
-(() => {
-  const found = document.getElementById('livebar');
-  if (!found) return;
-  const bar: HTMLElement = found;
+export function startLiveBar() {
+  const bar = document.getElementById('livebar');
+  if (!bar) return;
   const { id, start = '', end = '', name = '' } = bar.dataset;
   const today = () => ukDate();
-  if (!(start <= today() && end >= today())) return;
+  if (!id || !(start <= today() && end >= today())) return;
+  const displaysLive = !!document.querySelector('[data-ds-live], [data-ds-line]');
   const surname = (p: any) => p?.lastName || '';
-  let feed: any[] | null = null,
-    feedAt = 0,
-    lastRun = 0,
-    lastOk = 0,
-    showingLive = false;
-  // After a minute without a good refresh while a match is on, the scores dim and say so.
-  const staleTag = document.getElementById('lb-stale');
-  const loadedAt = Date.now();
-  const markStale = () => {
-    // No good refresh yet after 30s (the feed is down or unreachable), or none for a minute while scores show.
-    const stale = lastOk ? showingLive && Date.now() - lastOk > 60_000 : Date.now() - loadedAt > 30_000;
-    bar.classList.toggle('stale', stale);
-    if (staleTag && staleTag.hidden === stale) staleTag.hidden = !stale;
-    if (staleTag && stale) staleTag.textContent = lastOk ? 'Reconnecting…' : 'Scores unavailable';
-  };
-  async function tick() {
-    if (document.hidden) return;
-    lastRun = Date.now();
-    try {
-      if (!feed || Date.now() - feedAt > 28_000) {
-        const a = (await (await fetch(`https://tournaments.darts.web.gc.pdcservices.co.uk/v2/${id}`, { cache: 'no-store' })).json()).data.attributes;
-        feed = (a.stages || [])
+  let feed: any;
+  let list: any[] = [];
+  const onPush = () => poll.refresh();
+  const poll = pollLive(
+    async () => {
+      if (!displaysLive && !liveNotificationsEnabled()) return;
+      const fresh = await fetchTournament(id);
+      if (fresh !== feed) {
+        list = (fresh.data.attributes.stages || [])
           .flatMap((s: any) => (s.fixtures || []).map((f: any) => withSchedule(id, { ...f, stage: s.stage?.name, sets: (s.numberOfSets || 0) > 1 })))
           .filter(
             (f: any) => f.participant1?.lastName && f.participant2?.lastName && !/to be confirmed/i.test(f.participant1.lastName + f.participant2.lastName),
           );
-        feedAt = Date.now();
+        feed = fresh;
       }
-      const list: any[] = feed!;
       const d = today();
       // Live scores laid over the schedule (the official result wins once it's in).
       const lv = await liveFor(
@@ -76,18 +60,10 @@ import { ukDate } from '../../lib/html.mjs';
             label: `${surname(f.participant1)} v ${surname(f.participant2)} · ${name}`,
           })),
       );
-      // Matches under way: PDC pushes every change to us, on every page, over the one
-      // live connection the whole site shares (the page underneath reads the same data).
-      // Direct fetches are only a fallback while that connection is quiet.
-      if (live.filter((f: any) => /live|progress/i.test(f.status)).length)
-        watchLive(
-          id!,
-          live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID)),
-          tick,
-        );
-      // The Live pill in the home page's "What's on" strip: on while a match of this event is in play.
-      showingLive = live.length > 0;
-      if (!liveDown()) lastOk = Date.now();
+      if (!displaysLive) return !liveDown(lv);
+      const inPlay = live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID));
+      if (inPlay.length) void watchLive(id, inPlay, onPush);
+      const showingLive = live.length > 0;
       document.querySelectorAll<HTMLElement>(`[data-ds-live="${id}"]`).forEach(pill => {
         if (pill.hidden === showingLive) pill.hidden = !showingLive;
       });
@@ -103,18 +79,12 @@ import { ukDate } from '../../lib/html.mjs';
           if (text && el.textContent !== text) el.textContent = text;
         });
       }
-    } catch {
-      /* keep the last state; markStale flags it after a minute */
-    }
-    markStale();
-  }
-  tick();
-  // Polls only when push isn't running; otherwise a slow safety check.
-  setInterval(() => {
-    if (!isPushing() || Date.now() - lastRun > PUSH_TICK) tick();
-    markStale();
-  }, LIVE_TICK);
-  document.addEventListener('visibilitychange', () => {
-    if (!document.hidden) tick();
-  });
-})();
+      return !liveDown(lv);
+    },
+    () => (!displaysLive ? 60_000 : isPushing() ? PUSH_TICK : LIVE_TICK),
+  );
+  return () => {
+    poll.stop();
+    unwatch(onPush);
+  };
+}

@@ -1,3 +1,4 @@
+import { fetchLive } from '../live-poll.mjs';
 // PDC's live layer (Firestore): scores, legs and visits as they happen.
 import { shownNow } from '../tv-delay.mjs';
 
@@ -72,7 +73,7 @@ export async function liveMatches(tournamentId, ids) {
   const out = new Map();
   const list = [...new Set(ids.map(String))];
   for (let i = 0; i < list.length; i += 100) {
-    const res = await fetch(`${LIVE_URL}:batchGet?key=${LIVE_KEY}`, {
+    const res = await fetchLive(`${LIVE_URL}:batchGet?key=${LIVE_KEY}`, {
       method: 'POST',
       cache: 'no-store',
       headers: { 'Content-Type': 'application/json' },
@@ -125,7 +126,7 @@ export function applyLive(t, live) {
 }
 
 const listDocs = async path => {
-  const res = await fetch(`${LIVE_URL}/${path}?pageSize=300&key=${LIVE_KEY}`, { cache: 'no-store' });
+  const res = await fetchLive(`${LIVE_URL}/${path}?pageSize=300&key=${LIVE_KEY}`, { cache: 'no-store' });
   if (!res.ok) throw new Error(`live ${res.status}`);
   return ((await res.json()).documents || []).map(d => ({
     id: d.name.split('/').pop(),

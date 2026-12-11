@@ -319,8 +319,37 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
     <script>
       import '../scripts/site/tv-sync';
       import '../scripts/site/preferences';
-      import '../scripts/site/live-bar';
+      import { liveNotificationsEnabled } from '../lib/follow.mjs';
+      import { afterPaint } from '../lib/live-poll.mjs';
       import '../scripts/site/search';
+
+      let liveBar: Promise<void> | undefined;
+      let stopLiveBar: (() => void) | undefined;
+      let pageVersion = 0;
+      const startLiveBar = () => {
+        const enabled = () => !!document.querySelector('[data-ds-live], [data-ds-line]') || liveNotificationsEnabled();
+        if (!enabled() || liveBar) return;
+        const version = pageVersion;
+        liveBar = afterPaint()
+          .then(async () => {
+            if (version !== pageVersion || !enabled()) return;
+            const { startLiveBar } = await import('../scripts/site/live-bar');
+            if (version === pageVersion && enabled()) stopLiveBar = startLiveBar();
+          })
+          .catch(() => {})
+          .finally(() => {
+            if (version === pageVersion && !stopLiveBar) liveBar = undefined;
+          });
+      };
+      document.addEventListener('astro:page-load', startLiveBar);
+      window.addEventListener('oche:follow-changed', startLiveBar);
+      window.addEventListener('storage', startLiveBar);
+      document.addEventListener('astro:before-swap', () => {
+        pageVersion++;
+        stopLiveBar?.();
+        stopLiveBar = undefined;
+        liveBar = undefined;
+      });
 
       document.querySelectorAll<HTMLButtonElement>('[data-v2-dialog]').forEach(button => {
         const dialog = document.getElementById(button.dataset.v2Dialog!) as HTMLDialogElement | null;

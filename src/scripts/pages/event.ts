@@ -1,7 +1,8 @@
 // Browser script for /tournament/[id] (moved out of the page so it can be checked and tested on its own).
-import { API, normaliseTournament, fixtureStatsUrl, slimStats, applyLive, onBreak } from '../../lib/pdc.mjs';
+import { normaliseTournament, fixtureStatsUrl, slimStats, applyLive, onBreak } from '../../lib/pdc.mjs';
 import { patch, patchElement, setText } from '../../lib/morph.mjs';
-import { liveFor, watchLive, unwatch, isPushing, currentLeg, warmPush, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { fetchTournament, liveFor, liveDown, isLiveNow, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { fetchLive, pollLive } from '../../lib/live-poll.mjs';
 import {
   matchDays,
   matchRounds,
@@ -18,13 +19,11 @@ import {
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
 
-let poll: number | undefined;
+let stopPolling: (() => void) | undefined;
 function init() {
+  stopPolling?.();
   const board = document.getElementById('board');
-  if (!board) {
-    clearInterval(poll);
-    return;
-  }
+  if (!board) return;
   const { t: initial, portraits, blogNews } = JSON.parse(document.getElementById('t-data')!.textContent!);
   const isComplete = initial.stages.length > 0 && initial.stages.every((s: any) => s.fixtures.every((f: any) => f.status === 'result'));
   let t = initial;
@@ -45,7 +44,7 @@ function init() {
   // Official stats are retried at most every two minutes per match until they appear.
   const triedAt = new Map<string, number>();
   async function loadStats() {
-    if (loading) return;
+    if (loading || document.hidden || !navigator.onLine) return;
     loading = true;
     try {
       const shown = new Set([...board!.querySelectorAll<HTMLElement>('.fx')].map(li => li.dataset.id));
@@ -60,14 +59,14 @@ function init() {
             !(f.status === 'live' && f.statsLive) &&
             Date.now() - (triedAt.get(f.id) || 0) > 120_000,
         );
-      want.forEach(({ f }: any) => triedAt.set(f.id, Date.now()));
       let i = 0;
       await Promise.all(
         Array.from({ length: 4 }, async () => {
-          while (i < want.length) {
+          while (!document.hidden && i < want.length) {
             const { f, stage, sets } = want[i++];
+            triedAt.set(f.id, Date.now());
             try {
-              const res = await fetch(fixtureStatsUrl(f.id), { cache: 'no-store' });
+              const res = await fetchLive(fixtureStatsUrl(f.id), { cache: 'no-store' });
               const st = res.ok ? slimStats(await res.json()) : null;
               if (!st) continue;
               f.statsLive = false;
@@ -82,7 +81,7 @@ function init() {
         }),
       );
       // No official stats yet: use the live figures until they arrive.
-      const gaps = want.filter(({ f }: any) => !f.stats);
+      const gaps = want.slice(0, i).filter(({ f }: any) => !f.stats);
       if (gaps.length) {
         const lv = await liveFor(
           t.id,
@@ -285,44 +284,34 @@ function init() {
 
   // Live refresh straight from the PDC feed while the event is on.
   const refresh = async () => {
-    if (document.hidden) return;
-    try {
-      const res = await fetch(`${API.tournaments}${t.id}`, { cache: 'no-store' });
-      if (!res.ok) return;
-      const fresh = normaliseTournament(await res.json());
-      // Keep the published draw until the feed has fixtures of its own.
-      if (!fresh.stages.some((s: any) => s.fixtures.length) && t.draw) (fresh as typeof fresh & { draw?: unknown }).draw = t.draw;
-      t = fresh;
-      merge();
-      liveSig = '';
-      await liveTick().catch(() => {});
-      ({ days } = matchDays(t, today));
-      ({ rounds, def: defRound } = matchRounds(t, today));
-      if (current !== 'all' && !rounds.some(r => r.key === current)) current = defRound;
-      paint(true);
-      if (live) setText(document.getElementById('updated'), `· updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
-    } catch {
-      /* keep showing the last good data */
-    }
+    const fresh = normaliseTournament(await fetchTournament(t.id));
+    // Keep the published draw until the feed has fixtures of its own.
+    if (!fresh.stages.some((s: any) => s.fixtures.length) && t.draw) (fresh as typeof fresh & { draw?: unknown }).draw = t.draw;
+    t = fresh;
+    merge();
+    liveSig = '';
   };
-  // Live scores and averages from PDC's live data every few seconds; the
-  // board only redraws when something changed.
-  let liveSig = '',
-    lastTick = 0;
+  const repaintSchedule = () => {
+    ({ days } = matchDays(t, today));
+    ({ rounds, def: defRound } = matchRounds(t, today));
+    if (current !== 'all' && !rounds.some(r => r.key === current)) current = defRound;
+    paint(true);
+  };
+  // Live scores and averages from PDC's live data every few seconds.
+  let liveSig = '';
   const liveIds = () =>
     t.stages
       .flatMap((s: any) => s.fixtures)
       .filter((f: any) => (f.date === today && f.status !== 'result') || (f.date === today && !f.stats) || f.statsLive)
       .map((f: any) => f.id);
-  const liveTick = async () => {
+  const liveTick = async (redraw = true) => {
     if (document.hidden) return;
-    lastTick = Date.now();
     const ids = liveIds();
     if (!ids.length) return;
     const lv = await liveFor(t.id, ids);
     // Matches under way: have PDC push every change to us.
-    const inPlay = [...lv.values()].filter((m: any) => m.status === 'live').map((m: any) => String(m.id));
-    if (inPlay.length) watchLive(t.id, inPlay, onPush);
+    const inPlay = ids.filter(isLiveNow);
+    if (live && inPlay.length) void watchLive(t.id, inPlay, onPush);
     // The leg in play for each live match: what each player needs.
     const legs = new Map<string, any>();
     await Promise.all(
@@ -344,7 +333,7 @@ function init() {
         onBreak(legs.get(String(m.id))),
       ]),
     );
-    if (sig === liveSig) return;
+    if (sig === liveSig) return !liveDown(lv);
     liveSig = sig;
     applyLive(t, lv);
     t.stages.forEach((s: any) =>
@@ -352,11 +341,10 @@ function init() {
         f.legNow = f.status === 'live' ? legs.get(String(f.id)) || null : null;
       }),
     );
-    paint(true);
+    if (redraw) paint(true);
+    return !liveDown(lv);
   };
-  const onPush = () => {
-    liveTick().catch(() => {});
-  };
+  const onPush = () => poll?.refresh();
   // Schedule / News tabs (#news opens the news tab).
   const tabs = document.querySelectorAll<HTMLButtonElement>('.vt');
   const show = (v: string) => {
@@ -384,24 +372,44 @@ function init() {
     document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
-  clearInterval(poll);
+  let scheduleAt = 0;
+  let poll: ReturnType<typeof pollLive> | undefined;
   if (live) {
     document.getElementById('liveflag')!.hidden = false;
-    // Ask for the live scores and fetch the push client while the event feed loads,
-    // not one after the other (the first live tick reuses this request).
-    const ids = liveIds();
-    if (ids.length) {
-      liveFor(t.id, ids).catch(() => {});
-      warmPush();
-    }
-    refresh();
-    let n = 0;
-    // Polls only when push isn't running; otherwise a slow safety check. The schedule is re-read every ~30s.
-    poll = window.setInterval(() => {
-      if (++n % 4 === 0) refresh();
-      else if (!isPushing() || Date.now() - lastTick > PUSH_TICK) liveTick().catch(() => {});
-    }, LIVE_TICK);
-    document.addEventListener('astro:before-swap', () => unwatch(onPush), { once: true });
-  } else if (t.end >= today || !isComplete) refresh();
+    poll = pollLive(
+      async resumed => {
+        const updateSchedule = resumed || Date.now() - scheduleAt >= 28_000;
+        let scheduleOk = true;
+        if (updateSchedule) {
+          try {
+            await refresh();
+            scheduleAt = Date.now();
+          } catch {
+            scheduleOk = false;
+          }
+        }
+        const scheduleChanged = updateSchedule && scheduleOk;
+        const scoresOk = await liveTick(!scheduleChanged);
+        if (scheduleChanged) {
+          repaintSchedule();
+          setText(document.getElementById('updated'), `· updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
+        }
+        return scheduleOk && scoresOk !== false;
+      },
+      () => (isPushing() ? PUSH_TICK : LIVE_TICK),
+    );
+    stopPolling = () => {
+      poll?.stop();
+      unwatch(onPush);
+    };
+    document.addEventListener('astro:before-swap', stopPolling, { once: true });
+  } else if (!document.hidden && (t.end >= today || !isComplete)) {
+    void refresh()
+      .then(async () => {
+        await liveTick(false);
+        repaintSchedule();
+      })
+      .catch(() => {});
+  }
 }
 document.addEventListener('astro:page-load', init);
