@@ -139,11 +139,9 @@ export function record(key, v) {
  * (the page opened, or the delay was raised, less than `delay` ago): every value
  * we hold then is ahead of the viewer's TV, so callers show nothing live yet.
  */
-export function at(key) {
+export function at(key, due = shownNow()) {
   const list = hist.get(key);
   if (!list?.length) return undefined;
-  if (!delayMs) return list[list.length - 1].v;
-  const due = Date.now() - delayMs;
   let pick;
   for (const e of list) {
     if (e.t <= due) pick = e;

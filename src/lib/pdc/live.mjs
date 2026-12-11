@@ -197,8 +197,13 @@ export function checkoutAt(leg) {
  * Play back the visits and the match score together. Once a timed checkout is
  * due, count the win and move to the next leg or set. A recorded match can
  * also establish that an older, untimed checkout has already been shown.
+ * @param {any} raw
+ * @param {ReturnType<typeof legFromTurns>[]} legs
+ * @param {number} due
+ * @param {any} recorded
+ * @param {(set: number, leg: number) => ReturnType<typeof legFromTurns> | undefined} [recordedLeg]
  */
-export function matchAtTime(raw, legs, due, recorded) {
+export function matchAtTime(raw, legs, due, recorded, recordedLeg = (_set, _leg) => undefined) {
   const sets = [0, 0];
   let points = [0, 0];
   const shown = [];
@@ -233,8 +238,13 @@ export function matchAtTime(raw, legs, due, recorded) {
     }
     if (!result && next) return null; // the scorer hasn't supplied a checkout for a previous leg
     const turns = sourceTurns.get(leg);
-    if (!turns || turns.some(x => !ms(x.timestamp))) return null;
-    shown.push(legFromTurns(turns, leg.setNumber, leg.legNumber, due));
+    const completed = turns?.filter(x => x.isComplete !== false);
+    if (!completed || completed.some(x => !ms(x.timestamp))) return null;
+    const timed = legFromTurns(completed, leg.setNumber, leg.legNumber, due);
+    const snapshot = recordedLeg(leg.setNumber, leg.legNumber);
+    // A turn document can change in place without a new timestamp. Play its
+    // partial darts from observation history, alongside the same completed visits.
+    shown.push(snapshot && JSON.stringify(snapshot.visits) === JSON.stringify(timed.visits) ? snapshot : timed);
     break;
   }
   const current = shown.at(-1);

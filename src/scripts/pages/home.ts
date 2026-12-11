@@ -138,7 +138,7 @@ function init() {
         applyLive(t, lv);
         const md = matchday(t, today(), hhmm());
         // Matches under way: have PDC push every change to us.
-        const inPlay = [md.now, ...md.also].filter(Boolean).map((f: any) => f.id);
+        const inPlay = [...new Set([md.now, ...md.also, ...md.todays.filter(f => isLiveNow(f.id))].filter(Boolean).map(f => f.id))];
         if (inPlay.length) watchLive(box.dataset.id!, inPlay, refresh);
         const pick = md.now ? [md.now, 'now'] : md.next ? [md.next, 'next'] : md.results[0] ? [md.results[0], 'result'] : null;
         // The leg in play: what each player needs.
@@ -170,7 +170,7 @@ function init() {
           const l = (md.now as any).legNow;
           watch180(md.now.id, l.set, l.leg, l.visits, [surnameOf(md.now.p1), surnameOf(md.now.p2)], ['.feature .ft-big.l', '.feature .ft-big.r']);
           // After a 180 the throw stays with whoever hit it until the sticker has gone.
-          const hold = heldThrow(md.now.id);
+          const hold = heldThrow(md.now.id, l.dartsIn);
           clearTimeout(holdTimer);
           if (hold) {
             l.throwing = hold.k;

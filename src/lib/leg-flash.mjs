@@ -80,15 +80,16 @@ const seen180 = new Map(); // fixture id -> key of the latest visit seen
 export const FLASH_180_MS = 2400;
 // While a 180 sticker shows, the throw stays with the player who hit it: their
 // score stays neon green until the sticker has gone, then the throw moves on.
-const held = new Map(); // fixture id -> { k, until }
+const held = new Map(); // fixture id -> { visit, k, until }
 
 /** The player (0 or 1) the throw is held on after a 180, with ms left; null when no hold. */
-export function heldThrow(id) {
-  const h = held.get(String(id));
+export function heldThrow(id, dartsIn = 0) {
+  const key = String(id);
+  const h = held.get(key);
   if (!h) return null;
   const left = h.until - Date.now();
-  if (left <= 0) {
-    held.delete(String(id));
+  if (dartsIn || left <= 0) {
+    held.delete(key);
     return null;
   }
   return { k: h.k, left };
@@ -106,9 +107,10 @@ export function watch180(id, set, leg, visits, names, anchors) {
     now = last ? `${set}.${leg}.${last.order}` : `${set}.${leg}.-`;
   const prev = seen180.get(key);
   seen180.set(key, now);
+  if (held.get(key)?.visit !== now) held.delete(key);
   if (prev === undefined || prev === now || !last || last.isBust || last.score !== 180) return;
   const k = last.isParticipant1 ? 0 : 1;
-  held.set(key, { k, until: Date.now() + FLASH_180_MS });
+  held.set(key, { visit: now, k, until: Date.now() + FLASH_180_MS });
   flash180(names[k], anchors[k]);
 }
 

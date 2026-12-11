@@ -336,8 +336,12 @@ test('after a 180 the throw is held on that player for the length of the 180 sti
   assert.ok(h);
   assert.equal(h.k, 1);
   assert.ok(h.left > 2000 && h.left <= 2400);
-  watch180('m1', 1, 1, [v(1, true, 60), v(2, false, 180), v(3, true, 45)], ['A', 'B'], ['', '']); // a later visit doesn't clear the hold early
+  watch180('m1', 1, 1, [v(1, true, 60), v(2, false, 180)], ['A', 'B'], ['', '']);
   assert.equal(heldThrow('m1')?.k, 1);
+  assert.equal(heldThrow('m1', 1), null); // the next thrower's first dart ends the hold
+  watch180('m1', 1, 1, [v(3, true, 180)], ['A', 'B'], ['', '']);
+  watch180('m1', 1, 2, [], ['A', 'B'], ['', '']);
+  assert.equal(heldThrow('m1'), null);
 });
 
 test('pendingEvents drops an event that turns out not to have started (corrected dates)', async () => {

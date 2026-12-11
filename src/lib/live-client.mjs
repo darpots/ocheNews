@@ -310,9 +310,14 @@ export async function currentLeg(tournamentId, shown) {
 const syncLegCache = new Map(); // fixture id -> finished legs and past sets
 const syncLegReads = new Map(); // current leg requests shared by redraws
 
-function readSyncLeg(tid, id, set, leg) {
+function syncPushedLeg(id, set, leg) {
   const p = pushedLeg.get(String(id));
-  if (isPushing() && !behind.has(String(id)) && p?.ready && p.set === set && p.leg === leg) return Promise.resolve(p.data);
+  return isPushing() && !behind.has(String(id)) && p?.ready && p.set === set && p.leg === leg ? p.data : null;
+}
+
+function readSyncLeg(tid, id, set, leg) {
+  const pushed = syncPushedLeg(id, set, leg);
+  if (pushed) return Promise.resolve(pushed);
   const key = legKeyFor(id, set, leg);
   const now = Date.now();
   const cached = syncLegReads.get(key);
@@ -330,25 +335,25 @@ export async function syncedMatch(tid, id) {
   const key = `m:${id}`;
   const legKey = legKeyFor(id, raw.set || 1, raw.leg);
   const due = shownNow();
-  const match = delayed(key);
+  const match = delayed(key, due);
   const current = raw.leg ? await readSyncLeg(tid, id, raw.set || 1, raw.leg).catch(() => null) : null;
   const ended = raw.status === 'result' && current ? checkoutAt(current) : 0;
-  if (current) {
-    // Polling needs the same fallback as push when the feed leaves out a timestamp.
+  if (current && !syncPushedLeg(id, raw.set || 1, raw.leg)) {
+    // A REST read can finish after a newer push snapshot has already been recorded.
     record(legKey, current);
   }
   if (ended && ended <= due) return { match: raw, legs: null, holdKey: null };
   if (!ended && raw.status === 'result' && match?.status === 'result') return { match, legs: null, holdKey: null };
   if (!syncLegCache.has(id)) syncLegCache.set(id, new Map());
   const legs = await liveLegs(tid, id, raw, syncLegCache.get(id), readSyncLeg).catch(() => []);
-  const timed = matchAtTime(raw, legs, due, match);
+  const timed = matchAtTime(raw, legs, due, match, (set, leg) => delayed(legKeyFor(id, set, leg), due));
   if (timed) return { ...timed, holdKey: null };
 
   // An untimed turn can only be shown from a snapshot. Earlier legs were
   // already finished when the recorded match moved beyond them.
   const prior = match?.status === 'live' && legs.filter(l => l.setNumber < (match.set || 1) || (l.setNumber === (match.set || 1) && l.legNumber < match.leg));
   const shownKey = match?.status === 'live' ? legKeyFor(id, match.set || 1, match.leg) : legKey;
-  const shownLeg = delayed(shownKey);
+  const shownLeg = delayed(shownKey, due);
   const shown = prior || [];
   if (match?.status === 'live' && shownLeg) {
     // The scorer can write the winning dart before the recorded score includes it.
@@ -365,7 +370,7 @@ async function currentLegRaw(tournamentId, m) {
   const p = pushedLeg.get(String(m.id));
   if (isPushing() && !behind.has(String(m.id)) && p?.ready && p.leg === m.leg && p.set === (m.set || 1)) {
     // A new leg with no darts yet and no memory of the last one: ask once.
-    if (!p.data.visits.length && (p.prevFirst == null || p.prevLastAt == null) && m.leg > 1) return liveCurrentLeg(tournamentId, m);
+    if (!p.data.visits.length && !p.data.dartsIn && (p.prevFirst == null || p.prevLastAt == null) && m.leg > 1) return liveCurrentLeg(tournamentId, m);
     return legSummary(p.data, m, p.prevFirst, p.prevLastAt, p.prevResult);
   }
   const key = `${m.set}/${m.leg}`,

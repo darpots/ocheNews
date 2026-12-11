@@ -1,7 +1,7 @@
 // Match centre (/match?id=…): loads the fixture and its timeline from the PDC, fills in
 // live scores and legs from PDC's live layer, and redraws only what changed.
 import { onBreak, withSchedule, liveScore, liveLegs } from '../../lib/pdc.mjs';
-import { liveFor, watchLive, unwatch, isPushing, pushedLegFor, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { liveFor, watchLive, unwatch, isPushing, isLiveNow, pushedLegFor, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { scoreHtml } from '../../lib/format.mjs';
 import { watchWins, watch180, flashWin, heldThrow } from '../../lib/leg-flash.mjs';
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
@@ -173,7 +173,7 @@ async function load() {
     }
     if (playing) watch180(id, playing.setNumber ?? 1, playing.legNumber, playing.visits, names, ['#mh .lb-s.s0', '#mh .lb-s.s1']);
     // A 180 sticker on screen: keep the throw on that player, and move it on once the sticker has gone.
-    const hold = heldThrow(id);
+    const hold = playing ? heldThrow(id, playing.dartsIn) : null;
     clearTimeout(holdTimer);
     if (hold) holdTimer = window.setTimeout(load, hold.left + 50);
     // No darts for a while since the last leg ended: a break (PDC's data has no flag for it).
@@ -247,7 +247,7 @@ async function load() {
       return;
     }
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
-    if ((isLive || holdKey) && tid) watchLive(String(tid), [String(id)], onPush);
+    if ((isLive || holdKey || isLiveNow(id)) && tid) watchLive(String(tid), [String(id)], onPush);
     if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
     else if (!isResult && a.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
     else if (isResult && noLegs) timer = window.setTimeout(load, 120_000);

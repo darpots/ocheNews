@@ -75,3 +75,37 @@ test('once history is old enough, values come through `delay` behind', () => {
   clock += 30_000;
   assert.deepEqual(at('c'), { legs: [1, 0] });
 });
+
+test('delayed replay uses the observed darts and running score from the same visit', async () => {
+  const { legFromTurns, matchAtTime } = await import('../src/lib/pdc.mjs');
+  setDelay(30_000);
+  const start = clock;
+  const raw = { status: 'live', leg: 1, set: 1, legs: [0, 0], sets: [0, 0] };
+  const turn = { globalTurnIndex: 1, scoringParticipant: 0, activeParticipant: 1, timestamp: start };
+  const save = (dartsThrown, score) => {
+    const leg = legFromTurns([{ ...turn, dartsThrown, score, isComplete: false }], 1, 1);
+    record('pl:test:1:1', leg);
+    return leg;
+  };
+  save(1, 481);
+  clock += 1_000;
+  const latest = save(2, 441);
+  const play = (leg, due) => {
+    const view = matchAtTime(raw, [leg], due, raw, () => at('pl:test:1:1', due));
+    assert.ok(view);
+    return view.legs[0];
+  };
+  assert.equal(play(latest, start - 1).dartsIn, 0);
+  assert.equal(play(latest, start).dartsIn, 1);
+  assert.equal(play(latest, start).running, 20);
+  assert.equal(play(latest, clock).dartsIn, 2);
+  assert.equal(play(latest, clock).running, 60);
+
+  clock += 1_000;
+  const finished = legFromTurns([{ ...turn, timestamp: clock, score: 401, turnScore: 100 }], 1, 1);
+  assert.equal(play(finished, clock - 1).dartsIn, 2);
+  const shown = play(finished, clock);
+  assert.equal(shown.dartsIn, 0);
+  assert.equal(shown.throwing, 1);
+  assert.equal(shown.visits[0].remaining, 401);
+});
