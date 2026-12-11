@@ -1,42 +1,29 @@
 ---
 import Layout from '../layouts/Layout.astro';
+import CalendarMonths from '../components/CalendarMonths.astro';
+import type { Ev } from '../lib/calendar-cards';
 import calendar from '../data/calendar.json';
-import { dateRange } from '../lib/format.mjs';
-import { tvBadge } from '../lib/pdc.mjs';
-import { bgFor } from '../lib/calendar-cards';
 import { qschoolInSeason } from '../lib/lists';
 import { ukDate } from '../lib/html.mjs';
 
 const today = ukDate();
 const showQSchool = qschoolInSeason(today);
-const tvName = (b?: string | null) =>
-  b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : b ? b.toUpperCase() : 'TBC';
+const tvName = (b?: string | null) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : b ? b.toUpperCase() : 'TBC');
 
-const events = (calendar.events as any[])
-  .filter(e => e.end >= `${Number(today.slice(0, 4))}-01-01`)
-  .sort((a, b) => a.start.localeCompare(b.start));
+const events = (calendar.events as Ev[]).filter(e => e.end >= `${Number(today.slice(0, 4))}-01-01`).sort((a, b) => a.start.localeCompare(b.start));
 
 const months = new Map<string, typeof events>();
 for (const e of events) {
   const k = e.start.slice(0, 7);
   months.set(k, [...(months.get(k) ?? []), e]);
 }
-const monthName = (k: string) =>
-  new Date(`${k}-01T12:00:00Z`).toLocaleString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' });
-
 const thisMonth = today.slice(0, 7);
 const ahead = [...months].filter(([k, list]) => k >= thisMonth || list.some(e => e.end >= today));
 const earlier = [...months].filter(([k, list]) => !(k >= thisMonth || list.some(e => e.end >= today)));
 
-const picFor = (e: any, i: number) => {
-  const v = bgFor(e);
-  if (!v.startsWith('/venues/bg-')) return v;
-  const fallback = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'][i % 4];
-  return `/news-img/${fallback}-600.webp`;
-};
-
 const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcaster === c));
 ---
+
 <Layout
   title="PDC darts calendar and TV schedule"
   description="Every PDC darts event on Sky Sports, ITV and PDCTV: dates, venues, broadcasters and winners."
@@ -47,73 +34,55 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
     <h1>Calendar</h1>
     <p class="page-head__dek">Every televised PDC major, Premier League night, World Series and European Tour event, with the channel. All times UK.</p>
     <div class="page-head__actions">
-      <a class="btn" href="/races">Qualification races</a>
-      {showQSchool && <a class="btn" href="/q-school">Q-School</a>}
+      <a class="btn" href="/races">
+        Qualification races
+      </a>
+      {showQSchool && (
+        <a class="btn" href="/q-school">
+          Q-School
+        </a>
+      )}
     </div>
   </header>
 
   <div class="toolbar" role="group" aria-label="Filter events">
     <fieldset class="seg" data-cal-filter>
       <legend>Channel</legend>
-      <label><input type="radio" name="ch" value="all" checked /><span>All</span></label>
-      {channels.map(c => <label><input type="radio" name="ch" value={c} /><span>{tvName(c)}</span></label>)}
+      <label>
+        <input type="radio" name="ch" value="all" checked />
+        <span>All</span>
+      </label>
+      {channels.map(c => (
+        <label>
+          <input type="radio" name="ch" value={c} />
+          <span>{tvName(c)}</span>
+        </label>
+      ))}
     </fieldset>
-    <label class="check"><input type="checkbox" data-cal-majors /> <span>Majors only</span></label>
+    <label class="check">
+      <input type="checkbox" data-cal-majors /> <span>Majors only</span>
+    </label>
   </div>
 
   <div class="cal">
-    {ahead.map(([k, list]) => (
-      <section class="cal__month" aria-labelledby={`m-${k}`} data-month={k}>
-        <h2 id={`m-${k}`}>{monthName(k)}</h2>
-        <ol class="cal__list">
-          {list.map((e, i) => {
-            const state = e.end < today ? 'past' : e.start <= today ? 'now' : 'next';
-            return (
-              <li class={`cal__ev cal__ev--${state}`} data-ch={e.broadcaster ?? 'none'} data-major={e.major ? '1' : '0'}>
-                <img class="cal__pic" src={picFor(e, i)} alt="" width="600" height="400" loading="lazy" />
-                <span class="cal__date num">{dateRange(e.start, e.end)}</span>
-                <a class="cal__name" href={`/tournament/${e.id}`}>{e.name}{e.tag ? ` ${e.tag}` : ''}</a>
-                <span class="cal__where">{e.venue || e.city || ''}</span>
-                <span class="cal__tv">{e.broadcaster ? <Fragment set:html={tvBadge(e.broadcaster)} /> : tvName(e.broadcaster)}</span>
-                <span class="cal__state">
-                  {state === 'now' ? (
-                    <span class="state-pill" data-state="live">On now</span>
-                  ) : e.winner ? (
-                    <span>Won by {e.winner.name}</span>
-                  ) : null}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    ))}
+    <CalendarMonths entries={ahead} />
 
     {earlier.length > 0 && (
       <details class="cal__earlier">
-        <summary>Earlier in {today.slice(0, 4)} ({earlier.reduce((n, [, l]) => n + l.length, 0)} events, with winners)</summary>
-        {earlier.map(([k, list]) => (
-          <section class="cal__month" aria-labelledby={`m-${k}`} data-month={k}>
-            <h2 id={`m-${k}`}>{monthName(k)}</h2>
-            <ol class="cal__list">
-              {list.map(e => (
-                <li class="cal__ev cal__ev--past" data-ch={e.broadcaster ?? 'none'} data-major={e.major ? '1' : '0'}>
-                  <span class="cal__date num">{dateRange(e.start, e.end)}</span>
-                  <a class="cal__name" href={`/tournament/${e.id}`}>{e.name}{e.tag ? ` ${e.tag}` : ''}</a>
-                  <span class="cal__where">{e.venue || e.city || ''}</span>
-                  <span class="cal__tv">{e.broadcaster ? <Fragment set:html={tvBadge(e.broadcaster)} /> : tvName(e.broadcaster)}</span>
-                  <span class="cal__state">{e.winner ? <span>Won by {e.winner.name}</span> : null}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        ))}
+        <summary>
+          Earlier in {today.slice(0, 4)} ({earlier.reduce((n, [, l]) => n + l.length, 0)} events, with winners)
+        </summary>
+        <CalendarMonths entries={earlier} />
       </details>
     )}
-    <p class="empty" id="cal-empty" hidden>No events match this filter.</p>
+    <p class="empty" id="cal-empty" hidden>
+      No events match this filter.
+    </p>
   </div>
 
-  <p class="credit"><a href="/credits">Photo credits</a></p>
+  <p class="credit">
+    <a href="/credits">Photo credits</a>
+  </p>
 
   <script>
     function init() {
@@ -144,6 +113,11 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
 </Layout>
 
 <style>
-  .cal__ics { font-size: var(--t-xs); color: var(--mut); }
-  .cal__ics:hover { color: var(--fg); }
+  .cal__ics {
+    font-size: var(--t-xs);
+    color: var(--mut);
+  }
+  .cal__ics:hover {
+    color: var(--fg);
+  }
 </style>

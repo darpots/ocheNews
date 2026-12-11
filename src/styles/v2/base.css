@@ -1810,39 +1810,6 @@ a.duel__name:hover {
 }
 
 /* ---------- calendar ---------- */
-.cal__month {
-  margin-top: var(--s6);
-}
-.cal__month h2 {
-  padding-bottom: var(--s2);
-  border-bottom: var(--hair) solid var(--rule-2);
-}
-.cal__ev {
-  display: grid;
-  grid-template-columns: 112px 190px minmax(0, 1fr) 150px 130px 170px;
-  gap: var(--s3);
-  align-items: center;
-  padding: 12px 0;
-  border-bottom: var(--hair) solid var(--rule);
-  font-size: var(--t-sm);
-}
-.cal__pic {
-  grid-column: 1;
-  grid-row: 1 / span 4;
-  width: 112px;
-  height: 72px;
-  object-fit: cover;
-  border-radius: var(--r-sm);
-  background: var(--stage-2);
-}
-.cal__ev:not(:has(.cal__pic)) .cal__date {
-  grid-column: 2;
-}
-.cal__date {
-  color: var(--fg-2);
-  font-weight: 600;
-  white-space: nowrap;
-}
 .cal__earlier {
   margin-top: var(--s7);
 }
@@ -1852,34 +1819,6 @@ a.duel__name:hover {
   color: var(--fg-2);
   padding: var(--s3) 0;
   border-top: var(--hair) solid var(--rule-2);
-}
-.cal__name {
-  color: var(--fg);
-  font-weight: 700;
-  font-size: var(--t-md);
-  text-decoration: none;
-}
-.cal__name:hover {
-  text-decoration: underline;
-}
-.cal__where,
-.cal__tv,
-.cal__state {
-  color: var(--mut);
-}
-.cal__ev--past .cal__name {
-  color: var(--fg-2);
-  font-weight: 600;
-}
-.cal__ev--past .cal__date {
-  color: var(--mut);
-  font-weight: 500;
-}
-.cal__ev--now {
-  background: var(--bg-2);
-  box-shadow:
-    -12px 0 0 var(--bg-2),
-    12px 0 0 var(--bg-2);
 }
 .callout {
   margin-top: var(--s7);
@@ -2159,24 +2098,6 @@ a.duel__name:hover {
   .article__side {
     grid-column: 1;
     grid-row: auto;
-  }
-  .cal__ev {
-    grid-template-columns: 96px minmax(0, 1fr);
-    column-gap: var(--s3);
-    row-gap: 2px;
-    align-items: start;
-  }
-  .cal__pic {
-    width: 96px;
-    height: 64px;
-  }
-  .cal__ev > :not(.cal__pic) {
-    grid-column: 2;
-  }
-  .cal__ev--now {
-    box-shadow:
-      -8px 0 0 var(--bg-2),
-      8px 0 0 var(--bg-2);
   }
 }
 @media (max-width: 720px) {

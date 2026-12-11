@@ -1,164 +1,216 @@
 ---
-// The month sections of the calendar: used by /calendar (this season) and
-// the two years before it, above the months the page opens on.
+import { bgFor, days, isLive, type Ev } from '../lib/calendar-cards';
+import { dateRange, dayNum, monthLong, monthShort } from '../lib/format.mjs';
 import { tvBadge } from '../lib/pdc.mjs';
-import { dayNum, monthShort, monthLong, weekday, dateRange, initials } from '../lib/format.mjs';
-import { type Ev, pic, av, days, place, kind, isPast, isLive, badges, featured, bgFor, champCut, builtOn } from '../lib/calendar-cards';
-// The status as of the build (at least hourly), so it's right even before (or without) the page script.
-const daysTo = (e: Ev) => Math.round((Date.parse(e.start) - Date.parse(builtOn)) / 864e5);
-const statusOf = (e: Ev) => isLive(e) ? ['status live-dot', 'On now'] : isPast(e) ? ['status done', 'Completed'] : ['status soon', daysTo(e) === 1 ? 'Tomorrow' : `In ${daysTo(e)} days`];
 
 interface Props {
   entries: [string, Ev[]][];
-  /** The months above the opening view: card pictures wait (data-src) until the page script sees them coming near the screen, so they don't hold up the ones on screen. */
-  defer?: boolean;
-  /** The months the page opens on: the first cards' pictures load straight away (they're the largest thing on screen). */
-  opening?: boolean;
 }
-const { entries, defer = false, opening = false } = Astro.props;
-const firstIds = new Set(opening ? entries.flatMap(([, list]) => list).slice(0, 2).map(e => e.id) : []);
-const pic_ = (e: Ev, src: string): Record<string, string> => {
-  if (defer) return { 'data-src': src };
-  return firstIds.has(e.id) ? { src, loading: 'eager', fetchpriority: 'high' } : { src, loading: 'lazy' };
+
+const { entries } = Astro.props;
+const fallbackPhotos = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'];
+const photoFor = (event: Ev, index: number) => {
+  const photo = bgFor(event);
+  return photo.startsWith('/venues/bg-') ? `/news-img/${fallbackPhotos[index % fallbackPhotos.length]}-600.webp` : photo;
 };
 ---
-    {entries.map(([k, list]) => (
-      <div class="month" data-month={k}>
-        <h2 class="month-title"><span>{monthLong(k + '-01')}</span><small>{list.length} event{list.length === 1 ? '' : 's'}</small></h2>
-        <div class="grid">
-          {list.map(e => (
-            <a href={`/tournament/${e.id}`} class={`ev ev-${e.broadcaster}${isPast(e) ? ' past' : ''}${isLive(e) ? ' live' : ''}${featured(e) ? ' feat' : ''}`}
-              data-kind={kind(e)} data-start={e.start} data-end={e.end}>
-              {(
-                <span class="ev-art" aria-hidden="true">
-                  <img {...pic_(e, bgFor(e))} alt="" decoding="async" />
-                  {champCut(e) && <img class="champ" {...pic_(e, champCut(e)!.src)} alt="" decoding="async" />}
-                </span>
-              )}
+
+{entries.map(([month, events]) => (
+  <section class="cal__month" aria-labelledby={`m-${month}`} data-month={month}>
+    <h2 id={`m-${month}`}>{monthLong(month + '-01')}</h2>
+    <ol class="cal__list" role="list">
+      {events.map((event, index) => {
+        const live = isLive(event);
+        const duration = days(event);
+        const startMonth = monthShort(event.start);
+        const crossesMonth = event.start.slice(0, 7) !== event.end.slice(0, 7);
+        return (
+          <li class="cal__ev" data-ch={event.broadcaster ?? 'none'} data-major={event.major ? '1' : '0'}>
+            <a class:list={['ev', 'on-stage', { 'ev--live': live }]} href={`/tournament/${event.id}`}>
+              <img class="ev-art" src={photoFor(event, index)} alt="" width="600" height="400" loading="lazy" decoding="async" />
               <span class="ev-date" aria-hidden="true">
-                <span class="wd">{weekday(e.start)}</span>
-                <b class="poster-num">{dayNum(e.start)}</b>
-                <span class="mo">{monthShort(e.start)}</span>
+                <span>
+                  <b>{dayNum(event.start) + (duration > 1 && !crossesMonth ? `–${dayNum(event.end)}` : '')}</b>
+                  {startMonth}
+                </span>
+                {crossesMonth && (
+                  <>
+                    <span>–</span>
+                    <span>
+                      <b>{dayNum(event.end)}</b>
+                      {monthShort(event.end)}
+                    </span>
+                  </>
+                )}
               </span>
               <span class="ev-main">
-                <span class="ev-top"><span class="ev-tags"><Fragment set:html={tvBadge(e.broadcaster)} />{featured(e) && <span class="major-tag">Major</span>}</span>{days(e) > 1 && <span class="len" title="How long the event runs">{days(e)}-day event</span>}</span>
-                <h3 class="headline">{e.name}{e.tag && <small>{e.tag}</small>}</h3>
-                <span class="where">{place(e) || 'Venue to be announced'}</span>
-                {badges(e).length > 0 && <span class="badges">{badges(e).map(b => <i class={`bd ${b.cls}`}>{b.text}</i>)}</span>}
-                <span class="when sr-only">{dateRange(e.start, e.end)}</span>
-                <span class="ev-foot">
-                  {e.winner
-                    ? <span class="winner"><span class="avatar" style={`--size:26px;${av(e.winner.name)}`}>{pic(e.winner.name) ? <img src={pic(e.winner.name)} alt="" width="26" height="26" loading="lazy" /> : initials(e.winner.name)}</span><span><small>Winner</small>{e.winner.name}</span></span>
-                    : <span class={statusOf(e)[0]} data-status>{statusOf(e)[1]}</span>}
-                  <span class="go" aria-hidden="true">→</span>
+                <span class="ev-top">
+                  {event.broadcaster ? <Fragment set:html={tvBadge(event.broadcaster)} /> : <span class="ev-tv">TBC</span>}
+                  {event.major && <span class="ev-major">Major</span>}
+                  {duration > 1 && <span class="ev-length">{duration}-day event</span>}
                 </span>
+                <h3 class="ev-name">{[event.name, event.tag].filter(Boolean).join(' ')}</h3>
+                <span class="sr-only">{dateRange(event.start, event.end)}</span>
+                {(event.venue || event.city) && <span class="ev-venue">{event.venue || event.city}</span>}
+                {(live || event.winner) && (
+                  <span class="ev-foot">
+                    {live ? (
+                      <span class="state-pill" data-state="live">
+                        On now
+                      </span>
+                    ) : (
+                      <span>Won by {event.winner?.name}</span>
+                    )}
+                  </span>
+                )}
+              </span>
+              <span class="ev-arrow" aria-hidden="true">
+                →
               </span>
             </a>
-          ))}
-        </div>
-      </div>
-    ))}
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+))}
 
 <style>
-  .month { margin-top: 32px; }
-  .month-title { font-size: 15px; font-family: var(--body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 14px; margin-bottom: 12px; line-height: 1; }
-  .month-title::after { content: ''; flex: 1; height: 1px; background: var(--line); order: 1; }
-  .month-title span { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 30px; letter-spacing: .01em; color: var(--fg); }
-  .month-title small { order: 2; font-size: 12px; letter-spacing: .1em; color: var(--muted); }
-  /* Every card is the wide feature layout, two to a row on desktop */
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
-
-  /* Event tiles: the site's white cards with the dark date block used on the home page */
-  .ev { position: relative; overflow: hidden; display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 16px; padding: 14px; border-radius: 22px; background: var(--card); box-shadow: var(--shadow-sm); text-decoration: none; color: inherit; transition: transform .3s var(--ease), box-shadow .3s; }
-  /* Broadcaster stripe along the top */
-  .ev::before { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 4px; background: var(--bc, var(--line)); }
-  .ev-sky { --bc: var(--sky); } .ev-itv { --bc: var(--itv); } .ev-pdctv { --bc: var(--red); } .ev-tv { --bc: var(--on-ink-2); }
-  /* What the event page has */
-  .badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
-  .bd { font-style: normal; font-size: 11px; font-weight: 800; letter-spacing: .04em; padding: 3px 8px; border-radius: 7px; background: var(--paper-2); color: var(--fg-2); }
-  .bd.live { background: var(--red); color: #fff; }
-  .bd.live::before { content: '● '; }
-  .bd.draw::before { content: '⇶ '; }
-  .bd.res { background: var(--green-soft); color: var(--green-text); }
-  .bd.sched { background: var(--volt); color: var(--ink); }
-  .bd.news { background: var(--ink); color: #fff; }
-  .bd.race::before { content: '◎ '; }
-  .ev .badges .bd.race:not(.live):not(.res):not(.sched) { background: rgba(200, 255, 46, .16); color: var(--volt); }
-  /* Every card: dark, with its background faded in behind the text */
-  .ev { background: var(--ink); color: #fff; isolation: isolate; }
-  .ev { grid-template-columns: 76px minmax(0, 1fr) minmax(0, 40%); min-height: 170px; }
-  .ev .ev-art { position: absolute; inset: 0 0 0 auto; width: 50%; z-index: 0; overflow: hidden; }
-  .ev .ev-date, .ev .ev-main { position: relative; z-index: 1; }
-  .ev .ev-art img:not(.champ) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: .75; transition: transform .8s var(--ease), opacity .4s; }
-  .ev .ev-art::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--ink) 0%, rgba(11, 12, 16, .35) 55%, rgba(11, 12, 16, .1)); }
-  .ev:hover .ev-art img:not(.champ) { transform: scale(1.04); opacity: .9; }
-  .ev .ev-date { background: rgba(255, 255, 255, .1); color: #fff; backdrop-filter: blur(4px); }
-  .ev .ev-date .wd, .ev .ev-date .mo { color: var(--on-ink); }
-  .ev .where { color: var(--on-ink); }
-  .ev h3 small { color: #ff7a72; }
-  .ev .winner { color: #fff; }
-  .ev .bd:not(.live):not(.res):not(.sched) { background: rgba(255, 255, 255, .12); color: #fff; }
-  .ev .status.done { background: rgba(255, 255, 255, .12); color: var(--on-ink); }
-  .ev .status { color: var(--on-ink); }
-  .ev .status.soon { color: var(--ink); }
-  .ev:hover h3 { color: var(--volt); }
-  /* Majors: a wide feature card with a photo and the champion (kept clear of the arrow button) */
-  .ev.feat { background: var(--ink); color: #fff; }
-
-
-  /* Champion: anchored from the top so the face is always in the card; the body runs off the bottom */
-  .ev .champ { position: absolute; z-index: 1; right: calc(6% + 44px); top: 10%; bottom: auto; height: 135%; width: auto; filter: drop-shadow(0 10px 20px rgba(0, 0, 0, .5)); }
-  .ev.feat .ev-date { background: var(--volt); color: var(--ink); }
-  .ev.feat .ev-date .wd, .ev.feat .ev-date .mo { color: var(--ink); }
-  .ev.feat h3 { font-size: 24px; }
-  .ev.feat .where { color: var(--on-ink); }
-  .ev.feat .bd:not(.live):not(.res):not(.sched) { background: rgba(255, 255, 255, .12); color: #fff; }
-  .ev.feat .winner { color: #fff; }
-  .ev:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-  .ev-date { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 16px; background: var(--ink); color: #fff; padding: 10px 0; min-height: 96px; }
-  .ev-date b { font-size: 40px; line-height: .9; }
-  .ev-date .wd, .ev-date .mo { font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink); }
-  .ev-main { display: flex; flex-direction: column; min-width: 0; gap: 4px; }
-  .ev-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  /* How long the event runs (not shown for one-day events): a dark pill so it reads over any photo */
-  .len { flex: none; margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; color: #fff; background: rgba(7, 8, 11, .72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); padding: 4px 9px; border-radius: 999px; backdrop-filter: blur(4px); }
-  .ev h3 { font-size: 20px; margin-top: 6px; }
-  .ev h3 small { display: block; font-family: var(--body); font-size: 13px; font-weight: 700; letter-spacing: 0; color: var(--red-text); margin-top: 2px; }
-  .ev:hover h3 { color: var(--red-text); }
-  .where { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ev-foot { margin-top: auto; padding-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  /* The way in: a round button, outlined at rest and filled on hover */
-  .go { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; font-size: 20px; font-weight: 800; line-height: 1; color: var(--volt); background: rgba(200, 255, 46, .12); box-shadow: inset 0 0 0 1.5px var(--volt); transition: transform .3s var(--spring), background .2s, color .2s; }
-  .ev:hover .go, .ev:focus-visible .go { transform: translateX(4px); background: var(--volt); color: var(--ink); }
-  .ev-tags { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .major-tag { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--ink); background: var(--volt); padding: 3px 9px; border-radius: 999px; }
-  .status { font-size: 12px; font-weight: 800; color: var(--muted); letter-spacing: .02em; }
-  .status.soon { color: var(--ink); background: var(--volt); padding: 3px 10px; border-radius: 999px; }
-  .status.done { background: var(--paper-2); padding: 3px 10px; border-radius: 999px; }
-  .winner { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; font-size: 14px; line-height: 1.15; min-width: 0; }
-  .winner small { display: block; font-size: 10px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-text); }
-  .winner .avatar { box-shadow: 0 0 0 2px var(--gold); }
-
-  /* On now: the dark live tile */
-  .ev.live { background: var(--ink); color: #fff; box-shadow: 0 20px 40px -18px rgba(232, 54, 45, .5); }
-  /* The red ring is drawn inside the card: a ring outside it is clipped by the month's content-visibility */
-  .ev.live::after { content: ''; position: absolute; inset: 0; z-index: 4; border: 2px solid var(--red); border-radius: inherit; pointer-events: none; }
-  .ev.live .ev-date { background: var(--red); }
-  .ev.live .ev-date .wd, .ev.live .ev-date .mo { color: #fff; }
-  .ev.live .where { color: var(--on-ink); }
-  .ev.live h3 small { color: var(--volt); }
-  .ev.past { opacity: .8; }
-  .ev.past .ev-date { background: rgba(255, 255, 255, .06); color: var(--on-ink-2); }
-  .ev.past .ev-date .wd, .ev.past .ev-date .mo { color: var(--on-ink-2); }
-  .ev.past .ev-art img:not(.champ) { filter: grayscale(.6); }
-  .ev.past:hover { opacity: 1; }
-
-  /* Wider screens: the text column runs the full card so the day count and arrow sit
-     at its right edge; the title, venue and badges stay clear of the photo */
-  @media (min-width: 761px) {
-    .ev .ev-main { grid-column: 2 / -1; }
-    .ev h3, .ev .where, .ev .badges { max-width: 58%; }
+  .cal__month {
+    margin-top: var(--s6);
   }
-  @media (max-width: 760px) { .ev, .ev.feat { grid-template-columns: 64px minmax(0, 1fr); } .ev .ev-art { inset: 0; width: auto; } .ev .ev-art img:not(.champ) { opacity: .45; } .ev .ev-art::after { background: linear-gradient(100deg, var(--ink) 25%, rgba(11, 12, 16, .55) 75%, rgba(11, 12, 16, .3)); } .ev.feat .ev-date, .ev.feat .ev-main { position: relative; z-index: 1; } .ev .champ { top: 12%; height: 130%; right: calc(2% + 52px); opacity: .55; } }
-  @media (max-width: 420px) { .grid { grid-template-columns: 1fr; } .ev { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; } .ev-date b { font-size: 34px; } }
+  .cal__month h2 {
+    padding-bottom: var(--s2);
+    border-bottom: var(--hair) solid var(--rule-2);
+  }
+  .cal__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s3);
+    margin-top: var(--s3);
+  }
+  .ev {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-items: start;
+    gap: 0 var(--s3);
+    height: 100%;
+    min-height: 144px;
+    padding: var(--s4);
+    border: var(--hair) solid var(--rule-2);
+    border-radius: var(--r-md);
+    background: var(--bg-2);
+    color: var(--fg);
+  }
+  .ev:hover,
+  .ev:focus-visible {
+    border-color: var(--spot);
+  }
+  .ev--live {
+    border-color: var(--p1);
+  }
+  .ev-art,
+  .ev::before {
+    position: absolute;
+    inset: 0;
+  }
+  .ev-art {
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ev::before {
+    content: '';
+    z-index: -1;
+    /* Even white pixels at the light end of the gradient give --fg-2 AA contrast. */
+    background: linear-gradient(100deg, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.68));
+  }
+  .ev-date {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s1);
+    min-width: var(--s8);
+    padding: var(--s2);
+    border: var(--hair) solid var(--rule-2);
+    border-radius: var(--r-sm);
+    background: var(--bg-2);
+    color: var(--fg-2);
+    text-align: center;
+    font-size: var(--t-xs);
+    font-weight: 700;
+    line-height: 1.2;
+    text-transform: uppercase;
+  }
+  .ev-date b,
+  .ev-name {
+    font-family: var(--poster);
+    font-weight: 850;
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    color: var(--fg);
+  }
+  .ev-date b {
+    display: block;
+    font-size: clamp(1.5rem, 1.25rem + 0.7vw, 2rem);
+    line-height: 1;
+  }
+  .ev-main {
+    display: grid;
+    gap: var(--s1);
+    align-content: start;
+  }
+  .ev-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s1) var(--s2);
+    margin-bottom: var(--s1);
+    color: var(--fg-2);
+    font-size: var(--t-xs);
+    font-weight: 700;
+  }
+  .ev-top :global(.tv) {
+    box-shadow: none;
+  }
+  .ev-tv,
+  .ev-major {
+    padding: 2px var(--s2);
+    border-radius: var(--r-sm);
+  }
+  .ev-tv {
+    border: var(--hair) solid var(--rule-2);
+    background: var(--bg-2);
+  }
+  .ev-major {
+    background: var(--spot);
+    color: var(--on-spot);
+  }
+  .ev-name {
+    font-size: var(--t-xl);
+    line-height: 1.08;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .ev-venue,
+  .ev-foot {
+    color: var(--fg-2);
+    font-size: var(--t-sm);
+  }
+  .ev-foot {
+    margin-top: var(--s1);
+  }
+  .ev-foot .state-pill {
+    background: var(--bg-2);
+  }
+  .ev-arrow {
+    grid-column: 2;
+    justify-self: end;
+    color: var(--spot);
+    line-height: 1;
+  }
 </style>
