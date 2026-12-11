@@ -3441,3 +3441,25 @@ a[href^='/players/']:not(.btn, .spot),
 .dr-p:not(.l, .me) > span {
   color: var(--name);
 }
+
+/* News covers inside .cover: global, since /news and the event News tab use them too (not just the home page) */
+.cover .v2-news-art {
+  width: 100%;
+  height: 100%;
+  display: flex;
+}
+.cover .v2-news-art img.photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.cover .v2-news-art.panel .cut {
+  position: static;
+  translate: none;
+  width: auto;
+  height: 112%;
+  max-width: 100%;
+  margin: 4% auto 0;
+  object-fit: contain;
+  object-position: 50% 100%;
+}
