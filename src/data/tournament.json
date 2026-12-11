@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-09T18:07:46.818Z",
+ "updatedAt": "2026-12-11T01:07:55.760Z",
  "tournament": {
   "winner": null,
   "id": "10873",
@@ -223,7 +223,7 @@
        "id": "45904",
        "name": "Jack Drayton",
        "last": "Drayton",
-       "nick": null,
+       "nick": "Bossman Jnr",
        "country": "GB-ENG",
        "ranking": null
       },
@@ -873,7 +873,7 @@
        "id": "46707",
        "name": "David Munyua",
        "last": "Munyua",
-       "nick": "WHY NOT",
+       "nick": "Why Not",
        "country": "KE",
        "ranking": null
       },
@@ -1341,7 +1341,7 @@
        "id": "31157",
        "name": "Lihao Wen",
        "last": "Wen",
-       "nick": "SWORDMAN",
+       "nick": "Swordman",
        "country": "CN",
        "ranking": null
       },
