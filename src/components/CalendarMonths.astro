@@ -1,13 +1,16 @@
 ---
 import { bgFor, days, isLive, type Ev } from '../lib/calendar-cards';
 import { dateRange, dayNum, monthLong, monthShort } from '../lib/format.mjs';
-import { tvBadge } from '../lib/pdc.mjs';
+import { avatarSrc, cutout } from '../lib/images.mjs';
+import { flag, tvBadge } from '../lib/pdc.mjs';
+import rankings from '../data/rankings.json';
 
 interface Props {
   entries: [string, Ev[]][];
 }
 
 const { entries } = Astro.props;
+const rankedPlayers = new Map(rankings.players.map(player => [player.id, player]));
 const fallbackPhotos = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'];
 const photoFor = (event: Ev, index: number) => {
   const photo = bgFor(event);
@@ -21,13 +24,28 @@ const photoFor = (event: Ev, index: number) => {
     <ol class="cal__list" role="list">
       {events.map((event, index) => {
         const live = isLive(event);
+        const winner = live ? null : event.winner;
+        const cut = winner && cutout(winner.name, 'pdc');
+        const portrait = cut?.src || (winner && avatarSrc(winner.name));
+        const rankedWinner = winner && rankedPlayers.get(winner.id);
         const duration = days(event);
         const startMonth = monthShort(event.start);
         const crossesMonth = event.start.slice(0, 7) !== event.end.slice(0, 7);
         return (
           <li class="cal__ev" data-ch={event.broadcaster ?? 'none'} data-major={event.major ? '1' : '0'}>
-            <a class:list={['ev', 'on-stage', { 'ev--live': live }]} href={`/tournament/${event.id}`}>
+            <a class:list={['ev', 'on-stage', { 'ev--live': live, 'ev--portrait': portrait }]} href={`/tournament/${event.id}`}>
               <img class="ev-art" src={photoFor(event, index)} alt="" width="600" height="400" loading="lazy" decoding="async" />
+              {portrait && (
+                <img
+                  class="ev-portrait"
+                  src={portrait}
+                  srcset={cut?.srcset}
+                  sizes={cut ? '(max-width: 480px) 120px, 176px' : undefined}
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
               <span class="ev-date" aria-hidden="true">
                 <span>
                   <b>{dayNum(event.start) + (duration > 1 && !crossesMonth ? `–${dayNum(event.end)}` : '')}</b>
@@ -52,14 +70,22 @@ const photoFor = (event: Ev, index: number) => {
                 <h3 class="ev-name">{[event.name, event.tag].filter(Boolean).join(' ')}</h3>
                 <span class="sr-only">{dateRange(event.start, event.end)}</span>
                 {(event.venue || event.city) && <span class="ev-venue">{event.venue || event.city}</span>}
-                {(live || event.winner) && (
+                {(live || winner) && (
                   <span class="ev-foot">
-                    {live ? (
+                    {live && (
                       <span class="state-pill" data-state="live">
                         On now
                       </span>
-                    ) : (
-                      <span>Won by {event.winner?.name}</span>
+                    )}
+                    {winner && (
+                      <span class="ev-winner">
+                        <span class="ev-winner__label">Winner</span>
+                        <span class="ev-winner__name">
+                          {winner.name}
+                          {rankedWinner?.country && <> <Fragment set:html={flag(rankedWinner.country)} /></>}
+                          {rankedWinner?.pos && <> <span class="ev-winner__rank">#{rankedWinner.pos}</span></>}
+                        </span>
+                      </span>
                     )}
                   </span>
                 )}
@@ -129,6 +155,20 @@ const photoFor = (event: Ev, index: number) => {
     z-index: -1;
     /* Even white pixels at the light end of the gradient give --fg-2 AA contrast. */
     background: linear-gradient(100deg, rgb(0 0 0 / 0.88), rgb(0 0 0 / 0.68));
+  }
+  .ev--portrait {
+    --portrait-width: clamp(100px, 30%, 176px);
+    min-height: 180px;
+    padding-right: calc(var(--portrait-width) + var(--s7));
+  }
+  .ev-portrait {
+    position: absolute;
+    top: var(--s2);
+    right: var(--s6);
+    width: var(--portrait-width);
+    height: auto;
+    filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.45));
+    pointer-events: none;
   }
   .ev-date {
     display: flex;
@@ -207,10 +247,59 @@ const photoFor = (event: Ev, index: number) => {
   .ev-foot .state-pill {
     background: var(--bg-2);
   }
+  .ev-winner {
+    display: inline-block;
+    max-width: 100%;
+    padding: var(--s1) var(--s2);
+    border: var(--hair) solid var(--rule);
+    border-radius: var(--r-sm);
+    background: var(--bg-2);
+  }
+  .ev-winner__label {
+    display: block;
+    color: var(--p1);
+    font-family: var(--poster);
+    font-size: var(--t-xs);
+    font-weight: 850;
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    text-transform: uppercase;
+  }
+  .ev-winner__name {
+    color: var(--name);
+    font-weight: 700;
+  }
+  .ev-winner__rank {
+    color: var(--mut);
+    white-space: nowrap;
+  }
   .ev-arrow {
     grid-column: 2;
     justify-self: end;
     color: var(--spot);
     line-height: 1;
+  }
+  .ev--portrait .ev-arrow {
+    position: absolute;
+    right: var(--s3);
+    bottom: var(--s3);
+  }
+  @media (max-width: 480px) {
+    .ev--portrait {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      gap: var(--s2);
+      padding-right: calc(var(--portrait-width) + var(--s5));
+    }
+    .ev--portrait .ev-date {
+      justify-self: start;
+    }
+    .ev-portrait {
+      top: auto;
+      bottom: 0;
+      right: var(--s5);
+      max-height: calc(100% - var(--s2));
+      object-fit: cover;
+      object-position: top;
+    }
   }
 </style>

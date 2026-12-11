@@ -65,8 +65,6 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
   </div>
 
   <div class="cal">
-    <CalendarMonths entries={ahead} />
-
     {earlier.length > 0 && (
       <details class="cal__earlier">
         <summary>
@@ -75,6 +73,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
         <CalendarMonths entries={earlier} />
       </details>
     )}
+    <CalendarMonths entries={ahead} />
     <p class="empty" id="cal-empty" hidden>
       No events match this filter.
     </p>
@@ -90,6 +89,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
       let ch = 'all';
       const majors = document.querySelector<HTMLInputElement>('[data-cal-majors]');
       const empty = document.getElementById('cal-empty');
+      const earlier = document.querySelector<HTMLDetailsElement>('.cal__earlier');
       const apply = () => {
         let shown = 0;
         items.forEach(i => {
@@ -100,6 +100,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
         document.querySelectorAll<HTMLElement>('.cal__month').forEach(m => {
           m.hidden = !m.querySelector('.cal__ev:not([hidden])');
         });
+        if (earlier) earlier.hidden = !earlier.querySelector('.cal__ev:not([hidden])');
         if (empty) empty.hidden = shown > 0;
       };
       document.querySelector('[data-cal-filter]')?.addEventListener('change', e => {
