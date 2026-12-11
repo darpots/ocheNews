@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T00:07:41.638Z",
+ "updatedAt": "2026-12-11T21:07:48.532Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -1919,12 +1919,33 @@
    "estimated": false
   },
   {
+   "id": "81",
+   "name": "Joe Cullen",
+   "slug": "joe-cullen",
+   "pos": 32,
+   "live": 31,
+   "move": 1,
+   "money": 282500,
+   "plus": 25000,
+   "minus": 25000,
+   "expiring": [
+    {
+     "name": "2025 World Championship",
+     "amount": 25000,
+     "position": 17
+    }
+   ],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "142",
    "name": "Dave Chisnall",
    "slug": "dave-chisnall",
    "pos": 33,
-   "live": 31,
-   "move": 2,
+   "live": 32,
+   "move": 1,
    "money": 280250,
    "plus": 15000,
    "minus": 15000,
@@ -1944,30 +1965,9 @@
    "name": "Daryl Gurney",
    "slug": "daryl-gurney",
    "pos": 31,
-   "live": 32,
-   "move": -1,
-   "money": 274500,
-   "plus": 15000,
-   "minus": 25000,
-   "expiring": [
-    {
-     "name": "2025 World Championship",
-     "amount": 25000,
-     "position": 17
-    }
-   ],
-   "round": "Last 128",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "81",
-   "name": "Joe Cullen",
-   "slug": "joe-cullen",
-   "pos": 32,
    "live": 33,
-   "move": -1,
-   "money": 272500,
+   "move": -2,
+   "money": 274500,
    "plus": 15000,
    "minus": 25000,
    "expiring": [
@@ -2462,12 +2462,27 @@
    "estimated": false
   },
   {
+   "id": "585",
+   "name": "Max Hopp",
+   "slug": "max-hopp",
+   "pos": 63,
+   "live": 58,
+   "move": 5,
+   "money": 145250,
+   "plus": 25000,
+   "minus": 0,
+   "expiring": [],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "33630",
    "name": "Maik Kuivenhoven",
    "slug": "maik-kuivenhoven",
    "pos": 61,
-   "live": 58,
-   "move": 3,
+   "live": 59,
+   "move": 2,
    "money": 141250,
    "plus": 15000,
    "minus": 0,
@@ -2481,8 +2496,8 @@
    "name": "Ritchie Edhouse",
    "slug": "ritchie-edhouse",
    "pos": 58,
-   "live": 59,
-   "move": -1,
+   "live": 60,
+   "move": -2,
    "money": 138000,
    "plus": 15000,
    "minus": 15000,
@@ -2502,24 +2517,9 @@
    "name": "Cristo Reyes",
    "slug": "cristo-reyes",
    "pos": 62,
-   "live": 60,
-   "move": 2,
-   "money": 136250,
-   "plus": 15000,
-   "minus": 0,
-   "expiring": [],
-   "round": "Last 128",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "585",
-   "name": "Max Hopp",
-   "slug": "max-hopp",
-   "pos": 63,
    "live": 61,
-   "move": 2,
-   "money": 135250,
+   "move": 1,
+   "money": 136250,
    "plus": 15000,
    "minus": 0,
    "expiring": [],
@@ -2590,7 +2590,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
@@ -3061,7 +3061,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
