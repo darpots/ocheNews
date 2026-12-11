@@ -1,0 +1,64 @@
+name: Sync main into v2
+
+# Keeps the V2 redesign preview (branch v2, preview.ochenews.com) up to date with
+# production's news, images and data. One way only: main is merged into v2, never
+# the reverse, so production is untouched.
+#
+# The data and news bots push with the built-in token, and those pushes don't start
+# other workflows, so this listens for the bots finishing (workflow_run) as well as
+# for ordinary pushes to main. An hourly run is the safety net.
+#
+# If the merge clashes with redesign changes it stops, leaves v2 as it was and the
+# run fails (shown in the Actions tab); resolve that merge by hand.
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows:
+      - News cleanup
+      - Publish newsdesk branch
+      - Refresh calendar, matches & live race
+      - Refresh player and venue photos
+      - Refresh player profiles
+    types: [completed]
+  schedule:
+    - cron: '20 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-v2
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: v2
+          fetch-depth: 0
+      - name: Merge main into v2
+        run: |
+          git config user.name "oche-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git fetch origin main
+          if git merge-base --is-ancestor origin/main HEAD; then
+            echo "v2 already has everything from main."
+            exit 0
+          fi
+          if ! git merge --no-edit -m "Merge main into v2 (news and data)" origin/main; then
+            echo "::error::main and v2 clash; merge main into v2 by hand."
+            git diff --name-only --diff-filter=U
+            git merge --abort
+            exit 1
+          fi
+          for i in 1 2 3; do
+            git push origin HEAD:v2 && exit 0
+            sleep $((i * 10))
+            git fetch origin v2 && git rebase --rebase-merges origin/v2 || exit 1
+          done
+          exit 1
