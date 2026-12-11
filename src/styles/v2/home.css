@@ -674,7 +674,7 @@
 .home-stage .ft-id b a:hover,
 .home-stage .ft-p.l:has(.ft-plink:hover) ~ .ft-who.l .ft-id b a,
 .home-stage .ft-p.r:has(.ft-plink:hover) ~ .ft-who.r .ft-id b a {
-  color: var(--p1);
+  color: var(--hover);
 }
 
 /* Live pill in the "What's on" strip: on while a match of the current event is in play */

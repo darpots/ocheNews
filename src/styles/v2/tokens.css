@@ -74,6 +74,7 @@
   --mut: #9ca2b0;
   --spot: #f3e6c8; /* the follow-spot: lit player, primary buttons, focus */
   --name: #f3e6c8; /* player names: board cream on dark grounds */
+  --hover: #f0b429; /* link hover: brass gold, a dart barrel / trophy */
   --on-spot: #121419;
   --p1: #ff5a4e; /* player one text (board red, lifted for contrast) */
   --p1-fill: #e5392f;
@@ -99,6 +100,7 @@
   --mut: #6b6459;
   --spot: #17140f;
   --name: var(--fg); /* player names: board cream on dark grounds */
+  --hover: #8a5a00; /* link hover: brass, dark enough on light grounds */
   --on-spot: #f3e6c8;
   --p1: #c62a21;
   --p1-fill: #d1322a;
@@ -124,6 +126,7 @@
   --mut: var(--stage-mut);
   --spot: #f3e6c8;
   --name: #f3e6c8; /* player names: board cream on dark grounds */
+  --hover: #f0b429; /* link hover: brass gold, a dart barrel / trophy */
   --on-spot: #121419;
   --p1: #ff5a4e;
   --p1-fill: #e5392f;

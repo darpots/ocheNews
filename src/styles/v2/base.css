@@ -76,11 +76,11 @@ a {
 }
 /* Hover: links turn board red. Kept at the lowest specificity and early in the file, so buttons,
    cards and tabs that set their own colours keep them. */
-/* Hover: every link highlights in board red, including card links (their headline turns red).
+/* Hover: every link highlights in brass gold (--hover), including card links (their headline turns gold).
    Buttons, tabs, filled pills and the cream date chips keep their own colours. */
 a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover,
 a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover :is(h2, h3, h4, b, strong):not(.ev-card__date *) {
-  color: var(--p1) !important;
+  color: var(--hover) !important;
 }
 :focus-visible {
   outline: 2px solid var(--spot);
@@ -2600,7 +2600,7 @@ a:hover .cover__pane img {
   background: var(--bg-3);
 }
 .podium__card a:is(:hover, :focus-visible) .podium__name {
-  color: var(--p1);
+  color: var(--hover);
 }
 @media (prefers-reduced-motion: reduce) {
   .podium__card a {
@@ -3398,7 +3398,7 @@ li > p a,
 p a:not([class]):hover,
 .article__body a:hover,
 .prose a:hover {
-  color: var(--p1);
+  color: var(--hover);
 }
 
 /* Keep the native link and let its hit area cover the row. */
@@ -3422,7 +3422,7 @@ p a:not([class]):hover,
 }
 .row-link:has(.row-link__target) .row-link__target:focus-visible,
 .row-link:has(.row-link__target):hover .row-link__target {
-  color: var(--p1);
+  color: var(--hover);
 }
 @media (prefers-reduced-motion: reduce) {
   .row-link__target {
