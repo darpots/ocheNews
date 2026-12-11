@@ -79,9 +79,7 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
                     <span class="state-pill" data-state="live">On now</span>
                   ) : e.winner ? (
                     <span>Won by {e.winner.name}</span>
-                  ) : (
-                    <a class="cal__ics" href={`/tournament/${e.id}.ics`}>.ics</a>
-                  )}
+                  ) : null}
                 </span>
               </li>
             );

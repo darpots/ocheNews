@@ -1,59 +1,199 @@
 ---
-// Games and tools hub.
+// Play hub in exact V2 prototype layout: Tonight's Predictor + Checkout Challenge + links to Guess the player & Worlds hub.
 import Layout from '../../layouts/Layout.astro';
-import calendar from '../../data/calendar.json';
+import data from '../../data/tournament.json';
+import { flag, surnameOf } from '../../lib/pdc.mjs';
+import { ukClock } from '../../lib/format.mjs';
 import { ukDate } from '../../lib/html.mjs';
+import { matchday } from '../../lib/feature.mjs';
 
+const t = data.tournament as any;
 const today = ukDate();
-const wc = calendar.events.find(e => /world championship/i.test(e.name) && e.end >= today);
-const items = [
-  { href: '/play/predictor', tone: 'volt', kick: 'Every session', title: 'Predictor', text: 'Call the winners before the darts fly. Points for every right pick, a streak for the brave.' },
-  { href: '/play/guess', tone: 'ink', kick: 'Daily', title: 'Guess the player', text: 'One mystery player a day. Six clues, six guesses. How fast can you get there?' },
-  { href: '/play/checkout', tone: 'red', kick: 'Practice', title: 'Checkout trainer', text: '121 left, three in the hand. What’s your route? Beat the clock and your best.' },
-  { href: '/h2h', tone: 'card', kick: 'Tool', title: 'Head to head', text: 'Pick any two players: every meeting, and their numbers side by side.' },
-  { href: '/my', tone: 'card', kick: 'Yours', title: 'My Oche', text: 'The players you follow: their matches today, their form and their news.' },
-  { href: '/records', tone: 'card', kick: 'This season', title: 'Records', text: 'The best match averages, the most 180s and every 170 of the season.' },
-];
+const nowHHMM = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
+const md = matchday(t, today, nowHHMM);
+const tonight = md.todays.filter((f: any) => f.p1 && f.p2).slice(0, 8);
+const setsToWin = tonight[0]?.fmt?.bestOf ? Math.ceil(tonight[0].fmt.bestOf / 2) : 3;
+const scores = (w: 0 | 1) => Array.from({ length: setsToWin }, (_, l) => (w === 0 ? `${setsToWin}–${l}` : `${l}–${setsToWin}`));
 ---
-<Layout title="Play" description="Darts games and tools: predictor, guess the player, checkout trainer, head to head and records." active="play">
-  <section class="hero wrap">
-    <span class="eyebrow">Games &amp; tools</span>
-    <h1>Step up to <span class="accent">the oche.</span></h1>
-    <p class="lede">Call the results, test your darts brain and dig into the numbers. Everything here is saved on your device, nothing to sign up for.</p>
-  </section>
-  <section class="wrap grid">
-    {wc && (
-      <a class="tile wc" href="/world-championship">
-        <span class="lbl">From {new Date(wc.start).toLocaleDateString('en-GB', { day: 'numeric', month: 'long' })}</span>
-        <b class="poster">World Championship hub</b>
-        <span>Draw, seeds, favourites, roll of honour and a countdown to Ally Pally.</span>
-      </a>
-    )}
-    {items.map(i => (
-      <a class={`tile t-${i.tone}`} href={i.href}>
-        <span class="lbl">{i.kick}</span>
-        <b class="poster">{i.title}</b>
-        <span>{i.text}</span>
-        <i aria-hidden="true">→</i>
-      </a>
-    ))}
-  </section>
-</Layout>
+<Layout title="Play: predictor, guess the player and checkout trainer" description="Free darts games for fans: predict tonight's winners, guess the daily mystery player and test your checkout routes." active="play" v2Page>
+  <header class="page-head">
+    <h1>Play</h1>
+    <p class="page-head__dek">Free games for fans. No money, no odds, no sign-up: everything stays on this device.</p>
+    <div class="page-head__actions">
+      <a class="btn" href="/play/predictor">Full predictor</a>
+      <a class="btn" href="/play/guess">Guess the player</a>
+      <a class="btn" href="/play/checkout">60s checkout trainer</a>
+      <a class="btn" href="/world-championship">Worlds hub</a>
+    </div>
+  </header>
 
-<style>
-  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
-  .tile { position: relative; display: flex; flex-direction: column; gap: 10px; padding: 24px; min-height: 210px; text-decoration: none; transition: transform .3s var(--ease), box-shadow .3s; }
-  .tile:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-  .tile b { font-size: 40px; }
-  .tile span:not(.lbl) { font-size: 15px; line-height: 1.45; }
-  .tile i { position: absolute; right: 22px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; }
-  .t-volt { background: var(--volt); color: var(--ink); }
-  .t-ink { background: var(--ink); color: #fff; }
-  .t-ink .lbl { color: var(--volt); }
-  .t-red { background: var(--red); color: #fff; }
-  .t-card { background: var(--card); color: var(--fg); }
-  .t-card .lbl { color: var(--red-text); }
-  .wc { grid-column: 1 / -1; min-height: 0; background: linear-gradient(120deg, #1a1030, #0b0c10 60%); color: #fff; }
-  .wc .lbl { color: var(--volt); }
-  .wc b { font-size: clamp(34px, 5vw, 56px); }
-</style>
+  <section class="predictor" aria-labelledby="pred-h">
+    <h2 id="pred-h">Predictor: {t.name}</h2>
+    <p class="note">Pick the winner and the score for today's matches. Picks stay saved in your browser.</p>
+    {tonight.length > 0 ? (
+      <>
+        <ol class="pred-list">
+          {tonight.map((f: any) => (
+            <li class="pred" data-pred={f.id}>
+              <span class="pred__time num">{f.time ? ukClock(f.time) : 'TBC'}</span>
+              <fieldset class="pred__pick">
+                <legend class="visually-hidden">Winner of {f.p1.name} v {f.p2.name}</legend>
+                <label>
+                  <input type="radio" name={`w-${f.id}`} value="0" />
+                  <span class="pred__p pred__p--a"><Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)}</span>
+                </label>
+                <label>
+                  <input type="radio" name={`w-${f.id}`} value="1" />
+                  <span class="pred__p pred__p--b">{surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} /></span>
+                </label>
+              </fieldset>
+              <label class="pred__score">
+                <span class="visually-hidden">Score for {surnameOf(f.p1)} v {surnameOf(f.p2)}</span>
+                <select name={`s-${f.id}`} disabled>
+                  <option value="">Score</option>
+                  {[0, 1].map(w => scores(w as 0 | 1).map(s => <option value={s} data-w={w}>{s}</option>))}
+                </select>
+              </label>
+              <span class="pred__saved" data-saved></span>
+            </li>
+          ))}
+        </ol>
+        <p class="note" data-pred-count></p>
+      </>
+    ) : (
+      <p class="empty">No open matches today. <a href="/play/predictor">Open the full predictor</a>.</p>
+    )}
+  </section>
+
+  <section class="checkout-game" aria-labelledby="co-h">
+    <h2 id="co-h">Checkout challenge</h2>
+    <p class="note">How would you take this out? Type up to three darts, like <kbd>T20 T19 D12</kbd>. You must finish on a double or the bull.</p>
+    <div class="co">
+      <p class="co__target"><span class="lbl">Score left</span><strong class="num" data-co-target>–</strong></p>
+      <form class="co__form" data-co-form>
+        <label class="field">
+          <span>Your three darts</span>
+          <input data-co-input autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="T20 T19 D12" />
+        </label>
+        <button class="btn btn--primary" type="submit">Check</button>
+        <button class="btn" type="button" data-co-next>New score</button>
+      </form>
+      <p class="co__result" data-co-result aria-live="polite"></p>
+    </div>
+  </section>
+
+  <script>
+    import { checkout } from '../../lib/checkout.mjs';
+
+    function init() {
+      const KEY = 'oche-predictor-quick';
+      type Pick = { w?: string; s?: string };
+      const load = (): Record<string, Pick> => {
+        try {
+          const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
+          return v && typeof v === 'object' && !Array.isArray(v) ? v : {};
+        } catch {
+          return {};
+        }
+      };
+      const save = (v: object) => {
+        try {
+          localStorage.setItem(KEY, JSON.stringify(v));
+        } catch {
+          /* storage blocked */
+        }
+      };
+      const picks = load();
+      const count = document.querySelector<HTMLElement>('[data-pred-count]');
+      const paint = () => {
+        const n = Object.values(picks).filter(p => p?.w != null).length;
+        if (count) count.textContent = n ? `${n} of ${document.querySelectorAll('[data-pred]').length} picked.` : '';
+      };
+      document.querySelectorAll<HTMLElement>('[data-pred]').forEach(row => {
+        const id = row.dataset.pred!;
+        const sel = row.querySelector('select')!;
+        const saved = row.querySelector<HTMLElement>('[data-saved]')!;
+        const all = [...sel.querySelectorAll<HTMLOptionElement>('option[data-w]')].map(o => ({ v: o.value, w: o.dataset.w }));
+        const sync = () => {
+          const w = picks[id]?.w;
+          const keep = picks[id]?.s ?? '';
+          sel.disabled = w == null;
+          sel.replaceChildren(new Option('Score', ''), ...all.filter(o => o.w === w).map(o => new Option(o.v, o.v)));
+          sel.value = all.some(o => o.w === w && o.v === keep) ? keep : '';
+        };
+        if (picks[id]?.w != null) {
+          const r = row.querySelector<HTMLInputElement>(`input[value="${picks[id].w}"]`);
+          if (r) r.checked = true;
+        }
+        sync();
+        row.addEventListener('change', e => {
+          const el = e.target as HTMLInputElement | HTMLSelectElement;
+          picks[id] = { ...picks[id], ...(el.tagName === 'SELECT' ? { s: el.value } : { w: el.value, s: '' }) };
+          sync();
+          save(picks);
+          saved.textContent = 'Saved';
+          paint();
+        });
+      });
+      paint();
+
+      // Quick checkout challenge
+      const targetEl = document.querySelector<HTMLElement>('[data-co-target]');
+      const form = document.querySelector<HTMLFormElement>('[data-co-form]');
+      const input = document.querySelector<HTMLInputElement>('[data-co-input]');
+      const out = document.querySelector<HTMLElement>('[data-co-result]');
+      if (!targetEl || !form || !input || !out) return;
+      const pool = [170, 167, 164, 161, 160, 158, 157, 156, 154, 152, 150, 148, 145, 141, 138, 136, 132, 130, 128, 125, 121, 120, 118, 116, 114, 110, 107, 104, 101, 100, 96, 92, 86, 82, 76, 72, 68, 64];
+      let score = pool[Math.floor(Math.random() * pool.length)];
+      const next = () => {
+        score = pool[Math.floor(Math.random() * pool.length)];
+        targetEl.textContent = String(score);
+        input.value = '';
+        out.textContent = '';
+        out.className = 'co__result';
+      };
+      next();
+      document.querySelector('[data-co-next]')?.addEventListener('click', next);
+      const parseDart = (tok: string): { v: number; dbl: boolean } | null => {
+        const s = tok.toUpperCase();
+        if (s === 'BULL' || s === 'DBULL' || s === '50') return { v: 50, dbl: true };
+        if (s === '25' || s === 'SBULL' || s === 'OB') return { v: 25, dbl: false };
+        const m = /^([SDT]?)(\d{1,2})$/.exec(s);
+        if (!m) return null;
+        const n = Number(m[2]);
+        if (n < 1 || n > 20) return null;
+        const mult = m[1] === 'T' ? 3 : m[1] === 'D' ? 2 : 1;
+        return { v: n * mult, dbl: mult === 2 };
+      };
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        const toks = input.value.trim().split(/[\s,]+/).filter(Boolean);
+        if (!toks.length || toks.length > 3) {
+          out.textContent = 'Enter 1 to 3 darts, e.g. T20 T19 D12.';
+          out.className = 'co__result is-bad';
+          return;
+        }
+        const darts = toks.map(parseDart);
+        if (darts.some(d => !d)) {
+          out.textContent = 'Could not read one of those darts. Use S/D/T + 1–20, 25 or BULL.';
+          out.className = 'co__result is-bad';
+          return;
+        }
+        const total = darts.reduce((a, d) => a + d!.v, 0);
+        const last = darts[darts.length - 1]!;
+        const std = checkout(score)?.join(' ') || '';
+        if (total === score && last.dbl) {
+          out.textContent = `Game shot!${std ? ` Standard route: ${std}.` : ''}`;
+          out.className = 'co__result is-ok';
+        } else if (total === score) {
+          out.textContent = `You reached ${score}, but you must finish on a double or the bull.${std ? ` Try ${std}.` : ''}`;
+          out.className = 'co__result is-bad';
+        } else {
+          out.textContent = `That totals ${total}, not ${score}.${std ? ` Standard route: ${std}.` : ''}`;
+          out.className = 'co__result is-bad';
+        }
+      });
+    }
+    document.addEventListener('astro:page-load', init);
+  </script>
+</Layout>

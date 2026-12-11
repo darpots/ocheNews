@@ -1,23 +1,15 @@
 ---
-// One page per calendar event: the full schedule and results, rendered at
-// build time when we have the data and kept up to date live from the PDC
-// feed while the event is on.
+// Tournament & Matches page in exact V2 prototype layout, wired to real production data.
 import Layout from '../../layouts/Layout.astro';
-import NewsArt from '../../components/NewsArt.astro';
 import { getCollection } from 'astro:content';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
-import { tvBadge } from '../../lib/pdc.mjs';
-import { dateRange, newsDate, avatarColours, initials } from '../../lib/format.mjs';
-import { kindLabel } from '../../lib/news';
-import { avatarSrc, cutout } from '../../lib/images.mjs';
-import { playerLink } from '../../lib/lists';
+import { flag, formatLabel } from '../../lib/pdc.mjs';
+import { dateRange, newsDate, ukClock, scoreHtml } from '../../lib/format.mjs';
 import { raceFor } from '../../lib/races';
-import { jsonForScript } from '../../lib/html.mjs';
 import { bgFor } from '../../lib/calendar-cards';
 import ledger from '../../data/ranking-ledger.json';
-import { existsSync } from 'node:fs';
-import { matchDays, matchRounds, renderRound, renderTabs, progress, renderDraw, renderPrize, renderBlog } from '../../lib/render-matches.mjs';
+import { renderDraw, renderPrize } from '../../lib/render-matches.mjs';
 
 export function getStaticPaths() {
   const seen = new Set<string>();
@@ -35,31 +27,13 @@ const { ev } = Astro.props as { ev: any };
 const isCurrent = ev.id === (data.tournament as any).id;
 const t: any = isCurrent ? data.tournament : { ...ev, fullName: [ev.name, ev.tag].filter(Boolean).join(' '), stages: [] };
 const place = t.venue && t.city && t.venue.includes(t.city) ? t.venue : [t.venue, t.city].filter(Boolean).join(', ');
-const portraits = {};
-// The champion's photo and profile link (when the player has a page here).
-const champHref = t.winner ? playerLink(t.winner.id) : null;
-const champPic = t.winner ? avatarSrc(t.winner.name) : null;
-// The champion's full cut-out, standing in the banner as on their profile page.
-const champCut = t.winner ? cutout(t.winner.name) : null;
-const av = (name: string) => {
-  const [c1, c2] = avatarColours(name);
-  return `--c1:${c1};--c2:${c2}`;
-};
+const tvName = (b?: string | null) =>
+  b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : b ? b.toUpperCase() : 'TBC';
 const buildDay = new Date().toISOString().slice(0, 10);
-// Each event's own venue photo fills the banner (the large version when there is one).
-const heroBg = (() => {
-  const small = bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t);
-  const big = small.replace(/-600\.webp$/, '.jpg');
-  return existsSync(`public${big}`) ? big : small;
-})();
-// Events picked from a ranking list link to their qualification race.
 const race = raceFor({ name: t.name, start: t.start }, buildDay);
-const { days, def } = matchDays(t, buildDay);
-const { rounds, def: defRound } = matchRounds(t, buildDay);
-const prog = progress(t);
+const stages = (t.stages || []) as any[];
 const drawHtml = renderDraw(t);
-// The winner's prize isn't in the PDC feed: take it from the Order of Merit ledger. Before the
-// final, show last year's winner's prize when last year's runner-up got the same as this year's.
+
 const winnerPrize = (() => {
   const rows = Object.values((ledger as any).byPlayer).flatMap((pl: any) => pl.rows as any[]);
   const paid = (id: string, pos: number) => rows.find(r => r[0] === id && r[3] === pos)?.[4] as number | undefined;
@@ -69,412 +43,192 @@ const winnerPrize = (() => {
   const prev = Object.entries((ledger as any).events as Record<string, string>)
     .filter(([id, n]) => id !== String(t.id) && base(n) === base(t.fullName || t.name))
     .sort((a, b) => Number(b[0]) - Number(a[0]))[0];
-  const final = t.stages.find((s: any) => /^final$/i.test(s.name))?.prize;
+  const final = stages.find((s: any) => /^final$/i.test(s.name))?.prize;
   if (!prev || !final || paid(prev[0], 2) !== final) return null;
   const amount = paid(prev[0], 1);
   return amount ? { amount, note: '(as last year: confirmed after the final)' } : null;
 })();
 const prizeHtml = renderPrize(t, winnerPrize);
 
-// Stories about this event: tagged with its id, or (older reports) carrying the
-// event's name as a tag and dated around it.
-const TV: Record<string, string> = { sky: 'Sky Sports', itv: 'ITV', pdctv: 'PDCTV' };
-// What search results show under the title: the event's own dates, place and channel.
-const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${place ? ` at ${place}` : ''}: the schedule, order of play, live scores, results and draw${TV[t.broadcaster] ? `. Live on ${TV[t.broadcaster]}` : ''}.`;
 const shift = (d: string, n: number) => new Date(Date.parse(d) + n * 864e5).toISOString().slice(0, 10);
-const news = (await getCollection('news')).map(n => n.data)
-  .filter(n => n.tournament ? n.tournament === t.id : n.tags.some(tag => tag.toLowerCase() === String(t.name).toLowerCase()) && n.date.slice(0, 10) >= shift(t.start, -7) && n.date.slice(0, 10) <= shift(t.end, 3))
-  .sort((a, b) => (b.kind === 'recap' ? 1 : 0) - (a.kind === 'recap' ? 1 : 0) || b.date.localeCompare(a.date));
-// The live blog's newsdesk entries: the event's stories, newest first.
-const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n => ({ slug: n.slug, headline: n.headline, date: n.date, label: kindLabel(n) }));
+const news = (await getCollection('news'))
+  .map(n => n.data)
+  .filter(n =>
+    n.tournament
+      ? n.tournament === t.id
+      : n.tags.some(tag => tag.toLowerCase() === String(t.name).toLowerCase()) && n.date.slice(0, 10) >= shift(t.start, -7) && n.date.slice(0, 10) <= shift(t.end, 3),
+  )
+  .sort((a, b) => b.date.localeCompare(a.date));
+
+const stageLabel = (n: string) =>
+  n === 'Last 128'
+    ? 'First round'
+    : n === 'Last 64'
+      ? 'Second round'
+      : n === 'Last 32'
+        ? 'Third round'
+        : n === 'Last 16'
+          ? 'Fourth round'
+          : n;
+const shortDate = (d?: string) =>
+  d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+
+const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${place ? ` at ${place}` : ''}: the schedule, order of play, live scores, results and draw.`;
 ---
-<Layout title={`${t.fullName || t.name}: schedule, results and live scores`} description={seoDescription} active={isCurrent ? 'matches' : 'calendar'}
+<Layout
+  title={`${t.fullName || t.name}: schedule, results and live scores`}
+  description={seoDescription}
+  active={isCurrent ? 'matches' : 'calendar'}
   crumbs={[['Calendar', '/calendar'], [t.fullName || t.name, `/tournament/${t.id}`]]}
-  jsonld={{ '@context': 'https://schema.org', '@type': 'SportsEvent', name: t.fullName || t.name, description: seoDescription, sport: 'Darts', startDate: t.start, endDate: t.end, eventStatus: 'https://schema.org/EventScheduled',
-    eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
+  jsonld={{
+    '@context': 'https://schema.org',
+    '@type': 'SportsEvent',
+    name: t.fullName || t.name,
+    description: seoDescription,
+    sport: 'Darts',
+    startDate: t.start,
+    endDate: t.end,
     image: new URL(bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t), Astro.site).href,
     organizer: { '@type': 'SportsOrganization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv' },
-    location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined }, url: new URL(`/tournament/${t.id}`, Astro.site).href }}>
-  <section class:list={['banner', `b-${t.broadcaster || 'none'}`, { 'has-champ': champCut }]}>
-    <img class="hero-bg" src={heroBg} alt="" fetchpriority="high" decoding="async" />
-    {champCut && (
-      <div class="champ-cut" aria-hidden="true">
-        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" alt="" fetchpriority="high" />}
-      </div>
-    )}
-    <div class="wrap banner-in">
-      <a class="back" href="/calendar">← Calendar</a>
-      <span class="eyebrow" id="phase">{isCurrent ? 'Current tournament' : 'Tournament'}</span>
-      <div class="title-row">
-        <h1>{t.name}{t.tag && <span class="tagline"> {t.tag}</span>}</h1>
-      </div>
-      <div class="meta">
-        {t.broadcaster && <Fragment set:html={tvBadge(t.broadcaster)} />}
-        <span>{dateRange(t.start, t.end)}</span>
-        {place && <span>· {place}</span>}
-        <a class="calbtn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>＋ Add to calendar</a>
-        <span class="live-dot" id="liveflag" hidden>Live updates</span>
-      </div>
-      <div class="bactions">
-        {t.winner && champHref && <a class="champ" id="champ" href={champHref}><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></a>}
-        {t.winner && !champHref && <p class="champ" id="champ"><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></p>}
-        <a class="newsbtn" href="#news" data-open-news>Tournament news <span>{news.length}</span></a>
-        {race && (
-          <a class="racebtn" href={`/races${race.live ? `#${race.key}` : ''}`}>
-            <span class:list={['rdot', { on: race.live }]} />
-            <span><b>{race.live ? "Who's qualifying" : race.days ? `Qualification race opens in ${race.days} days` : 'Qualification race opens soon'}</b><small>{race.rule}</small></span>
-          </a>
-        )}
-      </div>
-      <div class="progress" id="prog" hidden={!prog.total}>
-        <div class="pbar"><span id="pfill" style={`width:${prog.pct}%`}></span></div>
-        <p><b id="pdone">{prog.done}</b> of <b id="ptotal">{prog.total}</b> matches played <span id="updated"></span></p>
-      </div>
+    location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined },
+    url: new URL(`/tournament/${t.id}`, Astro.site).href,
+  }}
+  v2Page
+>
+  <header class="page-head">
+    <h1>{t.fullName || t.name}</h1>
+    <p class="page-head__dek">
+      {dateRange(t.start, t.end)}{place ? `, ${place}` : ''}. {tvName(t.broadcaster)}.
+      {t.winner ? ` Won by ${t.winner.name}.` : ''}
+    </p>
+    <div class="page-head__actions">
+      {isCurrent && <a class="btn btn--primary" href="/matches">Live scores</a>}
+      <a class="btn" href={`/tournament/${t.id}.ics`} download={`${t.name}.ics`}>Add to calendar</a>
+      {race && <a class="btn" href={`/races#${race.key}`}>Qualification race</a>}
     </div>
-  </section>
+  </header>
 
-  <div class="wrap viewtabs" role="tablist" aria-label="Tournament sections">
-    <button class="vt" role="tab" data-view="schedule" aria-selected="true">Schedule</button>
-    <button class="vt" role="tab" data-view="blog" aria-selected="false" hidden={!days.length} id="vt-blog">{t.start <= buildDay && t.end >= buildDay ? 'Live blog' : 'Day blog'}</button>
-    <button class="vt" role="tab" data-view="draw" aria-selected="false" hidden={!drawHtml}>Draw</button>
-    <button class="vt" role="tab" data-view="prize" aria-selected="false" hidden={!prizeHtml}>Prize money</button>
-    <button class="vt" role="tab" data-view="news" aria-selected="false">News <span class="cnt">{news.length}</span></button>
-  </div>
-
-  <section class="wrap tnews" id="tnews" hidden>
-    {news.length ? (
-      <div class="tn-grid">
-        {news.map(n => (
-          <a class="tn card lift" href={`/news/${n.slug}`}>
-            <NewsArt story={n} class="tn-art" sizes="(max-width: 760px) 100vw, 380px" label={n.kind === 'recap' ? 'Round-up' : undefined} />
-            <div class="tn-copy"><time datetime={n.date}>{kindLabel(n)} · {newsDate(n.date)}</time><h3>{n.headline}</h3><p>{n.standfirst}</p></div>
-          </a>
-        ))}
+  {stages.length > 0 ? (
+    <>
+      <div class="tabs" role="tablist" aria-label="Tournament views" data-tour-tabs>
+        <button type="button" role="tab" aria-selected="true" data-tp="schedule">Schedule &amp; results</button>
+        {drawHtml && <button type="button" role="tab" aria-selected="false" data-tp="draw">Draw</button>}
+        {prizeHtml && <button type="button" role="tab" aria-selected="false" data-tp="prize">Prize money</button>}
+        {news.length > 0 && <button type="button" role="tab" aria-selected="false" data-tp="news">News ({news.length})</button>}
       </div>
-    ) : <div class="empty"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them.</p></div>}
-  </section>
 
-  <section class="wrap tdraw" id="tdraw" hidden>
-    <div class="dr-follow">
-      <label for="drfollow">Follow a player through the draw</label>
-      <select id="drfollow"><option value="">Pick a player</option></select>
-      <button type="button" id="drclear" hidden>Clear</button>
-    </div>
-    <div class="dr-scroll" id="tdrawin" set:html={drawHtml} />
-  </section>
-  <section class="wrap tprize" id="tprize" hidden set:html={prizeHtml} />
-  <section class="wrap tblog" id="tblog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
+      <div data-tp-panel="schedule">
+        <nav class="round-nav" aria-label="Rounds">
+          <ul>
+            {stages.map((s, idx) => (
+              <li><a href={`#r-${idx}`}>{stageLabel(s.name)}</a></li>
+            ))}
+          </ul>
+        </nav>
 
-  <section class="wrap" id="tschedule">
-    <div class="days" id="days" role="group" aria-label="Choose a round" set:html={rounds.length ? (rounds.length > 1 ? `<button class="day all" data-round="all" aria-pressed="false"><span>All rounds</span><b>Every match</b></button>` : '') + renderTabs(rounds, defRound) : ''} />
-    <div id="board" class="board" data-day={def} set:html={rounds.length ? renderRound(t, rounds, defRound, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
-  </section>
+        {stages.map((s, idx) => {
+          const fixtures = (s.fixtures || []) as any[];
+          return (
+            <section class="round" id={`r-${idx}`} aria-labelledby={`rh-${idx}`}>
+              <h2 id={`rh-${idx}`}>
+                {stageLabel(s.name)} <small>{formatLabel({ sets: s.sets, bestOf: s.bestOf, twoClear: s.twoClear })}</small>
+              </h2>
+              <ol class="fx-list">
+                {fixtures.map(f => {
+                  const hasBoth = f.p1?.name && f.p2?.name;
+                  const inner = (
+                    <>
+                      <span class="fx__when num">{f.date ? `${shortDate(f.date)}${f.time ? ` ${ukClock(f.time)}` : ''}` : 'To be scheduled'}</span>
+                      <span class:list={['fx__p', { 'is-won': f.winner && f.winner === f.p1?.id }]}>
+                        {f.p1?.name ? (
+                          <>
+                            <Fragment set:html={flag(f.p1.country)} /> {f.p1.name}
+                            {f.p1.ranking && <small class="num">{f.p1.ranking}</small>}
+                          </>
+                        ) : (
+                          'To be decided'
+                        )}
+                      </span>
+                      <strong class="fx__score num" set:html={f.status === 'upcoming' || (f.s1 == null && f.s2 == null) ? 'v' : scoreHtml(f.s1, f.s2)} />
+                      <span class:list={['fx__p fx__p--b', { 'is-won': f.winner && f.winner === f.p2?.id }]}>
+                        {f.p2?.name ? (
+                          <>
+                            {f.p2.ranking && <small class="num">{f.p2.ranking}</small>}
+                            {f.p2.name} <Fragment set:html={flag(f.p2.country)} />
+                          </>
+                        ) : (
+                          'To be decided'
+                        )}
+                      </span>
+                    </>
+                  );
+                  return (
+                    <li class="fx" data-status={f.status}>
+                      {hasBoth && f.id ? <a class="fx__link" href={`/match?id=${f.id}`}>{inner}</a> : inner}
+                    </li>
+                  );
+                })}
+              </ol>
+            </section>
+          );
+        })}
+      </div>
 
-  <script is:inline type="application/json" id="t-data" set:html={jsonForScript({ t, portraits, blogNews })}></script>
+      {drawHtml && <section data-tp-panel="draw" hidden set:html={drawHtml} />}
+      {prizeHtml && <section data-tp-panel="prize" hidden set:html={prizeHtml} />}
+      {news.length > 0 && (
+        <section data-tp-panel="news" hidden>
+          <ul class="link-list">
+            {news.map(n => (
+              <li>
+                <a href={`/news/${n.slug}`}>{n.headline}</a>
+                <time datetime={n.date}>{newsDate(n.date)}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  ) : (
+    <>
+      <p class="empty">
+        The draw and match schedule for {t.name} will appear here as soon as the PDC publishes it.
+      </p>
+      {news.length > 0 && (
+        <section aria-labelledby="tn-h">
+          <h2 id="tn-h">News</h2>
+          <ul class="link-list">
+            {news.map(n => (
+              <li>
+                <a href={`/news/${n.slug}`}>{n.headline}</a>
+                <time datetime={n.date}>{newsDate(n.date)}</time>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </>
+  )}
 
   <script>
-    import '../../scripts/pages/event';
+    function init() {
+      const bar = document.querySelector('[data-tour-tabs]');
+      if (!bar) return;
+      const tabs = [...bar.querySelectorAll<HTMLButtonElement>('[data-tp]')];
+      const panels = [...document.querySelectorAll<HTMLElement>('[data-tp-panel]')];
+      tabs.forEach(tab =>
+        tab.addEventListener('click', () => {
+          const id = tab.dataset.tp;
+          tabs.forEach(t => t.setAttribute('aria-selected', String(t === tab)));
+          panels.forEach(p => (p.hidden = p.dataset.tpPanel !== id));
+        }),
+      );
+    }
+    document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
 
 <style>
-  .banner {
-    position: relative; color: #fff; overflow: hidden; isolation: isolate; padding: 28px 0 34px;
-    background: var(--ink); border-top: 1px solid var(--ink-2);
-  }
-  /* The venue behind, darkened to the left where the words sit */
-  .hero-bg { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
-  .banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(7, 8, 11, .96) 0%, rgba(7, 8, 11, .85) 45%, rgba(7, 8, 11, .55) 100%), linear-gradient(0deg, rgba(7, 8, 11, .9) 0%, rgba(7, 8, 11, 0) 55%); }
-  .b-sky { --glow: rgba(43, 76, 255, .55); }
-  .b-itv { --glow: rgba(11, 160, 160, .5); }
-  .b-pdctv { --glow: rgba(215, 38, 61, .55); }
-  /* The champion stands in the dartboard rings, feet running off the bottom of the banner */
-  .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - 1180px) / 2 + 40px)); bottom: -34px; height: calc(100% + 10px); pointer-events: none; }
-  .champ-cut a { pointer-events: auto; display: block; height: 100%; }
-  .champ-cut img { height: 100%; min-height: 380px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgba(0, 0, 0, .55)); animation: champrise 1s var(--ease) both; }
-  @keyframes champrise { from { opacity: 0; transform: translateY(40px); } }
-  .banner-in { position: relative; z-index: 1; pointer-events: none; }
-  .banner-in a, .banner-in button, .banner-in [id] { pointer-events: auto; }
-  @media (max-width: 900px) {
-    .champ-cut { right: -30px; opacity: .45; }
-    .champ-cut img { min-height: 300px; }
-  }
-  /* Phones: a smaller, fully sharp photo in the bottom-right corner instead of a faded one behind the title */
-  @media (max-width: 560px) {
-    .champ-cut { opacity: 1; right: 0; bottom: 0; height: 150px; -webkit-mask-image: linear-gradient(to top, transparent, #000 22%); mask-image: linear-gradient(to top, transparent, #000 22%); }
-    .champ-cut img { min-height: 0; animation-name: champfade; }
-    .banner.has-champ .progress { max-width: calc(100% - 118px); }
-  }
-  @keyframes champfade { from { opacity: 0; } }
-  .back { display: block; width: fit-content; color: rgba(255, 255, 255, .7); text-decoration: none; font-weight: 600; font-size: 14px; margin-bottom: 18px; transition: color .2s, transform .3s var(--spring); }
-  .back:hover { color: #fff; transform: translateX(-3px); }
-  .banner .eyebrow { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #ff6b7d; }
-  .banner .eyebrow::before { content: ''; width: 22px; height: 2px; background: currentColor; border-radius: 2px; }
-  .title-row { display: flex; align-items: center; gap: 18px; margin: 10px 0 12px; }
-  .banner h1 { font-size: clamp(54px, 7vw, 104px); }
-  .banner .meta { color: rgba(255, 255, 255, .78); }
-  .bactions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 16px; }
-  .newsbtn { display: inline-flex; align-items: center; gap: 8px; background: #fff; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 14px; padding: 8px 8px 8px 16px; border-radius: 999px; transition: transform .3s var(--spring), box-shadow .3s; }
-  .newsbtn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -10px rgba(0, 0, 0, .6); }
-  .newsbtn span { background: var(--red); color: #fff; border-radius: 999px; padding: 2px 9px; font-size: 12px; }
-  .viewtabs { scroll-margin-top: 80px; }
-  .champ { margin: 0; display: inline-flex; align-items: center; gap: 8px; background: linear-gradient(135deg, #f1c96b, var(--gold)); color: #2b1f02; padding: 5px 14px 5px 5px; border-radius: 999px; font-size: 15px; text-decoration: none; }
-  a.champ:hover b { text-decoration: underline; }
-  .racebtn { display: inline-flex; align-items: center; gap: 10px; padding: 7px 16px 7px 12px; border-radius: 999px; background: rgba(200, 255, 46, .12); box-shadow: inset 0 0 0 1.5px var(--volt); color: #fff; text-decoration: none; line-height: 1.15; }
-  .racebtn b { display: block; font-size: 14px; color: var(--volt); }
-  .racebtn small { display: block; font-size: 11px; font-weight: 600; color: rgba(255, 255, 255, .75); }
-  .racebtn:hover { background: rgba(200, 255, 46, .22); }
-  .rdot { width: 9px; height: 9px; border-radius: 50%; background: rgba(255, 255, 255, .4); flex: none; }
-  .rdot.on { background: var(--volt); animation: rpulse 1.6s infinite; }
-  @keyframes rpulse { 50% { opacity: .3; } }
-  .champ .avatar { box-shadow: 0 0 0 2px rgba(43, 31, 2, .35); }
-  .banner .progress { margin-top: 22px; max-width: 520px; }
-  .banner .pbar { background: rgba(255, 255, 255, .14); }
-  .banner .progress p { color: rgba(255, 255, 255, .78); }
-  .board { margin-bottom: 20px; }
-  .viewtabs { display: flex; gap: 6px; margin-top: 18px; border-bottom: 1px solid var(--line); }
-  .vt { border: 0; background: none; padding: 12px 16px; font-weight: 800; font-size: 15px; color: var(--muted); cursor: pointer; position: relative; display: inline-flex; align-items: center; gap: 8px; }
-  .vt::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--red); transform: scaleX(0); transition: transform .35s var(--spring); }
-  .vt:hover { color: var(--fg); }
-  .vt:not([aria-selected='true']):hover::after { transform: scaleX(.6); background: var(--line); }
-  .vt[aria-selected='true'] { color: var(--fg); }
-  .vt[aria-selected='true']::after { transform: scaleX(1); }
-  .cnt { font-size: 12px; background: var(--paper-2); border-radius: 999px; padding: 1px 8px; color: var(--fg-2); }
-  .vt[aria-selected='true'] .cnt { background: var(--red); color: #fff; }
-  .tnews { padding-top: 22px; }
-  .tn-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
-  .tn { display: flex; flex-direction: column; overflow: hidden; text-decoration: none; }
-  .tn :global(.tn-art) { aspect-ratio: 16 / 8; }
-  .tn-copy { padding: 16px 18px 20px; display: flex; flex-direction: column; gap: 6px; }
-  .tn time { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--red-text); }
-  .tn h3 { font-size: 19px; }
-  .tn p { margin: 0; color: var(--muted); font-size: 14px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .days { margin-top: 14px; }
-  .dayhead { font-size: 15px; font-family: var(--body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 14px; margin-top: 34px; }
-  .dayhead::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-  .board :global(.spinner) { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--line); border-top-color: var(--red); animation: spin .8s linear infinite; margin-bottom: 10px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .tagline { color: var(--muted); font-size: .45em; letter-spacing: 0; }
-  .calbtn { display: inline-flex; align-items: center; gap: 6px; color: #fff; text-decoration: none; font-weight: 800; font-size: 14px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, .3); }
-  .calbtn:hover { background: rgba(255, 255, 255, .1); }
-  /* Sessions in the schedule */
-  .board :global(.session) { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin: 30px 0 4px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); font-size: 14px; }
-  .board :global(.session b) { font-family: var(--poster); font-weight: 400; font-size: 24px; text-transform: uppercase; }
-  .board :global(.session span) { color: var(--muted); font-weight: 600; }
-  .board :global(.session .s-tv) { margin-left: auto; }
-  /* Knockout draw */
-  .tdraw { padding-top: 22px; }
-  /* Live blog: a timeline down the left, newest at the top */
-  .tblog { padding-top: 22px; max-width: 820px; }
-  .tblog :global(.bl-intro) { margin: 0 0 18px; font-size: 14px; }
-  .tblog :global(.bl-s) { margin-bottom: 26px; }
-  .tblog :global(.bl-s h3) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px; font-size: 22px; margin-bottom: 10px; }
-  .tblog :global(.bl-s h3 small) { font-family: var(--body); font-size: 14px; color: var(--muted); font-weight: 600; letter-spacing: 0; text-transform: none; }
-  .tblog :global(.bl-st) { margin-left: auto; font-family: var(--body); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .tblog :global(ol) { list-style: none; margin: 0; padding: 0; border-left: 2px solid var(--line); }
-  .tblog :global(.bl-top) { margin-bottom: 22px; }
-  .tblog :global(.bl) { position: relative; display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: 4px 16px; padding: 12px 0 12px 20px; }
-  .tblog :global(.bl + .bl) { border-top: 1px solid var(--line); }
-  .tblog :global(.bl::before) { content: ''; position: absolute; left: -7px; top: 17px; width: 12px; height: 12px; border-radius: 50%; background: var(--card); border: 2px solid var(--muted); }
-  .tblog :global(.bl.live::before) { background: var(--red); border-color: var(--red); }
-  .tblog :global(.bl.next::before) { border-style: dashed; }
-  .tblog :global(.bl.story::before) { background: var(--volt-text); border-color: var(--volt-text); }
-  .tblog :global(.bl-t) { font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding-top: 3px; }
-  .tblog :global(.bl p) { margin: 0 0 4px; font-size: 15px; color: var(--fg-2, var(--muted)); }
-  .tblog :global(.bl .bl-h) { font-size: 16px; color: var(--fg); font-weight: 600; }
-  .tblog :global(.bl a) { font-size: 14px; font-weight: 700; color: var(--fg); }
-  .tblog :global(.bl-h a) { font-size: 16px; text-decoration: none; }
-  .tblog :global(.bl-h a:hover) { text-decoration: underline; }
-  .tblog :global(.bl-h small) { display: inline-block; margin-right: 6px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--red-text); }
-  @media (max-width: 640px) { .tblog :global(.bl) { grid-template-columns: 1fr; } }
-  .dr-scroll { overflow-x: auto; }
-  .dr-follow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-bottom: 16px; font-size: 14px; font-weight: 700; }
-  .dr-follow select { min-height: 44px; min-width: 220px; padding: 0 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg); font: inherit; font-weight: 600; }
-  .dr-follow button { min-height: 44px; padding: 0 14px; border: 0; background: none; color: var(--red-text); font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
-  /* Following a player: their matches stay bright and outlined, everything else fades back */
-  .tdraw :global(.draw.following .dr-m:not(.path)) { opacity: .32; }
-  .tdraw :global(.draw.following .dr-m.path) { box-shadow: 0 0 0 2px var(--volt-text), var(--shadow); }
-  .tdraw :global(.draw.following .dr-p.me) { background: var(--volt); color: #0b0c10; }
-  .tdraw :global(.draw.following .dr-p.me.l) { background: rgba(200, 255, 46, .25); color: var(--fg); }
-  .tdraw :global(.dr-m) { transition: opacity .25s, box-shadow .25s; }
-  .tdraw :global(.draw) { display: grid; grid-template-columns: repeat(var(--cols), minmax(190px, 1fr)); --dr-gap: 44px; column-gap: var(--dr-gap); row-gap: 18px; min-width: calc(var(--cols) * 234px); }
-  .tdraw :global(.dr-col) { display: flex; flex-direction: column; }
-  .tdraw :global(.dr-col h3) { font-size: 13px; font-family: var(--body); font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
-  .tdraw :global(.dr-list) { flex: 1; display: flex; flex-direction: column; justify-content: space-around; gap: 10px; }
-  .tdraw :global(.dr-m) { display: block; background: var(--card); border-radius: 14px; box-shadow: var(--shadow-sm); text-decoration: none; overflow: hidden; }
-  .tdraw :global(a.dr-m[href]:hover) { box-shadow: var(--shadow); }
-  .tdraw :global(.dr-m.live) { box-shadow: 0 0 0 2px var(--red); }
-  .tdraw :global(.dr-p) { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; font-size: 14px; font-weight: 600; }
-  .tdraw :global(.dr-p + .dr-p) { border-top: 1px solid var(--line); }
-  .tdraw :global(.dr-p.w) { font-weight: 800; background: var(--green-soft); }
-  .tdraw :global(.dr-p.l) { color: var(--muted); }
-  .tdraw :global(.dr-p small) { color: var(--muted); font-weight: 600; }
-  .tdraw :global(.dr-note) { margin-bottom: 14px; font-size: 14px; }
-  /* Bracket lines: each match feeds the next round */
-  .tdraw :global(.dr-m) { position: relative; overflow: visible; }
-  .tdraw :global(.dr-p:first-child) { border-radius: 14px 14px 0 0; }
-  .tdraw :global(.dr-p:last-child) { border-radius: 0 0 14px 14px; }
-  /* Bracket lines: a stub out of each match, a bar joining each pair, and a stub into the match they feed.
-     Each pair takes an equal share of the column with its two matches at a quarter and three quarters,
-     so the bar runs between their centres and its middle meets the next round's match. */
-  .tdraw :global(.dr-list:has(> .dr-pair)) { gap: 0; }
-  .tdraw :global(.dr-pair) { flex: 1; position: relative; display: flex; flex-direction: column; justify-content: space-around; }
-  .tdraw :global(.dr-pair > .dr-m) { margin: 5px 0; } /* spacing as margins, so each match stays centred on its quarter */
-  .tdraw :global(.dr-col:not(:last-child) .dr-m::after) { content: ''; position: absolute; left: 100%; top: 50%; width: calc(var(--dr-gap) / 2); border-top: 2px solid var(--line); }
-  .tdraw :global(.dr-col:not(:last-child) .dr-pair:not(.one)::after) { content: ''; position: absolute; right: calc(var(--dr-gap) / -2 - 1px); top: 25%; bottom: 25%; border-right: 2px solid var(--line); margin: -1px 0; }
-  /* Redrawn every round: plain columns from the top, no bracket lines */
-  .tdraw :global(.draw.redraw .dr-list) { justify-content: flex-start; }
-  .tdraw :global(.draw.redraw .dr-m::after) { display: none; }
-  .tdraw :global(.dr-col:not(:first-child) .dr-m::before) { content: ''; position: absolute; right: 100%; top: 50%; width: calc(var(--dr-gap) / 2); border-top: 2px solid var(--line); }
-  .tdraw :global(.dr-col:last-child .dr-m) { box-shadow: 0 0 0 2px var(--gold), var(--shadow); }
-  .tdraw :global(.dr-p b) { font-family: var(--poster); font-weight: 400; font-size: 18px; }
-  .tdraw :global(.dr-p em) { color: var(--muted); font-style: normal; }
-  /* Prize money */
-  .tprize { padding-top: 22px; max-width: 560px; }
-  .tprize :global(.prize) { width: 100%; border-collapse: collapse; background: var(--card); border-radius: var(--tile); overflow: hidden; font-size: 15px; }
-  .tprize :global(th), .tprize :global(td) { padding: 12px 18px; text-align: left; border-top: 1px solid var(--line); }
-  .tprize :global(th) { font-size: 12px; color: var(--muted); border-top: 0; }
-  .tprize :global(.n) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
-  .tprize :global(.prize-note) { font-size: 13px; margin-top: 10px; }
-  .tprize :global(.win td) { font-weight: 800; }
-  .tprize :global(.win .n) { color: var(--gold-text); }
-  .tprize :global(.win small) { display: block; font-size: 12px; font-weight: 600; }
-  .meta { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--muted); font-weight: 500; }
-  .meta .live-dot { margin-left: 6px; }
-  .progress { padding: 0; }
-  .progress p { margin: 10px 0 0; font-size: 14px; }
-  .pbar { height: 10px; background: var(--paper-2); border-radius: 99px; overflow: hidden; }
-  .pbar span { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--green), #3fbf8a); transition: width 1.2s var(--ease); }
-
-  .days { display: flex; gap: 6px; overflow-x: auto; padding: 4px 2px 10px; scroll-snap-type: x mandatory; scrollbar-width: thin; }
-  /* Days as a timeline: a bar over each day (played, picked, still to come), then the day and its date */
-  .days :global(.day) { scroll-snap-align: center; flex: 1 0 112px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; padding: 10px 2px 6px; border: 0; border-top: 4px solid var(--line); border-radius: 0; background: none; color: var(--fg); text-align: left; cursor: pointer; transition: border-color .2s, color .2s; }
-  .days :global(.day span) { font-size: 15px; font-weight: 800; color: var(--fg); white-space: nowrap; }
-  .days :global(.day b) { font-family: var(--body); font-size: 13px; font-weight: 600; color: var(--muted); }
-  .days :global(.day.past) { border-top-color: color-mix(in srgb, var(--volt-text) 50%, transparent); }
-  .days :global(.day.fin) { border-top-color: var(--gold); }
-  .days :global(.day.fin span) { color: var(--gold-text); }
-  .days :global(.day:hover span) { text-decoration: underline; }
-  .days :global(.day.on) { border-top-color: var(--volt-text); }
-  .days :global(.day.on span) { color: var(--volt-text); }
-
-  .board :global(.stage) { margin-top: 22px; opacity: 0; transform: translateY(12px); transition: opacity .6s var(--ease) var(--d), transform .6s var(--ease) var(--d); }
-  .board :global(.stage.in) { opacity: 1; transform: none; }
-  .board :global(.stage h3) { display: flex; align-items: baseline; gap: 10px; font-size: 20px; margin-bottom: 10px; }
-  .board :global(.stage h3 small) { font-family: var(--body); font-size: 13px; color: var(--muted); font-weight: 600; letter-spacing: 0; }
-  .board :global(.stage h3 .draw-note) { color: var(--fg-2); font-weight: 700; }
-  .board :global(.fixtures) { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-  .board :global(.fx) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 12px 16px; background: var(--card); border: 0; border-radius: 22px; box-shadow: var(--shadow-sm); transition: transform .3s var(--ease), box-shadow .3s; }
-  .board :global(.fx) { position: relative; }
-  .board :global(.fx-link) { position: absolute; inset: 0; border-radius: inherit; z-index: 1; }
-  .board :global(.fx-link:focus-visible) { outline: 3px solid var(--sky); outline-offset: 2px; }
-  .board :global(.fx:hover) { transform: translateY(-2px); box-shadow: var(--shadow); }
-  /* The match being played: a taller card, like the match centre header */
-  .board :global(.fx.big) { grid-template-columns: 1fr auto 1fr; grid-template-rows: auto auto; padding: 18px 20px 14px; row-gap: 12px; }
-  .board :global(.fx.big .avatar) { --size: 72px !important; width: 72px; height: 72px; }
-  .board :global(.fx.big .pl .nm) { --nm: 20px; }
-  .board :global(.fx.big .sc) { font-size: 72px; line-height: .9; color: var(--fg); }
-  .board :global(.fx.big .mid) { min-width: 180px; }
-  .board :global(.legstrip) { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 16px; background: var(--ink); color: #fff; position: relative; z-index: 2; pointer-events: none; }
-  /* Live leg strip: two big scores left, centred in each half, names under, the leg between */
-  .board :global(.ls) { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .board :global(.ls-n) { position: relative; font-family: var(--poster); font-weight: 400; font-size: 64px; line-height: .86; color: var(--on-ink); font-variant-numeric: tabular-nums; }
-  .board :global(.ls.on .ls-n) { color: var(--volt); }
-  .board :global(.ls-dot) { position: absolute; top: 50%; left: -20px; width: 10px; height: 10px; margin-top: -5px; border-radius: 50%; background: var(--volt); box-shadow: 0 0 0 4px rgba(200, 255, 46, .2); }
-  .board :global(.ls.r .ls-dot) { left: auto; right: -20px; }
-  .board :global(.ls-who) { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-2); white-space: nowrap; }
-  .board :global(.ls.on .ls-who) { color: #fff; }
-  .board :global(.ls-mid) { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); }
-  .board :global(.ls-mid b) { font-family: var(--poster); font-weight: 400; font-size: 26px; letter-spacing: 0; color: #fff; line-height: 1; }
-  /* Matches with a player you follow */
-  .board :global(.fx.fav) { box-shadow: 0 0 0 2px var(--volt), var(--shadow-sm); }
-  .board :global(.fx.fav)::before { content: '★'; position: absolute; top: -9px; left: 18px; z-index: 2; background: var(--volt); color: var(--ink); font-size: 11px; font-weight: 800; padding: 1px 7px; border-radius: 99px; }
-  .board :global(.fx.live) { border-color: var(--red); box-shadow: 0 0 0 3px var(--red-soft); }
-  .board :global(.fx.flash) { animation: flash 1.6s var(--ease); }
-  @keyframes flash { 0% { background: var(--gold-soft); transform: scale(1.015); } 100% { background: var(--card); transform: none; } }
-  .board :global(.pl) { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 10px; border-radius: 12px; transition: background .3s; }
-  .board :global(.pl.r) { flex-direction: row-reverse; text-align: right; }
-  .board :global(.pl .nm) { display: flex; flex-direction: column; min-width: 0; }
-  .board :global(.pl b) { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  /* A name too long for its line is set smaller so it fits whole (from its length
-     and the space it has, in CSS, so live updates never resize it). */
-  .board :global(.pl .nm) { flex: 1; container-type: inline-size; }
-  .board :global(.pl .nm b) { font-size: max(11px, min(var(--nm, 1em), 100cqi / (var(--len, 10) * .56))); }
-  .board :global(.pl small) { color: var(--muted); font-size: 12px; font-weight: 600; }
-  .board :global(.pl.won) { background: var(--green-soft); }
-  .board :global(.pl.won b) { color: var(--green-text); }
-  .board :global(.pl.lost) { opacity: .62; }
-  .board :global(.pl.tbc) { opacity: .55; }
-  .board :global(.avg) { margin-left: auto; flex: none; display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding: 6px 9px; border-radius: 10px; background: var(--paper-2); font-family: var(--poster); font-weight: 400; font-size: 22px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
-  .board :global(.pl.r .avg) { margin-left: 0; margin-right: auto; }
-  .board :global(.avg i) { font-style: normal; font-family: var(--body); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
-  .board :global(.avg.best) { background: var(--volt); color: var(--ink); }
-  .board :global(.avg.best i) { color: var(--ink); }
-  .board :global(.fx.stats-in .avg) { animation: statsin .6s var(--ease); }
-  @keyframes statsin { from { opacity: 0; transform: translateY(4px); } }
-  .board :global(.mid) { text-align: center; min-width: 96px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
-  /* Each player's legs (sets in set play) in the box on the end: the winner in volt, a live match in ink */
-  .board :global(.lgs) { margin-left: auto; flex: none; display: inline-flex; flex-direction: column; align-items: center; min-width: 52px; line-height: 1; padding: 6px 10px 7px; border-radius: 12px; background: var(--paper-2); font-family: var(--poster); font-weight: 400; font-size: 34px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
-  .board :global(.pl.r .lgs) { margin-left: 0; margin-right: auto; }
-  .board :global(.lgs i) { font-style: normal; font-family: var(--body); font-size: 9px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); margin-bottom: 3px; }
-  .board :global(.lgs.w) { background: var(--volt); color: var(--ink); }
-  .board :global(.lgs.w i) { color: var(--ink); }
-  .board :global(.lgs.live) { background: var(--ink); color: #fff; }
-  .board :global(.lgs.live i) { color: var(--on-ink-2); }
-  /* Averages in the middle, as on the scoreboards: the number, then a small-caps AVG */
-  .board :global(.mav) { display: inline-flex; align-items: baseline; gap: 8px; white-space: nowrap; }
-  .board :global(.ma) { font-size: 13px; font-weight: 800; color: var(--fg-2); font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .board :global(.ma.hi) { color: var(--fg); }
-  .board :global(.ma i) { font-style: normal; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
-  .board :global(.mdash) { color: var(--line); font-weight: 800; }
-  /* Live: a clear way into the match centre */
-  .board :global(.fx.live .st) { display: flex; flex-direction: column; align-items: center; gap: 4px; }
-  .board :global(.sc) { font-family: var(--poster); font-size: 40px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .board :global(.sc.w) { color: var(--fg); }
-  .board :global(.dash) { margin: 0 6px; color: var(--line); font-size: 24px; }
-  .board :global(.vs) { font-family: var(--display); font-size: 20px; font-weight: 700; color: var(--fg-2); }
-  /* Upcoming matches open on the head to head and form: say so on the row */
-  .board :global(.pv) { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--volt-text); white-space: nowrap; }
-  .board :global(.pv)::after { content: ' →'; }
-  .board :global(.st) { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .board :global(.dayhead) { font-size: 15px; font-family: var(--body); font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 14px; margin-top: 34px; }
-  .board :global(.dayhead::after) { content: ''; flex: 1; height: 1px; background: var(--line); }
-
-  @media (max-width: 640px) {
-    /* Phones: a short banner so the schedule is near the top */
-    .banner { padding: 16px 0 18px; }
-    .banner h1 { font-size: 42px; }
-    .days :global(.day) { flex-basis: 82px; }
-    .days :global(.day span) { font-size: 14px; }
-    .back { margin-bottom: 8px; }
-    .title-row { margin: 4px 0 6px; }
-    .banner .meta { font-size: 14px; gap: 6px; }
-    .bactions { margin-top: 10px; }
-    .newsbtn { display: none; }
-    /* The round strip scrolls: fade its right edge so a part-hidden round reads as 'more this way' */
-    .days { mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); scroll-padding-inline: 28px; }
-    .viewtabs { overflow-x: auto; scrollbar-width: none; gap: 0; }
-    .vt { white-space: nowrap; padding: 12px 12px; font-size: 14px; }
-    .banner .meta :global(.tvb) { flex: none; }
-    .banner .progress { margin-top: 12px; }
-    .board :global(.session .s-tv) { margin-left: 0; }
-    .board :global(.fx) { grid-template-columns: 1fr; gap: 4px; padding: 10px; }
-    .board :global(.pl.r) { flex-direction: row; text-align: left; }
-    .board :global(.mid) { text-align: left; display: flex; align-items: center; gap: 10px; padding-left: 10px; }
-    .board :global(.sc) { font-size: 22px; }
-    .board :global(.fx.big) { grid-template-columns: 1fr; }
-    .board :global(.fx.big .sc) { font-size: 40px; }
-    .board :global(.fx.big) { padding: 14px 10px 12px; }
-    .board :global(.fx.big .avatar) { --size: 52px !important; width: 52px; height: 52px; }
-    .board :global(.legstrip) { grid-template-columns: 1fr auto 1fr; padding: 12px 12px 10px; gap: 8px; }
-    .board :global(.ls-n) { font-size: 54px; }
-    .board :global(.pl.r .avg) { margin-left: auto; margin-right: 0; }
-    /* Phones: players stacked, the legs box on the right of each, averages and state on the line between */
-    .board :global(.pl.r .lgs) { margin-left: auto; margin-right: 0; }
-    .board :global(.mid) { flex-direction: row; flex-wrap: wrap; justify-content: flex-start; min-width: 0; gap: 4px 10px; padding: 2px 10px; }
-    /* In play: LIVE · Match centre sits on the right, between the two legs boxes */
-    .board :global(.fx.live .mid) { justify-content: flex-end; padding-right: 12px; }
-    .board :global(.fx.live .st) { align-items: flex-end; }
-    .board :global(.lgs) { font-size: 30px; min-width: 46px; }
-    }
+  .fx__link { display: contents; color: inherit; text-decoration: none; }
+  .fx:has(.fx__link):hover { background: var(--bg-2); }
 </style>

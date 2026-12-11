@@ -1,275 +1,259 @@
 ---
+// PDC Order of Merit & Live Race in exact V2 prototype layout, wired to real production data.
 import Layout from '../layouts/Layout.astro';
+import Icon from '../components/v2/Icon.astro';
 import data from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
-import { avatarSrc, cutout } from '../lib/images.mjs';
-import { flag, countryName } from '../lib/pdc.mjs';
-import { money, avatarColours, initials } from '../lib/format.mjs';
+import { flag, countryName, age } from '../lib/pdc.mjs';
+import { money } from '../lib/format.mjs';
 import { loadProfile } from '../lib/players';
-import { jsonForScript } from '../lib/html.mjs';
 
 const prev = (data.previous || {}) as Record<string, number>;
-// Every ranked player is listed (the PDC ranks around 230 at a time).
-// The live race is worked out by the hourly data job (scripts/refresh-live-race.mjs)
-// and, while an event is being played, refreshed in the browser.
+const eloById = new Map<string, any>(((eloData as any).players || []).map((p: any) => [String(p.id), p]));
 const lr = liveRaceData as any;
-const liveCache = lr.event ? { event: lr.event, dropNames: lr.dropNames, settledNames: lr.settledNames || [], updatedAt: lr.updatedAt, race: lr.race, expiring: lr.expiring, settled: lr.settled, officialTotal: lr.officialTotal } : null;
-// The world number one stands beside the page title, as on the player and event pages.
-const no1 = data.players[0];
-const no1Cut = no1 ? cutout(no1.name, 'pdc') : null;
-const no1Studio = !!no1Cut?.src.includes('-pdc-');
-const no1Slug = no1 ? loadProfile(no1.id)?.slug : null;
-const players = data.players.map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : null }));
-// Ranking trend from the snapshots kept after each ranking event.
-const hist = ((data as any).history || []) as { d: string; pos: Record<string, number> }[];
-const trend = (id: string) => {
-  const v = hist.map(h => h.pos[id]).filter(Boolean) as number[];
-  if (v.length < 2) return null;
-  const lo = Math.min(...v), hi = Math.max(...v), W = 64, H = 20;
-  const pts = v.map((r, i) => `${((i / (v.length - 1)) * (W - 4) + 2).toFixed(1)},${(hi === lo ? H / 2 : 2 + ((r - lo) / (hi - lo)) * (H - 4)).toFixed(1)}`).join(' ');
-  return `<svg class="spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Ranking trend: ${v.map(r => '#' + r).join(', ')}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
-};
-const pic = (name: string) => avatarSrc(name);
-// Elo over the last 12 months (scripts/refresh-elo.mjs): each player's rating, record
-// and change at their latest event, shown in the last column in the Elo view.
-const elo = eloData as any;
-const eloById = new Map<string, any>(elo.players.map((p: any) => [p.id, p]));
-// Players rated but not on the Order of Merit get rows too (hidden in the other views).
-const ranked = new Set(data.players.map(p => p.id));
-const eloOnly = elo.players.filter((p: any) => !ranked.has(p.id)).map((p: any) => ({ id: p.id, name: p.name, country: p.country, slug: p.name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), nick: null, money: 0, pos: null, move: null, eloOnly: true }));
-const rows = [...players, ...eloOnly];
-const pct = (p: any) => Math.round((p.won / p.played) * 100);
-const eloCell = (id: string) => {
-  const e = eloById.get(id); if (!e) return '<span class="elocell"><span class="top"><b class="tabular muted">–</b></span><small class="ewl">Under 20 matches</small></span>';
-  const d = e.last?.delta || 0;
-  const chip = d ? `<small class="enet ${d > 0 ? 'up' : 'down'}" title="${d > 0 ? '+' : ''}${d} at the ${e.last.name}">${d > 0 ? '▲' : '▼'}${Math.abs(d)}</small>` : '';
-  return `<span class="elocell"><span class="top">${chip}<b class="tabular">${e.rating}</b></span><small class="ewl" title="Won ${e.won}, lost ${e.lost} in the last 12 months">${e.won}–${e.lost} · ${pct(e)}%</small></span>`;
-};
-// Season average for each ranked player (from their profile), shown instead of age.
-const seasonAvg = (id: string) => { const s = loadProfile(id)?.season; return s?.stats?.avg ? { avg: s.stats.avg, year: s.year } : null; };
-const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c1:${c1};--c2:${c2}`; };
+const liveById = new Map<string, any>((lr.race || []).map((p: any) => [String(p.id), p]));
+const hasLive = !!lr.event && (lr.race || []).length > 0;
+const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'Europe/London',
+});
+
+const rows = data.players.map(p => {
+  const prof = loadProfile(p.id);
+  const elo = eloById.get(String(p.id));
+  const live = liveById.get(String(p.id));
+  return {
+    id: String(p.id),
+    pos: p.pos,
+    move: prev[p.id] ? prev[p.id] - p.pos : null,
+    name: p.name,
+    slug: prof?.slug || p.slug,
+    hasProfile: !!prof,
+    nick: prof?.nick || p.nick || null,
+    country: p.country,
+    countryName: countryName(p.country) || '',
+    money: p.money,
+    avg: prof?.season?.stats?.avg ?? null,
+    elo: elo ? Math.round(elo.rating) : null,
+    age: age(prof?.dob ?? p.dob),
+    livePos: live?.live ?? p.pos,
+    liveMoney: live?.money ?? p.money,
+    liveMove: live?.move ?? 0,
+  };
+});
+const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(2) : '–');
 ---
-<Layout title="PDC world rankings: Order of Merit and live race" description="The official PDC Order of Merit, a live race that moves with every match, and each player's form, with full profiles and tournament history." active="rankings">
-  <section class="hero wrap">
-    <span class="eyebrow">PDC Order of Merit</span>
-    <h1>Order of <span class="accent">Merit</span></h1>
-    <p class="lede">Every ranked player, on prize money won over two years. Tap any player for their profile, last 12 months and full tournament history.</p>
-    {no1Cut && (
-      <a class:list={['no1', { studio: no1Studio }]} href={no1Slug ? `/players/${no1Slug}` : undefined}>
-        <img src={no1Cut.src} srcset={no1Cut.srcset} sizes="300px" alt="" fetchpriority="high" decoding="async" />
-        <span class="no1-tag"><b class="poster-num">#1</b><span>{no1.name}<small>{money(no1.money)}</small></span></span>
-      </a>
+<Layout
+  title="PDC world rankings: Order of Merit and live race"
+  description="The official PDC Order of Merit, a live race that moves with every match, and each player's form, with full profiles and tournament history."
+  active="rankings"
+  v2Page
+>
+  <header class="page-head">
+    <h1>Order of Merit</h1>
+    <p class="page-head__dek">
+      Prize money won over the last two years. Official list as of {changedAt}.
+      {hasLive && ` Live race projected for ${lr.event.name.replace(/^\d{4}\s+/, '')}.`}
+    </p>
+    <div class="page-head__actions">
+      <a class="btn" href="/stats">Stats leaders</a>
+      <a class="btn" href="/races">Qualification races</a>
+      <a class="btn" href="/h2h">Head to head</a>
+    </div>
+  </header>
+
+  <div class="toolbar" role="group" aria-label="Filter the rankings">
+    <label class="field">
+      <span>Find a player</span>
+      <input type="search" data-rank-filter placeholder="Name or country" />
+    </label>
+    {hasLive && (
+      <fieldset class="seg" data-rank-view>
+        <legend>List</legend>
+        <label><input type="radio" name="view" value="official" checked /><span>Official</span></label>
+        <label><input type="radio" name="view" value="live" /><span>Live race</span></label>
+      </fieldset>
     )}
-  </section>
+    <fieldset class="seg" data-rank-band>
+      <legend>Show</legend>
+      <label><input type="radio" name="band" value="16" /><span>Top 16</span></label>
+      <label><input type="radio" name="band" value="32" /><span>Top 32</span></label>
+      <label><input type="radio" name="band" value="64" checked /><span>Top 64</span></label>
+      <label><input type="radio" name="band" value="999" /><span>All</span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" data-rank-follows /> <span>Only players I follow</span></label>
+  </div>
 
-
-  <section class="wrap">
-    <div class="tools" data-reveal>
-      <label class="search">
-        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" /><path d="M20 20l-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg>
-        <input id="q" type="search" placeholder="Search players or countries" autocomplete="off" />
-      </label>
-      <div class="mode" id="mode" role="group" aria-label="Ranking view">
-        <button class="seg" data-mode="live" aria-pressed="true"><span class="ldot"></span>Live</button>
-        <button class="seg" data-mode="official" aria-pressed="false">Order of Merit</button>
-        <button class="seg" data-mode="elo" aria-pressed="false">Form guide</button>
-      </div>
-      <label class="onlyev" id="onlyev" hidden><input type="checkbox" id="onlyevcb" /> <span id="onlyev-label">In this event only</span></label>
-      <span class="muted small" id="asof">{players.length} ranked players · official PDC list</span>
-    </div>
-    <p class="race-note" id="raceNote" hidden></p>
-    <div class="table card" role="table" aria-label="PDC Order of Merit">
-      <div class="tr th" role="row">
-        <span role="columnheader">#</span><span role="columnheader">Player</span><span role="columnheader" class="hide-s hide-m">Country</span><span role="columnheader" class="hide-s r" title="Three-dart average over the last 12 months">12-month avg</span><span role="columnheader" class="r lastcol"><span id="evcol" class="hide-s" hidden>This event</span><span id="lastcol">Prize money</span></span>
-      </div>
-      {rows.map((p: any) => (
-        <a class="tr clickable" role="row" hidden={p.eloOnly} href={loadProfile(p.id) ? `/players/${p.slug}` : `https://www.pdc.tv/players/${p.slug}`} data-player={p.id} data-search={`${p.name} ${p.nick || ''} ${countryName(p.country) || ''}`.toLowerCase()}>
-          <span class="pos tabular" role="cell" data-pos={p.pos ?? ''} data-move={p.move ?? ''}><b>{p.pos ?? ''}</b>
-            {p.move ? <i class={p.move > 0 ? 'up' : 'down'} title={`${p.move > 0 ? 'Up' : 'Down'} ${Math.abs(p.move)}`}>{p.move > 0 ? '▲' : '▼'}{Math.abs(p.move)}</i> : null}
-          </span>
-          <span class="who" role="cell">
-            <span class="avatar" style={`--size:38px;${av(p.name)}`}>{pic(p.name) ? <img src={pic(p.name)} alt="" width="38" height="38" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-            <span><b>{p.name}</b><small><span class="flag-m"><Fragment set:html={flag(p.country)} /></span>{p.nick}</small></span>
-          </span>
-          <span class="hide-s hide-m" role="cell"><Fragment set:html={flag(p.country)} /> {countryName(p.country)}</span>
-          <span class="hide-s tabular r avgcell" role="cell">{trend(p.id) && <Fragment set:html={trend(p.id)} />}<b>{seasonAvg(p.id)?.avg.toFixed(2) ?? '–'}</b></span>
-          <span class="r money-cell" role="cell">
-            <span class="top"><small class="netslot"></small><span class="tabular" data-money={p.money}>{money(p.money)}</span></span>
-            <small class="delta" hidden></small>
-            <Fragment set:html={eloCell(p.id)} />
-          </span>
-        </a>
-      ))}
-    </div>
-  </section>
-
-
-  <script is:inline type="application/json" id="r-official" set:html={jsonForScript(data.players)}></script>
-  <script is:inline type="application/json" id="lr-data" set:html={jsonForScript(liveCache)}></script>
-  <script is:inline type="application/json" id="elo-data" set:html={jsonForScript({ from: elo.from, to: elo.to, updatedAt: elo.updatedAt, matches: elo.matches, events: elo.events, latest: elo.latest, min: elo.rules.minMatches, k: elo.rules.k, players: elo.players.map((p: any) => ({ id: p.id, pos: p.pos, move: p.move })) })}></script>
+  <div class="table-wrap">
+    <table class="data-table rank-table" data-rank-table>
+      <caption class="visually-hidden">PDC Order of Merit with season figures</caption>
+      <thead>
+        <tr>
+          <th scope="col" class="num" aria-sort="ascending"><button type="button" data-sort="pos">Rank</button></th>
+          <th scope="col">Player</th>
+          <th scope="col" class="num"><button type="button" data-sort="money">Prize money</button></th>
+          <th scope="col" class="num hide-sm"><button type="button" data-sort="avg">Average</button></th>
+          <th scope="col" class="num hide-sm"><button type="button" data-sort="elo">Form rating</button></th>
+          <th scope="col" class="hide-md">Age</th>
+          <th scope="col"><span class="visually-hidden">Follow</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        {rows.map(r => (
+          <tr
+            data-pos={r.pos}
+            data-live-pos={r.livePos}
+            data-money={r.money}
+            data-live-money={r.liveMoney}
+            data-avg={r.avg ?? 0}
+            data-elo={r.elo ?? 0}
+            data-id={r.id}
+            data-name={`${r.name} ${r.nick || ''} ${r.countryName} ${r.country}`.toLowerCase()}
+            hidden={r.pos > 64}
+          >
+            <td class="num rank-cell">
+              <strong data-pos-out>{r.pos}</strong>
+              {r.move ? (
+                <span class={`move ${r.move > 0 ? 'up' : 'down'}`} data-move-out>
+                  <span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span> {Math.abs(r.move)}
+                </span>
+              ) : (
+                <span class="move" data-move-out hidden></span>
+              )}
+            </td>
+            <th scope="row" class="player-cell">
+              <Fragment set:html={flag(r.country)} />{' '}
+              <a href={r.hasProfile ? `/players/${r.slug}` : `https://www.pdc.tv/players/${r.slug}`}>{r.name}</a>
+              {r.nick && <span class="nick">{r.nick}</span>}
+            </th>
+            <td class="num" data-money-out>{money(r.money)}</td>
+            <td class="num hide-sm">{num(r.avg)}</td>
+            <td class="num hide-sm">{r.elo ?? '–'}</td>
+            <td class="hide-md">{r.age ?? '–'}</td>
+            <td>
+              <button
+                type="button"
+                class="follow follow--compact"
+                data-follow-row={r.id}
+                data-name={r.name}
+                aria-pressed="false"
+                aria-label={`Follow ${r.name}`}
+              >
+                <Icon name="star" size={16} />
+              </button>
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+    <p class="empty" data-rank-empty hidden>No players match. Clear the search or show more of the list.</p>
+  </div>
+  <p class="note">Average: darts-weighted three-dart average over the last 12 months. Form rating: Oche News Elo.</p>
 
   <script>
-    import '../scripts/pages/rankings';
+    import { followed, toggleFollow } from '../lib/follow.mjs';
+
+    function init() {
+      const table = document.querySelector<HTMLTableElement>('[data-rank-table]');
+      if (!table) return;
+      const tbody = table.tBodies[0];
+      const rows = [...tbody.querySelectorAll<HTMLTableRowElement>('tr')];
+      const filterInput = document.querySelector<HTMLInputElement>('[data-rank-filter]');
+      const followsCb = document.querySelector<HTMLInputElement>('[data-rank-follows]');
+      const empty = document.querySelector<HTMLElement>('[data-rank-empty]');
+      let band = 64;
+      let view: 'official' | 'live' = location.hash === '#live' ? 'live' : 'official';
+      let sortKey: 'pos' | 'money' | 'avg' | 'elo' = 'pos';
+      let sortDir: 1 | -1 = 1;
+
+      const fmtMoney = (n: number) => `£${n.toLocaleString('en-GB')}`;
+
+      const syncFollowButtons = () => {
+        const ids = new Set(followed().map((p: any) => String(p.id)));
+        rows.forEach(tr => {
+          const btn = tr.querySelector<HTMLButtonElement>('[data-follow-row]');
+          if (btn) btn.setAttribute('aria-pressed', String(ids.has(tr.dataset.id!)));
+        });
+      };
+
+      const apply = () => {
+        const q = (filterInput?.value || '').trim().toLowerCase();
+        const onlyFollows = !!followsCb?.checked;
+        const favIds = onlyFollows ? new Set(followed().map((p: any) => String(p.id))) : null;
+
+        // Update displayed rank/money for official vs live view
+        rows.forEach(tr => {
+          const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+          const m = view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
+          const po = tr.querySelector('[data-pos-out]');
+          const mo = tr.querySelector('[data-money-out]');
+          if (po) po.textContent = String(pos);
+          if (mo) mo.textContent = fmtMoney(m);
+        });
+
+        // Sort
+        const val = (tr: HTMLTableRowElement) => {
+          if (sortKey === 'pos') return view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+          if (sortKey === 'money') return view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
+          return Number(tr.dataset[sortKey] || 0);
+        };
+        const sorted = [...rows].sort((a, b) => (val(a) - val(b)) * sortDir);
+        sorted.forEach(tr => tbody.appendChild(tr));
+
+        let shown = 0;
+        sorted.forEach(tr => {
+          const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+          const ok = (!q || tr.dataset.name!.includes(q)) && (q ? true : pos <= band) && (!favIds || favIds.has(tr.dataset.id!));
+          tr.hidden = !ok;
+          if (ok) shown++;
+        });
+        if (empty) empty.hidden = shown > 0;
+      };
+
+      const viewBox = document.querySelector('[data-rank-view]');
+      if (viewBox && view === 'live') {
+        const r = viewBox.querySelector<HTMLInputElement>('input[value="live"]');
+        if (r) r.checked = true;
+      }
+      viewBox?.addEventListener('change', e => {
+        view = (e.target as HTMLInputElement).value as 'official' | 'live';
+        apply();
+      });
+      document.querySelector('[data-rank-band]')?.addEventListener('change', e => {
+        band = Number((e.target as HTMLInputElement).value);
+        apply();
+      });
+      filterInput?.addEventListener('input', apply);
+      followsCb?.addEventListener('change', apply);
+
+      table.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const k = btn.dataset.sort as typeof sortKey;
+          if (sortKey === k) sortDir = sortDir === 1 ? -1 : 1;
+          else {
+            sortKey = k;
+            sortDir = k === 'pos' ? 1 : -1;
+          }
+          table.querySelectorAll('thead th').forEach(th => th.removeAttribute('aria-sort'));
+          btn.closest('th')?.setAttribute('aria-sort', sortDir === 1 ? 'ascending' : 'descending');
+          apply();
+        });
+      });
+
+      tbody.addEventListener('click', e => {
+        const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-follow-row]');
+        if (!btn) return;
+        toggleFollow(btn.dataset.followRow!, btn.dataset.name!);
+        syncFollowButtons();
+        if (followsCb?.checked) apply();
+      });
+
+      syncFollowButtons();
+      apply();
+    }
+    document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
-
-<style>
-  /* The world number one, beside the title on wide screens */
-  .no1 { display: none; }
-  @media (min-width: 1000px) {
-    .no1 { position: absolute; right: 20px; top: 40px; bottom: 0; display: block; width: 320px; border-radius: 26px 26px 0 0; overflow: hidden; isolation: isolate; background: radial-gradient(90% 80% at 50% 30%, #2a2f45, var(--ink) 75%); text-decoration: none; color: #fff; }
-    .no1 img { position: absolute; z-index: -1; left: 50%; translate: -50% 0; top: 16px; height: 125%; width: auto; max-width: none; filter: drop-shadow(0 14px 20px rgba(0, 0, 0, .5)); transition: scale .4s var(--spring); transform-origin: 50% 0; }
-    .no1.studio img { height: 210%; top: 14px; }
-    .no1:hover img { scale: 1.04; }
-    .no1::after { content: ''; position: absolute; inset: 55% 0 0; z-index: -1; background: linear-gradient(transparent, rgba(7, 8, 11, .95) 75%); }
-    .no1-tag { position: absolute; left: 18px; right: 18px; bottom: 14px; display: flex; align-items: center; gap: 12px; }
-    .no1-tag b { font-size: 46px; line-height: 1; color: var(--volt); }
-    .no1-tag span { display: flex; flex-direction: column; font-weight: 800; font-size: 17px; }
-    .no1-tag small { font-size: 13px; font-weight: 700; color: var(--on-ink); }
-  }
-
-
-  /* Fixed slots so the Live/Official switch never moves when the view changes */
-  .tools { display: grid; grid-template-columns: minmax(0, 420px) auto auto minmax(0, 1fr); align-items: center; gap: 12px 20px; margin-bottom: 12px; }
-  .tools #asof { grid-column: -2 / -1; justify-self: end; text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-  .onlyev.off { visibility: hidden; }
-  .search { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 0 16px; min-width: 0; box-shadow: var(--shadow-sm); transition: box-shadow .2s, border-color .2s; }
-  .search:focus-within { border-color: var(--fg); box-shadow: 0 0 0 4px rgba(20, 22, 31, .08); }
-  .search input { border: 0; outline: 0; background: none; font: inherit; padding: 12px 0; width: 100%; }
-  .small { font-size: 13px; }
-  .table { overflow: hidden; }
-  /* Rows below the first screen are laid out and painted only as they scroll near:
-     the page keeps all ~240 rows (search and find work), but first paint does a screenful. */
-  .table .tr[data-search]:nth-child(n+14) { content-visibility: auto; contain-intrinsic-size: auto 62px; }
-  .tr { display: grid; text-decoration: none; grid-template-columns: 76px minmax(0, 1.6fr) minmax(0, 1fr) 150px 364px; align-items: center; gap: 12px; padding: 10px 18px; width: 100%; border: 0; border-bottom: 1px solid var(--line); background: none; text-align: left; font: inherit; color: inherit; }
-  .tr:last-child { border-bottom: 0; }
-  .tr.nomatch { display: none; }
-  .th .lastcol { display: flex; justify-content: space-between; gap: 12px; justify-self: stretch; }
-  .lastcol #lastcol { margin-left: auto; }
-  .th { font-size: 12px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); background: var(--paper-2); }
-  .tr.clickable { cursor: pointer; transition: background .2s, transform .25s var(--ease); }
-  .tr.clickable:hover { background: var(--hover); }
-  .tr.clickable:hover .who b { color: var(--red-text); }
-  .tr:disabled { cursor: default; opacity: .85; }
-  .pos { font-family: var(--poster); font-weight: 400; font-size: 26px; display: flex; align-items: center; gap: 6px; }
-  .pos :global(i) { font-style: normal; font-family: var(--body); font-size: 14px; font-weight: 800; }
-  :global(.up) { color: var(--green-text); } :global(.down) { color: var(--red-text); }
-  .who { display: flex; align-items: center; gap: 12px; min-width: 0; }
-  .who > span:last-child { display: flex; flex-direction: column; min-width: 0; }
-  .who b { transition: color .2s; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .who small { color: var(--muted); font-size: 12px; }
-  .r { text-align: right; justify-self: end; }
-  /* One line, centred in the row: the round chip on the left, the won/expiring chips and the total on the right */
-  .money-cell { display: flex; align-items: center; justify-content: flex-end; gap: 10px; width: 100%; font-weight: 600; }
-  .money-cell :global(.delta) { order: -1; margin-right: auto; }
-  /* View switch: every option looks like a button (raised, outlined); the chosen one is solid */
-  .mode { display: inline-flex; gap: 6px; }
-  .seg { border: 1px solid color-mix(in srgb, var(--fg) 22%, transparent); background: var(--card); padding: 8px 16px; border-radius: 999px; font-weight: 800; font-size: 14px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; color: var(--fg); white-space: nowrap; box-shadow: var(--shadow-sm); transition: background .2s, color .2s, border-color .2s, transform .2s var(--spring); }
-  .seg:hover { border-color: var(--fg-2); transform: translateY(-1px); }
-  .seg:focus-visible { outline: 2px solid var(--volt); outline-offset: 2px; }
-  .seg[aria-pressed='true'] { background: var(--ink); color: var(--volt); border-color: var(--ink); box-shadow: none; transform: none; cursor: default; }
-  /* The chosen view gets the same tick as the calendar's channel filter */
-  .seg { position: relative; }
-  .seg[aria-pressed='true'] { box-shadow: 0 0 0 2px var(--volt); }
-  .seg[aria-pressed='true']::after { content: '✓'; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--volt); color: #0b0c10; font-size: 11px; font-weight: 900; display: grid; place-items: center; box-shadow: 0 0 0 2px var(--paper, #fff); }
-  .onlyev { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
-  .onlyev input { accent-color: var(--fg); width: 16px; height: 16px; }
-  :global(.spark) { color: var(--fg-2); vertical-align: middle; margin-right: 12px; }
-  .avgcell { display: flex; align-items: center; justify-content: flex-end; }
-  .avgcell b { font-variant-numeric: tabular-nums; min-width: 5ch; text-align: right; }
-  .ldot { width: 8px; height: 8px; border-radius: 50%; background: var(--red); animation: pulse 1.6s ease-in-out infinite; will-change: transform, opacity; }
-  .race-note { margin: -2px 0 12px; font-size: 13px; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--red); border-radius: 12px; padding: 10px 14px; }
-  .race-note .live-dot { margin-right: 6px; }
-  /* Elo view: the last column shows the rating (the prize money and race chips are hidden) */
-  .race-note :global(.elo-tag) { display: inline-flex; align-items: center; height: 18px; padding: 0 7px; margin-right: 6px; border-radius: 999px; background: var(--ink); color: var(--volt); font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; vertical-align: 1px; }
-  .table:not(.m-elo) :global(.elocell) { display: none; }
-  .table.m-elo :global(.money-cell > :not(.elocell)) { display: none; }
-  .race-note.is-elo { border-left-color: var(--volt); }
-  :global(.elocell) { display: flex; flex-direction: column; align-items: flex-end; gap: 3px; }
-  :global(.elocell .top) { display: inline-flex; align-items: center; gap: 8px; }
-  :global(.elocell b) { font-size: 17px; font-weight: 800; }
-  :global(.elocell .ewl) { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  :global(.elocell .enet) { display: inline-flex; align-items: center; height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; }
-  :global(.elocell .enet.up) { background: var(--green-soft); color: var(--green-text); }
-  :global(.elocell .enet.down) { background: var(--red-soft); color: var(--red-text, #b3261e); }
-  :global(.delta) { display: flex; flex-direction: column; align-items: flex-end; font-size: 12px; font-weight: 700; }
-  .top { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
-  .top [data-money] { min-width: 10ch; text-align: right; font-variant-numeric: tabular-nums; }
-  .netslot:empty { display: none; }
-  /* Won and expiring chips in fixed slots; the expiring slot only when money is expiring in this event */
-  .netslot { display: grid; grid-template-columns: 72px; column-gap: 6px; justify-items: end; }
-  .table.has-exp .netslot { grid-template-columns: 72px 72px; }
-  .table:not(.has-exp) .netslot > :global(:nth-child(2)) { display: none; }
-  /* One pill size for the net change and the progress chip */
-  :global(.money-cell .net), :global(.stage-chip) { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 999px; font-size: 11px; font-weight: 800; line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  :global(.money-cell .net.up) { background: var(--green-soft); color: var(--green-text); }
-  :global(.money-cell .net.down) { background: var(--red-soft); color: var(--red-text); }
-  :global(.money-cell .net.flat) { background: var(--paper-2); color: var(--muted); }
-  /* Fixed tracks: chips line up on the left, won and expiring line up on the right */
-  /* Instant tooltip naming the events whose money is expiring */
-  :global(.money-cell .tip) { position: relative; }
-  :global(.money-cell .net.down.tip) { cursor: help; }
-  :global(.money-cell .tip::after) {
-    content: attr(data-tip); white-space: pre; position: absolute; z-index: 20; right: 0; bottom: calc(100% + 8px);
-    background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; line-height: 1.5; text-align: left;
-    padding: 8px 12px; border-radius: 10px; box-shadow: 0 10px 24px -10px rgba(11, 12, 16, .6);
-    opacity: 0; transform: translateY(4px); pointer-events: none; transition: opacity .15s, transform .15s;
-  }
-  :global(.money-cell .tip:hover::after), :global(.tr:focus-visible .money-cell .tip::after) { opacity: 1; transform: none; }
-  :global(.plus) { color: var(--green-text); } :global(.minus) { color: var(--red-text); }
-  :global(.stage-chip) { margin-right: 2px; letter-spacing: .05em; text-transform: uppercase; }
-  :global(.stage-chip.in) { background: var(--volt); color: var(--ink); }
-  :global(.stage-chip.out) { background: var(--paper-2); color: var(--muted); }
-  :global(.stage-chip .abbr) { display: none; }
-  .table.shuffle .tr { animation: shuffle .45s var(--ease); }
-  @keyframes shuffle { from { opacity: .3; transform: translateY(6px); } }
-  :global(.bump) { animation: bump 1s var(--spring); display: inline-block; }
-  @keyframes bump { 0% { transform: scale(1.25); color: var(--green); } 100% { transform: none; } }
-
-
-  /* Breathing room between the 12-month average and the live/prize column */
-  @media (min-width: 721px) {
-    .money-cell, .th .lastcol { padding-left: 24px; }
-  }
-  /* The flag beside the nickname replaces the Country column on narrower screens */
-  .flag-m { display: none; margin-right: 6px; }
-  /* Tablets: no Country column, and a narrower prize column, so the name keeps its room */
-  @media (min-width: 721px) and (max-width: 1100px) {
-    .hide-m { display: none; }
-    .flag-m { display: inline; }
-    .tr { grid-template-columns: 60px minmax(0, 1fr) 132px minmax(220px, 300px); }
-    .who small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  }
-  @media (max-width: 720px) { .flag-m { display: inline; } }
-  @media (max-width: 900px) {
-    .tools { grid-template-columns: auto auto minmax(0, 1fr); }
-    .tools .search { grid-column: 1 / -1; }
-  }
-  @media (max-width: 720px) {
-    /* Phones: search, the three views across the full width, the event filter, then the
-       count, each on its own line (side by side they were wider than the screen) */
-    .tools { grid-template-columns: minmax(0, 1fr); gap: 10px; }
-    .tools .mode { display: flex; }
-    .mode .seg { flex: 1; justify-content: center; }
-    .tools #asof { grid-column: auto; justify-self: start; text-align: left; white-space: normal; }
-    .onlyev.off { display: none; }
-    .tr { grid-template-columns: 52px minmax(0, 1fr) auto; gap: 8px; padding: 10px 10px; }
-    /* Phones: full names, wrapping onto a second line rather than cut off */
-    .who { gap: 10px; }
-    .who b { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.2; overflow-wrap: break-word; font-size: 15px; }
-    .hide-s { display: none; }
-    /* Phones: prize money on top, then the net change and the round reached side by side
-       (won/expiring detail is left to the net chip) */
-    .money-cell { display: grid; grid-template-columns: auto auto; justify-content: end; justify-items: end; align-items: center; gap: 5px 6px; width: auto; }
-    .top, .money-cell :global(.delta) { display: contents; }
-    .netslot, .table.has-exp .netslot { grid-template-columns: auto auto; }
-    .top [data-money] { min-width: 0; grid-column: 1 / -1; order: -1; }
-    :global(.stage-chip.out .rnd) { display: none; }
-    :global(.stage-chip .full) { display: none; }
-    :global(.stage-chip .abbr) { display: inline !important; }
-  }
-  :global(details.how) { display: inline; }
-  :global(details.how summary) { display: inline; cursor: pointer; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
-  :global(details.how[open]) { display: block; margin-top: 8px; }
-</style>
