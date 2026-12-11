@@ -2,7 +2,7 @@
 import { normaliseTournament, applyLive, surnameOf, legResult, legSummary } from '../../lib/pdc.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
 import { liveFor, liveDown, watchLive, unwatch, isPushing, isLiveNow, currentLeg, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { matchday, featureTile, oopRow } from '../../lib/feature.mjs';
+import { matchday, featureTile, oopRow, tapeInner } from '../../lib/feature.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
 import { ukDate } from '../../lib/html.mjs';
@@ -17,6 +17,8 @@ function init() {
   const box = document.getElementById('feature');
   // Players with a profile here: their picture and name in the feature link to it.
   const profileLinks = JSON.parse(document.getElementById('profile-links')?.textContent || '{}') as Record<string, string>;
+  // 12-month stats for each of today's matches, by match id (see the tale of the tape).
+  const tapes = JSON.parse(document.getElementById('tape-data')?.textContent || '{}') as Record<string, [string, string, string][]>;
   markFollowed(document.getElementById('oop') || undefined);
   if (!box) return;
   // The tile's content (redrawn in place); the freshness line and status sit outside it.
@@ -178,6 +180,18 @@ function init() {
         if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks));
         holdKey = pick ? (synced.get(String((pick[0] as any).id))?.holdKey ?? null) : null;
         showHolding();
+        // The tale of the tape and the Match centre button follow the match the tile shows.
+        if (pick) {
+          const f = pick[0] as any;
+          const rows = tapes[String(f.id)];
+          const tapeEl = document.getElementById('tape');
+          if (tapeEl) {
+            if (rows) patch(tapeEl, tapeInner(f, rows));
+            if (tapeEl.hidden !== !rows) tapeEl.hidden = !rows;
+          }
+          const mc = document.getElementById('ft-mc') as HTMLAnchorElement | null;
+          if (mc && mc.getAttribute('href') !== `/match?id=${f.id}`) mc.href = `/match?id=${f.id}`;
+        }
         // Order of play: live matches marked with their score, finished ones with the result.
         const oop = document.getElementById('oop');
         if (oop) {

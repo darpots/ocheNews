@@ -64,7 +64,7 @@ const mastersRace: Race = {
   ev: masters,
   live: true,
   status: masters ? `Live race · ${daysTo(masters.start)} days to go` : 'Live race',
-  how: "The world's top 24 on the cut-off date go straight in, with the top 16 seeded. Eight more come through preliminary rounds on the day before. The cut-off is mid-January (12 January in 2026), so the World Championship can still shake this up.",
+  how: "The world's top 24 on the cut-off date go straight in, with the top 16 seeded. 8 more come through preliminary rounds on the day before. The cut-off falls in mid-January, just after the World Championship (it was 12 January for the 2026 Masters), so the World Championship can still shake this up.",
   list: 'the PDC Order of Merit: prize money over two years',
   rows: fromList(world, 24, 16, p => `World #${p.pos}`),
   size: 24,
@@ -81,14 +81,14 @@ const matchplayRows: Row[] = [
     ...p,
     seat: 17 + i,
     group: (i < 16 ? 'in' : 'out') as Row['group'],
-    via: `ProTour no. ${p.pos}`,
+    via: `ProTour #${p.pos}`,
     gap: i >= 16 ? ptLine - p.money : i >= 13 ? p.money - (ptRest[16]?.money ?? 0) : null,
   })),
 ];
 const wm = nextOf(/^world matchplay$/i);
 const gp = nextOf(/^world grand prix$/i);
 // Same rule for both, but each list freezes on its own date, so each is its own race.
-const ptHow = (freeze: string) => `Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before the tournament (${freeze} in 2026).`;
+const ptHow = (freeze: string) => `Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before the tournament (${freeze} for the 2026 edition).`;
 const ptRace = (key: string, name: string, ev: typeof wm, freeze: string): Race => ({
   key,
   tab: name,

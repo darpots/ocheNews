@@ -7,7 +7,7 @@ import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
 import { flag, countryName, age } from '../lib/pdc.mjs';
 import { money, initials } from '../lib/format.mjs';
-import { avatarSrc, cutout } from '../lib/images.mjs';
+import { avatarSrc } from '../lib/images.mjs';
 import { loadProfile } from '../lib/players';
 
 const prev = (data.previous || {}) as Record<string, number>;
@@ -46,9 +46,6 @@ const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateSt
   timeZone: 'Europe/London',
 });
 
-const no1 = data.players[0];
-const no1Cut = no1 ? cutout(no1.name, 'pdc') : null;
-const no1Slug = no1 ? loadProfile(no1.id)?.slug || no1.slug : null;
 
 const rows = data.players.map(p => {
   const prof = loadProfile(p.id);
@@ -101,22 +98,6 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         <a class="btn" href="/h2h">Head to head</a>
       </div>
     </div>
-    {no1Cut && no1 && (
-      <a class="rk-no1 stage on-stage" href={no1Slug ? `/players/${no1Slug}` : undefined}>
-        <img
-          class:list={['rk-no1__cut', { studio: no1Cut.src.includes('-pdc-') }]}
-          src={no1Cut.src}
-          srcset={no1Cut.srcset}
-          sizes="260px"
-          alt=""
-          fetchpriority="high"
-        />
-        <span class="rk-no1__tag">
-          <strong class="num">#1</strong>
-          <span><em class="rk-no1__chip">World number one</em>{no1.name}<small class="num">{money(no1.money)}</small></span>
-        </span>
-      </a>
-    )}
   </header>
 
   <div class="toolbar" role="group" aria-label="Filter the rankings">
@@ -369,21 +350,12 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
 </Layout>
 
 <style>
-  .rk-head { grid-template-columns: minmax(0, 1fr) 260px; align-items: end; gap: var(--s5); }
+  .rk-head { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
   .rk-head__txt { display: grid; gap: var(--s3); min-width: 0; }
   .rk-head__txt :global(.page-head__actions) { flex-wrap: wrap; }
   .rk-how { margin: 0 0 var(--s5); padding: var(--s4) var(--s5); border: var(--hair) solid var(--rule-2); border-radius: var(--r-md); background: var(--bg-2); max-width: 75ch; }
   .rk-how h2 { font-size: var(--t-lg); margin-bottom: var(--s2); }
   .rk-how p { margin: 0; color: var(--fg-2); font-size: var(--t-sm); }
-  .rk-no1 { position: relative; display: block; height: 180px; border: var(--hair) solid var(--rule); text-decoration: none; overflow: hidden; }
-  .rk-no1::before { content: ''; position: absolute; inset: 0; background: radial-gradient(75% 75% at 70% 90%, rgb(var(--spot-glow) / 0.24), transparent 70%); }
-  .rk-no1__cut { position: absolute; right: 0; bottom: 0; height: 96%; width: auto; max-width: 72%; object-fit: contain; object-position: 100% 100%; }
-  .rk-no1__cut.studio { object-position: 100% 0%; }
-  .rk-no1__tag { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: baseline; gap: var(--s2); padding: var(--s5) var(--s3) var(--s3); background: linear-gradient(transparent, rgb(18 20 25 / 0.94) 55%); }
-  .rk-no1__tag strong { font: 850 46px/1 var(--font-display); font-variation-settings: 'wdth' var(--wdth-poster); color: var(--board-red); }
-  .rk-no1__tag span { display: grid; font-weight: 700; font-size: var(--t-sm); color: var(--name); }
-  .rk-no1__chip { font-style: normal; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--spot); }
-  .rk-no1__tag small { color: var(--fg-2); font-size: var(--t-xs); font-weight: 500; }
   .rk-pos-wrap { display: inline-grid; grid-template-columns: 32px 34px; align-items: baseline; gap: 4px; }
   .rk-pos-wrap strong { text-align: right; }
   .rk-pos-wrap .move { margin-left: 0; text-align: left; }
@@ -400,7 +372,6 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
   .rk-delta.up { color: var(--p2); }
   .rk-delta.down { color: var(--p1); }
   /* As production: the number one card sits beside the title on wide screens only; on phones it was an empty card. */
-  @media (max-width: 760px) { .rk-head { grid-template-columns: minmax(0, 1fr); } .rk-no1 { display: none; } }
   /* Phones: a narrower rank column and no nickname line, so names sit on one line */
   @media (max-width: 720px) {
     .rk-pos-wrap { grid-template-columns: 24px 30px; gap: 2px; }

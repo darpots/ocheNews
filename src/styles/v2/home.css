@@ -866,3 +866,7 @@
 .home-stage:has(.ft-live.is-live) .home-stage__tape {
   display: none;
 }
+
+.home-stage__tape[hidden] {
+  display: none;
+}

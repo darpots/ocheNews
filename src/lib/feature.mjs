@@ -135,6 +135,16 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
     </div><a class="ft-link" href="/match?id=${esc(f.id)}" aria-label="Match centre: ${esc(`${f.p1.name} v ${f.p2.name}`)}">Match centre</a>${others}`;
 }
 
+/** The tale of the tape's rows (inside its role="table"): surnames, then [p1, label, p2] per stat. */
+export function tapeInner(f, rows) {
+  const row = (x, l, y, c = 'cell') =>
+    `<div class="tape__row" role="row"><b role="${c}">${esc(x)}</b><span role="${c === 'cell' ? 'rowheader' : 'columnheader'}">${l}</span><b role="${c}">${esc(y)}</b></div>`;
+  return (
+    row(surnameOf(f.p1), '<span class="visually-hidden">Statistic</span>', surnameOf(f.p2), 'columnheader') +
+    rows.map(([x, l, y]) => row(x, esc(l), y)).join('')
+  );
+}
+
 /**
  * One order-of-play row: time, then "Name flag #rank v Name flag #rank". In play the time
  * becomes a Live marker and the score takes the "v"'s place; a finished match shows its
