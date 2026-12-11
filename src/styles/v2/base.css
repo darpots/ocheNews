@@ -2452,7 +2452,6 @@ a.duel__name:hover {
   color: var(--mut);
   font-size: var(--t-xs);
   font-weight: 500;
-  margin-left: -2px;
 }
 .more {
   display: inline-flex;

@@ -202,8 +202,8 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
                   {r.pic ? <img src={r.pic} alt="" width="34" height="34" loading="lazy" decoding="async" /> : initials(r.name)}
                 </span>
                 <div>
-                  <Fragment set:html={flag(r.country)} />{' '}
-                  <a href={r.hasProfile ? `/players/${r.slug}` : `https://www.pdc.tv/players/${r.slug}`}>{r.name}</a>
+                  <a href={r.hasProfile ? `/players/${r.slug}` : `https://www.pdc.tv/players/${r.slug}`}>{r.name}</a>{' '}
+                  <Fragment set:html={flag(r.country)} />
                   {r.nick && <span class="nick">{r.nick}</span>}
                 </div>
               </div>

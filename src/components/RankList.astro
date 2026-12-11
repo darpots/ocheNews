@@ -16,8 +16,8 @@ const { rows, cut, cutLabel = 'Qualification line', head = ['Player', 'Prize mon
         <tr class:list={[r.mark && `m-${r.mark}`]}>
           <td class="p poster-num">{r.pos}</td>
           <td class="n">
-            {r.country && <span class="fl" title={countryName(r.country)} set:html={flag(r.country)} />}
             {playerLink(r.id) ? <a href={playerLink(r.id)}>{r.name}</a> : <span>{r.name}</span>}
+            {r.country && <span class="fl" title={countryName(r.country)} set:html={flag(r.country)} />}
             {r.note && <small>{r.note}</small>}
           </td>
           <td class="v">{r.value}</td>

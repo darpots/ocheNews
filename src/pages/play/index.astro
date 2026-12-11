@@ -51,13 +51,13 @@ const avBg = (name: string) => {
                       <span class="pred__av" style={img1 ? undefined : avBg(f.p1.name)}>
                         {img1 ? <img src={img1} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(f.p1.name)}
                       </span>
-                      <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)}
+                      {surnameOf(f.p1)} <Fragment set:html={flag(f.p1.country)} />{f.p1.ranking && <small class="num">#{f.p1.ranking}</small>}
                     </span>
                   </label>
                   <label>
                     <input type="radio" name={`w-${f.id}`} value="1" />
                     <span class="pred__p pred__p--b">
-                      {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} />
+                      {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} />{f.p2.ranking && <small class="num">#{f.p2.ranking}</small>}
                       <span class="pred__av" style={img2 ? undefined : avBg(f.p2.name)}>
                         {img2 ? <img src={img2} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(f.p2.name)}
                       </span>
@@ -142,6 +142,7 @@ const avBg = (name: string) => {
 
 <style>
   .pred__p { display: inline-flex; align-items: center; gap: 8px; }
+  .pred__p small { color: var(--mut); font-size: 12px; font-weight: 600; margin-left: -4px; }
   .pred__av {
     width: 28px; height: 28px; border-radius: 50%; overflow: hidden; flex: none;
     display: inline-grid; place-items: center;

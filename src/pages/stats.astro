@@ -64,7 +64,7 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
           {b.rows.map((r, i) => (
             <li class:list={[{ lb__top: i === 0 }]}>
               <span class="lb__pos num">{i + 1}</span>
-              <a href={playerHref(r.p.slug)}><Fragment set:html={flag(r.p.country)} /> {r.p.name}</a>
+              <a href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /></a>
               <strong class="num">{r.shown}</strong>
             </li>
           ))}
@@ -81,7 +81,7 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
             return (
               <li class:list={[{ lb__top: i === 0 }]}>
                 <span class="lb__pos num">{i + 1}</span>
-                <a href={p ? playerHref(p.slug) : `/rankings#form`}><Fragment set:html={flag(e.country)} /> {e.name}</a>
+                <a href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} /></a>
                 <strong class="num">{Math.round(e.rating)}</strong>
               </li>
             );

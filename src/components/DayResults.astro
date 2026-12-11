@@ -23,7 +23,7 @@ const side = (f: any) => {
       {rows.map((f: any) => { const r = side(f); return (
         <li><a href={`/match?id=${f.id}`}>
           <span class="rd">{f.stage}</span>
-          <span class="w"><span set:html={flag(r.win.country)} /> {r.win.name}</span>
+          <span class="w">{r.win.name} <span set:html={flag(r.win.country)} /></span>
           <b class="poster-num">{r.ws}–{r.ls}</b>
           <span class="l">{r.lose.name} <span set:html={flag(r.lose.country)} /></span>
           {r.avg && <span class="avg">{r.avg.toFixed(2)} avg</span>}

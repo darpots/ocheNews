@@ -267,7 +267,7 @@ const playCards = [
               <li class:list={[{ 'is-lead': feature?.f?.id === f.id }]}>
                 <time class="num" datetime={f.time || ''}>{f.time ? ukClock(f.time) : 'TBC'}</time>
                 <a class="oop__pair" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
-                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__rk num">{f.p1.ranking ? `#${f.p1.ranking}` : 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <span class="oop__rk num">{f.p2.ranking ? `#${f.p2.ranking}` : 'Q'}</span> <Fragment set:html={flag(f.p2.country)} />
+                  {surnameOf(f.p1)} <Fragment set:html={flag(f.p1.country)} /> <span class="oop__rk num">{f.p1.ranking ? `#${f.p1.ranking}` : 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} /> <span class="oop__rk num">{f.p2.ranking ? `#${f.p2.ranking}` : 'Q'}</span>
                 </a>
               </li>
             ))}
@@ -383,7 +383,7 @@ const playCards = [
                 />
               )}
               <span class="podium__who">
-                <span class="podium__name">{r.country && <Fragment set:html={flag(r.country)} />} {r.name}</span>
+                <span class="podium__name">{r.name} {r.country && <Fragment set:html={flag(r.country)} />}</span>
                 <span class="num podium__m">{money(r.money)}</span>
               </span>
             </a>
@@ -395,7 +395,7 @@ const playCards = [
           <li class:list={[{ 'is-mover': raceMover && r.id === raceMover.id }]}>
             <span class="num mini-rank__pos">{r.pos}</span>
             <a href={`/players/${r.slug}`}>
-              {r.country && <Fragment set:html={flag(r.country)} />} {r.name}
+              {r.name} {r.country && <Fragment set:html={flag(r.country)} />}
               {r.move ? <span class={`move ${r.move > 0 ? 'up' : 'down'}`}><span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span>{Math.abs(r.move)}</span> : null}
             </a>
             <span class="num mini-rank__m">{money(r.money)}</span>
