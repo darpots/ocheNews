@@ -53,4 +53,7 @@ export default defineConfig({
   compressHTML: true,
   prefetch: { prefetchAll: true },
   integrations: [pruneUnusedImages()],
+  // Never inline bundled scripts into the HTML: the CSP allows only our own files plus the
+  // hashes of the few fixed inline scripts (vercel.json; checked by scripts/tools/check-csp.mjs).
+  vite: { build: { assetsInlineLimit: 0 } },
 });

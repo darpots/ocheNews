@@ -5,7 +5,8 @@
 //
 // Every live value the site reads goes through here: record(key, value) keeps a
 // short history, at(key) returns the value as it was `delay` ago. With no
-// history that old yet (page just opened), the oldest known value is used.
+// history that old yet (page just opened), nothing is returned: the newest value
+// we have is ahead of the viewer's TV, so showing it would spoil the score.
 // The delay is per device (localStorage), off by default.
 
 const KEY = 'oche-tv-delay';
@@ -85,18 +86,29 @@ export function record(key, v) {
   return at(key);
 }
 
-/** The value as it was `delay` ago (the oldest known if the page is younger than that). */
+/**
+ * The value as it was `delay` ago. Undefined while there's no history that old
+ * (the page opened, or the delay was raised, less than `delay` ago): every value
+ * we hold then is ahead of the viewer's TV, so callers show nothing live yet.
+ */
 export function at(key) {
   const list = hist.get(key);
   if (!list?.length) return undefined;
   if (!delayMs) return list[list.length - 1].v;
   const due = Date.now() - delayMs;
-  let pick = list[0];
+  let pick;
   for (const e of list) {
     if (e.t <= due) pick = e;
     else break;
   }
-  return pick.v;
+  return pick?.v;
+}
+
+/** Ms until delayed values start to show for this key (0 when they already do, or the delay is off). */
+export function holdingFor(key) {
+  const list = hist.get(key);
+  if (!delayMs || !list?.length) return 0;
+  return Math.max(0, list[0].t + delayMs - Date.now());
 }
 
 /** "Now" as the viewer sees it (for time-based checks such as breaks). */

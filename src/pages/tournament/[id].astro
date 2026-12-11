@@ -13,6 +13,7 @@ import { kindLabel } from '../../lib/news';
 import { avatarSrc, cutout } from '../../lib/images.mjs';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
+import { jsonForScript } from '../../lib/html.mjs';
 import { bgFor } from '../../lib/calendar-cards';
 import ledger from '../../data/ranking-ledger.json';
 import { existsSync } from 'node:fs';
@@ -169,7 +170,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     <div id="board" class="board" data-day={def} set:html={rounds.length ? renderRound(t, rounds, defRound, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
   </section>
 
-  <script is:inline type="application/json" id="t-data" set:html={JSON.stringify({ t, portraits, blogNews })}></script>
+  <script is:inline type="application/json" id="t-data" set:html={jsonForScript({ t, portraits, blogNews })}></script>
 
   <script>
     import '../../scripts/pages/event';

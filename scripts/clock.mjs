@@ -6,7 +6,9 @@
 //
 // Every minute it works out, for each job, the latest time it was due (UK time).
 // Within 20 minutes of that, if the job hasn't started since, it starts it. That
-// makes it safe to restart at any moment: a slot is never run twice or missed.
+// makes it safe to restart at any moment. A run that was cancelled (for example
+// dropped from a concurrency queue) does not count, so the slot is started again,
+// up to MAX_STARTS times.
 // Usage (in .github/workflows/clock.yml): node scripts/clock.mjs --minutes=350
 export const JOBS = [
   { file: 'refresh-data.yml', every: 'hour', minute: 7 },
@@ -66,20 +68,53 @@ async function gh(path, init = {}) {
   return res.status === 204 ? null : res.json();
 }
 
-async function tick(now, done) {
+/** Counts as the slot having started: waiting, running, or finished other than cancelled or skipped.
+ * A cancelled run (dropped from a concurrency queue, or stopped by hand) did no work, so the slot is
+ * still owed. A failed run did start and is left for a person; the clock doesn't retry real failures. */
+export function countsAsStarted(run) {
+  if (run.status !== 'completed') return true;
+  return run.conclusion !== 'cancelled' && run.conclusion !== 'skipped';
+}
+
+/** At most this many dispatches per slot, so a run that keeps getting cancelled can't loop all window. */
+export const MAX_STARTS = 3;
+
+/**
+ * One pass over the jobs. `gh` is the API call (injected so it can be tested). Each job is checked on
+ * its own: one failing API call is logged and retried next minute, and never stops the other jobs.
+ * `done` maps slot -> due time once a slot is settled; `starts` counts dispatches per slot.
+ * @param {number} now
+ * @param {Map<string, number>} done
+ * @param {(path: string, init?: RequestInit) => Promise<any>} gh
+ * @param {Map<string, number>} [starts]
+ * @param {{ log: (...a: any[]) => void, warn: (...a: any[]) => void }} [log]
+ */
+export async function tick(now, done, gh, starts = new Map(), log = console) {
   for (const job of JOBS) {
     const due = lastDue(job, now);
     const key = `${job.file}@${job.hour ?? ''}`;
     if (due == null || now - due > WINDOW_MS || done.get(key) === due) continue;
-    // Started since it was due (by an earlier clock, GitHub's schedule or a person)? Then it's done.
-    const runs = await gh(`/actions/workflows/${job.file}/runs?per_page=5&created=${encodeURIComponent('>=' + new Date(due - 60e3).toISOString())}`);
-    if (runs.total_count > 0) {
-      done.set(key, due);
-      continue;
+    const slot = `${key}#${due}`;
+    try {
+      // Started since it was due (by an earlier clock, GitHub's schedule or a person)? Then it's done.
+      const runs = await gh(`/actions/workflows/${job.file}/runs?per_page=10&created=${encodeURIComponent('>=' + new Date(due - 60e3).toISOString())}`);
+      if ((runs.workflow_runs || []).some(countsAsStarted)) {
+        done.set(key, due);
+        continue;
+      }
+      const n = starts.get(slot) || 0;
+      if (n >= MAX_STARTS) {
+        log.warn(`${job.file}: gave up after ${n} starts were cancelled (due ${new Date(due).toISOString()})`);
+        done.set(key, due);
+        continue;
+      }
+      await gh(`/actions/workflows/${job.file}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
+      starts.set(slot, n + 1);
+      log.log(`${new Date(now).toISOString()} started ${job.file} (due ${new Date(due).toISOString()}, attempt ${n + 1})`);
+      // Not marked done: next minute's check confirms the run exists and wasn't cancelled.
+    } catch (e) {
+      log.warn(`${job.file}: ${e.message}`);
     }
-    await gh(`/actions/workflows/${job.file}/dispatches`, { method: 'POST', body: JSON.stringify({ ref: 'main' }) });
-    done.set(key, due);
-    console.log(`${new Date(now).toISOString()} started ${job.file} (due ${new Date(due).toISOString()})`);
   }
 }
 
@@ -87,10 +122,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const minutes = Number(process.argv.find(a => a.startsWith('--minutes='))?.slice(10) || 350);
   const end = Date.now() + minutes * 60e3;
   const done = new Map();
+  const starts = new Map();
   console.log(`clock running until ${new Date(end).toISOString()}`);
   while (Date.now() < end) {
     try {
-      await tick(Date.now(), done);
+      await tick(Date.now(), done, gh, starts);
     } catch (e) {
       console.warn(`tick failed: ${e.message}`);
     }

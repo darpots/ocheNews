@@ -8,6 +8,7 @@
 import { mkdir, writeFile, readdir, unlink } from 'node:fs/promises';
 import { API, cleanName, playerName, isPlaceholder, fixtureStatsUrl } from '../src/lib/pdc.mjs';
 import { get, getAll, readJson, writeJsonIfChanged, pool, today, log, sleep } from './lib.mjs';
+import { completenessProblems } from './player-completeness.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const CACHE = `${ROOT}data/results-cache.json`;
@@ -128,6 +129,8 @@ function summarise(payload, meta) {
 }
 
 let fetched = 0;
+/** @type {string[]} */
+const tourFailed = []; // tournaments with no usable summary at all (none cached, fetch failed)
 await pool(todo, 4, async a => {
   try {
     /** @type {ReturnType<typeof summarise> & { done?: boolean }} */
@@ -137,6 +140,7 @@ await pool(todo, 4, async a => {
     if (++fetched % 50 === 0) log(`  fetched ${fetched}/${todo.length}`);
   } catch (e) {
     console.warn(`skip ${a.id} ${a.name}: ${e.message}`);
+    if (!cache[a.id]) tourFailed.push(`${a.id} ${a.name}`);
   }
   await sleep(150);
 });
@@ -183,18 +187,29 @@ function sideStats(a, isP1, pid) {
   if (typeof r[6] !== 'number') r[6] = Number(String(r[6]).split('/')[0]) || 0;
   return r;
 }
-let got = 0;
+let got = 0,
+  statsFailed = 0;
 await pool(missing, 8, async id => {
   try {
     const a = (await get(fixtureStatsUrl(id))).data.attributes;
-    if (!a.legs?.length) return;
+    if (!a.legs?.length) return; // a walkover or no timeline: nothing to add, not a failure
     statsCache[id] = { t: wantFx.get(id), a: sideStats(a, true, String(a.participant1ID)), b: sideStats(a, false, String(a.participant2ID)) };
     if (++got % 500 === 0) log(`  stats ${got}/${missing.length}`);
   } catch {
-    /* try again tomorrow */
+    statsFailed++; // fetched again tomorrow (the cache is kept below)
   }
 });
 await writeJsonIfChanged(STATS, statsCache);
+
+// Completeness: the totals below are sums over every event and match, so a gap makes
+// them quietly wrong (fewer wins, a different average) while the job still looks green.
+// Stop before writing them, keeping yesterday's files; the failed job opens an issue.
+// The caches above are kept, so the next run only fetches what's missing.
+const gaps = completenessProblems({ tourFailed, statsFailed, statsTried: missing.length });
+if (gaps.length) {
+  console.error(`player totals not written, data incomplete:\n- ${gaps.join('\n- ')}`);
+  process.exit(1);
+}
 
 // Totals per player, overall and per tournament.
 const seasonStats = new Map(); // pid -> { all: totals, byT: Map<tid, totals> }

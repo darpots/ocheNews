@@ -138,6 +138,17 @@ if (storyHref) {
 }
 await browser.close();
 
+// Data freshness, separate from whether the jobs "succeeded": a job can finish green while
+// keeping old data (the form ratings step falls back to the last file on failure). The daily
+// player refresh rewrites elo.json, so more than two days old means the data has stalled.
+/** @type {[file: string, hours: number, what: string][]} */
+const FRESH = [['elo.json', 48, 'form ratings (daily player refresh)']];
+for (const [file, hours, what] of FRESH) {
+  const at = Date.parse(JSON.parse(await readFile(`${ROOT}src/data/${file}`, 'utf8')).updatedAt);
+  const age = (Date.now() - at) / 36e5;
+  if (!(age <= hours)) problems.push(`stale data: ${what} last updated ${Number.isFinite(age) ? Math.round(age) + ' hours ago' : 'never'} (limit ${hours}h)`);
+}
+
 if (problems.length) {
   console.log(`\nsite-check: ${problems.length} problem(s) on ${BASE}\n- ${problems.join('\n- ')}`);
   process.exit(1);

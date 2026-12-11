@@ -7,6 +7,7 @@ import { avatarSrc, cutout } from '../lib/images.mjs';
 import { flag, countryName } from '../lib/pdc.mjs';
 import { money, avatarColours, initials } from '../lib/format.mjs';
 import { loadProfile } from '../lib/players';
+import { jsonForScript } from '../lib/html.mjs';
 
 const prev = (data.previous || {}) as Record<string, number>;
 // Every ranked player is listed (the PDC ranks around 230 at a time).
@@ -104,9 +105,9 @@ const av = (name: string) => { const [c1, c2] = avatarColours(name); return `--c
   </section>
 
 
-  <script is:inline type="application/json" id="r-official" set:html={JSON.stringify(data.players)}></script>
-  <script is:inline type="application/json" id="lr-data" set:html={JSON.stringify(liveCache)}></script>
-  <script is:inline type="application/json" id="elo-data" set:html={JSON.stringify({ from: elo.from, to: elo.to, updatedAt: elo.updatedAt, matches: elo.matches, events: elo.events, latest: elo.latest, min: elo.rules.minMatches, k: elo.rules.k, players: elo.players.map((p: any) => ({ id: p.id, pos: p.pos, move: p.move })) })}></script>
+  <script is:inline type="application/json" id="r-official" set:html={jsonForScript(data.players)}></script>
+  <script is:inline type="application/json" id="lr-data" set:html={jsonForScript(liveCache)}></script>
+  <script is:inline type="application/json" id="elo-data" set:html={jsonForScript({ from: elo.from, to: elo.to, updatedAt: elo.updatedAt, matches: elo.matches, events: elo.events, latest: elo.latest, min: elo.rules.minMatches, k: elo.rules.k, players: elo.players.map((p: any) => ({ id: p.id, pos: p.pos, move: p.move })) })}></script>
 
   <script>
     import '../scripts/pages/rankings';

@@ -102,7 +102,9 @@ export function liveFor(tournamentId, ids) {
     const out = new Map();
     for (const [id, x] of m) {
       rawLive.set(String(id), x);
-      out.set(id, record(`m:${id}`, x));
+      // Undefined while the TV delay is still filling: the page then shows no live score yet.
+      const shown = record(`m:${id}`, x);
+      if (shown !== undefined) out.set(id, shown);
     }
     return out;
   });
