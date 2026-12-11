@@ -41,6 +41,21 @@ function init() {
   const board = document.getElementById('pboard');
   if (!board) return;
   let t = JSON.parse(document.getElementById('p-data')!.textContent!);
+  const avatars: Record<string, { img: string | null; init: string; bg: string }> = t.avatars || {};
+  const avHtml = (name: string) => {
+    const a = avatars[name];
+    if (a?.img) return `<span class="pk-av"><img src="${esc(a.img)}" alt="" width="34" height="34" loading="lazy" decoding="async"></span>`;
+    const init =
+      a?.init ||
+      name
+        .split(/\s+/)
+        .map(w => w[0] || '')
+        .join('')
+        .slice(0, 2)
+        .toUpperCase();
+    const bg = a?.bg ? ` style="background:${esc(a.bg)}"` : '';
+    return `<span class="pk-av"${bg}>${esc(init)}</span>`;
+  };
   // World rankings for the underdog bonus (the search index has them).
   fetch('/search.json')
     .then(r => r.json())
@@ -102,7 +117,7 @@ function init() {
           won = done && f.winner === p.id;
         const cls = ['pk', mine ? 'mine' : '', done ? (won ? 'won' : 'lost') : '', done && mine ? (won ? 'right' : 'wrong') : ''].join(' ');
         return `<button type="button" class="${cls}" data-f="${esc(f.id)}" data-p="${esc(p.id)}" ${isLocked ? 'disabled' : ''} aria-pressed="${mine}">
-          <span class="nm">${esc(surname(p.name))}${ranks.get(p.name) ? `<small>#${ranks.get(p.name)}</small>` : ''}</span>${done ? `<b class="poster-num">${s ?? ''}</b>` : ''}</button>`;
+          <span class="pk-who">${avHtml(p.name)}<span class="nm">${esc(surname(p.name))}${ranks.get(p.name) ? `<small>#${ranks.get(p.name)}</small>` : ''}</span></span>${done ? `<b class="poster-num">${s ?? ''}</b>` : ''}</button>`;
       };
       const when = f.date
         ? `${new Date(f.date + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}${f.time ? ` · ${f.time}` : ''}`

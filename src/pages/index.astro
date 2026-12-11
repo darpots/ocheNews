@@ -147,14 +147,6 @@ const playCards = [
     unit: "clues to today's player",
   },
   {
-    key: 'checkout',
-    href: '/play/checkout',
-    title: 'Checkout trainer',
-    text: 'How many finishes can you take out before the clock runs down?',
-    num: '60',
-    unit: 'seconds on the clock',
-  },
-  {
     key: 'h2h',
     href: '/h2h',
     title: 'Head to head',
@@ -494,13 +486,6 @@ const playCards = [
       else if (g && g.day === day && g.tries?.length >= 6) set('guess', 0, 'guesses left · back tomorrow');
       else if (g && g.day === day && g.tries?.length) set('guess', 6 - g.tries.length, 'guesses left today');
       else if (g?.streak) set('guess', g.streak, 'day streak to keep going');
-      let best = 0;
-      try {
-        best = Number(localStorage.getItem('oche:checkout-best') || 0);
-      } catch {
-        /* private mode */
-      }
-      if (best) set('checkout', best, 'your best in 60 seconds');
     }
     document.addEventListener('astro:page-load', playState);
 

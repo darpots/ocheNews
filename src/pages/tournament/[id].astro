@@ -6,8 +6,8 @@ import { existsSync } from 'node:fs';
 import data from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
 import { flag, formatLabel, tvBadge } from '../../lib/pdc.mjs';
-import { dateRange, newsDate, ukClock, scoreHtml } from '../../lib/format.mjs';
-import { cutout } from '../../lib/images.mjs';
+import { dateRange, newsDate, ukClock, scoreHtml, avatarColours, initials } from '../../lib/format.mjs';
+import { cutout, avatarSrc } from '../../lib/images.mjs';
 import { kindLabel } from '../../lib/news';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
@@ -85,6 +85,10 @@ const stageLabel = (n: string) =>
           : n;
 const shortDate = (d?: string) =>
   d ? new Date(`${d.slice(0, 10)}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' }) : '';
+const avBg = (name: string) => {
+  const [c1, c2] = avatarColours(name);
+  return `background:linear-gradient(135deg,${c1},${c2})`;
+};
 
 const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${place ? ` at ${place}` : ''}: the schedule, order of play, live scores, results and draw.`;
 ---
@@ -179,6 +183,13 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
                       <span class:list={['fx__p', { 'is-won': f.winner && f.winner === f.p1?.id }]} data-fx-p1>
                         {f.p1?.name ? (
                           <>
+                            <span class="fx__av" style={avatarSrc(f.p1.name) ? undefined : avBg(f.p1.name)}>
+                              {avatarSrc(f.p1.name) ? (
+                                <img src={avatarSrc(f.p1.name)} alt="" width="30" height="30" loading="lazy" decoding="async" />
+                              ) : (
+                                initials(f.p1.name)
+                              )}
+                            </span>
                             <Fragment set:html={flag(f.p1.country)} /> {f.p1.name}
                             {f.p1.ranking && <small class="num">{f.p1.ranking}</small>}
                           </>
@@ -192,6 +203,13 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
                           <>
                             {f.p2.ranking && <small class="num">{f.p2.ranking}</small>}
                             {f.p2.name} <Fragment set:html={flag(f.p2.country)} />
+                            <span class="fx__av" style={avatarSrc(f.p2.name) ? undefined : avBg(f.p2.name)}>
+                              {avatarSrc(f.p2.name) ? (
+                                <img src={avatarSrc(f.p2.name)} alt="" width="30" height="30" loading="lazy" decoding="async" />
+                              ) : (
+                                initials(f.p2.name)
+                              )}
+                            </span>
                           </>
                         ) : (
                           'To be decided'
@@ -354,6 +372,13 @@ const seoDescription = `${t.fullName || t.name}, ${dateRange(t.start, t.end)}${p
   .tour-hero__champ { color: var(--board-cream); font-size: var(--t-lg); }
   .fx__link { display: contents; color: inherit; text-decoration: none; }
   .fx:has(.fx__link):hover { background: var(--bg-2); }
+  .fx__av {
+    width: 30px; height: 30px; border-radius: 50%; overflow: hidden; flex: none;
+    display: inline-grid; place-items: center;
+    background: var(--bg-3); border: var(--hair) solid var(--rule-2);
+    font-size: 11px; font-weight: 700; color: #fff;
+  }
+  .fx__av img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
   .v2-blog :global(.blog) { display: grid; gap: var(--s4); border-left: 2px solid var(--rule-2); padding-left: var(--s4); }
   .v2-blog :global(.be) { padding-bottom: var(--s3); border-bottom: var(--hair) solid var(--rule); }
   @media (max-width: 720px) {

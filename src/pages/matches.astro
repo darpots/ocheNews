@@ -4,7 +4,7 @@ import Layout from '../layouts/Layout.astro';
 import data from '../data/tournament.json';
 import { flag, surnameOf, formatLabel, tvBadge } from '../lib/pdc.mjs';
 import { cutout, avatarSrc } from '../lib/images.mjs';
-import { ukClock, scoreHtml } from '../lib/format.mjs';
+import { ukClock, scoreHtml, avatarColours, initials } from '../lib/format.mjs';
 import { ukDate } from '../lib/html.mjs';
 import { matchday } from '../lib/feature.mjs';
 
@@ -16,6 +16,10 @@ const active = [...(md.now ? [md.now] : []), ...md.also];
 const upcoming = md.todays.filter(f => !active.includes(f) && f.status !== 'result');
 const done = md.results.filter(f => f.date === today);
 const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : null);
+const avBg = (name?: string) => {
+  const [c1, c2] = avatarColours(name || '');
+  return `background:linear-gradient(135deg,${c1},${c2})`;
+};
 ---
 <Layout
   title={`Live scores · ${t.name}`}
@@ -45,13 +49,21 @@ const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : n
             <li data-fid={f.id} data-sets={f.fmt?.sets ? '1' : '0'}>
               <a class="live-row" href={`/match?id=${f.id}`}>
                 <span class="live-row__p live-row__p--a">
-                  {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" />}
+                  {fa ? (
+                    <img class="live-row__face" src={fa} alt="" width="48" height="48" />
+                  ) : (
+                    <span class="live-row__face live-row__face--init" style={avBg(f.p1?.name)}>{initials(f.p1?.name || '')}</span>
+                  )}
                   <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
                 </span>
                 <strong class="live-row__score num" data-score set:html={f.status === 'live' ? scoreHtml(f.s1, f.s2) : 'v'} />
                 <span class="live-row__p live-row__p--b">
                   <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
-                  {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" />}
+                  {fb ? (
+                    <img class="live-row__face" src={fb} alt="" width="48" height="48" />
+                  ) : (
+                    <span class="live-row__face live-row__face--init" style={avBg(f.p2?.name)}>{initials(f.p2?.name || '')}</span>
+                  )}
                 </span>
                 <span class="live-row__meta">
                   <span class="state-pill" data-state="live" data-pill>{f.status === 'live' ? 'Live' : 'On now'}</span>
@@ -77,13 +89,21 @@ const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : n
             <li data-fid={f.id} data-sets={f.fmt?.sets ? '1' : '0'}>
               <a class="live-row" href={`/match?id=${f.id}`}>
                 <span class="live-row__p live-row__p--a">
-                  {fa && <img class="live-row__face" src={fa} alt="" width="48" height="48" loading="lazy" />}
+                  {fa ? (
+                    <img class="live-row__face" src={fa} alt="" width="48" height="48" loading="lazy" />
+                  ) : (
+                    <span class="live-row__face live-row__face--init" style={avBg(f.p1?.name)}>{initials(f.p1?.name || '')}</span>
+                  )}
                   <span class="live-row__id"><Fragment set:html={flag(f.p1?.country)} /> <span class="live-row__n">{surnameOf(f.p1)}</span></span>
                 </span>
                 <strong class="live-row__score num" data-score>{f.time ? ukClock(f.time) : 'TBC'}</strong>
                 <span class="live-row__p live-row__p--b">
                   <span class="live-row__id"><span class="live-row__n">{surnameOf(f.p2)}</span> <Fragment set:html={flag(f.p2?.country)} /></span>
-                  {fb && <img class="live-row__face" src={fb} alt="" width="48" height="48" loading="lazy" />}
+                  {fb ? (
+                    <img class="live-row__face" src={fb} alt="" width="48" height="48" loading="lazy" />
+                  ) : (
+                    <span class="live-row__face live-row__face--init" style={avBg(f.p2?.name)}>{initials(f.p2?.name || '')}</span>
+                  )}
                 </span>
                 <span class="live-row__meta">
                   <span data-pill>{f.stage}</span>
@@ -178,4 +198,8 @@ const face = (name?: string) => (name ? avatarSrc(name) || cutout(name)?.src : n
 
 <style>
   .live-tv { display: inline-flex; align-items: center; }
+  .live-row__face--init {
+    display: inline-grid; place-items: center;
+    font-size: 14px; font-weight: 700; color: #fff;
+  }
 </style>

@@ -30,7 +30,6 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: u('/play') },
     { loc: u('/play/predictor') },
     { loc: u('/play/guess') },
-    { loc: u('/play/checkout') },
     { loc: u('/about') },
     { loc: u('/privacy') },
     { loc: u('/credits') },

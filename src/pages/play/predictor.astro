@@ -4,8 +4,20 @@
 import Layout from '../../layouts/Layout.astro';
 import data from '../../data/tournament.json';
 import { jsonForHtml } from '../../lib/play-data';
+import { avatarSrc } from '../../lib/images.mjs';
+import { avatarColours, initials } from '../../lib/format.mjs';
 
 const t = data.tournament as any;
+const avatars: Record<string, { img: string | null; init: string; bg: string }> = {};
+for (const s of t.stages || []) {
+  for (const f of s.fixtures || []) {
+    for (const p of [f.p1, f.p2]) {
+      if (!p?.name || avatars[p.name]) continue;
+      const [c1, c2] = avatarColours(p.name);
+      avatars[p.name] = { img: avatarSrc(p.name) || null, init: initials(p.name), bg: `linear-gradient(135deg,${c1},${c2})` };
+    }
+  }
+}
 ---
 <Layout title="Predictor" description={`Pick the winners at the ${t.name}: points for every right call.`} active="play" v2Page>
   <header class="page-head">
@@ -26,7 +38,7 @@ const t = data.tournament as any;
     <div id="pboard" class="board"><p class="muted">Loading the schedule…</p></div>
   </section>
 
-  <script is:inline type="application/json" id="p-data" set:html={jsonForHtml({ id: t.id, name: t.name, stages: t.stages.map((s: any) => ({ name: s.name, fixtures: s.fixtures.map((f: any) => ({ id: f.id, date: f.date, time: f.time, status: f.status, p1: f.p1 && { id: f.p1.id, name: f.p1.name, rank: f.p1.rank ?? null }, p2: f.p2 && { id: f.p2.id, name: f.p2.name, rank: f.p2.rank ?? null }, s1: f.s1, s2: f.s2, winner: f.winner })) })) })} />
+  <script is:inline type="application/json" id="p-data" set:html={jsonForHtml({ id: t.id, name: t.name, avatars, stages: t.stages.map((s: any) => ({ name: s.name, fixtures: s.fixtures.map((f: any) => ({ id: f.id, date: f.date, time: f.time, status: f.status, p1: f.p1 && { id: f.p1.id, name: f.p1.name, rank: f.p1.rank ?? null }, p2: f.p2 && { id: f.p2.id, name: f.p2.name, rank: f.p2.rank ?? null }, s1: f.s1, s2: f.s2, winner: f.winner })) })) })} />
 
   <script>
     import '../../scripts/pages/predictor';
@@ -120,7 +132,15 @@ const t = data.tournament as any;
     background: rgba(255, 90, 78, 0.14); border-color: var(--p1);
     box-shadow: inset 0 0 0 1px var(--p1);
   }
-  .board :global(.pk > span) { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+  .board :global(.pk > .pk-who) { min-width: 0; display: flex; align-items: center; gap: 10px; }
+  .board :global(.pk-av) {
+    width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none;
+    display: inline-grid; place-items: center;
+    background: var(--bg-2); border: var(--hair) solid var(--rule-2);
+    font-size: 12px; font-weight: 700; color: #fff;
+  }
+  .board :global(.pk-av img) { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+  .board :global(.pk .nm) { min-width: 0; overflow-wrap: anywhere; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
   .board :global(.pk small) {
     font-size: var(--t-xs); font-weight: 700; color: var(--mut);
     font-variant-numeric: tabular-nums;
