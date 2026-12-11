@@ -134,20 +134,20 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   </section>
 
   <div class="wrap viewtabs" role="tablist" aria-label="Tournament sections">
-    <button class="vt" role="tab" data-view="schedule" aria-selected="true">Schedule</button>
-    <button class="vt" role="tab" data-view="blog" aria-selected="false" hidden={!days.length} id="vt-blog">{t.start <= buildDay && t.end >= buildDay ? 'Live blog' : 'Day blog'}</button>
-    <button class="vt" role="tab" data-view="draw" aria-selected="false" hidden={!drawHtml}>Draw</button>
-    <button class="vt" role="tab" data-view="prize" aria-selected="false" hidden={!prizeHtml}>Prize money</button>
-    <button class="vt" role="tab" data-view="news" aria-selected="false">News <span class="cnt">{news.length}</span></button>
+    <button class="vt" role="tab" data-view="schedule" aria-controls="tschedule" id="vt-schedule" aria-selected="true">Schedule</button>
+    <button class="vt" role="tab" data-view="blog" aria-controls="tblog" id="vt-blog" aria-selected="false" hidden={!days.length}>{t.start <= buildDay && t.end >= buildDay ? 'Live blog' : 'Day blog'}</button>
+    <button class="vt" role="tab" data-view="draw" aria-controls="tdraw" id="vt-draw" aria-selected="false" hidden={!drawHtml}>Draw</button>
+    <button class="vt" role="tab" data-view="prize" aria-controls="tprize" id="vt-prize" aria-selected="false" hidden={!prizeHtml}>Prize money</button>
+    <button class="vt" role="tab" data-view="news" aria-controls="tnews" id="vt-news" aria-selected="false">News <span class="cnt">{news.length}</span></button>
   </div>
 
-  <section class="wrap tnews" id="tnews" hidden>
+  <section class="wrap tnews" id="tnews" role="tabpanel" aria-labelledby="vt-news" hidden>
     {news.length ? (
       <NewsFeed stories={news} idBase="tn" eager={false} />
     ) : <div class="empty"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them.</p></div>}
   </section>
 
-  <section class="wrap tdraw" id="tdraw" hidden>
+  <section class="wrap tdraw" id="tdraw" role="tabpanel" aria-labelledby="vt-draw" hidden>
     <div class="dr-follow">
       <label for="drfollow">Follow a player through the draw</label>
       <select id="drfollow"><option value="">Pick a player</option></select>
@@ -155,10 +155,10 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     </div>
     <div class="dr-scroll" id="tdrawin" set:html={drawHtml} />
   </section>
-  <section class="wrap tprize" id="tprize" hidden set:html={prizeHtml} />
-  <section class="wrap tblog" id="tblog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
+  <section class="wrap tprize" id="tprize" role="tabpanel" aria-labelledby="vt-prize" hidden set:html={prizeHtml} />
+  <section class="wrap tblog" id="tblog" role="tabpanel" aria-labelledby="vt-blog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
 
-  <section class="wrap" id="tschedule">
+  <section class="wrap" id="tschedule" role="tabpanel" aria-labelledby="vt-schedule">
     <div class="days" id="days" role="group" aria-label="Choose a round" set:html={rounds.length ? (rounds.length > 1 ? `<button class="day all" data-round="all" aria-pressed="false"><span>All rounds</span><b>Every match</b></button>` : '') + renderTabs(rounds, defRound) : ''} />
     <div id="board" class="board" data-day={def} set:html={rounds.length ? renderRound(t, rounds, defRound, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
   </section>
@@ -195,8 +195,8 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   }
   @keyframes champfade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .champ-cut img { animation: none; } }
-  .back { display: block; width: fit-content; color: var(--stage-mut); text-decoration: none; font-weight: 600; font-size: var(--t-sm); margin-bottom: var(--s4); transition: color var(--dur), transform var(--dur) var(--ease-out); }
-  .back:hover { color: var(--stage-fg); transform: translateX(-3px); }
+  .back { display: flex; align-items: center; min-height: 32px; width: fit-content; color: var(--stage-mut); text-decoration: none; font-weight: 600; font-size: var(--t-sm); margin-bottom: var(--s4); transition: color var(--dur), transform var(--dur) var(--ease-out); }
+  .back:hover { color: var(--hover); transform: translateX(-3px); }
   .banner .eyebrow { display: inline-flex; align-items: center; gap: var(--s2); font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--board-cream); }
   .banner .eyebrow::before { content: ''; width: 22px; height: 2px; background: var(--board-red); }
   .title-row { display: flex; align-items: center; gap: 18px; margin: var(--s2) 0 var(--s3); }
@@ -329,7 +329,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .days :global(.day.fin span) { color: var(--gold); }
   .days :global(.day:hover span) { text-decoration: underline; }
   .days :global(.day.on) { border-top-color: var(--board-red); }
-  .days :global(.day.on span) { color: var(--board-cream); }
+  .days :global(.day.on span) { color: var(--name); }
   .board { margin-bottom: var(--s5); }
   .board :global(.spinner) { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: var(--board-red); animation: spin 0.8s linear infinite; margin-bottom: 10px; }
   @keyframes spin { to { transform: rotate(360deg); } }
@@ -384,7 +384,8 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .board :global(.pl .nm b) { font-size: max(14px, min(var(--nm, 24px), 100cqi / (var(--len, 10) * 0.46))); }
   .board :global(.pl small) { color: var(--mut); font-size: 13px; font-weight: 600; }
   .board :global(.pl.won) { background: var(--green-soft); }
-  .board :global(.pl.won b) { color: var(--p2); }
+  .board :global(.pl.won .nm b) { color: var(--name); }
+  .board :global(.fx:has(.fx-link:hover) .pl .nm b) { color: var(--hover); }
   .board :global(.pl.lost) { opacity: 0.6; }
   .board :global(.pl.tbc) { opacity: 0.55; }
   .board :global(.avg) { margin-left: auto; flex: none; display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding: 6px 9px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-num); font-size: 22px; font-variant-numeric: tabular-nums; color: var(--fg-2); }

@@ -1,43 +1,4 @@
-// The visitor's settings: colour theme (footer and More sheet) and keeping a phone's screen on.
-
-// Theme: 'auto' (the device's setting, the default), 'light' or 'dark'. <html data-theme> always
-// holds the one in use (set before first paint in Layout.astro).
-type Pref = 'auto' | 'light' | 'dark';
-const prefNow = (): Pref => {
-  try {
-    const v = localStorage.getItem('oche-theme');
-    return v === 'light' || v === 'dark' ? v : 'auto';
-  } catch {
-    return 'auto';
-  }
-};
-const deviceLight = matchMedia('(prefers-color-scheme: light)');
-const resolve = (p: Pref) => (document.documentElement.classList.contains('oche-v2') ? 'dark' : p === 'auto' ? (deviceLight.matches ? 'light' : 'dark') : p);
-const apply = () => {
-  document.documentElement.dataset.theme = resolve(prefNow());
-};
-const markTheme = () => {
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === prefNow())));
-  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach(b => b.setAttribute('aria-pressed', String(resolve(prefNow()) === 'light')));
-};
-document.addEventListener('click', e => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-theme-set], [data-theme-toggle]');
-  if (!b) return;
-  const pref = b.dataset.themeSet ?? (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-  try {
-    if (pref === 'auto') localStorage.removeItem('oche-theme');
-    else localStorage.setItem('oche-theme', pref);
-  } catch {
-    /* private mode */
-  }
-  apply();
-  markTheme();
-});
-// On Auto, follow the device when it switches (sunset, a control-centre toggle).
-deviceLight.addEventListener('change', () => {
-  if (prefNow() === 'auto') apply();
-});
-document.addEventListener('astro:page-load', markTheme);
+// The visitor's settings: keeping a phone's screen on.
 // ---- Keep the screen on (phones): a screen wake lock while the site is on screen ----
 // On by default on phones, switchable in the Play sheet. The browser drops the lock
 // whenever the page is hidden (another app, the phone locked), so it's asked for
@@ -97,7 +58,5 @@ document.addEventListener('astro:page-load', markTheme);
     });
   document.addEventListener('astro:page-load', hide);
 })();
-// The router swaps <html> attributes on navigation: keep the chosen theme.
-document.addEventListener('astro:after-swap', apply);
 
 export {}; // a module, so its names stay private to it

@@ -825,7 +825,7 @@
   box-shadow: inset 3px 0 var(--p1);
 }
 .oop .is-live .oop__sc {
-  color: var(--p1);
+  color: var(--fg);
 }
 .oop__live {
   display: inline-flex;

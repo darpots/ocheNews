@@ -551,6 +551,8 @@ fieldset.seg input:focus-visible + span {
 
 /* ---------- tables ---------- */
 .table-wrap {
+  /* position: the table's visually hidden header text is absolutely placed and escaped the scroller at tablet width */
+  position: relative;
   overflow-x: auto;
 }
 .data-table {
@@ -1727,14 +1729,16 @@ a.duel__name:hover {
   padding-bottom: var(--s6);
 }
 .profile__back {
-  display: inline-block;
-  margin-bottom: var(--s4);
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-bottom: var(--s3);
   color: var(--mut);
   font-size: var(--t-sm);
   text-decoration: none;
 }
 .profile__back:hover {
-  color: var(--fg);
+  color: var(--hover);
   text-decoration: underline;
 }
 /* Production's "WORLD #1" chip, in the follow-spot */
@@ -2889,14 +2893,6 @@ a:hover .cover__pane img {
   font-size: 26px;
   color: var(--board-cream);
 }
-:root[data-theme='light'] .lb__top strong {
-  color: var(--p1);
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme='dark']) .lb__top strong {
-    color: var(--p1);
-  }
-}
 
 /* ---------- play ---------- */
 .predictor,
@@ -2941,6 +2937,7 @@ a:hover .cover__pane img {
   display: flex;
   align-items: center;
   gap: 6px;
+  color: var(--name);
   min-height: 48px;
   padding: 0 var(--s4);
   border: var(--hair) solid var(--rule-2);
@@ -3296,7 +3293,7 @@ kbd {
 }
 .site-foot__cols div {
   display: grid;
-  gap: 6px;
+  gap: 0;
   align-content: start;
 }
 .site-foot__cols h2 {
@@ -3309,13 +3306,15 @@ kbd {
   margin-bottom: 2px;
 }
 .site-foot__cols a {
+  /* 30px tall: comfortably over the 24px minimum tap target */
+  display: inline-block;
+  padding-block: 4px;
   color: var(--fg-2);
   text-decoration: none;
   font-size: var(--t-sm);
 }
 .site-foot__cols a:hover {
-  color: var(--fg);
-  text-decoration: underline;
+  color: var(--hover);
 }
 .site-foot__base {
   max-width: var(--maxw);
@@ -3388,12 +3387,12 @@ a :is(b, strong, span, h3, h2),
 a:hover :is(b, strong, span, h3, h2) {
   text-decoration: none !important;
 }
-/* Links inside running text are set heavier and in cream, so they stand apart without an underline */
+/* Links inside running text are set heavier and in the link colour (cream on dark), so they stand apart without an underline */
 p a:not([class]),
 li > p a,
 .article__body a,
 .prose a {
-  color: var(--board-cream);
+  color: var(--link);
   font-weight: 700;
 }
 p a:not([class]):hover,

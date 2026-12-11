@@ -132,7 +132,7 @@ const groups = [
 const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}`;
 ---
 <!doctype html>
-<html lang="en-GB" class="oche-v2" data-theme="dark">
+<html lang="en-GB" class="oche-v2">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -339,6 +339,9 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
       } else {
         document.dispatchEvent(new Event('astro:page-load'));
       }
+    </script>
+      <script>
+      import '../scripts/site/tabs';
     </script>
   </body>
 </html>

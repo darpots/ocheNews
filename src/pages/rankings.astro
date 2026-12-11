@@ -255,6 +255,8 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         });
       };
 
+      let lastLayout = '';
+      let sorted: HTMLTableRowElement[] = [...rows];
       const apply = () => {
         const q = (filterInput?.value || '').trim().toLowerCase();
         const onlyFollows = !!followsCb?.checked;
@@ -265,7 +267,12 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         if (how) how.hidden = view !== 'live';
         evCols.forEach(el => (el.hidden = view !== 'live'));
 
-        rows.forEach(tr => {
+        // Rewriting and re-sorting 236 rows is only needed when the view or sort changes;
+        // typing in the filter just shows and hides rows (it was re-sorting on every keystroke).
+        const layout = `${view}|${sortKey}|${sortDir}`;
+        if (layout !== lastLayout) {
+          lastLayout = layout;
+          rows.forEach(tr => {
           const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
           const mv = view === 'live' ? Number(tr.dataset.liveMove) : Number(tr.dataset.move);
           const m = view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
@@ -286,8 +293,11 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
           if (sortKey === 'money') return view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
           return Number(tr.dataset[sortKey] || 0);
         };
-        const sorted = [...rows].sort((a, b) => (val(a) - val(b)) * sortDir);
-        sorted.forEach(tr => tbody.appendChild(tr));
+          sorted = [...rows].sort((a, b) => (val(a) - val(b)) * sortDir);
+          const frag = document.createDocumentFragment();
+          sorted.forEach(tr => frag.appendChild(tr));
+          tbody.appendChild(frag);
+        }
 
         let shown = 0;
         sorted.forEach(tr => {

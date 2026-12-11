@@ -64,7 +64,7 @@ const days = [
 const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today';
 ---
 <section class="daystrip" aria-label="What's on" data-daystrip>
-  <div class="ds-tabs" role="tablist" aria-label="Pick a day">
+  <div class="ds-tabs" role="tablist" aria-label="Pick a day" data-own-keys>
     {days.map(x => (
       <button type="button" role="tab" id={`ds-tab-${x.key}`} aria-controls={`ds-${x.key}`} aria-selected={x.key === open ? 'true' : 'false'} tabindex={x.key === open ? 0 : -1} data-ds={x.key}>
         <b>{x.label}</b><small>{weekday(x.d)} {shortDate(x.d)}</small>

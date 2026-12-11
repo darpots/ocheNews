@@ -34,7 +34,7 @@ const avBg = (name: string) => {
     </div>
   </header>
 
-  <section class="predictor" id="predictor" aria-labelledby="pred-h">
+  <section class="predictor" id="predictor" aria-labelledby="pred-h" data-tid={String(t.id)}>
     <h2 id="pred-h">Game predictor: {t.name}</h2>
     <p class="note">Pick the winner and the score for today's matches. Picks stay saved in your browser.</p>
     {tonight.length > 0 ? (
@@ -111,8 +111,24 @@ const avBg = (name: string) => {
 
   <script>
     function init() {
-      const KEY = 'oche-predictor-quick';
-      type Pick = { w?: string; s?: string };
+      // The same store the home page's Play card and My Oche read (t: the event, for "picks made this event").
+      const KEY = 'oche:picks';
+      const OLD = 'oche-predictor-quick';
+      const tid = document.getElementById('predictor')?.dataset.tid || '';
+      type Pick = { w?: string; s?: string; t?: string };
+      try {
+        // Picks saved under the old name before this change: move them across once.
+        const old = localStorage.getItem(OLD);
+        if (old) {
+          const cur = JSON.parse(localStorage.getItem(KEY) ?? '{}') || {};
+          const prev = JSON.parse(old) || {};
+          for (const [k, v] of Object.entries(prev)) if (!(k in cur)) cur[k] = { ...(v as object), t: tid };
+          localStorage.setItem(KEY, JSON.stringify(cur));
+          localStorage.removeItem(OLD);
+        }
+      } catch {
+        /* storage blocked */
+      }
       const load = (): Record<string, Pick> => {
         try {
           const v = JSON.parse(localStorage.getItem(KEY) ?? '{}');
@@ -153,7 +169,7 @@ const avBg = (name: string) => {
         sync();
         row.addEventListener('change', e => {
           const el = e.target as HTMLInputElement | HTMLSelectElement;
-          picks[id] = { ...picks[id], ...(el.tagName === 'SELECT' ? { s: el.value } : { w: el.value, s: '' }) };
+          picks[id] = { ...picks[id], t: tid, ...(el.tagName === 'SELECT' ? { s: el.value } : { w: el.value, s: '' }) };
           sync();
           save(picks);
           saved.textContent = 'Saved';

@@ -165,7 +165,9 @@ export function renderDraw(t) {
     const done = f.status === 'result';
     const w = done ? f.winner : null;
     const pr = slots.get(f.id);
-    return `<a class="dr-m ${f.status}" ${f.p1 && f.p2 ? `href="/match?id=${esc(f.id)}"` : ''}>${side(f.p1, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s1, w && w === f.p1?.id, done, pr?.[0])}${side(f.p2, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s2, w && w === f.p2?.id, done, pr?.[1])}</a>`;
+    // A match only links once both players are known; until then it's a plain box, not an <a> without href.
+    const tag = f.p1 && f.p2 ? 'a' : 'div';
+    return `<${tag} class="dr-m ${f.status}"${tag === 'a' ? ` href="/match?id=${esc(f.id)}"` : ''}>${side(f.p1, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s1, w && w === f.p1?.id, done, pr?.[0])}${side(f.p2, f.status === 'upcoming' && !(f.s1 + f.s2) ? '' : f.s2, w && w === f.p2?.id, done, pr?.[1])}</${tag}>`;
   };
   const note = redrawn
     ? '<p class="muted dr-note">This event is redrawn after every round, so each column is that round\'s draw, in order of play, rather than a bracket.</p>'

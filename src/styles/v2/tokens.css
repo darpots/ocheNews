@@ -60,8 +60,7 @@
 }
 
 /* Dark (primary theme) */
-:root,
-:root[data-theme='dark'] {
+:root {
   color-scheme: dark;
   --bg: #121419;
   --bg-2: #1a1d24;
@@ -87,32 +86,7 @@
   --shadow: 0 10px 30px -8px rgb(0 0 0 / 0.6);
 }
 
-:root[data-theme='light'] {
-  color-scheme: light;
-  --bg: #f5f4f1;
-  --bg-2: #ffffff;
-  --bg-3: #ebe8e2;
-  --rule: #dad6cf;
-  --rule-2: #b9b3a9;
-  --edge: #8a8378;
-  --fg: #17140f;
-  --fg-2: #3e3832;
-  --mut: #6b6459;
-  --spot: #17140f;
-  --name: var(--fg); /* player names: board cream on dark grounds */
-  --hover: #8a5a00; /* link hover: brass, dark enough on light grounds */
-  --on-spot: #f3e6c8;
-  --p1: #c62a21;
-  --p1-fill: #d1322a;
-  --p2: #0f7a45;
-  --p2-fill: #16934f;
-  --live: #c62a21;
-  --link: #17140f;
-  --sel: rgb(209 50 42 / 0.18);
-  --shadow: 0 10px 30px -10px rgb(40 30 20 / 0.25);
-}
-
-/* A stage block re-scopes the theme to dark, whatever the page theme is. */
+/* A stage block keeps its own dark stage colours. */
 .on-stage {
   color-scheme: dark;
   --bg: var(--stage);

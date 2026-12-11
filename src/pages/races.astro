@@ -185,7 +185,7 @@ const avg12 = (id?: string | null) => {
     </div>
 
     {races.map((r, i) => (
-      <article class="panel" role="tabpanel" id={r.key} aria-labelledby={`tab-${r.key}`} hidden={i !== 0}>
+      <div class="panel" role="tabpanel" id={r.key} aria-labelledby={`tab-${r.key}`} hidden={i !== 0}>
         <header class="ph">
           <div>
             <span class="lbl">{r.when || (r.ev ? dateRange(r.ev.start, r.ev.end) : 'Dates to come')}</span>
@@ -233,7 +233,7 @@ const avg12 = (id?: string | null) => {
           ))}
         </div>
         <p class="foot">{r.key === 'matchplay' || r.key === 'grand-prix' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
-      </article>
+      </div>
     ))}
 
     <p class="also">Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the Order of Merit to decide which round they start in; the World Cup picks each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World Championship mix the lists with qualifiers.</p>
