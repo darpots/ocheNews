@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T20:07:29.133Z",
+ "updatedAt": "2026-12-11T21:07:43.715Z",
  "tournament": {
   "winner": null,
   "id": "10873",
@@ -27,7 +27,7 @@
      {
       "id": "518512",
       "date": "2026-12-11",
-      "time": "21:15",
+      "time": "21:20",
       "status": "upcoming",
       "p1": {
        "id": "40676",
@@ -100,8 +100,8 @@
      {
       "id": "518573",
       "date": "2026-12-11",
-      "time": "20:15",
-      "status": "upcoming",
+      "time": "20:10",
+      "status": "result",
       "p1": {
        "id": "585",
        "name": "Max Hopp",
@@ -118,15 +118,36 @@
        "country": "GB-SCT",
        "ranking": 100
       },
-      "s1": 0,
-      "s2": 0,
-      "winner": null,
-      "order": null
+      "s1": 3,
+      "s2": 2,
+      "winner": "585",
+      "order": null,
+      "stats": [
+       {
+        "avg": 97.73,
+        "f9": null,
+        "t80": 7,
+        "t140": 11,
+        "t100": 27,
+        "co": 78.57,
+        "hi": 155
+       },
+       {
+        "avg": 93.94,
+        "f9": null,
+        "t80": 8,
+        "t140": 14,
+        "t100": 14,
+        "co": 28.57,
+        "hi": 96
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518523",
       "date": "2026-12-11",
-      "time": "22:15",
+      "time": "22:20",
       "status": "upcoming",
       "p1": {
        "id": "31031",
@@ -1750,9 +1771,16 @@
       "time": "12:30",
       "status": "upcoming",
       "p1": null,
-      "p2": null,
+      "p2": {
+       "id": "585",
+       "name": "Max Hopp",
+       "last": "Hopp",
+       "nick": "Maximiser",
+       "country": "DE",
+       "ranking": 63
+      },
       "s1": null,
-      "s2": null,
+      "s2": 0,
       "winner": null,
       "order": null
      },
