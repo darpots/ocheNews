@@ -15,7 +15,7 @@ const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse
 const fixtures = (t.stages || []).flatMap((s: any) => s.fixtures.map((f: any) => ({ ...f, stage: s.name })));
 const weekday = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
 
-type Item = { id: string; name: string; href: string; tv: string | null; line: string; live?: boolean };
+type Item = { id: string; name: string; href: string; tv: string | null; line: string; live?: boolean; rest?: string };
 function itemsFor(d: string): Item[] {
   return (calendar.events as any[])
     .filter(e => e.start <= d && e.end >= d)
@@ -27,6 +27,7 @@ function itemsFor(d: string): Item[] {
       const dayOf = of > 1 ? (d === e.end ? 'Final day' : `Day ${n} of ${of}`) : 'One-day event';
       let line = dayOf;
       let live = false;
+      let rest = '';
       if (mine && !mine.length) line = 'Rest day: no matches';
       else if (mine) {
         const done = mine.filter((f: any) => f.status === 'result').length;
@@ -38,13 +39,14 @@ function itemsFor(d: string): Item[] {
         else if (d > today) line = `${first ? `From ${ukClock(first)} · ` : ''}${matches}${rounds ? ` · ${rounds}` : ''} · ${dayOf}`;
         else {
           live = mine.some((f: any) => f.status === 'live');
+          rest = `${rounds ? ` · ${rounds}` : ''} · ${dayOf}`;
           line = done
             ? `${done} of ${matches} played${rounds ? ` · ${rounds}` : ''} · ${dayOf}`
             : `${first ? `From ${ukClock(first)} · ` : ''}${matches}${rounds ? ` · ${rounds}` : ''} · ${dayOf}`;
         }
       }
       if (d === e.end && e.winner && d <= today) line += ` · Won by ${e.winner.name}`;
-      return { id: String(e.id), name: e.name, href: mine && mine.length ? `${href}?day=${d}` : href, tv: e.broadcaster || null, line, live };
+      return { id: String(e.id), name: e.name, href: mine && mine.length ? `${href}?day=${d}` : href, tv: e.broadcaster || null, line, live, rest };
     });
 }
 
@@ -77,7 +79,7 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
             <li>
               <a href={i.href}>
                 {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
-                <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small>{i.line}</small></span>
+                <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small data-ds-line={x.key === 'today' && i.rest ? i.id : undefined} data-rest={x.key === 'today' && i.rest ? i.rest : undefined}>{i.line}</small></span>
                 <span class="ds-go" aria-hidden="true">→</span>
               </a>
             </li>

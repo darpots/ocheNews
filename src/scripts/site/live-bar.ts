@@ -91,6 +91,18 @@ import { ukDate } from '../../lib/html.mjs';
       document.querySelectorAll<HTMLElement>(`[data-ds-live="${id}"]`).forEach(pill => {
         if (pill.hidden === showingLive) pill.hidden = !showingLive;
       });
+      // And its line ("3 of 4 played"), which the build fixed: count today's matches from the feed.
+      const todays = fx.filter((f: any) => f.startDate === d);
+      if (todays.length) {
+        const done = todays.filter((f: any) => /result/i.test(f.status)).length;
+        const on = todays.some((f: any) => /live|progress/i.test(f.status));
+        const n = `${todays.length} match${todays.length === 1 ? '' : 'es'}`;
+        const head = on ? `Match ${Math.min(done + 1, todays.length)} of ${todays.length} on now` : done ? `${done} of ${n} played` : '';
+        document.querySelectorAll<HTMLElement>(`[data-ds-line="${id}"]`).forEach(el => {
+          const text = head ? `${head}${el.dataset.rest}` : '';
+          if (text && el.textContent !== text) el.textContent = text;
+        });
+      }
     } catch {
       /* keep the last state; markStale flags it after a minute */
     }
