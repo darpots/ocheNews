@@ -86,9 +86,8 @@
   text-decoration: none;
   font-weight: 600;
 }
-.oop a.oop__pair.fav::before {
+.oop a.oop__pair.fav .oop__p:last-child::after {
   content: '★';
-  order: 1;
   color: var(--spot);
   font-size: var(--t-xs);
 }
@@ -281,6 +280,9 @@
   letter-spacing: -0.03em;
   color: var(--board-cream);
 }
+.home-stage .ft-id .nf {
+  display: block;
+}
 .home-stage .ft-who.l .ft-id b {
   border-left: 3px solid var(--p1-fill);
   padding-left: var(--s3);
@@ -306,7 +308,8 @@
   grid-row: 3;
   display: grid;
   gap: 4px;
-  padding-top: var(--s2);
+  /* Room above the score left for the visit card, clear of the flag and ranking */
+  padding-top: 36px;
 }
 .home-stage .ft-big.l {
   grid-column: 1;
@@ -340,7 +343,7 @@
   border-radius: 50%;
   border: 1.5px solid var(--stage-mut);
 }
-.home-stage .ft-pips i.on {
+.home-stage .ft-pips i.hit {
   background: var(--board-cream);
   border-color: var(--board-cream);
 }
@@ -507,74 +510,6 @@
   margin-left: auto;
   color: var(--mut);
 }
-.v2-next {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--s2) var(--s4);
-  padding: var(--s3) var(--s4);
-  border-radius: var(--r-md);
-  border: var(--hair) solid var(--rule);
-  background: var(--bg-2);
-  text-decoration: none;
-  color: var(--fg);
-  font-size: var(--t-sm);
-}
-.v2-next .lbl {
-  flex-basis: 100%;
-  color: var(--mut);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-}
-/* The matchup is the biggest thing on the card, not its label */
-.v2-next .nu-names {
-  font: 850 clamp(28px, 2.4vw, 36px) / 0.95 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  text-transform: uppercase;
-  word-spacing: 0.12em;
-  color: var(--fg);
-}
-.v2-next .nu-sub {
-  color: var(--fg-2);
-}
-.v2-next:hover {
-  border-color: var(--rule-2);
-}
-.res-list {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 0 var(--s6);
-  border-top: var(--hair) solid var(--rule-2);
-}
-.res-list a {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1fr) auto minmax(0, 1fr);
-  gap: var(--s2);
-  align-items: center;
-  padding: 10px 0;
-  border-bottom: var(--hair) solid var(--rule);
-  text-decoration: none;
-  color: var(--fg);
-  font-size: var(--t-sm);
-}
-.res-list .rd {
-  color: var(--mut);
-  font-size: var(--t-xs);
-}
-.res-list .rn.r {
-  text-align: right;
-}
-.res-list .rn.w {
-  font-weight: 700;
-}
-.res-list .rs {
-  font: 700 18px var(--font-display);
-  color: var(--spot);
-  text-align: center;
-  min-width: 3ch;
-}
-
 .play-cards {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -722,7 +657,8 @@
   transition: color var(--dur);
 }
 .home-stage .ft-id b a:hover,
-.home-stage .ft-p:has(.ft-plink:hover) ~ .ft-who .ft-id b a {
+.home-stage .ft-p.l:has(.ft-plink:hover) ~ .ft-who.l .ft-id b a,
+.home-stage .ft-p.r:has(.ft-plink:hover) ~ .ft-who.r .ft-id b a {
   color: var(--p1);
 }
 
@@ -800,4 +736,133 @@
     font-size: 22px;
     padding: 0 7px;
   }
+}
+
+/* The dart marking who started the leg sits on the centre side of the score left, out of
+   the flow, so the score never moves when the start passes to the other player. */
+.home-stage .ft-rem {
+  position: relative;
+}
+.home-stage .ft-dw:empty {
+  display: none;
+}
+.home-stage .ft-dw {
+  position: absolute;
+  top: 50%;
+  display: block;
+  width: max-content;
+  line-height: 0;
+  color: var(--stage-fg);
+  opacity: 0.85;
+}
+.home-stage .ft-big.l .ft-dw {
+  left: 100%;
+  margin-left: 12px;
+  transform: translateY(-50%) scaleX(-1);
+}
+.home-stage .ft-big.r .ft-dw {
+  right: 100%;
+  margin-right: 12px;
+  transform: translateY(-50%);
+}
+.home-stage .ft-dw svg {
+  width: 36px;
+  max-width: none;
+  height: 27px;
+}
+@media (max-width: 640px) {
+  .home-stage .ft-dw svg {
+    width: 26px;
+    height: 20px;
+  }
+  .home-stage .ft-big.l .ft-dw {
+    margin-left: 6px;
+  }
+  .home-stage .ft-big.r .ft-dw {
+    margin-right: 6px;
+  }
+}
+
+/* Order of play: live matches marked and scored, finished ones show the result.
+   Three columns, so every score or "v" sits on one centre line: the first player
+   right-aligned to it, the second left-aligned from it. */
+.oop a.oop__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2.6em minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+}
+.oop__p {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  white-space: nowrap;
+  color: var(--name);
+}
+.oop__p:first-child {
+  justify-self: end;
+}
+.oop__pair > .oop__v,
+.oop__pair > .oop__sc {
+  justify-self: center;
+  white-space: nowrap;
+}
+.oop .oop__p.l {
+  color: var(--mut);
+  font-weight: 500;
+}
+.oop .oop__p.w {
+  font-weight: 800;
+}
+.oop__sc {
+  color: var(--board-cream);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.oop .is-done time {
+  color: var(--mut);
+}
+.oop li.is-live {
+  margin-left: calc(-1 * var(--s2));
+  padding-left: var(--s2);
+  border-radius: var(--r-sm);
+  background: linear-gradient(90deg, rgb(255 90 78 / 0.16), rgb(255 90 78 / 0.04));
+  box-shadow: inset 3px 0 var(--p1);
+}
+.oop .is-live .oop__sc {
+  color: var(--p1);
+}
+.oop__live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--r-sm);
+  background: var(--p1-solid);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.oop__live::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff;
+  animation: dslive 1.6s infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .oop__live::before {
+    animation: none;
+  }
+}
+
+/* While a match is live the tale of the tape steps aside: the match centre has the live stats */
+.home-stage:has(.ft-live.is-live) .home-stage__tape {
+  display: none;
 }

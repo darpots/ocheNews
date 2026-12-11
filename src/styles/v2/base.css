@@ -77,9 +77,9 @@ a {
 /* Hover: links turn board red. Kept at the lowest specificity and early in the file, so buttons,
    cards and tabs that set their own colours keep them. */
 /* Hover: every link highlights in board red, including card links (their headline turns red).
-   Buttons, tabs and filled pills keep their own colours. */
+   Buttons, tabs, filled pills and the cream date chips keep their own colours. */
 a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover,
-a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover :is(h2, h3, h4, b, strong) {
+a:not(.btn, .newsbtn, .champ, .tool, [role='tab'], .lb-tag):hover :is(h2, h3, h4, b, strong):not(.ev-card__date *) {
   color: var(--p1) !important;
 }
 :focus-visible {
@@ -3396,4 +3396,15 @@ p a:not([class]):hover,
   .row-link__target {
     transition: none;
   }
+}
+
+/* Player names are board cream wherever they appear (white on the light theme). Losers and
+   dimmed rows keep their muted colour; hover still turns them red. */
+a[href^='/players/']:not(.btn, .spot),
+.rk-player a,
+.mini-rank a,
+.podium__name,
+.pl .nm b,
+.dr-p:not(.l, .me) > span {
+  color: var(--name);
 }

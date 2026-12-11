@@ -2,9 +2,9 @@
 import { normaliseTournament, applyLive, surnameOf, legResult, legSummary } from '../../lib/pdc.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
 import { liveFor, liveDown, watchLive, unwatch, isPushing, isLiveNow, currentLeg, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { matchday, featureTile, nextTileInner } from '../../lib/feature.mjs';
+import { matchday, featureTile, oopRow } from '../../lib/feature.mjs';
+import { markFollowed } from '../../lib/follow.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
-import { shortDate, scoreHtml } from '../../lib/format.mjs';
 import { ukDate } from '../../lib/html.mjs';
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 
@@ -17,6 +17,7 @@ function init() {
   const box = document.getElementById('feature');
   // Players with a profile here: their picture and name in the feature link to it.
   const profileLinks = JSON.parse(document.getElementById('profile-links')?.textContent || '{}') as Record<string, string>;
+  markFollowed(document.getElementById('oop') || undefined);
   if (!box) return;
   // The tile's content (redrawn in place); the freshness line and status sit outside it.
   const inner = document.getElementById('feature-in') || box;
@@ -177,35 +178,18 @@ function init() {
         if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks));
         holdKey = pick ? (synced.get(String((pick[0] as any).id))?.holdKey ?? null) : null;
         showHolding();
-        const nu = document.getElementById('nextup') as HTMLAnchorElement | null;
-        const after = md.todays.find(
-          (f: any) =>
-            f.status !== 'result' && f !== pick?.[0] && (!md.now || f !== md.now) && !md.also.includes(f) && f.time >= ((pick?.[0] as any)?.time || ''),
-        );
-        if (nu) {
-          if (after) {
-            patch(nu, nextTileInner(after, box.dataset.name!, pick ? { f: pick[0], mode: pick[1] } : null));
-            if (nu.getAttribute('href') !== `/match?id=${after.id}`) nu.href = `/match?id=${after.id}`;
-            if (nu.hidden) nu.hidden = false;
-          } else if (!nu.hidden) nu.hidden = true;
-        }
-        const ol = document.getElementById('results');
-        if (ol) {
-          const list = md.results.slice(0, 6);
-          // No results yet (or the feed lost them): no tile, rather than an empty one.
-          const tile = document.getElementById('restile')!;
-          if (tile.hidden !== !list.length) tile.hidden = !list.length;
-          setText(document.getElementById('reshead'), md.results.some((f: any) => f.date === today()) ? 'Today’s results' : 'Latest results');
-          const e = (x: unknown) => String(x ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]!);
+        // Order of play: live matches marked with their score, finished ones with the result.
+        const oop = document.getElementById('oop');
+        if (oop) {
+          const leadId = pick ? String((pick[0] as any).id) : '';
           draw(
-            ol,
-            list
-              .map(
-                (f: any) =>
-                  `<li><a href="/match?id=${e(f.id)}"><span class="rd">${e(shortDate(f.date))}</span><span class="rn${f.winner === f.p1.id ? ' w' : ''}">${e(surnameOf(f.p1))}</span><span class="poster-num rs">${scoreHtml(f.s1, f.s2)}</span><span class="rn r${f.winner === f.p2.id ? ' w' : ''}">${e(surnameOf(f.p2))}</span></a></li>`,
-              )
+            oop,
+            md.todays
+              .slice(0, 6)
+              .map((f: any) => oopRow(f, String(f.id) === leadId))
               .join(''),
           );
+          markFollowed(oop);
         }
         // Only a good refresh if the live scores came back too, not just the schedule.
         if (!liveDown()) lastOk = Date.now();

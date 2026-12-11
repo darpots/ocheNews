@@ -157,7 +157,7 @@ export function renderDraw(t) {
   const slots = projectSlots(t);
   // An empty slot stays blank until its player is known (a feeding match already won shows the winner).
   // Name, flag, then the world ranking (#n), as everywhere on the site.
-  const who = p => `${esc(surnameOf(p))} ${flag(p.country)}${p.ranking ? ` <small>#${esc(p.ranking)}</small>` : ''}`;
+  const who = p => `<span class="dr-n">${esc(p.name || surnameOf(p))}</span> ${flag(p.country)}${p.ranking ? ` <small>#${esc(p.ranking)}</small>` : ''}`;
   const tbc = pr => (pr?.player ? who(pr.player) : '&nbsp;');
   const side = (p, s, won, done, pr) =>
     `<div class="dr-p${won ? ' w' : done ? ' l' : ''}"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? who(p) : tbc(pr)}</span><b>${s ?? ''}</b></div>`;
@@ -181,7 +181,7 @@ function renderPublishedDraw(t) {
     .sort((a, b) => (b.round ?? 0) - (a.round ?? 0))
     .slice(1);
   const side = p =>
-    `<div class="dr-p"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `${esc(surnameOf(p))} ${flag(p.country)}${p.ranking ? ` <small>#${esc(p.ranking)}</small>` : p.seed ? ` <small>(${p.seed})</small>` : ''}` : '&nbsp;'}</span><b></b></div>`;
+    `<div class="dr-p"${p?.id ? ` data-pid="${esc(p.id)}" data-pname="${esc(p.name)}"` : ''}><span>${p ? `<span class="dr-n">${esc(p.name || surnameOf(p))}</span> ${flag(p.country)}${p.ranking ? ` <small>#${esc(p.ranking)}</small>` : p.seed ? ` <small>(${p.seed})</small>` : ''}` : '&nbsp;'}</span><b></b></div>`;
   const cell = m => `<div class="dr-m upcoming">${side(m[0])}${side(m[1])}</div>`;
   const cols = [{ name: t.draw.stage, cells: first.map(cell) }];
   let n = first.length;

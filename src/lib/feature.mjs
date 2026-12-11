@@ -5,8 +5,7 @@
 // biggest thing, each player's score left in the leg comes second, and the
 // averages are small and labelled. Set play also shows the legs in the set.
 import { flag, formatLabel, surnameOf, onBreak, visitShown } from './pdc.mjs';
-import { ukTime, scoreHtml } from './format.mjs';
-import { nextTileLabel } from './next-label.mjs';
+import { ukTime, ukClock, scoreHtml } from './format.mjs';
 import { startDart, dartPips, lastVisitDarts, cardLeft } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 import { esc } from './html.mjs';
@@ -136,13 +135,18 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
     </div><a class="ft-link" href="/match?id=${esc(f.id)}" aria-label="Match centre: ${esc(`${f.p1.name} v ${f.p2.name}`)}">Match centre</a>${others}`;
 }
 
-/** HTML for the "Next up" tile (inside its <a>). feature: see nextTileLabel.
- * @param {any} f
- * @param {string} eventName
- * @param {{ f: any, mode: string } | null} [feature]
+/**
+ * One order-of-play row: time, then "Name flag #rank v Name flag #rank". In play the time
+ * becomes a Live marker and the score takes the "v"'s place; a finished match shows its
+ * result there, winner bold. lead: the match the big tile is showing.
  */
-export function nextTileInner(f, eventName, feature = null) {
-  return `<span class="lbl">${esc(nextTileLabel(f, feature))}</span>
-    <span class="poster nu-names">${esc(surnameOf(f.p1))} v ${esc(surnameOf(f.p2))}</span>
-    <span class="nu-sub">${esc(f.stage || '')} · ${esc(eventName)}</span>`;
+export function oopRow(f, lead = false) {
+  const live = f.status === 'live';
+  const done = f.status === 'result';
+  const p = (x, won) =>
+    `<span class="oop__p${done ? (won ? ' w' : ' l') : ''}">${esc(surnameOf(x))} ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
+  const mid = live || done ? `<span class="oop__sc num">${scoreHtml(f.s1 ?? 0, f.s2 ?? 0)}</span>` : '<span class="oop__v">v</span>';
+  const when = live ? '<span class="oop__live">Live</span>' : `<time class="num" datetime="${esc(f.time || '')}">${f.time ? ukClock(f.time) : 'TBC'}</time>`;
+  const cls = ['row-link', live && 'is-live', done && 'is-done', lead && 'is-lead'].filter(Boolean).join(' ');
+  return `<li class="${cls}">${when}<a class="oop__pair row-link__target" href="/match?id=${esc(f.id)}" data-players="${esc(`${f.p1.id} ${f.p2.id}`)}">${p(f.p1, f.winner === f.p1.id)} ${mid} ${p(f.p2, f.winner === f.p2.id)}</a></li>`;
 }
