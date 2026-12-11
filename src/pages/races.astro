@@ -4,7 +4,6 @@
 // how much. Lists from src/data/rankings.json (World) and src/data/lists.json
 // (ProTour, European Tour, Players Championship). Rules: PDC Tour rules 2026, 3.1.
 import Layout from '../layouts/Layout.astro';
-import ListNav from '../components/ListNav.astro';
 import lists from '../data/lists.json';
 import rankings from '../data/rankings.json';
 import calendar from '../data/calendar.json';
@@ -157,7 +156,10 @@ const avg12 = (id?: string | null) => {
   <header class="page-head">
     <h1>Qualification races</h1>
     <p class="page-head__dek">Most TV events take their players straight from a ranking list on a set date. Here's who is in, and who is just missing out.</p>
-    <ListNav here="/races" />
+    <div class="page-head__actions">
+      <a class="btn" href="/rankings">Rankings</a>
+      <a class="btn" href="/calendar">Calendar</a>
+    </div>
   </header>
 
   <section class="how">

@@ -1681,7 +1681,7 @@ a.duel__name:hover {
   width: 680px;
   height: 680px;
   left: 77%;
-  top: 56%;
+  top: 64%;
   translate: -50% -50%;
   pointer-events: none;
 }
@@ -1781,12 +1781,18 @@ a.duel__name:hover {
   justify-content: center;
 }
 .profile__figure img {
-  max-height: 440px;
+  max-height: 500px;
   width: auto;
   -webkit-mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent), linear-gradient(#000 70%, transparent 99%);
   -webkit-mask-composite: source-in;
   mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent), linear-gradient(#000 70%, transparent 99%);
   mask-composite: intersect;
+}
+.profile__figure img.studio {
+  /* PDC studio shots have a lot of empty frame: scale up and let the head clip the top */
+  max-height: none;
+  height: 620px;
+  margin-top: -140px;
 }
 .profile__initials {
   font: 800 200px/1 var(--font-display);
@@ -2884,6 +2890,12 @@ a:hover .cover__pane img {
 .lb__list a:hover {
   text-decoration: underline;
 }
+/* Order of Merit position after the flag */
+.lb__rk {
+  color: var(--mut);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
 .lb__list strong {
   font: 700 18px var(--font-display);
   font-variation-settings: 'wdth' var(--wdth-num);
@@ -3372,6 +3384,13 @@ h2 {
 .profile__keys dd.profile__walk {
   font: 600 var(--t-md) / 1.3 var(--font-ui);
   font-variation-settings: normal;
+}
+.profile__keys dd.profile__walk small {
+  display: block;
+  margin-top: 2px;
+  color: var(--mut);
+  font-size: var(--t-sm);
+  font-weight: 500;
 }
 
 /* The live feed's holder is never shown (scripts/site/live-bar.ts only reads it). */

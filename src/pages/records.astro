@@ -70,7 +70,7 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
           return (
             <li class:list={[{ 'row-link': !profile }]}>
               <span class="n poster-num">{i + 1}</span>
-              <span class="w">{profile ? <a href={profile}>{who(r.pid)}</a> : who(r.pid)}<small>v {who(r.opp)} · {r.score} · {ev(r.tid)} {r.stage && `· ${r.stage}`} · {day(r.date)}</small></span>
+              <span class="w">{profile ? <a href={profile}>{who(r.pid)}</a> : who(r.pid)}<small>v {who(r.opp)} {r.score && <b class="num">{r.score}</b>}</small><small>{ev(r.tid)} · {day(r.date)}</small>{r.stage && <small>{r.stage}</small>}</span>
               <a class:list={['v poster-num', { 'row-link__target': !profile }]} href={`/match?id=${r.fid}`}>{r.avg.toFixed(2)}</a>
             </li>
           );
@@ -96,14 +96,17 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       </ol>
     </article>
 
-    <article class="tile tile-volt">
+    <article class="tile tile-card">
       <h2 class="lbl">The 170 club · {ton70.length} this season</h2>
       <ol class="list">
         {kings170.map(([id, n], i) => (
           <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{link(id) ? <a class="row-link__target" href={link(id)!}>{who(id)}</a> : who(id)}</span><b class="v poster-num">{n}</b></li>
         ))}
       </ol>
-      <p class="latest">Latest: {ton70.slice(0, 4).map(r => `${who(r.pid)} (${ev(r.tid)}, ${day(r.date)})`).join(' · ')}</p>
+      <h3 class="latest-h">Latest</h3>
+      <ul class="latest">
+        {ton70.slice(0, 4).map(r => <li><b>{who(r.pid)}</b><small>{ev(r.tid)} · {day(r.date)}</small></li>)}
+      </ul>
     </article>
 
     <article class="tile tile-card">
@@ -126,14 +129,16 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
   .list { list-style: none; margin: 0; padding: 0; }
   .list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
   .tile-ink .list li { border-color: rgba(255, 255, 255, .1); }
-  .tile-volt .list li { border-color: rgba(11, 12, 16, .15); }
-  .tile-volt .row-link:has(.row-link__target):is(:hover, :focus-within) { color: var(--fg); }
   .n { font-size: 24px; opacity: .6; }
   .w { font-weight: 700; min-width: 0; }
   .w a { text-decoration: none; }
   .w small { display: block; font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .v { font-size: 30px; text-decoration: none; }
   .tile-ink .v { color: var(--volt); }
-  .latest { margin: 12px 0 0; font-size: 13px; font-weight: 600; }
+  .w small b { font-weight: 700; }
+  .latest-h { margin: 18px 0 6px; font-size: var(--t-sm); color: var(--mut); font-weight: 600; }
+  .latest { list-style: none; margin: 0; padding: 0; }
+  .latest li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .latest small { color: var(--mut); font-weight: 600; text-align: right; }
   @media (max-width: 820px) { .rec { grid-template-columns: 1fr; } .rec .big { grid-row: auto; } }
 </style>

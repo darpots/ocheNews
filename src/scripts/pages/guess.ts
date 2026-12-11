@@ -1,4 +1,4 @@
-// Browser script for /play/guess (moved out of the page so it can be checked and tested on its own).
+// Browser script for the Guess the player game on /play (moved out of the page so it can be checked and tested on its own).
 import { esc, ukDate } from '../../lib/html.mjs';
 const KEY = 'oche:guess';
 const norm = (s: string) =>

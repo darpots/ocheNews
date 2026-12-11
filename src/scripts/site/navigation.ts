@@ -6,9 +6,9 @@ const keyFor = (path: string) => {
   if (p === '/') return 'home';
   const [, a, b] = p.split('/');
   if (a === 'tournament') return b === document.querySelector<HTMLElement>('.top nav')?.dataset.current ? 'matches' : 'calendar';
-  // Stats and Records sit under Rankings; races, Q-School and the Worlds hub under Events (the calendar); My Oche under Play.
+  // Stats and Records sit under Rankings; races and the Worlds hub under Events (the calendar); My Oche under Play.
   if (['players', 'stats', 'records', 'h2h'].includes(a)) return 'rankings';
-  if (['races', 'q-school', 'world-championship'].includes(a)) return 'calendar';
+  if (['races', 'world-championship'].includes(a)) return 'calendar';
   if (a === 'my') return 'play';
   return a;
 };

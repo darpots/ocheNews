@@ -28,8 +28,6 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: u('/records') },
     { loc: u('/h2h') },
     { loc: u('/play') },
-    { loc: u('/play/predictor') },
-    { loc: u('/play/guess') },
     { loc: u('/about') },
     { loc: u('/privacy') },
     { loc: u('/credits') },

@@ -3,11 +3,9 @@ import Layout from '../layouts/Layout.astro';
 import CalendarMonths from '../components/CalendarMonths.astro';
 import type { Ev } from '../lib/calendar-cards';
 import calendar from '../data/calendar.json';
-import { qschoolInSeason } from '../lib/lists';
 import { ukDate } from '../lib/html.mjs';
 
 const today = ukDate();
-const showQSchool = qschoolInSeason(today);
 const tvName = (b?: string | null) => (b === 'sky' ? 'Sky Sports' : b === 'itv' ? 'ITV' : b === 'pdctv' ? 'PDCTV' : b ? b.toUpperCase() : 'TBC');
 
 const events = (calendar.events as Ev[]).filter(e => e.end >= `${Number(today.slice(0, 4))}-01-01`).sort((a, b) => a.start.localeCompare(b.start));
@@ -34,14 +32,8 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
     <h1>Calendar</h1>
     <p class="page-head__dek">Every televised PDC major, Premier League night, World Series and European Tour event, with the channel. All times UK.</p>
     <div class="page-head__actions">
-      <a class="btn" href="/races">
-        Qualification races
-      </a>
-      {showQSchool && (
-        <a class="btn" href="/q-school">
-          Q-School
-        </a>
-      )}
+      <a class="btn" href="/rankings">Rankings</a>
+      <a class="btn" href="/races">Qualification races</a>
     </div>
   </header>
 

@@ -10,7 +10,7 @@ const MIN = 20;
 const qual = all.filter(x => (x.st.matches || 0) >= MIN);
 const MIN_CO = 200;
 
-type Row = { p: any; v: number; shown: string; sub?: string };
+type Row = { p: any; rank: number; v: number; shown: string; sub?: string };
 const board = (
   list: typeof all,
   value: (x: (typeof all)[number]) => number | null | undefined,
@@ -23,7 +23,7 @@ const board = (
     .filter((r): r is { x: (typeof all)[number]; v: number } => r.v != null && Number.isFinite(r.v) && r.v > 0)
     .sort((a, b) => (asc ? a.v - b.v : b.v - a.v))
     .slice(0, 10)
-    .map(({ x, v }) => ({ p: x.p, v, shown: fmt(v), sub: sub?.(x) }));
+    .map(({ x, v }) => ({ p: x.p, rank: x.rank.pos, v, shown: fmt(v), sub: sub?.(x) }));
 
 const boards = [
   { key: 'avg', title: 'Three-dart average', rows: board(qual, x => x.st.avg, v => v.toFixed(2)) },
@@ -38,6 +38,7 @@ const boards = [
 ];
 
 const byId = new Map(all.map(x => [String(x.p.id), x.p]));
+const rankOf = new Map(all.map(x => [String(x.p.id), x.rank.pos]));
 const eloTop = ((eloData as any).players || []).slice(0, 10);
 ---
 <Layout
@@ -50,9 +51,7 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
     <h1>Stats</h1>
     <p class="page-head__dek">Who's best at what over the last 12 months, from every PDC main-tour match with stats. Rolling window, updated daily.</p>
     <div class="page-head__actions">
-      <a class="btn" href="/rankings">Order of Merit</a>
       <a class="btn" href="/records">Season records</a>
-      <a class="btn" href="/h2h">Head to head</a>
     </div>
   </header>
 
@@ -64,7 +63,7 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
           {b.rows.map((r, i) => (
             <li class:list={['row-link', { lb__top: i === 0 }]}>
               <span class="lb__pos num">{i + 1}</span>
-              <a class="row-link__target" href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /></a>
+              <a class="row-link__target" href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /> <span class="lb__rk num">#{r.rank}</span></a>
               <strong class="num">{r.shown}</strong>
             </li>
           ))}
@@ -81,7 +80,7 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
             return (
               <li class:list={['row-link', { lb__top: i === 0 }]}>
                 <span class="lb__pos num">{i + 1}</span>
-                <a class="row-link__target" href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} /></a>
+                <a class="row-link__target" href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} />{rankOf.get(String(e.id)) && <span class="lb__rk num">#{rankOf.get(String(e.id))}</span>}</a>
                 <strong class="num">{Math.round(e.rating)}</strong>
               </li>
             );

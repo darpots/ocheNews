@@ -150,15 +150,15 @@ const callWhen = isOn ? 'today' : `on ${firstLabel.toLowerCase()}`;
 const playCards = [
   {
     key: 'predictor',
-    href: '/play/predictor',
+    href: '/play#predictor',
     title: isOn ? "Call tonight's winners" : 'Predict the winners',
-    text: 'Pick who wins before they throw. A point for every right call, two for an upset.',
+    text: 'Pick who wins and the score before they throw. Your picks stay on this device.',
     num: openToday ? String(openToday) : '',
     unit: openToday ? `match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out',
   },
   {
     key: 'guess',
-    href: '/play/guess',
+    href: '/play#guess',
     title: 'Guess the player',
     text: 'A new mystery player every day. Six clues, six guesses.',
     num: '6',

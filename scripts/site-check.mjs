@@ -68,7 +68,6 @@ const PAGES = [
       ['.panel:not([hidden]) .row', 20, 'the chosen race table'],
     ],
   ],
-  ['q-school', '/q-school', [['main h1', 1, 'the Q-School page']]],
 ];
 
 const { chromium } = await import('playwright');

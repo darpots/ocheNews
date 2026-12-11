@@ -21,6 +21,12 @@ export function getStaticPaths() {
 
 const { rank, profile: p, prev, next } = Astro.props as any;
 const cut = cutout(p.name);
+// Walk-on: "Song - Artist" (or "Song by Artist") splits into the song over the artist; anything else shows as given.
+const walk = (() => {
+  const w = String(p.walkOn || '').trim();
+  const m = w.match(/^(.+?)\s+-\s+(.+)$/) || w.match(/^"?(.+?)"?\s+by\s+(.+)$/i);
+  return m ? { song: m[1].replace(/^"|"$/g, ''), artist: m[2] } : w ? { song: w, artist: '' } : null;
+})();
 const s = p.season || {};
 const st = s.stats || {};
 const yrs = age(p.dob);
@@ -155,7 +161,7 @@ const boardNums = BOARD.map((n, i) => {
           <dt>Form rating</dt>
           <dd class="num">{eloEntry ? Math.round(eloEntry.rating) : '–'}{eloEntry?.pos && <small> ({ord(eloEntry.pos)})</small>}</dd>
         </div>
-        <div><dt>Walk-on</dt><dd class="profile__walk">{p.walkOn || '–'}</dd></div>
+        <div><dt>Walk-on</dt><dd class="profile__walk">{walk ? <>{walk.song}{walk.artist && <small>{walk.artist}</small>}</> : '–'}</dd></div>
       </dl>
     </header>
 

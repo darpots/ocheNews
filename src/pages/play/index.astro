@@ -1,5 +1,5 @@
 ---
-// Play hub in V2 layout: Tonight's Predictor + links to Full predictor, Guess the player & Head to head.
+// Play: the game predictor for today's matches and the daily Guess the player, on one page.
 import Layout from '../../layouts/Layout.astro';
 import data from '../../data/tournament.json';
 import { flag, surnameOf } from '../../lib/pdc.mjs';
@@ -7,6 +7,7 @@ import { ukClock, avatarColours, initials } from '../../lib/format.mjs';
 import { avatarSrc } from '../../lib/images.mjs';
 import { ukDate } from '../../lib/html.mjs';
 import { matchday } from '../../lib/feature.mjs';
+import { playPlayers, jsonForHtml } from '../../lib/play-data';
 
 const t = data.tournament as any;
 const today = ukDate();
@@ -15,6 +16,9 @@ const md = matchday(t, today, nowHHMM);
 const tonight = md.todays.filter((f: any) => f.p1 && f.p2).slice(0, 8);
 const setsToWin = tonight[0]?.fmt?.bestOf ? Math.ceil(tonight[0].fmt.bestOf / 2) : 3;
 const scores = (w: 0 | 1) => Array.from({ length: setsToWin }, (_, l) => (w === 0 ? `${setsToWin}–${l}` : `${l}–${setsToWin}`));
+// Guess the player: the top 64 with a cut-out and some numbers make fair puzzles.
+const pool = playPlayers(128);
+const puzzles = pool.filter(p => p.pos <= 64 && p.cut && p.avg);
 const avBg = (name: string) => {
   const [c1, c2] = avatarColours(name);
   return `background:linear-gradient(135deg,${c1},${c2})`;
@@ -25,14 +29,13 @@ const avBg = (name: string) => {
     <h1>Play</h1>
     <p class="page-head__dek">Free games for fans. No money, no odds, no sign-up: everything stays on this device.</p>
     <div class="page-head__actions">
-      <a class="btn btn--primary" href="/play/predictor">Full predictor</a>
-      <a class="btn" href="/play/guess">Guess the player</a>
-      <a class="btn" href="/h2h">Head to head</a>
+      <a class="btn" href="#predictor">Game predictor</a>
+      <a class="btn" href="#guess">Guess the player</a>
     </div>
   </header>
 
-  <section class="predictor" aria-labelledby="pred-h">
-    <h2 id="pred-h">Predictor: {t.name}</h2>
+  <section class="predictor" id="predictor" aria-labelledby="pred-h">
+    <h2 id="pred-h">Game predictor: {t.name}</h2>
     <p class="note">Pick the winner and the score for today's matches. Picks stay saved in your browser.</p>
     {tonight.length > 0 ? (
       <>
@@ -79,9 +82,32 @@ const avBg = (name: string) => {
         <p class="note" data-pred-count></p>
       </>
     ) : (
-      <p class="empty">No open matches today. <a href="/play/predictor">Open the full predictor</a>.</p>
+      <p class="empty">No open matches today. Picks open when the next draw is out.</p>
     )}
   </section>
+
+  <section class="guess-game" id="guess" aria-labelledby="guess-h">
+    <h2 id="guess-h">Guess the player</h2>
+    <p class="note"><span id="g-day"></span>. A new mystery player every day from the world's top 64. Each wrong guess unlocks another clue.</p>
+    <div class="game">
+      <div class="stage on-stage pic"><img id="g-img" alt="Mystery player" hidden /><span class="lbl" id="g-left">6 guesses left</span></div>
+      <div class="side">
+        <ol class="clues" id="g-clues"></ol>
+        <form id="g-form" class="guess" autocomplete="off">
+          <input id="g-in" list="g-names" placeholder="Type a player's name" aria-label="Your guess" required />
+          <datalist id="g-names">{pool.map(p => <option value={p.name} />)}</datalist>
+          <button class="btn btn--primary" type="submit">Guess</button>
+        </form>
+        <ul class="tries" id="g-tries"></ul>
+        <div class="done" id="g-done" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <script is:inline type="application/json" id="g-data" set:html={jsonForHtml({ puzzles, names: pool.map(p => p.name) })} />
+  <script>
+    import '../../scripts/pages/guess';
+  </script>
 
   <script>
     function init() {
@@ -150,4 +176,26 @@ const avBg = (name: string) => {
     font-size: 11px; font-weight: 700; color: #fff;
   }
   .pred__av img { width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
+
+  .guess-game { margin-top: var(--s7); }
+  .guess-game .note { margin-bottom: var(--s4); }
+  .game { display: grid; grid-template-columns: minmax(0, 380px) minmax(0, 1fr); gap: 22px; align-items: start; }
+  .pic { position: relative; aspect-ratio: 3 / 4; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; background: radial-gradient(90% 70% at 50% 100%, rgb(var(--spot-glow) / 0.25), transparent 70%), var(--stage); }
+  .pic img { height: 92%; width: auto; filter: brightness(0) drop-shadow(0 0 1px rgba(255, 255, 255, .5)); transition: filter 1.2s var(--ease); }
+  .pic img.reveal { filter: none; }
+  .pic .lbl { position: absolute; top: 16px; left: 16px; color: var(--volt); }
+  .clues { list-style: none; counter-reset: c; margin: 0 0 16px; padding: 0; display: grid; gap: 8px; }
+  .clues :global(li) { counter-increment: c; display: flex; gap: 12px; align-items: center; padding: 12px 14px; border-radius: 14px; background: var(--paper-2); color: var(--muted); font-weight: 600; }
+  .clues :global(li)::before { content: counter(c); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 22px; width: 24px; text-align: center; }
+  .clues :global(li.on) { background: var(--card); color: var(--fg); box-shadow: var(--shadow-sm); }
+  .clues :global(li.on)::before { color: var(--red-text); }
+  .guess { display: flex; gap: 8px; }
+  .guess input { flex: 1; min-width: 0; font: inherit; font-size: 17px; padding: 12px 16px; border-radius: var(--r-sm); border: var(--hair) solid var(--rule-2); background: var(--bg-2); color: var(--fg); }
+  .tries { list-style: none; padding: 0; margin: 12px 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .tries :global(li) { padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--red-soft); color: var(--red-text); }
+  .tries :global(li.hit) { background: var(--green-soft); color: var(--green-text); }
+  .done :global(.big) { font-size: 44px; margin: 6px 0; }
+  .done :global(.row) { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .done :global(.small) { font-size: 13px; }
+  @media (max-width: 760px) { .game { grid-template-columns: 1fr; } .pic { max-height: 340px; aspect-ratio: auto; height: 340px; } }
 </style>
