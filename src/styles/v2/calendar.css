@@ -1,0 +1,13 @@
+/* ---------- calendar ---------- */
+.cal__earlier > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--fg-2);
+  padding: var(--s3) var(--s4);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+.cal__earlier > summary::marker {
+  color: var(--p1);
+}

@@ -3,6 +3,7 @@
 // fixture feed (players, score) and its timeline (every visit), refreshed
 // every 15 seconds while the match is live.
 import Layout from '../layouts/Layout.astro';
+import '../styles/v2/match.css';
 import eloData from '../data/elo.json';
 import { jsonForScript } from '../lib/html.mjs';
 // Elo ratings for the win chance: { playerId: [rating, Elo ranking] } (players with 20+ matches).

@@ -1,0 +1,19 @@
+.prose {
+  max-width: 70ch;
+}
+.prose section {
+  margin-top: var(--s6);
+}
+.prose h2 {
+  margin-bottom: var(--s2);
+}
+.prose p {
+  color: var(--fg-2);
+}
+.prose a {
+  color: var(--link);
+  font-weight: 700;
+}
+.prose a:hover {
+  color: var(--hover);
+}

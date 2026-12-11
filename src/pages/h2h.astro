@@ -3,6 +3,7 @@
 // and every PDC meeting (src/lib/h2h.mjs). Shareable: /h2h?a=<slug>&b=<slug>.
 import { renderComparison } from '../lib/h2h-comparison';
 import Layout from '../layouts/Layout.astro';
+import '../styles/v2/h2h.css';
 import { playPlayers, jsonForHtml } from '../lib/play-data';
 
 const players = playPlayers(128).map(p => ({

@@ -1,0 +1,8 @@
+/* ---------- live list, tournament ---------- */
+.live-list {
+  margin-top: var(--s4);
+  border-top: var(--hair) solid var(--rule-2);
+}
+.oop--wide li {
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+}

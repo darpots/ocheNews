@@ -1,0 +1,23 @@
+/* ---------- head to head ---------- */
+.h2h-stage {
+  padding: var(--s5) 0;
+}
+.h2h-tape {
+  margin: var(--s5) var(--s5) 0;
+}
+.h2h-meet {
+  margin-top: var(--s7);
+}
+.h2h-meet h2 {
+  margin-bottom: var(--s3);
+}
+.h2h-meet time {
+  display: block;
+  color: var(--mut);
+  font-size: var(--t-xs);
+}
+@media (max-width: 720px) {
+  .h2h-tape {
+    margin: var(--s4) var(--s3) 0;
+  }
+}

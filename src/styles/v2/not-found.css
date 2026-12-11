@@ -1,0 +1,22 @@
+.lost {
+  max-width: 60ch;
+  padding: var(--s7) 0;
+}
+.lost__score {
+  font: 800 clamp(96px, 18vw, 200px)/0.85 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  color: var(--p1);
+}
+.lost h1 {
+  margin-top: var(--s4);
+  font-size: var(--t-2xl);
+}
+.lost p:not(.lost__score) {
+  color: var(--fg-2);
+  margin-top: var(--s3);
+}
+.lost__act {
+  display: flex;
+  gap: var(--s2);
+  margin-top: var(--s5);
+}

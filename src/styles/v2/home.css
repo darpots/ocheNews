@@ -1,4 +1,490 @@
-/* Production home-page bridge styles on top of v2/base.css.
+/* ---------- home ---------- */
+.home {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: var(--s6) var(--s7);
+}
+.home-stage {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  padding: var(--s5) 0 var(--s5);
+}
+.home-stage__ctx {
+  padding: 0 var(--s5);
+  color: var(--mut);
+  font-size: var(--t-sm);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s3);
+}
+.home-stage .duel {
+  margin-top: var(--s4);
+}
+.home-stage .duel__fig {
+  height: clamp(170px, 20vw, 260px);
+}
+.home-stage__tape {
+  margin: var(--s5) var(--s5) 0;
+}
+.home-stage__tape .tape__row:first-child b {
+  font: 600 var(--t-sm) var(--font-ui);
+}
+.home-stage__act {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2);
+  padding: var(--s5) var(--s5) 0;
+}
+.home-stage__sign {
+  margin-left: auto;
+}
+.home-side {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  display: grid;
+  gap: var(--s6);
+  align-content: start;
+}
+.oop li {
+  display: grid;
+  grid-template-columns: 4.6em minmax(0, 1fr);
+  gap: var(--s3);
+  align-items: center;
+  padding: 11px 0;
+  border-bottom: var(--hair) solid var(--rule);
+  font-size: 15px;
+}
+.oop time {
+  color: var(--mut);
+  font-weight: 600;
+}
+.oop .is-lead time,
+.oop .is-lead .oop__pair {
+  color: var(--fg);
+  font-weight: 700;
+}
+.oop .is-lead time {
+  color: var(--p1);
+}
+.oop__pair {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.oop__v {
+  color: var(--mut);
+}
+.oop__rk {
+  color: var(--mut);
+  font-size: var(--t-xs);
+  font-weight: 500;
+}
+.more {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
+  font-size: var(--t-sm);
+  color: var(--fg);
+}
+.home-news,
+.home-rank,
+.home-next {
+  grid-column: 1 / -1;
+}
+.home-news {
+  grid-row: 3;
+}
+.home-rank {
+  grid-row: 4;
+}
+.home-next {
+  grid-row: 5;
+}
+.sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.sec-head h2 {
+  font-size: var(--t-2xl);
+}
+.home .credit {
+  margin-top: var(--s3);
+}
+
+/* News cards: the lead story large, the rest in a column of pictures */
+.news-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: auto auto;
+  gap: var(--s5);
+}
+.ncard {
+  display: grid;
+  align-content: start;
+  gap: var(--s3);
+  color: var(--fg);
+  text-decoration: none;
+}
+.ncard--lead {
+  grid-row: 1 / span 2;
+}
+.ncard__h {
+  display: block;
+  font: 700 var(--t-lg)/1.2 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-head);
+  text-wrap: balance;
+}
+.ncard--lead .ncard__h {
+  font-size: var(--t-2xl);
+  line-height: 1.08;
+}
+.ncard__dek {
+  display: block;
+  color: var(--fg-2);
+  margin-top: var(--s2);
+  max-width: 60ch;
+}
+.ncard:hover .ncard__h {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.15em;
+}
+
+/* Player spotlight: a cut-out and one big number */
+.spot {
+  position: relative;
+  display: grid;
+  min-height: 300px;
+  padding: var(--s5);
+  background: var(--bg);
+  color: var(--fg);
+  text-decoration: none;
+  align-content: space-between;
+}
+.spot__ctx {
+  position: relative;
+  z-index: 1;
+  color: var(--mut);
+  font-size: var(--t-sm);
+}
+.spot__name {
+  position: relative;
+  z-index: 1;
+  font: 800 clamp(2.5rem, 4vw, 3.5rem)/0.9 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  max-width: 60%;
+}
+.spot__cut {
+  position: absolute;
+  right: -10px;
+  bottom: 0;
+  height: 100%;
+  width: auto;
+  max-width: 62%;
+  object-fit: contain;
+  object-position: 100% 100%;
+  filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5));
+}
+.spot::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(70% 70% at 85% 100%, color-mix(in oklab, var(--board-green) 45%, transparent), transparent 70%);
+}
+.spot__stat {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: var(--s1);
+  max-width: 55%;
+}
+.spot__stat strong {
+  font: 800 clamp(3.5rem, 5vw, 4.5rem)/0.85 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  color: var(--spot);
+}
+.spot__stat span {
+  color: var(--fg-2);
+  font-size: var(--t-xs);
+}
+.spot:hover .spot__name {
+  text-decoration: underline;
+  text-decoration-thickness: 3px;
+}
+
+/* Order of Merit: the top three on stage, the rest as a list */
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--s4);
+  margin-bottom: var(--s4);
+}
+.podium__card {
+  background: var(--bg);
+}
+.podium__card a {
+  position: relative;
+  display: block;
+  height: 260px;
+  color: var(--fg);
+  text-decoration: none;
+}
+.podium__pos {
+  position: absolute;
+  left: var(--s4);
+  top: var(--s3);
+  font: 800 120px/0.85 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  /* 2nd and 3rd read as quiet cream numerals (was --stage-rule at 1.3:1, effectively invisible) */
+  color: var(--stage-mut);
+}
+.podium__card:first-child .podium__pos {
+  color: var(--board-red);
+}
+.podium__cut {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  height: 96%;
+  width: auto;
+  max-width: 75%;
+  object-fit: contain;
+  object-position: 100% 100%;
+}
+.podium__who {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: grid;
+  gap: 2px;
+  padding: var(--s7) var(--s4) var(--s4);
+  background: linear-gradient(transparent, rgb(18 20 25 / 0.92) 55%);
+}
+.podium__name {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 var(--t-lg)/1.15 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-head);
+}
+.podium__m {
+  color: var(--fg-2);
+  font-size: var(--t-sm);
+}
+.podium__card a:is(:hover, :focus-visible) {
+  background: var(--bg-3);
+}
+.podium__card a:is(:hover, :focus-visible) .podium__name {
+  color: var(--hover);
+}
+@media (prefers-reduced-motion: reduce) {
+  .podium__card a {
+    transition: none;
+  }
+}
+
+/* Event cards: venue photo, date block, name */
+.ev-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--s4);
+}
+.ev-card {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 220px;
+  padding: var(--s4);
+  border-radius: var(--r-md);
+  overflow: hidden;
+  color: var(--stage-fg);
+  text-decoration: none;
+  background: var(--stage);
+}
+.ev-card__bg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-out);
+}
+.ev-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(180deg, rgb(18 20 25 / 0.25), rgb(18 20 25 / 0.9) 70%);
+}
+.ev-card:hover .ev-card__bg {
+  transform: scale(1.04);
+}
+.ev-card__date {
+  align-self: flex-start;
+  display: grid;
+  justify-items: center;
+  min-width: 56px;
+  padding: 6px 8px;
+  border-radius: var(--r-sm);
+  background: var(--board-cream);
+  color: var(--board-black);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.ev-card__date b {
+  font: 850 40px/0.9 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+}
+.ev-card__txt {
+  display: grid;
+  gap: 4px;
+}
+.ev-card__name {
+  font: 700 var(--t-xl)/1.05 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-head);
+  text-wrap: balance;
+}
+.ev-card__meta {
+  color: #cdd1da;
+  font-size: var(--t-xs);
+}
+.mini-rank {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  column-gap: var(--s6);
+}
+.mini-rank li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.mini-rank__pos {
+  font: 850 22px var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  color: var(--mut);
+}
+.mini-rank a {
+  color: var(--fg);
+  font-weight: 600;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.mini-rank__m {
+  color: var(--mut);
+  font-size: var(--t-sm);
+}
+@media (max-width: 1100px) {
+  .home {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .home-stage,
+  .home-side {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .home-news,
+  .home-rank,
+  .home-next {
+    grid-row: auto;
+  }
+  .ev-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .home-side {
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .news-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s4);
+  }
+  .ncard--lead {
+    grid-row: auto;
+  }
+  .ncard:not(.ncard--lead) {
+    grid-template-columns: 120px minmax(0, 1fr);
+    align-items: center;
+  }
+  .ncard:not(.ncard--lead) .cover {
+    aspect-ratio: 1;
+  }
+  .ncard:not(.ncard--lead) .ncard__h {
+    font-size: var(--t-md);
+  }
+  .podium {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .podium__card a {
+    height: 180px;
+  }
+  .podium__pos {
+    font-size: 96px;
+  }
+  .podium__cut {
+    max-width: 55%;
+  }
+  .ev-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ev-card {
+    height: 160px;
+  }
+  .sec-head h2 {
+    font-size: var(--t-xl);
+  }
+}
+@media (max-width: 720px) {
+  .page--wide .home > :not(.home-stage) {
+    padding: 0 var(--gutter);
+  }
+  .home-stage {
+    border-radius: 0;
+    padding-top: var(--s4);
+  }
+  .home-stage__ctx,
+  .home-stage__act {
+    padding-left: var(--s3);
+    padding-right: var(--s3);
+  }
+  .home-stage__tape {
+    margin: var(--s4) var(--s3) 0;
+  }
+  .home-stage__sign {
+    margin: var(--s4) 0 0;
+  }
+}
+.spot__name {
+  font-weight: 850;
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  text-transform: uppercase;
+  letter-spacing: 0;
+  line-height: 0.9;
+}
+.mini-rank a,
+.podium__name {
+  color: var(--name);
+}
+
+/* Home-page bridge overrides. Keep these after the home section above.
    Styles the live feature tile (#feature-in), countdown hero (.ne), DayStrip,
    results strip, Live Order of Merit and Games & tools in the exact V2 grammar. */
 

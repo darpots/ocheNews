@@ -1,0 +1,11 @@
+.credits {
+  margin-top: var(--s4);
+  font-size: var(--t-sm);
+}
+.credits li {
+  padding: 8px 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.credits span {
+  color: var(--mut);
+}

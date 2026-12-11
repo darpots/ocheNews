@@ -1,0 +1,52 @@
+/* ---------- stats leaderboards ---------- */
+.boards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: var(--s7) var(--s6);
+}
+.lb h2 {
+  font-size: var(--t-lg);
+  padding-bottom: var(--s2);
+  border-bottom: var(--hair) solid var(--rule-2);
+}
+.lb__list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: baseline;
+  padding: 8px 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.lb__pos {
+  color: var(--mut);
+  font-size: var(--t-sm);
+}
+.lb__list a {
+  color: var(--fg);
+  text-decoration: none;
+  font-weight: 500;
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.lb__list a:hover {
+  text-decoration: underline;
+}
+/* Order of Merit position after the flag */
+.lb__rk {
+  color: var(--mut);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.lb__list strong {
+  font: 700 18px var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-num);
+}
+.lb__top a {
+  font-weight: 700;
+}
+.lb__top strong {
+  font-size: 26px;
+  color: var(--board-cream);
+}

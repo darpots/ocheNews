@@ -1,0 +1,143 @@
+/* ---------- play ---------- */
+.predictor,
+.checkout-game {
+  margin-top: var(--s6);
+}
+.predictor {
+  max-width: 860px;
+}
+.pred-list {
+  margin-top: var(--s4);
+  border-top: var(--hair) solid var(--rule-2);
+}
+.pred {
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) 120px 90px;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.pred__time {
+  color: var(--mut);
+  font-weight: 600;
+}
+.pred__pick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--s2);
+}
+.pred__pick label {
+  position: relative;
+}
+.pred__pick input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.pred__p {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--name);
+  min-height: 48px;
+  padding: 0 var(--s4);
+  border: var(--hair) solid var(--rule-2);
+  border-radius: var(--r-md);
+  font: 700 var(--t-lg) var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-head);
+}
+.pred__p--b {
+  justify-content: flex-end;
+}
+.pred__pick input:checked + .pred__p--a {
+  background: var(--p1-solid);
+  border-color: var(--p1-solid);
+  color: #fff;
+}
+.pred__pick input:checked + .pred__p--b {
+  background: var(--p2-fill);
+  border-color: var(--p2-fill);
+  color: var(--board-black);
+}
+.pred__pick input:checked + .pred__p::after {
+  content: 'Your pick';
+  font: 600 11px var(--font-ui);
+  margin-left: auto;
+}
+.pred__pick input:checked + .pred__p--b::after {
+  order: -1;
+  margin: 0 auto 0 0;
+}
+.pred__pick input:focus-visible + .pred__p {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+.pred__score select {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--r-md);
+  border: var(--hair) solid var(--edge);
+  background: var(--bg-2);
+  padding: 0 var(--s3);
+}
+.pred__score select:disabled {
+  opacity: 0.45;
+}
+.pred__saved {
+  color: var(--mut);
+  font-size: var(--t-xs);
+}
+.co {
+  margin-top: var(--s4);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--s3) var(--s6);
+  align-items: end;
+  padding: var(--s5);
+  border: var(--hair) solid var(--rule-2);
+  border-radius: var(--r-md);
+  max-width: 820px;
+}
+.co__target strong {
+  display: block;
+  font: 800 88px/0.9 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  color: var(--spot);
+}
+.co__form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  align-items: end;
+}
+.co__result {
+  grid-column: 1 / -1;
+  min-height: 1.6em;
+  font-weight: 600;
+}
+.co__result.is-ok {
+  color: var(--p2);
+}
+.co__result.is-bad {
+  color: var(--p1);
+}
+@media (max-width: 720px) {
+  .pred {
+    grid-template-columns: 1fr 110px;
+  }
+  .pred__time {
+    grid-column: 1 / -1;
+  }
+  .pred__pick {
+    grid-column: 1 / -1;
+  }
+  .pred__p {
+    font-size: var(--t-md);
+  }
+  .co {
+    grid-template-columns: 1fr;
+  }
+}
