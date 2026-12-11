@@ -86,13 +86,13 @@ export function featureTile(f, mode, eventName, also = []) {
     w2 = done && f.winner === f.p2.id;
   const st = f.stats || null;
   const sets = !!f.fmt?.sets;
+  const inPlay = mode === 'now' && f.status === 'live';
   const tag =
     mode === 'now'
-      ? `<span class="lbl ft-live">● On now · ${esc(eventName)}</span>`
+      ? `<span class="lbl ft-live${inPlay ? ' is-live' : ''}">${inPlay ? 'Live' : 'On now'} · ${esc(eventName)}</span>`
       : mode === 'next'
-        ? `<span class="lbl ft-next">Next up · ${esc(ukTime(f.time, f.date) || 'TBC')} · ${esc(eventName)}</span>`
+        ? `<span class="lbl ft-next">Next up · ${esc(eventName)}</span>`
         : `<span class="lbl ft-res">Result · ${esc(eventName)}</span>`;
-  const inPlay = mode === 'now' && f.status === 'live';
   const legs = f.liveLegs;
   const setLine = sets && inPlay && legs ? `<div class="ft-set">Set ${f.liveSet || 1} · legs <b>${scoreHtml(legs[0], legs[1])}</b></div>` : '';
   const playing = inPlay && f.legNow;
@@ -107,7 +107,9 @@ export function featureTile(f, mode, eventName, also = []) {
     ? playCentre
     : done || inPlay || (f.s1 ?? 0) + (f.s2 ?? 0) > 0
       ? `<div class="ft-score poster-num${Math.max(f.s1 ?? 0, f.s2 ?? 0) >= 10 ? ' wide' : ''}">${f.s1 ?? 0}<span>–</span>${f.s2 ?? 0}</div>${setLine}${inPlay ? (sets ? '<div class="lbl ft-sub">Sets</div>' : '') : `<div class="lbl ft-sub">${mode === 'now' ? 'Latest score' : `Final${sets ? ' · sets' : ''}`}</div>`}`
-      : `<div class="ft-score ft-vs poster-num">V</div>${mode === 'now' ? '<div class="lbl ft-sub">Waiting for the first dart</div>' : ''}`;
+      : mode === 'next'
+        ? `<div class="ft-time poster-num">${esc(ukTime(f.time, f.date)?.replace(/ (GMT|BST)$/, '') || 'TBC')}</div><div class="lbl ft-sub">UK start time</div>`
+        : '<div class="ft-score ft-vs poster-num">v</div><div class="lbl ft-sub">Waiting for the first dart</div>';
   // Name, flag and ranking sit over the bottom of the player's picture; a result's average goes under it.
   const side = (p, won, s, k) => `<div class="ft-who ${k ? 'r' : 'l'}${won ? ' won' : ''}">
       <div class="ft-id"><b>${nameLines(p)}</b><small>${flag(p.country)} ${p.ranking ? `#${p.ranking}` : ''}</small></div>
@@ -120,7 +122,7 @@ export function featureTile(f, mode, eventName, also = []) {
     : '';
   const fmtHtml = fmt ? ` · <span class="fl-long">${esc(fmt)}</span>${fmtShort !== fmt ? `<span class="fl-short">${esc(fmtShort)}</span>` : ''}` : '';
   // The page's main heading is the match (visually it's the names under the pictures).
-  return `<h1 class="sr-only">${esc(`${f.p1.name} v ${f.p2.name}`)}</h1><a class="ft-link" href="/match?id=${esc(f.id)}" aria-label="${esc(`${f.p1.name} v ${f.p2.name}`)}"></a>
+  return `<h1 class="sr-only">${esc(`${f.p1.name} v ${f.p2.name}`)}</h1>
     <div class="ft-top">${tag}<span class="lbl ft-stage">${esc(f.stage || '')}${fmtHtml}${inPlay && f.legNow ? ` · Leg ${f.legNow.leg}` : ''}</span></div>
     <div class="ft-stage-row${playing ? ' play' : ''}${brk ? ' brk' : ''}">
       <div class="ft-p l">${pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name))}</div>
@@ -128,16 +130,16 @@ export function featureTile(f, mode, eventName, also = []) {
       <div class="ft-p r">${pic(f.p2, 'r', pairPrefer(f.p1?.name, f.p2?.name))}</div>
       ${playing && parts ? parts[0].big + parts[1].big : ''}
       ${side(f.p1, w1, st?.[0], 0)}${side(f.p2, w2, st?.[1], 1)}
-    </div>${others}`;
+    </div><a class="ft-link" href="/match?id=${esc(f.id)}" aria-label="Match centre: ${esc(`${f.p1.name} v ${f.p2.name}`)}">Match centre</a>${others}`;
 }
 
-/** HTML for the volt "Next up" tile (inside its <a>). feature: see nextTileLabel.
+/** HTML for the "Next up" tile (inside its <a>). feature: see nextTileLabel.
  * @param {any} f
  * @param {string} eventName
  * @param {{ f: any, mode: string } | null} [feature]
  */
 export function nextTileInner(f, eventName, feature = null) {
   return `<span class="lbl">${esc(nextTileLabel(f, feature))}</span>
-    <span class="poster nu-names">${esc(surnameOf(f.p1))}<br>v ${esc(surnameOf(f.p2))}</span>
+    <span class="poster nu-names">${esc(surnameOf(f.p1))} v ${esc(surnameOf(f.p2))}</span>
     <span class="nu-sub">${esc(f.stage || '')} · ${esc(eventName)}</span>`;
 }

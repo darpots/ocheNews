@@ -12,18 +12,21 @@ const prefNow = (): Pref => {
   }
 };
 const deviceLight = matchMedia('(prefers-color-scheme: light)');
-const resolve = (p: Pref) => (p === 'auto' ? (deviceLight.matches ? 'light' : 'dark') : p);
+const resolve = (p: Pref) => (p === 'auto' ? (deviceLight.matches && !document.documentElement.classList.contains('oche-v2') ? 'light' : 'dark') : p);
 const apply = () => {
   document.documentElement.dataset.theme = resolve(prefNow());
 };
-const markTheme = () =>
+const markTheme = () => {
   document.querySelectorAll<HTMLButtonElement>('[data-theme-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.themeSet === prefNow())));
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach(b => b.setAttribute('aria-pressed', String(resolve(prefNow()) === 'light')));
+};
 document.addEventListener('click', e => {
-  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-theme-set]');
+  const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-theme-set], [data-theme-toggle]');
   if (!b) return;
+  const pref = b.dataset.themeSet ?? (document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
   try {
-    if (b.dataset.themeSet === 'auto') localStorage.removeItem('oche-theme');
-    else localStorage.setItem('oche-theme', b.dataset.themeSet!);
+    if (pref === 'auto') localStorage.removeItem('oche-theme');
+    else localStorage.setItem('oche-theme', pref);
   } catch {
     /* private mode */
   }

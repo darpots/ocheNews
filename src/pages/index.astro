@@ -1,7 +1,7 @@
 ---
-// Matchday homepage ("Floodlight Bento"): a big match tile, what's next,
-// today's results, news, the live race, a player spotlight and what's coming.
-import Layout from '../layouts/Layout.astro';
+import Layout from '../layouts/LayoutV2.astro';
+import Icon from '../components/v2/Icon.astro';
+import '../styles/v2/home.css';
 import { getCollection } from 'astro:content';
 import calendar from '../data/calendar.json';
 import data from '../data/tournament.json';
@@ -9,7 +9,7 @@ import rankings from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
-import { newsDate, dayNum, monthShort, dateRange, money, shortDate, scoreHtml, ukClock, ukZone } from '../lib/format.mjs';
+import { newsDate, dateRange, money, shortDate, scoreHtml, ukClock, ukZone } from '../lib/format.mjs';
 import { matchday, featureTile, nextTileInner } from '../lib/feature.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
@@ -53,17 +53,15 @@ const neBg = nextEvent ? (() => {
   return existsSync(`public${big}`) ? big : small;
 })() : null;
 // Previews leave the homepage once their matches are within 90 minutes (builds run hourly).
-const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale(s, Date.now() + 90 * 6e4)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4);
+const news = (await getCollection('news')).map(n => n.data).filter(s => !isStale(s, Date.now() + 90 * 6e4)).sort((a, b) => b.date.localeCompare(a.date)).slice(0, 5);
 const neChamp = nextEvent ? (calendar.events as any[]).filter(e => e.name === nextEvent.name && e.end < today && e.winner).sort((a, b) => b.start.localeCompare(a.start))[0]?.winner ?? null : null;
 // Not when the lead story already shows the same player (he'd be on screen twice).
 const neCut = neChamp && !news[0]?.players?.includes(neChamp.name) ? cutout(neChamp.name, 'pdc') : null;
 const neStudio = !!neCut?.src.includes('-pdc-'); // full-length studio cut-out: shown head and chest
-const bigFigure = (h: string) => (h.match(/£[\d,.]+(?:k|m)?|\b\d{1,2}-\d{1,2}\b|\b1\d\d\.\d\d\b/i) || [null])[0]?.replace(/,000$/, 'K').replace(/^(£\d+),(\d{3})$/, '$1K');
 
-const prev = (rankings.previous || {}) as Record<string, number>;
 // When the official list last changed (the PDC republishes it after each ranking event).
 const rankedOn = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'Europe/London' });
-const top = rankings.players.slice(0, 7).map(p => ({ ...p, move: prev[p.id] ? prev[p.id] - p.pos : 0 }));
+const top = rankings.players.slice(0, 7).map(p => ({ ...p, photo: cutout(p.name) }));
 // Live race from the daily snapshot (scripts/refresh-live-race.mjs), shown while its event is on.
 const lrd = liveRaceData as any;
 const liveOn = !!lrd.event && lrd.event.startDate <= today && lrd.event.endDate >= today;
@@ -78,7 +76,9 @@ const spotList = rankings.players.flatMap(p => {
   return c && prof?.season?.stats ? [{ id: String(p.id), slug: prof.slug, name: prof.name, pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset }] : [];
 });
 const spotDay = isOn ? md.todays.filter(f => f.status !== 'result') : firstDay;
-const spotPlaying = spotList.filter(p => spotDay.some((f: any) => String(f.p1?.id) === p.id || String(f.p2?.id) === p.id));
+const spotPlaying = spotList.filter(p => spotDay.some((f: any) => f.id !== feature?.f.id && (String(f.p1?.id) === p.id || String(f.p2?.id) === p.id)));
+const order = isOn ? md.todays : firstDay;
+const orderDate = isOn ? today : nextEvent?.start;
 const dayIndex = Math.round(Date.parse(today) / 864e5);
 // Not the champion already standing in the countdown hero.
 const notHero = (list: typeof spotList) => list.filter(p => !neChamp || p.name !== neChamp.name);
@@ -87,6 +87,11 @@ const spotPick = spotPool[dayIndex % Math.max(1, spotPool.length)] || null;
 // Coming up: the hero already counts down to the next event, so the list starts after it.
 // Coming up: everything after what the hero and the side tile already show.
 const comingUp = upcoming.filter(e => (feature || e !== nextEvent) && e !== sideEvent).slice(0, 3);
+const eventPhotos = [...(sideEvent ? [sideEvent] : []), ...comingUp].map((event, i) => {
+  const venue = bgFor(event);
+  const editorial = ['board-lights', 'walk-on-crowd', 'on-stage', 'arena'][i];
+  return { event, photo: venue.startsWith('/venues/bg-') ? `/news-img/${editorial}-600.webp` : venue };
+});
 // Followed players (kept on this device): the browser looks for them in the next two match days.
 const mineDays = [...new Set(allFixtures.filter((f: any) => f.status !== 'result' && f.date >= today).map((f: any) => f.date as string))].sort().slice(0, 2);
 const mineData = allFixtures
@@ -98,8 +103,6 @@ const spotOpp = spotFix ? surnameOf(String(spotFix.p1.id) === spotPick!.id ? spo
 const spotWhen = spotFix ? [isOn ? 'Today' : firstLabel, `v ${spotOpp}`, spotFix.time ? ukClock(spotFix.time) : ''].filter(Boolean) : ['Player spotlight'];
 // News labels: the story's type, or for plain news its subject (the first tag that isn't a player).
 const newsKick = (s: any) => { const k = kindLabel(s); return k !== 'News' ? k : (s.tags || []).find((t: string) => !(s.players || []).includes(t)) || 'News'; };
-// The red tile is for news from the last 12 hours; anything older sits in ink.
-const hot = (s: any) => Date.now() - Date.parse(s.date) < 12 * 36e5;
 import { isStale, kindLabel } from '../lib/news';
 import { ukDate, jsonForScript } from '../lib/html.mjs';
 // Play cards: what each is, and a starting line the browser replaces with this visitor's own state.
@@ -127,18 +130,9 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
     { '@context': 'https://schema.org', '@type': 'WebSite', name: 'Oche News', url: Astro.site?.href },
     { '@context': 'https://schema.org', '@type': 'NewsMediaOrganization', name: 'Oche News', url: Astro.site?.href, logo: new URL('/icon-512.png', Astro.site).href },
   ]}>
-  <div class="wrap bento-wrap">
-    <div class="bento">
-      <!-- The day strip and Your players. On phones while a match is on they drop under the score
-           (the live bar already shows the day's matches), so the score is the first thing on screen. -->
-      <div class="daycell">
-        <DayStrip />
-        <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
-        <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
-        <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
-      </div>
-
-      <section class="tile tile-ink feature" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} data-mode={feature?.mode || ''} data-built={Date.now()}>
+  <div class="v2-wrap v2-home">
+    <div class="v2-matchday">
+      <section class="feature on-stage" id="feature" data-live-push data-id={t.id} data-name={t.name} data-on={isOn ? '1' : ''} data-mode={feature?.mode || ''} data-built={Date.now()}>
         {/* Redrawn in place by the live script; display: contents keeps the tile's own layout */}
         <div class="ft-in" id="feature-in">
         {feature ? (
@@ -151,7 +145,7 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
                 <img src={neCut.src} srcset={neCut.srcset} sizes="(max-width: 900px) 200px, 340px" alt="" decoding="async" />
               </span>
             )}
-            <span class="lbl ne-kick">Next on the oche</span>
+            <span class="ne-kick">Next event</span>
             <h1 class="ne-name">{nextEvent.name}{nextEvent.tag && <small>{nextEvent.tag}</small>}</h1>
             <p class="ne-meta">{dateRange(nextEvent.start, nextEvent.end)} · {nextEvent.venue || nextEvent.city}</p>
             {firstTime && <p class="ne-first">{firstLabel} · <span class="nw">first match <b>{ukClock(firstTime)}</b></span></p>}
@@ -159,7 +153,9 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
             <p class="ne-soon" hidden>Starting now. Scores land here as soon as the first leg is on.</p>
             <span class="ne-tv"><Fragment set:html={tvBadge(nextEvent.broadcaster)} /></span>
           </a>
-        ) : null}
+        ) : (
+          <div class="v2-no-fixtures"><h1>Oche News</h1><p>No matches scheduled today.</p><a href="/calendar">View the calendar</a></div>
+        )}
         </div>
         <p class="ft-fresh" id="ft-fresh" hidden></p>
         <!-- What the live tile's marks mean (hover titles don't exist on phones); shown while a leg is on -->
@@ -167,31 +163,49 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
         <p class="sr-only" id="ft-status" aria-live="polite"></p>
       </section>
 
-      <div class:list={['side', { 'side-later': !nextUp && !firstDay.length && !resultsList.length }]}>
-        {nextUp ? (
-          <a class="tile tile-volt nu" href={`/match?id=${nextUp.id}`} id="nextup" set:html={nextTileInner(nextUp, t.name, feature)} />
-        ) : firstDay.length > 0 && (
-          <section class="tile tile-card opener">
-            <div class="th"><h2 class="lbl">Order of play</h2><a href={`/tournament/${t.id}?day=${nextEvent!.start}`}>Schedule →</a></div>
-            <ol>
-              {firstDay.slice(0, 6).map((f: any) => (
+      <div class="v2-stage-meta">
+        {isOn && <span set:html={tvBadge(t.broadcaster)} />}
+        <a href="/credits">Photo credits</a>
+      </div>
+
+      <aside class="v2-matchday-side">
+        <section aria-labelledby="order-h">
+          <div class="v2-section-head"><h2 id="order-h">Order of play</h2><a href={`/tournament/${t.id}${orderDate ? `?day=${orderDate}` : ''}`}>Schedule <Icon name="arrow" size={16} /></a></div>
+          {order.length > 0 ? (
+            <ol class="v2-order">
+              {order.slice(0, 6).map((f: any) => (
                 <li><a href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
-                  <time class="op-t">{f.time ? ukClock(f.time) : 'TBC'}</time>
-                  <span class="op-n"><span class="op-names"><b>{surnameOf(f.p1)}</b> v <b>{surnameOf(f.p2)}</b></span><small>{f.stage}{f.p1.ranking && f.p2.ranking ? ` · world #${f.p1.ranking} v #${f.p2.ranking}` : ''}</small></span>
+                  <span class="v2-order-time">{f.time ? <time datetime={f.time}>{ukClock(f.time)}</time> : 'TBC'}</span>
+                  <span>{f.p1.name} <small>v</small> {f.p2.name}</span>
                 </a></li>
               ))}
             </ol>
-            {firstDay.length > 6 && <p class="op-more">and {firstDay.length - 6} more on the day</p>}
-          </section>
-        )}
-        {!nextUp && sideEvent && (
-          <a class:list={['tile', 'tile-card', 'nu', 'nu-later', { compact: isOn || firstDay.length > 0 }]} href={`/tournament/${sideEvent.id}`}>
-            <span class="lbl">{feature ? 'Next event' : 'After that'} · {dayNum(sideEvent.start)} {monthShort(sideEvent.start)}</span>
-            <span class="poster nu-names">{sideEvent.name}</span>
-            <span class="nu-sub">{sideEvent.venue || sideEvent.city}</span>
+          ) : <p class="v2-order-empty">No matches scheduled today.</p>}
+          {order.length > 6 && <p class="v2-order-empty">{order.length - 6} more matches on the schedule.</p>}
+        </section>
+        {spotPick && (
+          <a class="v2-spot on-stage" id="spot" href={`/players/${spotPick.slug}`}>
+            <img class:list={['v2-spot-photo', { studio: spotPick.src.includes('-pdc-') }]} src={spotPick.src} srcset={spotPick.srcset} sizes="220px" alt="" loading="lazy" />
+            <div>
+              <p>{spotWhen.join(' · ')}</p>
+              <h2>{spotPick.name}</h2>
+              <b class="v2-spot-avg">{spotPick.avg}</b>
+              <p>Average · Last 12 months<br />World No. {spotPick.pos}</p>
+            </div>
           </a>
         )}
-        <section class="tile tile-card res" id="restile" hidden={!resultsList.length}>
+      </aside>
+    </div>
+    <div class="daycell">
+        <DayStrip />
+        <!-- Followed players' next matches (My Oche, kept on this device): filled in by the browser -->
+        <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
+        <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
+    </div>
+
+    <div class="v2-results">
+      {isOn && <a class="v2-next" href={nextUp ? `/match?id=${nextUp.id}` : `/tournament/${t.id}`} id="nextup" hidden={!nextUp} set:html={nextUp ? nextTileInner(nextUp, t.name, feature) : ''} />}
+        <section class="res" id="restile" hidden={!resultsList.length}>
           <div class="th"><h2 class="lbl" id="reshead">{md.results.some(f => f.date === today) ? 'Today’s results' : 'Latest results'}</h2><a href={`/tournament/${t.id}`}>All →</a></div>
           <ol id="results">
             {resultsList.map(f => (
@@ -204,95 +218,94 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
             ))}
           </ol>
         </section>
-      </div>
+    </div>
 
-      {news[0] && <div class="th news-h"><h2 class="lbl">Latest news</h2><a href="/news">All news →</a></div>}
-      {news[0] && (() => {
-        return (
-          <a class="tile tile-ink lead" href={`/news/${news[0].slug}`}>
-            <NewsArt story={news[0]} class="lead-art" sizes="(max-width: 900px) 100vw, 680px" />
-            <div class="lead-box">
-              <span class="lbl lead-k">{newsKick(news[0])} · {newsDate(news[0].date)}</span>
-              <h2 class="headline">{news[0].headline}</h2>
-              <p>{news[0].standfirst}</p>
-            </div>
-          </a>
-        );
-      })()}
+    {news.length > 0 && (
+      <section class="v2-section" aria-labelledby="news-h">
+        <div class="v2-section-head"><h2 id="news-h">Latest news</h2><a href="/news">All news <Icon name="arrow" size={16} /></a></div>
+        <div class="v2-news-grid">
+          {news.map((story, i) => (
+            <article class:list={['v2-story', { lead: i === 0 }]}>
+              <a href={`/news/${story.slug}`}>
+                <NewsArt story={story} class="v2-cover" sizes={i === 0 ? '(max-width: 720px) 100vw, (max-width: 1100px) 50vw, 625px' : '(max-width: 720px) 46vw, 320px'} />
+                <p class="v2-byline">{newsKick(story)} · {newsDate(story.date)}</p>
+                <h3>{story.headline}</h3>
+                {i === 0 && <p class="v2-standfirst">{story.standfirst}</p>}
+              </a>
+            </article>
+          ))}
+        </div>
+        <a class="v2-credit" href="/credits">Photo credits</a>
+      </section>
+    )}
 
-      <div class="nsub">
-        {news[1] && (() => {
-          return (
-            <a class="tile tile-card nc" href={`/news/${news[1].slug}`}>
-              <NewsArt story={news[1]} class="nc-art" sizes="(max-width: 640px) 100vw, 300px" />
-              <div><span class="lbl red">{newsKick(news[1])} · {newsDate(news[1].date)}</span><h3>{news[1].headline}</h3></div>
+    <section class="v2-section" aria-labelledby="rank-h">
+      <div class="v2-section-head"><h2 id="rank-h">Order of Merit</h2><a href="/rankings#official">Full rankings <Icon name="arrow" size={16} /></a></div>
+      <ol class="v2-podium">
+        {top.slice(0, 3).map(p => (
+          <li class="on-stage">
+            <a href={`/players/${p.slug}`}>
+              <span class="v2-rank" aria-label={`Rank ${p.pos}`}>{p.pos}</span>
+              {p.photo && <img class:list={[{ studio: p.photo.src.includes('-pdc-') }]} src={p.photo.src} srcset={p.photo.srcset} sizes="(max-width: 720px) 30vw, 270px" alt="" loading="lazy" />}
+              <div><b>{p.name}</b><span>{money(p.money)}</span></div>
             </a>
-          );
-        })()}
-        {news[2] && (
-          <a class:list={['tile', 'nred', { cool: !hot(news[2]) }]} href={`/news/${news[2].slug}`}>
-            <span class="lbl">{newsKick(news[2])} · {newsDate(news[2].date)}</span>
-            {/* A big figure from the headline when there is one, otherwise the story's summary */}
-            {bigFigure(news[2].headline) ? (
-              <div><div class="poster-num big">{bigFigure(news[2].headline)}</div><h3>{news[2].headline}</h3></div>
-            ) : (
-              <div><h3>{news[2].headline}</h3><p class="nred-sf">{news[2].standfirst}</p></div>
-            )}
-          </a>
-        )}
-        {news[3] && (
-          <a class="tile tile-card nwide" href={`/news/${news[3].slug}`}>
-            {bigFigure(news[3].headline) && <span class="poster-num big red">{bigFigure(news[3].headline)}</span>}
-            <div><span class="lbl muted">{newsKick(news[3])} · {newsDate(news[3].date)}</span><h3>{news[3].headline}</h3></div>
-          </a>
-        )}
-      </div>
+          </li>
+        ))}
+      </ol>
+      <ol class="v2-ranking-list" start="4">
+        {top.slice(3).map(p => (
+          <li><a href={`/players/${p.slug}`}><span>{p.pos}</span><b><Fragment set:html={flag(p.country)} /> {p.name}</b><span>{money(p.money)}</span></a></li>
+        ))}
+      </ol>
+      <p class="v2-byline">Official PDC rankings · As of {rankedOn}</p>
+      <a class="v2-credit" href="/credits">Photo credits</a>
+      {liveOn && (
+        <section class="v2-live-race" aria-labelledby="race-h">
+          <div class="v2-section-head"><h3 id="race-h">Live Order of Merit</h3><a href="/rankings#live">Full race <Icon name="arrow" size={16} /></a></div>
+          <ol class="v2-ranking-list">
+            {[...raceTop, ...(raceMover ? [raceMover] : [])].map((p: any) => (
+              <li><a href={`/players/${p.slug}`}><span>{p.live}</span><b>{p.name}{p.move ? <small> · {p.move > 0 ? 'up' : 'down'} {Math.abs(p.move)}</small> : null}</b><span>{money(p.money)}</span></a></li>
+            ))}
+          </ol>
+          <p class="v2-byline">Projected after the {lrd.event.name.replace(/^\d{4}\s+/, '')} · Updated hourly ({raceUpdated})</p>
+        </section>
+      )}
+    </section>
 
-      <section class="tile tile-card race">
-        <div class="th"><h2>{liveOn ? 'Live Order of Merit' : 'Order of Merit'}</h2><a href={liveOn ? '/rankings#live' : '/rankings#official'}>Full list →</a></div>
-        <p class="rk-sub">{liveOn ? 'Where the rankings would stand if the event ended now' : 'Prize money won over the last two years'}</p>
-        <ol>
-          {liveOn ? [...raceTop.map((p: any) => ({ p, hi: false })), ...(raceMover ? [{ p: raceMover, hi: true }] : [])].map(({ p, hi }) => (
-            <li class:list={{ hi }}><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.live}</span><b>{p.name}{p.move ? <i class={p.move > 0 ? 'up' : 'down'}>{p.move > 0 ? '▲' : '▼'} {Math.abs(p.move)}</i> : null}</b><span class="rm">{money(p.money)}</span></a></li>
-          )) : top.map(p => (
-            <li><a href={`/players/${p.slug}`}><span class="poster-num rp">{p.pos}</span><b><Fragment set:html={flag(p.country)} /> {p.name}</b><span class="rm">{money(p.money)}</span></a></li>
+    {eventPhotos.length > 0 && (
+      <section class="v2-section" aria-labelledby="events-h">
+        <div class="v2-section-head"><h2 id="events-h">Coming up</h2><a href="/calendar">Full calendar <Icon name="arrow" size={16} /></a></div>
+        <ol class="v2-events">
+          {eventPhotos.map(({ event: e, photo }) => (
+            <li class="on-stage">
+              <a href={`/tournament/${e.id}`}>
+                <img src={photo} alt="" loading="lazy" />
+                <div class="v2-event-text">
+                  <p>{dateRange(e.start, e.end)}</p>
+                  <h3>{e.name}{e.tag && <small> · {e.tag}</small>}</h3>
+                  <p>{e.venue || e.city}</p>
+                </div>
+              </a>
+            </li>
           ))}
         </ol>
-        <p class="lbl muted rk-note">{liveOn ? `Projected after the ${lrd.event.name.replace(/^\d{4}\s+/, '')} · updated hourly (${raceUpdated})` : `Official · as of ${rankedOn}`}</p>
+        <a class="v2-credit" href="/credits">Photo credits</a>
       </section>
+    )}
 
-      {spotPick && (
-        <a class="tile tile-ink spot" id="spot" href={`/players/${spotPick.slug}`}>
-          <img class="spot-cut photo" src={spotPick.src} srcset={spotPick.srcset} sizes="(max-width: 640px) 45vw, 220px" alt="" loading="lazy" />
-          <div class="spot-top"><span class="lbl spot-when">{spotWhen.map((w, i) => <span>{i > 0 && ' · '}{w}</span>)}</span><h2>{spotPick.name.split(' ')[0]}<br />{spotPick.name.split(' ').slice(1).join(' ')}</h2></div>
-          <div class="spot-bottom">
-            <div class="poster-num spot-avg">{spotPick.avg}</div>
-            <div class="lbl">Average · last 12 months · world #{spotPick.pos}</div>
-          </div>
-        </a>
-      )}
-
-      <section class="tile tile-card cu">
-        <div class="th"><h2 class="lbl">Coming up</h2><a href="/calendar">Calendar →</a></div>
-        {comingUp.map(e => (
-          <a class="cu-row" href={`/tournament/${e.id}`}>
-            <span class="cu-d"><b class="poster-num">{dayNum(e.start)}</b><span class="lbl">{monthShort(e.start)}</span></span>
-            <span class="cu-n"><b>{e.name}</b><small>{e.city || e.venue}{e.tag ? ` · ${e.tag}` : ''}</small></span>
-          </a>
-        ))}
-      </section>
-
-    </div>
     <!-- Games and tools: each card says what it is and something live from this device (picks, streak, best) -->
-    <section class="play" aria-label="Games and tools" data-play data-tid={t.id} data-wc={wcStart || ''}>
+    <section class="v2-section" aria-labelledby="play-h" data-play data-tid={t.id} data-wc={wcStart || ''}>
+      <div class="v2-section-head"><h2 id="play-h">Games and tools</h2><a href="/play">Play <Icon name="arrow" size={16} /></a></div>
+      <div class="v2-play">
       {playCards.map(c => (
         <a class={`pc pc-${c.key}`} href={c.href} data-card={c.key}>
           <span class="pc-stat" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}><b class="poster-num pc-num" data-num hidden={!c.num}>{c.num}</b><span class="pc-unit" data-unit>{c.unit}</span></span>
           <b class="pc-t">{c.title}</b>
           <span class="pc-x">{c.text}</span>
-          <i class="pc-go" aria-hidden="true">→</i>
+          <Icon name="arrow" size={18} />
         </a>
       ))}
+      </div>
     </section>
   </div>
 
@@ -369,450 +382,3 @@ const playCards: { key: string; href: string; title: string; text: string; num: 
     import '../scripts/pages/home';
   </script>
 </Layout>
-
-<style>
-  .bento-wrap { padding-top: 28px; }
-  .bento { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; }
-  .daycell { grid-column: 1 / -1; order: -1; display: flex; flex-direction: column; gap: 12px; }
-  .daycell :global(.daystrip) { margin: 0; }
-  @media (max-width: 640px) {
-    .bento:has(.feature .ft-live) .daycell { order: 0; }
-    .bento:has(.feature .ft-live) .feature { order: -1; }
-  }
-  .lbl.volt { color: var(--volt); } .lbl.red { color: var(--red-text); } .lbl.muted { color: var(--muted); }
-  .th { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 8px; }
-  .th h2 { margin: 0; }
-  /* A 44px-tall hit area around the small link, without moving the heading row */
-  .th a { font-size: 13px; font-weight: 700; text-decoration: none; padding: 12px 6px; margin: -12px -6px; }
-  .th a:hover { color: var(--red-text); }
-
-  /* feature */
-  .feature { grid-column: span 8; min-height: 520px; display: flex; flex-direction: column; }
-  .ft-in { display: contents; }
-  /* When the scores last arrived, and a plain warning when they stop (the feed or the connection dropped) */
-  /* Top right of the tile, beside "On now", where the eye already is */
-  .ft-fresh { position: absolute; z-index: 4; top: 24px; right: 30px; margin: 0; font-size: 12px; font-weight: 600; color: var(--on-ink-2); font-variant-numeric: tabular-nums; pointer-events: none; }
-  .feature:has(.ft-fresh:not([hidden])) :global(.ft-top) { padding-right: 190px; }
-  .ft-key { display: none; position: relative; z-index: 4; margin: 0; padding: 0 30px 16px; font-size: 12px; font-weight: 600; color: var(--on-ink-2); text-align: center; }
-  .feature:has(:global(.ft-big)) .ft-key { display: block; }
-  .ft-key span { color: #fff; }
-  .k-dart { font-weight: 800; }
-  .k-pips { display: inline-flex; gap: 3px; vertical-align: 1px; }
-  .k-pips i { width: 7px; height: 7px; border-radius: 50%; background: var(--volt); }
-  .k-vt { display: inline-block; padding: 0 5px; border-radius: 5px; background: #fff; color: var(--ink) !important; font-family: var(--poster); font-size: 13px; line-height: 1.3; }
-  .feature.stale .ft-fresh { color: #fff; }
-  .feature.stale .ft-fresh::before { content: ''; display: inline-block; width: 8px; height: 8px; margin-right: 8px; border-radius: 50%; background: var(--red); vertical-align: 0; }
-  .feature.stale :global(.ft-big), .feature.stale :global(.ft-mid), .feature.stale :global(.ft-score) { opacity: .45; transition: opacity .4s; }
-  .feature :global(.ft-link) { position: absolute; inset: 0; z-index: 3; border-radius: inherit; }
-  .feature :global(.ft-top) { position: relative; z-index: 2; display: flex; gap: 14px; flex-wrap: wrap; padding: 26px 30px 0; }
-  .feature :global(.ft-live), .feature :global(.ft-next) { color: var(--volt); }
-  .feature :global(.ft-res) { color: #fff; }
-  .feature :global(.ft-stage) { color: var(--on-ink-2); }
-  .feature :global(.fl-short) { display: none; }
-  @media (max-width: 640px) { .feature :global(.fl-short) { display: inline; } .feature :global(.ft-stage .fl-long:has(+ .fl-short)) { display: none; } }
-  .feature :global(.ft-stage-row) { flex: 1; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; padding: 0 20px; }
-  /* Pictures may run in under the centre (the V or score sits on top); only the bottom edge clips */
-  .feature :global(.ft-p) { position: relative; z-index: 0; display: flex; height: 320px; align-items: flex-end; min-width: 0; overflow-x: visible; overflow-y: clip; }
-  .feature :global(.ft-p.r) { justify-content: flex-end; }
-  .feature :global(.ft-cut) { height: 100%; width: 100%; object-fit: contain; object-position: left bottom; filter: saturate(.88) contrast(1.06); }
-  .feature :global(.ft-cut.r) { object-position: right bottom; }
-  /* Full-length studio shots: shown from the head down to the waist, filling the height */
-  .feature :global(.ft-p:has(.studio)) { align-items: flex-start; }
-  .feature :global(.ft-cut.studio) { width: auto; max-width: none; height: 165%; object-fit: initial; margin-top: 14px; }
-  .feature :global(.ft-ini) { width: 210px; height: 280px; border-radius: 120px 120px 0 0; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center bottom / 100% auto no-repeat, linear-gradient(var(--ink-3), var(--ink)); display: grid; place-items: center; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .25); }
-  .feature :global(.ft-ini span) { font-family: var(--poster); font-size: 64px; color: var(--volt); margin-top: 40%; text-shadow: 0 2px 10px rgba(0, 0, 0, .8); }
-  .feature :global(.ft-mid) { position: relative; z-index: 1; text-align: center; padding-bottom: 64px; }
-  .feature :global(.ft-score) { font-size: clamp(110px, 13vw, 200px); color: var(--volt); }
-  .feature :global(.ft-score span) { color: rgba(255, 255, 255, .45); padding: 0 .06em; }
-  .feature :global(.ft-vs) { color: #fff; }
-  .feature :global(.ft-sub) { color: var(--on-ink-2); margin-top: 14px; }
-  .feature :global(.ft-pulse) { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--red); margin-right: 7px; vertical-align: 1px; animation: pulse 1.6s infinite; }
-  .feature :global(.ft-who) { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 18px 30px; }
-  .feature :global(.ft-who.l) { border-right: 1px solid var(--ink-2); }
-  .feature :global(.ft-who.r) { flex-direction: row-reverse; text-align: right; }
-  .feature :global(.ft-id) { min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-  /* Names in poster capitals, as on the match page */
-  .feature :global(.ft-id b) { display: block; font-family: var(--poster); font-weight: 400; text-transform: uppercase; font-size: 26px; line-height: .95; letter-spacing: .01em; }
-  .feature :global(.ft-who small) { color: var(--on-ink-2); font-size: 13px; }
-  .feature :global(.ft-who.won .ft-id b) { color: var(--volt); }
-  .feature :global(.ft-av) { font-size: 13px; font-weight: 700; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .feature :global(.ft-av i), .feature :global(.ft-avg small) { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-ink-2); }
-  /* Set play: legs in the current set under the sets score */
-  .feature :global(.ft-set) { margin-top: 6px; font-size: 14px; font-weight: 700; color: var(--on-ink); }
-  .feature :global(.ft-set b) { font-family: var(--poster); font-weight: 400; font-size: 26px; color: #fff; margin-left: 4px; }
-  /* Score left in the leg: the second-biggest number on the tile */
-  .feature :global(.ft-now) { position: relative; display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
-  .feature :global(.ft-who.r .ft-now) { align-items: flex-start; }
-  .feature :global(.ft-rem) { position: relative; display: inline-flex; align-items: center; gap: 10px; font-size: 88px; line-height: .9; color: var(--on-ink); font-weight: 400; }
-  /* Fixed widths and rows so nothing shifts as scores and chips change */
-  .feature :global(.ft-num) { display: inline-block; min-width: 3ch; text-align: right; font-variant-numeric: tabular-nums; }
-  .feature :global(.ft-who.r .ft-num) { text-align: left; }
-  .feature :global(.ft-mark) { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px; width: 14px; height: .9em; overflow: visible; }
-  .feature :global(.ft-score) { text-align: center; white-space: nowrap; letter-spacing: -.01em; }
-  /* Two-digit scores (10-10 and up) a size down, so they stay clear of the pictures */
-  .feature :global(.ft-score.wide) { font-size: clamp(84px, 9.5vw, 150px); }
-  /* Pictures only tuck in under the centre before a match (behind the V); once there's a score they stop at its edge */
-  .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.l) { -webkit-mask-image: linear-gradient(to right, #000 62%, transparent 98%); mask-image: linear-gradient(to right, #000 62%, transparent 98%); }
-  .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.r) { -webkit-mask-image: linear-gradient(to left, #000 62%, transparent 98%); mask-image: linear-gradient(to left, #000 62%, transparent 98%); }
-  /* Before a match: just the V, so the centre column is narrow and the pictures have room */
-  .feature :global(.ft-score.ft-vs) { min-width: 0; padding: 0 .25em; }
-  /* ---- In play: the score left is the hero, over the inner edge of each picture ---- */
-  /* Pictures on top, then a scoreboard row (score left · legs · score left), at every size, so no number covers a face */
-  .feature :global(.ft-stage-row.play) { grid-template-areas: '. . .' 'l m r'; grid-template-rows: auto auto auto; position: relative; }
-  .feature :global(.ft-stage-row.play .ft-p) { height: 250px; }
-  .feature :global(.ft-stage-row.play .ft-p.l) { grid-area: l; }
-  .feature :global(.ft-stage-row.play .ft-p.r) { grid-area: r; }
-  .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 3; grid-column: 2; z-index: 2; align-self: start; padding: 26px 12px 0; display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  /* A dark wash over the lower pictures so the big numbers always read */
-  .feature :global(.ft-stage-row.play::after) { display: none; }
-  .feature :global(.ft-big) { grid-row: 3; z-index: 2; align-self: start; position: relative; display: flex; flex-direction: column; gap: 8px; padding: 16px 0 22px; pointer-events: none; }
-  /* Each score centred under its own player */
-  .feature :global(.ft-stage-row.play .ft-p) { justify-content: center; }
-  .feature :global(.ft-stage-row.play .ft-cut) { object-position: center bottom; }
-  /* Centred pictures: fade both sides a touch rather than one hard inner edge */
-  .feature :global(.ft-stage-row.play .ft-p.l), .feature :global(.ft-stage-row.play .ft-p.r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
-  .feature :global(.ft-big.l) { grid-column: 1; justify-self: center; align-items: center; }
-  .feature :global(.ft-big.r) { grid-column: 3; justify-self: center; align-items: center; }
-  .feature :global(.ft-big .ft-rem) { display: inline-flex; align-items: center; gap: 12px; font-size: clamp(96px, 9vw, 136px); line-height: .82; color: var(--on-ink); font-variant-numeric: tabular-nums; }
-  .feature :global(.ft-big.r .ft-rem) { flex-direction: row-reverse; }
-  .feature :global(.ft-big.on .ft-rem) { color: var(--volt); }
-  .feature :global(.ft-big.won .ft-rem) { color: var(--volt); }
-  .feature :global(.ft-big .ft-num) { min-width: 0; }
-  .feature :global(.ft-bigav) { height: 22px; font-size: 15px; font-weight: 800; color: #fff; font-variant-numeric: tabular-nums; white-space: nowrap; }
-  .feature :global(.ft-bigav i) { font-style: normal; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-ink-2); }
-  .feature :global(.ft-big .ft-co) { background: rgba(11, 12, 16, .75); font-size: 13px; }
-  .feature :global(.ft-big .ft-180) { top: -40px; }
-  .feature :global(.ft-big.l .ft-180) { right: 0; left: auto; transform: rotate(-6deg); }
-  .feature :global(.ft-big.r .ft-180) { left: 0; right: auto; transform: rotate(6deg); }
-  /* The match score: small and labelled while a leg is on */
-  .feature :global(.ft-legs) { font-size: clamp(54px, 5vw, 76px); line-height: .9; color: #fff; white-space: nowrap; }
-  .feature :global(.ft-legs-l) { color: var(--on-ink-2); white-space: nowrap; }
-  /* Set play: the legs in the set, under their own label, centred like the sets */
-  .feature :global(.ft-legs-n) { font-size: 28px; line-height: 1; color: #fff; white-space: nowrap; }
-  .feature :global(.ft-legs + .ft-legs-l) { margin-top: 6px; }
-  .feature :global(.ft-now.on .ft-rem) { color: var(--volt); }
-  /* Who started the leg: a small dart pointing at their score (centred where the old dot sat, so nothing moves) */
-  .feature :global(.ft-dart) { position: absolute; top: 50%; right: 2px; width: 36px; height: 27px; transform: translateY(-50%); color: #fff; opacity: .85; }
-  .feature :global(.ft-big.r .ft-dart) { right: auto; left: 2px; transform: translateY(-50%) scaleX(-1); } /* its tip stays clear of the number; it runs outward */
-  /* Darts left this visit: three pips under the thrower's score */
-  /* Darts thrown this visit: a dot appears as each dart lands; they go when the next player throws */
-  .feature :global(.ft-pips) { display: flex; gap: 6px; height: 10px; }
-  .feature :global(.ft-pips i) { width: 10px; height: 10px; border-radius: 50%; background: var(--volt); opacity: 0; transform: scale(.3); transition: opacity .15s, transform .25s cubic-bezier(.2, .8, .2, 1); }
-  .feature :global(.ft-pips i.hit) { opacity: 1; transform: none; }
-  /* The dot's place is kept for both players (so the score doesn't shift when the throw
-     changes), with the visit score small under it: running total, else the last visit. */
-  .feature :global(.ft-dw) { position: relative; flex: none; width: 10px; height: 10px; }
-  /* The visit score: a white card on the top edge of the score, where the 180 sticker lands, but still */
-  .feature :global(.ft-big .ft-num) { position: relative; }
-  .feature :global(.ft-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -104%) rotate(-4deg); font-family: var(--poster); font-style: normal; font-size: 30px; font-weight: 400; line-height: 1.1; color: var(--ink); background: #fff; padding: 0 9px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; text-shadow: none; pointer-events: none; }
-  .feature :global(.brk .ft-vt) { display: none; }
-  .feature :global(.ft-who.r .ft-rem) { flex-direction: row-reverse; }
-  /* Last visit and checkout side by side, always one row high */
-  .feature :global(.ft-meta) { display: flex; gap: 6px; height: 24px; align-items: center; justify-content: flex-end; }
-  .feature :global(.ft-who.r .ft-meta) { justify-content: flex-start; flex-direction: row-reverse; }
-  .feature :global(.ft-row) { display: flex; align-items: center; }
-  .feature :global(.ft-last), .feature :global(.ft-co) { font-style: normal; font-size: 12px; font-weight: 800; padding: 3px 8px; border-radius: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .feature :global(.ft-last) { background: rgba(255, 255, 255, .08); color: var(--on-ink); }
-  .feature :global(.ft-last.big) { background: var(--volt); color: var(--ink); }
-  .feature :global(.ft-last.bust) { background: var(--red); color: #fff; }
-  .feature :global(.ft-co) { border: 1px dashed rgba(255, 255, 255, .28); color: #fff; letter-spacing: .02em; }
-  /* A 180 gets shouted about until the next visit */
-  .feature :global(.ft-180) { position: absolute; top: -34px; right: 0; font-family: var(--poster); font-size: 34px; color: var(--ink); background: var(--volt); padding: 0 10px; border-radius: 10px; transform: rotate(-6deg); animation: pop .6s var(--spring) both; }
-  .feature :global(.ft-who.r .ft-180) { right: auto; left: 0; transform: rotate(6deg); }
-  @keyframes pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
-  /* Players with no cut-out: their round headshot */
-  .feature :global(.ft-round) { width: 190px; height: 190px; border-radius: 50%; overflow: hidden; background: var(--ink-3); margin-bottom: 40px; box-shadow: 0 0 0 6px var(--ink-2); }
-  .feature :global(.ft-round img) { width: 100%; height: 100%; object-fit: cover; }
-  /* Other boards live at the same time */
-  .feature :global(.ft-also) { position: relative; z-index: 4; display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; padding: 12px 30px 16px; border-top: 1px solid var(--ink-2); font-size: 14px; }
-  .feature :global(.ft-also .lbl) { color: var(--on-ink-2); }
-  .feature :global(.ft-also a) { color: #fff; text-decoration: none; }
-  .feature :global(.ft-also a:hover) { color: var(--volt); }
-  .feature :global(.ft-also b) { font-family: var(--poster); font-weight: 400; font-size: 18px; color: var(--volt); margin: 0 4px; }
-  .feature :global(.ft-avg) { display: flex; flex-direction: column; align-items: inherit; }
-  .feature :global(.ft-avg .poster-num) { font-size: 34px; }
-    .ne { display: flex; flex-direction: column; gap: 14px; padding: 30px; height: 100%; text-decoration: none; color: #fff; }
-  .ne { position: relative; overflow: hidden; isolation: isolate; }
-  /* The tile clips anything outside it, so the focus ring for its link goes inside the edge */
-  .ne:focus-visible, .feature :global(.ft-link:focus-visible) { outline-offset: -6px; border-radius: var(--tile); }
-  .ne > :not(.ne-bg, .ne-champ) { position: relative; z-index: 2; }
-  .ne-bg { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; object-fit: cover; opacity: .32; filter: saturate(.7); }
-  .ne::before { content: ''; position: absolute; inset: 0; z-index: 1; background: linear-gradient(90deg, var(--ink) 30%, rgba(11, 12, 16, .55) 70%, rgba(11, 12, 16, .2)), linear-gradient(0deg, var(--ink), transparent 50%); }
-  .ne-champ { position: absolute; z-index: 1; right: 0; bottom: 0; height: 92%; pointer-events: none; }
-  .ne-champ img { height: 100%; width: auto; max-width: none; filter: drop-shadow(0 18px 28px rgba(0, 0, 0, .55)); }
-  /* Soften the photo's left and bottom edges into the tile */
-  .ne-champ { -webkit-mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(0deg, transparent, #000 18%); mask-image: linear-gradient(90deg, transparent, #000 20%), linear-gradient(0deg, transparent, #000 18%); -webkit-mask-composite: source-in; mask-composite: intersect; }
-  /* With a champion standing on the right, the title keeps to the left of him */
-  .ne.has-cut .ne-name { max-width: 68%; font-size: clamp(56px, 6.6vw, 100px); }
-  .ne-champ.studio { top: 6%; bottom: auto; height: 150%; right: -40px; }
-  .ne-name, .ne-meta { text-shadow: 0 2px 18px rgba(0, 0, 0, .75); }
-  .ne-name { font-size: clamp(64px, 8vw, 120px); margin-top: auto; }
-  .ne-name small { display: block; font-size: .35em; color: var(--on-ink); margin-top: 8px; }
-  .ne-meta { margin: 0; color: var(--on-ink); font-weight: 600; }
-  .ne-kick { color: var(--on-ink); }
-  .ne-first { margin: -4px 0 0; color: #fff; font-weight: 600; font-size: 15px; text-shadow: 0 2px 18px rgba(0, 0, 0, .75); }
-  .ne-first .nw { white-space: nowrap; }
-  .ne-first b { font-family: var(--poster); font-weight: 400; font-size: 1.35em; letter-spacing: .01em; }
-  .ne-count { display: flex; gap: 12px; }
-  .ne-count div { background: var(--ink-3); border-radius: 18px; padding: 12px 18px; text-align: center; min-width: 88px; }
-  /* White, not volt: volt is kept for what is live right now */
-  .ne-count b { display: block; font-size: 56px; color: #fff; }
-  .ne-count span { color: var(--on-ink-2); }
-  .ne-soon { margin: 0; font-weight: 700; color: #fff; }
-
-  .side { grid-column: span 4; display: flex; flex-direction: column; gap: 16px; }
-  .nu[hidden] { display: none; }
-  .nu :global(.nu-names) { font-size: 60px; }
-  .nu :global(.nu-sub) { font-weight: 600; font-size: 14px; }
-  .nu { display: flex; flex-direction: column; gap: 10px; padding: 24px 26px; text-decoration: none; }
-  .nu-names { font-size: 60px; }
-  /* While an event is on, the next one is a footnote, not the headline */
-  .nu.compact { padding: 16px 20px; gap: 4px; flex: none; }
-  .nu.compact .nu-names, .nu.compact :global(.nu-names) { font-size: 28px !important; }
-  .nu-sub { font-weight: 600; font-size: 14px; }
-  /* What comes after the next event: a quiet card, not a volt one */
-  .nu-later { color: var(--fg); }
-  .nu-later .lbl { color: var(--muted); }
-  .nu-later .nu-sub { color: var(--muted); }
-  .nu-later:hover .nu-names { color: var(--red-text); }
-  /* The next event's first day, match by match */
-  .opener { padding: 20px 22px; flex: 1; display: flex; flex-direction: column; }
-  /* The rows share the tile's height, so a short list never leaves a hole under it */
-  .opener ol { list-style: none; margin: 0; padding: 0; flex: 1; display: flex; flex-direction: column; }
-  .opener li { flex: 1; display: flex; }
-  .opener li a { flex: 1; display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 10px; align-items: center; min-height: 52px; padding: 8px 0; border-top: 1px solid var(--line); text-decoration: none; }
-  .op-n { display: flex; flex-direction: column; }
-  .op-names { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .op-n small { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-  .opener li a:hover .op-n { color: var(--red-text); }
-  .op-t { font-size: 13px; font-weight: 800; color: var(--muted); font-variant-numeric: tabular-nums; }
-  .op-n { min-width: 0; color: var(--muted); }
-  .op-n b { color: var(--fg); }
-  .op-more { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
-  .opener li a.fav .op-names::after { content: ' ★'; color: var(--volt-text); }
-  .res { padding: 20px 22px; flex: 1; }
-  .res ol, .race ol { list-style: none; margin: 0; padding: 0; }
-  .res :global(li a) { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto minmax(0, 1fr); gap: 10px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line); text-decoration: none; }
-  .res :global(.rn) { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .res :global(.rd) { font-size: 12px; font-weight: 700; color: var(--muted); white-space: nowrap; }
-  .res :global(.rn.w) { color: var(--fg); font-weight: 700; }
-  .res :global(.rn.r) { text-align: right; }
-  .res :global(.rs) { font-size: 22px; }
-  /* Phones: smaller names so surnames fit instead of being cut off */
-  @media (max-width: 560px) {
-    .res :global(li a) { grid-template-columns: 40px minmax(0, 1fr) auto minmax(0, 1fr); gap: 8px; }
-    .res :global(.rn) { font-size: 13px; }
-    .res :global(.rd) { font-size: 11px; }
-    .res :global(.rs) { font-size: 19px; }
-  }
-
-  /* Photo on top, story underneath: the text never sits over the picture */
-  .news-h { grid-column: 1 / -1; margin: 10px 2px -4px; }
-  .lead { grid-column: span 6; min-height: 440px; display: flex; flex-direction: column; text-decoration: none; }
-  .lead :global(.lead-art) { flex: 1 1 240px; min-height: 240px; }
-  .lead-box { position: relative; background: var(--ink); padding: 22px 24px 24px; }
-  .lead-box h2 { font-size: clamp(26px, 2.6vw, 36px); margin: 10px 0 8px; }
-  .lead-box p { margin: 0; color: var(--on-ink); font-size: 15px; text-wrap: pretty; }
-  .lead-k { color: var(--on-ink); }
-  .lead:hover h2 { color: var(--volt); }
-  .nsub { grid-column: span 6; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  .nc { display: flex; flex-direction: column; text-decoration: none; }
-  .nc :global(.nc-art) { height: 180px; }
-  .nc div { padding: 16px 20px 20px; }
-  .nc h3, .nred h3, .nwide h3 { font-size: 19px; line-height: 1.2; margin-top: 8px; }
-  .nc:hover h3, .nwide:hover h3 { color: var(--red-text); }
-  /* A deeper red than --red so the small white text on it passes 4.5:1 contrast */
-  .nred { background: #cf2a22; color: #fff; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; }
-  .nred-sf { margin: 10px 0 0; font-size: 15px; line-height: 1.45; color: #fff; }
-  /* Older than 12 hours: no longer urgent, so ink rather than red, and the story starts at the top */
-  .nred.cool { background: var(--ink); justify-content: flex-start; gap: 12px; }
-  .nred.cool .lbl { color: var(--on-ink); }
-  .nred.cool .nred-sf { color: var(--on-ink); }
-  :global(:root:not([data-theme='light'])) .nred.cool { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
-  .big { font-size: 96px; }
-  .nwide { grid-column: span 2; display: flex; align-items: center; gap: 22px; padding: 20px 24px; text-decoration: none; }
-  .nwide .big { font-size: 64px; flex: none; }
-  .big.red { color: var(--red-text); }
-
-  .race { grid-column: span 5; padding: 22px 26px; }
-  .race h2 { font-size: 38px; }
-  .race :global(li a) { display: grid; grid-template-columns: 52px 1fr auto; align-items: center; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); text-decoration: none; }
-  .race :global(li.hi a) { background: var(--volt); color: var(--ink); border-radius: 14px; padding: 9px 12px; margin: 4px -12px 0; border: 0; }
-  .race :global(.rp) { font-size: 34px; }
-  .race :global(b) { font-size: 16px; }
-  .race :global(i) { font-style: normal; font-size: 12px; margin-left: 6px; }
-  .race :global(.up) { color: var(--green-text); } .race :global(.down) { color: var(--red-text); }
-  .race :global(.hi .up) { color: var(--ink); }
-  .race :global(.rm) { font-weight: 700; font-variant-numeric: tabular-nums; }
-  .rk-note { margin: 12px 0 0; }
-  .rk-sub { margin: -4px 0 8px; font-size: 13px; color: var(--muted); }
-
-  /* Text in its own column on the left, photo in the column beside it, so they never overlap */
-  .spot { grid-column: span 4; min-height: 420px; display: grid; grid-template-columns: fit-content(60%) minmax(110px, 1fr); grid-template-rows: auto 1fr auto; text-decoration: none; }
-  .spot-cut { grid-column: 2; grid-row: 1 / -1; width: 100%; height: 100%; min-height: 0; object-fit: cover; object-position: 50% 0; -webkit-mask-image: linear-gradient(90deg, transparent, #000 30%); mask-image: linear-gradient(90deg, transparent, #000 30%); }
-  .spot-top { grid-column: 1; grid-row: 1; }
-  .spot-bottom { grid-column: 1; grid-row: 3; }
-  .spot-top, .spot-bottom { position: relative; padding: 24px 22px 24px 26px; }
-  .spot-top h2 { font-size: 40px; margin-top: 10px; }
-  .spot-top .lbl { color: var(--on-ink); }
-  .spot-when span { white-space: nowrap; }
-  .spot-avg { font-size: 72px; color: #fff; }
-  .spot-bottom .lbl { color: var(--on-ink); margin-top: 8px; }
-
-  .cu { grid-column: span 3; padding: 20px 20px; display: flex; flex-direction: column; gap: 10px; }
-  .cu-row { display: flex; gap: 14px; align-items: center; padding: 10px; border-radius: 18px; background: var(--paper); text-decoration: none; }
-  .cu-row:hover { background: var(--paper-2); }
-  .cu-d { background: var(--ink); color: #fff; border-radius: 14px; width: 60px; flex: none; padding: 8px 0; text-align: center; display: flex; flex-direction: column; }
-  .cu-d b { font-size: 28px; }
-  .cu-d .lbl { font-size: 11px; }
-  .cu-n { display: flex; flex-direction: column; min-width: 0; }
-  .cu-n small { color: var(--muted); font-size: 13px; }
-  /* ---- Names, flag and ranking: laid out as on the match page's result, centred under each picture ---- */
-  .feature :global(.ft-stage-row .ft-p) { justify-content: center; }
-  .feature :global(.ft-stage-row .ft-cut) { object-position: center bottom; }
-  .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.l), .feature :global(.ft-stage-row:not(:has(.ft-vs)) .ft-p.r) { -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent); }
-  /* Pictures and the centre in fixed cells, so the names can share the pictures' row */
-  /* Name, flag and ranking above each picture; pictures and the centre in the row under them */
-  .feature :global(.ft-stage-row .ft-p.l) { grid-row: 2; grid-column: 1; }
-  .feature :global(.ft-stage-row .ft-mid) { grid-row: 2; grid-column: 2; }
-  .feature :global(.ft-stage-row .ft-p.r) { grid-row: 2; grid-column: 3; }
-  .feature :global(.ft-stage-row .ft-who) { grid-row: 1; align-self: end; position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; text-align: center; gap: 0; padding: 18px 8px 12px; border: 0; min-width: 0; pointer-events: none; }
-  .feature :global(.ft-stage-row .ft-avgcell) { grid-row: 3; display: flex; justify-content: center; padding: 10px 8px 26px; }
-  .feature :global(.ft-stage-row .ft-avgcell.l) { grid-column: 1; }
-  .feature :global(.ft-stage-row .ft-avgcell.r) { grid-column: 3; }
-  .feature :global(.ft-stage-row:not(:has(.ft-avgcell)):not(.play)) { padding-bottom: 20px; }
-  .feature :global(.ft-stage-row .ft-who.l) { grid-column: 1; }
-  .feature :global(.ft-stage-row .ft-who.r) { grid-column: 3; }
-  .feature :global(.ft-stage-row .ft-id) { align-items: center; gap: 4px; }
-  .feature :global(.ft-stage-row .ft-id b) { font-size: clamp(26px, 2.8vw, 40px); line-height: .92; color: #fff; }
-  .feature :global(.ft-stage-row:has(.ft-who.won) .ft-who:not(.won) .ft-id b) { color: var(--on-ink); }
-  .feature :global(.ft-stage-row .ft-who.won .ft-id b) { color: #fff; } /* the winner in white, as on the match page */
-  .feature :global(.ft-stage-row .ft-who small) { color: rgba(255, 255, 255, .75); font-size: 19.5px; white-space: nowrap; }
-  .feature :global(.ft-stage-row .ft-avg) { display: inline-flex; flex-direction: column; align-items: center; gap: 2px; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
-  .feature :global(.ft-stage-row .ft-avg i) { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
-  .feature :global(.ft-stage-row .ft-avgcell.l .ft-avg) { box-shadow: inset 3px 0 0 #2b4bff; }
-  .feature :global(.ft-stage-row .ft-avgcell.r .ft-avg) { box-shadow: inset -3px 0 0 #e8362d; }
-  @media (max-width: 640px) {
-    .feature :global(.ft-stage-row .ft-who), .feature :global(.ft-stage-row .ft-who.r) { flex-direction: column; align-items: center; padding: 12px 4px 8px; }
-    .feature :global(.ft-stage-row .ft-who small) { font-size: 15px; }
-    .feature :global(.ft-stage-row .ft-avgcell) { padding: 8px 4px 16px; }
-    .feature :global(.ft-stage-row .ft-id b) { font-size: 22px; overflow-wrap: break-word; }
-    .feature :global(.ft-stage-row .ft-id .nf), .feature :global(.ft-stage-row .ft-id .nl) { display: block; }
-    .feature :global(.ft-stage-row .ft-avg) { font-size: 28px; padding: 5px 11px 6px; }
-  }
-
-  @media (max-width: 1100px) {
-    .bento { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-    .feature, .side, .lead, .nsub, .race, .spot, .cu { grid-column: span 6; }
-    /* An event weeks away waits below the news on narrower screens */
-    .side-later { order: 1; }
-    .race, .spot, .cu { order: 2; }
-    .race li:nth-child(n+6) { display: none; }
-  }
-  @media (max-width: 640px) {
-    .bento { gap: 12px; }
-    .feature { min-height: 0; }
-    .feature :global(.ft-p) { height: 170px; }
-    .feature :global(.ft-ini) { width: 96px; height: 130px; }
-    .feature :global(.ft-ini span) { font-size: 30px; }
-    .feature :global(.ft-stage-row) { padding: 0 8px; }
-    .feature :global(.ft-mid) { padding-bottom: 24px; }
-    .feature :global(.ft-sub) { font-size: 11px; letter-spacing: .06em; }
-    .feature :global(.ft-score) { font-size: 64px; white-space: nowrap; }
-    .feature :global(.ft-score.wide) { font-size: 50px; }
-    .feature :global(.ft-who) { min-height: 0; }
-    .feature :global(.ft-id) { min-height: 0; }
-        .feature :global(.ft-who) { padding: 12px 16px; flex-direction: column; align-items: flex-start; }
-    .feature :global(.ft-who.r) { flex-direction: column; align-items: flex-end; }
-    .feature :global(.ft-id b) { font-size: 15px; }
-    .feature :global(.ft-rem) { font-size: 58px; gap: 7px; }
-    .feature :global(.ft-now), .feature :global(.ft-who.r .ft-now) { align-items: inherit; margin-top: 8px; }
-    .feature :global(.ft-who.l .ft-rem) { flex-direction: row-reverse; }
-    .feature :global(.ft-who.l .ft-meta) { justify-content: flex-start; }
-    .feature :global(.ft-who.r .ft-meta) { justify-content: flex-start; }
-    .feature :global(.ft-now), .feature :global(.ft-who.r .ft-now) { margin-top: 4px; gap: 4px; }
-    .feature :global(.ft-who small) { font-size: 12px; }
-    .feature :global(.ft-av) { font-size: 12px; }
-    .feature :global(.ft-who small) { white-space: nowrap; }
-    .feature :global(.ft-who.l .ft-num) { text-align: left; }
-    .feature :global(.ft-who.r .ft-num) { text-align: right; }
-    .feature :global(.ft-180) { top: -26px; font-size: 26px; }
-    .feature :global(.ft-round) { width: 96px; height: 96px; margin-bottom: 30px; box-shadow: 0 0 0 4px var(--ink-2); }
-    /* Phones: pictures on top, then a scoreboard row: score left · legs · score left */
-    .feature :global(.ft-stage-row.play .ft-p) { height: 132px; }
-    .feature :global(.ft-stage-row.play .ft-mid) { grid-row: 3; grid-column: 2; align-self: start; padding: 22px 4px 0; }
-    .feature :global(.ft-big) { grid-row: 3; align-self: start; padding: 14px 0 14px; gap: 6px; }
-    .feature :global(.ft-big.l) { justify-self: center; align-items: center; }
-    .feature :global(.ft-big.r) { justify-self: center; align-items: center; }
-    .feature :global(.ft-big .ft-rem) { font-size: 66px; gap: 6px; text-shadow: none; }
-    .feature :global(.ft-big .ft-dart) { width: 22px; height: 16.5px; right: -3px; }
-    .feature :global(.ft-big.r .ft-dart) { right: auto; left: -3px; } /* tucked in so it stays inside the tile beside a three-figure score */
-    .feature :global(.ft-pips) { gap: 5px; height: 8px; }
-    .feature :global(.ft-pips i) { width: 8px; height: 8px; }
-    .feature :global(.ft-big .ft-dw) { width: 8px; height: 8px; }
-    .feature :global(.ft-vt) { font-size: 22px; padding: 0 7px; border-radius: 8px; }
-    .feature :global(.ft-bigav) { height: 18px; font-size: 13px; }
-    .feature :global(.ft-bigav i) { font-size: 11px; }
-    .feature :global(.ft-big .ft-180) { top: -30px; }
-    .feature :global(.ft-legs) { font-size: 36px; }
-    .feature :global(.ft-legs-l) { font-size: 11px; letter-spacing: .06em; }
-    .feature :global(.ft-legs-n) { font-size: 20px; }
-
-    .feature :global(.ft-also) { padding: 10px 16px 14px; }
-    .feature :global(.ft-avg .poster-num) { font-size: 26px; }
-    .feature :global(.ft-top) { padding: 18px 18px 0; }
-    /* Phones: the freshness line gets its own line under the tags, so "On now" and the format line keep the full width */
-    .feature :global(.ft-top) { order: -2; }
-    .feature:has(.ft-fresh:not([hidden])) :global(.ft-top) { padding-right: 18px; }
-    .ft-fresh { position: relative; order: -1; top: auto; right: auto; box-sizing: border-box; height: 22px; padding: 6px 18px 0; }
-    /* Its space is kept from the start while the event is on, so the scores don't drop when it first appears */
-    .feature[data-on='1']:has(.ft-fresh[hidden]) :global(.ft-top) { margin-bottom: 22px; }
-    .nu :global(.nu-names) { font-size: 44px; }
-    .nsub { grid-template-columns: 1fr; }
-    .nwide { grid-column: auto; }
-    .lead { min-height: 0; }
-    .lead :global(.lead-art) { flex: none; height: 210px; min-height: 0; }
-    .lead-box { padding: 18px 20px 20px; }
-    .lead-box h2 { font-size: 24px; }
-    .spot { min-height: 340px; }
-    .spot-top, .spot-bottom { padding: 20px 16px 20px 20px; }
-    .spot-top h2 { font-size: 34px; }
-    .spot-avg { font-size: 60px; }
-    .ne-name, .ne.has-cut .ne-name { font-size: clamp(40px, 12.5vw, 56px); max-width: none; overflow-wrap: anywhere; }
-    /* Phones: the champion stands low on the right, under the title rather than behind it */
-    .ne-champ, .ne-champ.studio { top: auto; bottom: 0; height: 52%; right: -24px; opacity: .5; }
-    .ne-champ.studio { height: 78%; bottom: -26%; }
-    /* The strip above already says when and on which channel: the hero says what, and who's on first */
-    .ne { gap: 10px; padding: 22px; }
-    .ne-meta, .ne-tv { display: none; }
-    .ne-count div { min-width: 70px; padding: 8px 12px; border-radius: 14px; }
-    .ne-count b { font-size: 40px; }
-  }
-  .play { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 16px; }
-  .pc { position: relative; display: flex; flex-direction: column; gap: 8px; min-height: 230px; padding: 22px 22px 20px; border-radius: var(--tile); background: var(--card); color: var(--fg); text-decoration: none; overflow: hidden; transition: transform .3s var(--ease), box-shadow .3s; }
-  .pc:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
-  /* Each card leads with its number, in the poster face like the rest of the page */
-  .pc-stat { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 10px; min-height: 64px; margin-bottom: 4px; }
-  .pc-num { font-size: 64px; color: var(--fg); }
-  .pc-unit { font-size: 13px; font-weight: 700; color: var(--muted); max-width: 18ch; line-height: 1.3; }
-  .pc-stat:has(.pc-num[hidden]) { align-items: flex-end; }
-  .pc-t { font-family: var(--display); font-weight: 800; font-size: 22px; line-height: 1.15; letter-spacing: -.02em; }
-  .pc-x { font-size: 14px; line-height: 1.45; color: var(--muted); text-wrap: pretty; }
-  .pc-go { position: absolute; right: 20px; bottom: 18px; font-style: normal; font-weight: 800; font-size: 20px; transition: transform .3s var(--ease); }
-  .pc:hover .pc-go { transform: translateX(4px); }
-  /* The predictor and the Worlds hub lead in ink (volt stays for what is live) */
-  .pc-predictor, .pc-wc { background: var(--ink); color: #fff; }
-  .pc-predictor .pc-num, .pc-wc .pc-num { color: #fff; }
-  .pc-predictor .pc-unit, .pc-wc .pc-unit, .pc-predictor .pc-x, .pc-wc .pc-x { color: var(--on-ink); }
-  :global(:root:not([data-theme='light'])) .pc-predictor, :global(:root:not([data-theme='light'])) .pc-wc { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06); }
-
-  /* Your players (followed on this device): one slim row under the day strip */
-  .mine { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 16px; min-height: 48px; border-radius: 18px; background: var(--card); border: 1px solid var(--line); text-decoration: none; }
-  .mine .lbl { flex: none; color: var(--red-text); }
-  .mine-list { display: flex; flex-wrap: wrap; gap: 4px 16px; min-width: 0; font-size: 14px; color: var(--muted); }
-  .mine-list :global(b) { color: var(--fg); }
-  .mine-go { margin-left: auto; font-weight: 800; color: var(--muted); }
-  .mine:hover .mine-go { color: var(--red-text); }
-  @media (max-width: 1000px) { .play { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 560px) { .play { gap: 12px; } .pc { min-height: 0; padding: 18px; } .pc-go { display: none; } .pc-num { font-size: 52px; } .pc-stat { min-height: 52px; } .pc-t { font-size: 19px; } .pc-x { font-size: 13px; } }
-</style>

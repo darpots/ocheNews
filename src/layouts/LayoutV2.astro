@@ -1,0 +1,202 @@
+---
+import Analytics from '@vercel/analytics/astro';
+import SpeedInsights from '@vercel/speed-insights/astro';
+import '@fontsource-variable/bricolage-grotesque/standard.css';
+import '@fontsource-variable/onest';
+import '../styles/v2/shell.css';
+import Icon from '../components/v2/Icon.astro';
+import Wordmark from '../components/v2/Wordmark.astro';
+import current from '../data/tournament.json';
+import { SITE } from '../lib/site.mjs';
+import { jsonForScript, ukDate } from '../lib/html.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  active: 'home' | 'matches' | 'news' | 'calendar' | 'rankings' | 'play' | 'my';
+  jsonld?: object[];
+}
+
+const { title, description, active, jsonld = [] } = Astro.props;
+const fullTitle = title.startsWith(SITE.name) ? title : `${title} · ${SITE.name}`;
+const canonical = new URL(Astro.url.pathname.replace(/\/$/, '') || '/', Astro.site).href;
+const shareImage = new URL('/og/default.jpg', Astro.site).href;
+const robots = process.env.VERCEL_ENV === 'production' && Astro.url.hostname === 'ochenews.com'
+  ? 'max-image-preview:large, max-snippet:-1, max-video-preview:-1'
+  : 'noindex, nofollow';
+const t = current.tournament;
+const today = ukDate();
+const sections = [
+  { key: 'home', label: 'Home', href: '/', icon: 'home' },
+  { key: 'matches', label: 'Matches', href: '/matches', icon: 'live' },
+  { key: 'news', label: 'News', href: '/news', icon: 'news' },
+  { key: 'calendar', label: 'Calendar', href: '/calendar' },
+  { key: 'rankings', label: 'Rankings', href: '/rankings' },
+  { key: 'play', label: 'Play', href: '/play' },
+  { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
+];
+const groups = [
+  { label: 'Sections', links: sections },
+  { label: 'Events and players', links: [
+    { label: 'Worlds hub', href: '/world-championship' },
+    { label: 'Qualification races', href: '/races' },
+    { label: 'Q-School', href: '/q-school' },
+    { label: 'Live Order of Merit', href: '/rankings#live' },
+    { label: 'Form guide', href: '/rankings#form' },
+    { label: 'Stats leaders', href: '/stats' },
+    { label: 'Records', href: '/records' },
+    { label: 'Head to head', href: '/h2h' },
+  ] },
+  { label: 'Fan tools', links: [
+    { label: 'Predictor', href: '/play/predictor' },
+    { label: 'Guess the player', href: '/play/guess' },
+    { label: 'Checkout trainer', href: '/play/checkout' },
+  ] },
+  { label: 'Oche News', links: [
+    { label: 'About & contact', href: '/about' },
+    { label: 'Photo credits & data', href: '/credits' },
+    { label: 'Privacy & cookies', href: '/privacy' },
+    { label: 'RSS feed', href: '/rss.xml' },
+  ] },
+];
+---
+<!doctype html>
+<html lang="en-GB" class="oche-v2" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="robots" content={robots} />
+    <meta name="theme-color" content="#13110f" />
+    <script is:inline>
+      try {
+        const theme = localStorage.getItem('oche-theme');
+        if (theme === 'light' || theme === 'dark') document.documentElement.dataset.theme = theme;
+      } catch { /* storage is unavailable */ }
+      if (location.hostname !== 'ochenews.com') document.querySelector('meta[name="robots"]').content = 'noindex, nofollow';
+    </script>
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <meta name="apple-mobile-web-app-title" content={SITE.name} />
+    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="canonical" href={canonical} />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} news`} href="/rss.xml" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={shareImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={fullTitle} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={shareImage} />
+    {jsonld.length > 0 && <script type="application/ld+json" set:html={jsonForScript(jsonld.length === 1 ? jsonld[0] : jsonld)} />}
+    <!-- Vercel Web Analytics (cookie-free visitor counts) and Speed Insights (real-visitor load times); both only report on the Vercel deployment -->
+    <Analytics />
+    <SpeedInsights />
+  </head>
+  <body>
+    <a class="v2-skip" href="#main">Skip to content</a>
+    <header class="v2-header">
+      <div class="v2-wrap v2-header-row">
+        <a href="/" class="v2-brand" aria-label="Oche News home"><Wordmark /></a>
+        <nav class="v2-nav" aria-label="Main">
+          {sections.map(n => <a href={n.href} aria-current={active === n.key ? 'page' : undefined}>{n.label}</a>)}
+        </nav>
+        <div class="v2-tools">
+          <button type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop">
+            <Icon name="tv" /><span data-tvs-label>TV sync</span>
+          </button>
+          <button type="button" data-open-search aria-label="Search" aria-haspopup="dialog" aria-controls="search">
+            <Icon name="search" /><span>Search</span>
+          </button>
+          <button type="button" data-theme-toggle aria-label="Light theme" aria-pressed="false"><Icon name="theme" /></button>
+        </div>
+      </div>
+      <div class="v2-live" id="livebar" hidden={today < t.start || today > t.end} data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}>
+        <div class="v2-wrap v2-live-row">
+          <div class="lb-in" aria-live="polite"><a class="lb-ev" href={`/tournament/${t.id}`}>{t.name}</a></div>
+          <span id="lb-stale" hidden>Scores unavailable</span>
+          <button type="button" data-awake-toggle aria-pressed="false" hidden>Screen on</button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="v2-tabs" aria-label="Main">
+      {sections.filter(n => n.icon).map(n => <a href={n.href} aria-current={active === n.key ? 'page' : undefined}><Icon name={n.icon!} /><span>{n.label}</span></a>)}
+      <button type="button" data-v2-dialog="v2-menu" aria-haspopup="dialog" aria-controls="v2-menu"><Icon name="menu" /><span>Menu</span></button>
+    </nav>
+
+    <dialog class="v2-dialog" id="v2-menu" aria-labelledby="v2-menu-title">
+      <div class="v2-dialog-head"><h2 id="v2-menu-title">Menu</h2><form method="dialog"><button aria-label="Close menu"><Icon name="x" /></button></form></div>
+      {groups.map(group => (
+        <section class="v2-menu-group">
+          <h3>{group.label}</h3>
+          <ul>{group.links.map(link => <li><a href={link.href} aria-current={'key' in link && link.key === active ? 'page' : undefined}>{link.label}</a></li>)}</ul>
+        </section>
+      ))}
+      <div class="awake-set" hidden>
+        <h3>Keep screen on</h3>
+        <div role="group" aria-label="Keep screen on"><button type="button" data-awake-set="on">On</button><button type="button" data-awake-set="off">Off</button></div>
+      </div>
+    </dialog>
+
+    <dialog class="v2-dialog v2-tv" id="tvs-pop" aria-labelledby="tvs-title">
+      <div class="v2-dialog-head"><h2 id="tvs-title">Match the scores to your TV</h2><form method="dialog"><button aria-label="Close TV delay"><Icon name="x" /></button></form></div>
+      <p>Hold live scores back so they arrive as you see them on TV. This setting is saved on this device.</p>
+      <button class="v2-primary" type="button" id="tvs-sync">Sync to a game shot</button>
+      <p id="tvs-tip" role="status">Tap the button as soon as you see a leg won on TV.</p>
+      <div class="v2-presets" role="group" aria-label="Delay presets">
+        {[0, 5, 10, 20, 30, 45, 60].map(s => <button type="button" data-tvs={s}>{s ? `${s}s` : 'Off'}</button>)}
+      </div>
+      <div class="v2-fine"><button type="button" data-tvs-step="-1" aria-label="One second less">−1s</button><output id="tvs-now">Off</output><button type="button" data-tvs-step="1" aria-label="One second more">+1s</button></div>
+    </dialog>
+
+    <dialog class="v2-dialog v2-search" id="search" aria-label="Search">
+      <div class="v2-search-box">
+        <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" role="combobox" aria-label="Search players, events and news" aria-autocomplete="list" aria-expanded="false" aria-controls="sr" />
+        <button type="button" data-close-search aria-label="Close search"><Icon name="x" /></button>
+      </div>
+      <ul id="sr" role="listbox" aria-label="Search results"></ul>
+    </dialog>
+
+    <main id="main" tabindex="-1"><slot /></main>
+    <footer class="v2-footer">
+      <div class="v2-wrap">
+        <a class="v2-brand" href="/" aria-label="Oche News home"><Wordmark /></a>
+        <p>Independent darts coverage for fans. Oche News is unaffiliated with the PDC.</p>
+        <div class="v2-footer-links">
+          {groups.map(group => <div><h2>{group.label}</h2><ul>{group.links.map(link => <li><a href={link.href}>{link.label}</a></li>)}</ul></div>)}
+        </div>
+        <p class="v2-footer-base">Scores and data from PDC live scoring · Times are UK time</p>
+      </div>
+    </footer>
+
+    <script>
+      import '../scripts/site/tv-sync';
+      import '../scripts/site/preferences';
+      import '../scripts/site/live-bar';
+      import '../scripts/site/search';
+
+      document.querySelectorAll<HTMLButtonElement>('[data-v2-dialog]').forEach(button => {
+        const dialog = document.getElementById(button.dataset.v2Dialog!) as HTMLDialogElement;
+        button.addEventListener('click', () => dialog.showModal());
+      });
+      // A search input can consume Escape to clear its value instead of closing the dialog.
+      const search = document.querySelector<HTMLDialogElement>('#search')!;
+      search.addEventListener('keydown', event => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          search.close();
+        }
+      });
+      // V2 uses document navigation. Start the production widgets after their modules are loaded.
+      document.addEventListener('DOMContentLoaded', () => document.dispatchEvent(new Event('astro:page-load')));
+    </script>
+  </body>
+</html>

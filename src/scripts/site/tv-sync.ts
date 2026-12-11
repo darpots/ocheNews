@@ -5,11 +5,13 @@ import { getDelay, setDelay, syncToTv, canSync, onDelayTick } from '../../lib/tv
   const btn = document.getElementById('tvs-btn'),
     pop = document.getElementById('tvs-pop');
   if (!btn || !pop) return;
+  const dialog = pop instanceof HTMLDialogElement ? pop : null;
+  const triggerLabel = btn.querySelector('[data-tvs-label]') ?? btn;
   const tip = document.getElementById('tvs-tip')!,
     now = document.getElementById('tvs-now')!;
   const label = () => {
     const s = Math.round(getDelay() / 1000);
-    btn.textContent = s ? `TV +${s}s` : 'TV sync';
+    triggerLabel.textContent = s ? `TV +${s}s` : 'TV sync';
     btn.classList.toggle('on', !!s);
     now.textContent = s ? `${s}s behind live` : 'Off';
     pop.querySelectorAll<HTMLButtonElement>('[data-tvs]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.tvs) === s)));
@@ -23,19 +25,23 @@ import { getDelay, setDelay, syncToTv, canSync, onDelayTick } from '../../lib/tv
     }
   });
   const open = (v: boolean) => {
-    pop.hidden = !v;
+    if (dialog) {
+      if (v) dialog.showModal();
+      else dialog.close();
+    } else pop.hidden = !v;
     btn.setAttribute('aria-expanded', String(v));
     if (v)
       tip.textContent = canSync()
         ? 'Tap it the moment you see the last leg won on TV.'
         : 'Tap it the moment you see a leg won on TV (after the next one finishes here).';
   };
+  dialog?.addEventListener('close', () => btn.setAttribute('aria-expanded', 'false'));
   btn.addEventListener('click', e => {
     e.stopPropagation();
-    open(pop.hidden);
+    open(dialog ? !dialog.open : pop.hidden);
   });
   document.addEventListener('click', e => {
-    if (!pop.hidden && !pop.contains(e.target as Node) && e.target !== btn) open(false);
+    if (!dialog && !pop.hidden && !pop.contains(e.target as Node) && e.target !== btn) open(false);
   });
   pop.addEventListener('click', e => {
     const t = e.target as HTMLElement;
