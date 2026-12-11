@@ -9,7 +9,7 @@ import Icon from '../components/v2/Icon.astro';
 import Wordmark from '../components/v2/Wordmark.astro';
 import current from '../data/tournament.json';
 import { SITE } from '../lib/site.mjs';
-import { jsonForScript, ukDate } from '../lib/html.mjs';
+import { jsonForScript } from '../lib/html.mjs';
 
 interface Props {
   title: string;
@@ -67,7 +67,6 @@ const robots = !isProd
     : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const t = current.tournament;
-const today = ukDate();
 // Five destinations, one word each. The current event (with its live scores) gets its own short
 // name (production's "Worlds"); "Live" is a status pill, never a section. Stats sit with Rankings.
 const eventShort: Record<string, string> = {
@@ -202,13 +201,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           </button>
         </div>
       </div>
-      <div class="livebar" id="livebar" hidden={today < t.start || today > t.end} data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}>
-        <div class="livebar__in">
-          <div class="lb-in" aria-live="polite"><a class="lb-ev" href={`/tournament/${t.id}`}>{t.name}</a></div>
-          <span id="lb-stale" hidden>Reconnecting…</span>
-          <button type="button" data-awake-toggle aria-pressed="false" hidden title="Keep screen on while Oche News is open">Screen on</button>
-        </div>
-      </div>
+      {/* No visible score bar: this only feeds the "Live" pill in the menu (scripts/site/live-bar.ts). */}
+      <div class="livebar-feed" id="livebar" hidden data-id={t.id} data-start={t.start} data-end={t.end} data-name={t.name}><div class="lb-in"></div></div>
     </header>
 
     <main id="main" tabindex="-1" class:list={[{ page: v2Page, 'page--wide': wide }]}>

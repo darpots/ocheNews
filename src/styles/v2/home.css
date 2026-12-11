@@ -708,3 +708,9 @@
   text-transform: uppercase;
   letter-spacing: 0;
 }
+
+/* What's on sits first on the home page, straight under the menu */
+.page > .daystrip:first-child {
+  margin-top: 0;
+  margin-bottom: var(--s5);
+}

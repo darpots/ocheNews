@@ -173,6 +173,7 @@ const playCards = [
   ]}
 >
   {!feature && <h1 class="visually-hidden">Oche News: PDC darts news, live scores and results</h1>}
+  <DayStrip />
   <div class="home">
     <section
       class="home-stage stage on-stage feature"
@@ -260,9 +261,8 @@ const playCards = [
               <li class:list={[{ 'is-lead': feature?.f?.id === f.id }]}>
                 <time class="num" datetime={f.time || ''}>{f.time ? ukClock(f.time) : 'TBC'}</time>
                 <a class="oop__pair" href={`/match?id=${f.id}`} data-pl={`${f.p1.id} ${f.p2.id}`}>
-                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__v">v</span> {surnameOf(f.p2)} <Fragment set:html={flag(f.p2.country)} />
+                  <Fragment set:html={flag(f.p1.country)} /> {surnameOf(f.p1)} <span class="oop__rk num">{f.p1.ranking ?? 'Q'}</span> <span class="oop__v">v</span> {surnameOf(f.p2)} <span class="oop__rk num">{f.p2.ranking ?? 'Q'}</span> <Fragment set:html={flag(f.p2.country)} />
                 </a>
-                <span class="oop__rk num">{f.p1.ranking ?? 'Q'} v {f.p2.ranking ?? 'Q'}</span>
               </li>
             ))}
           </ol>
@@ -295,7 +295,6 @@ const playCards = [
     </aside>
 
     <div class="home-strip">
-      <DayStrip />
       <a class="mine" id="mine" href="/my" hidden><span class="lbl">Your players</span><span class="mine-list" id="mine-list"></span><span class="mine-go" aria-hidden="true">→</span></a>
       <script is:inline type="application/json" id="mine-data" set:html={jsonForScript(mineData)}></script>
       <div class="home-results">
