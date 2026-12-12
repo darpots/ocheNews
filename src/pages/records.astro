@@ -1,6 +1,7 @@
 ---
-// Season records from every main-tour match with stats (data/stats-cache.json,
-// filled by the daily players job): the best single-match numbers of the season.
+// All-time records from every main-tour match with stats (data/stats-cache.json, filled by the
+// daily players job): the best single-match numbers on record. Only complete matches count: the
+// feed sometimes keeps just the last set of a sets match, which would fake a huge average.
 import Layout from '../layouts/Layout.astro';
 import '../styles/v2/records.css';
 import PlayerCell from '../components/PlayerCell.astro';
@@ -10,9 +11,11 @@ import rankings from '../data/rankings.json';
 import { playPlayers } from '../lib/play-data';
 import { cleanName } from '../lib/pdc.mjs';
 
+const SETS = /World Championship|World Grand Prix/i;
+const TV = ['2', '3'];
+const MIN_LEGS = 6;
 type Side = [string, number, number, number, number, number, number, number, number];
 const R = results as Record<string, any>;
-const season = new Date().getFullYear();
 const rankById = new Map(rankings.players.map(p => [String(p.id), p]));
 const names = new Map<string, string>();
 const fxInfo = new Map<string, { date: string; s: [number, number]; ids: [string, string]; stage: string }>();
@@ -39,14 +42,20 @@ interface Row {
 const rows: Row[] = [];
 for (const [fid, m] of Object.entries(statsCache as unknown as Record<string, { t: string; a: Side; b: Side }>)) {
   const t = R[m.t];
-  if (!t || t.s !== season) continue;
+  // TV events only (PDC categories 2 and 3: the majors, Premier League and World Series), and a
+  // barrier to entry: a known result of at least six legs (every sets match has at least nine).
+  if (!t || !TV.includes(String(t.c))) continue;
   const info = fxInfo.get(fid);
+  if (!info || (!SETS.test(t.n || '') && info.s[0] + info.s[1] < MIN_LEGS)) continue;
   for (const [me, them] of [
     [m.a, m.b],
     [m.b, m.a],
   ] as [Side, Side][]) {
     if (!me[2]) continue;
     const mine = info ? (info.ids[0] === me[0] ? 0 : 1) : 0;
+    // A player who won N legs scored at least 501 × N points; sets matches have 3+ legs a set.
+    const won = info ? info.s[mine] * (SETS.test(t.n || '') ? 3 : 1) : 0;
+    if (me[1] < 501 * won) continue;
     rows.push({
       pid: me[0],
       opp: them[0],
@@ -64,35 +73,32 @@ for (const [fid, m] of Object.entries(statsCache as unknown as Record<string, { 
   }
 }
 const ev = (tid: string) => cleanName(R[tid]?.n || '').name.replace(/^European Tour \d+ - /, '');
-const topAvg = rows.filter(r => r.darts >= 30).sort((a, b) => b.avg - a.avg).slice(0, 12);
-const topF9 = rows.filter(r => r.f9 && r.darts >= 30).sort((a, b) => b.f9! - a.f9!).slice(0, 8);
-const top180 = [...rows].sort((a, b) => b.t80 - a.t80 || b.avg - a.avg).slice(0, 8);
-const ton70 = rows.filter(r => r.hi === 170).sort((a, b) => b.date.localeCompare(a.date));
-const count170 = new Map<string, number>();
-for (const r of ton70) count170.set(r.pid, (count170.get(r.pid) || 0) + 1);
-const kings170 = [...count170].sort((a, b) => b[1] - a[1]).slice(0, 5);
+const topAvg = rows.filter(r => r.darts >= 30).sort((a, b) => b.avg - a.avg).slice(0, 10);
+const topF9 = rows.filter(r => r.f9 && r.f9 <= 180 && r.darts >= 30).sort((a, b) => b.f9! - a.f9!).slice(0, 10);
+const top180 = [...rows].sort((a, b) => b.t80 - a.t80 || b.avg - a.avg).slice(0, 10);
 const nine = playPlayers(128).filter(p => p.nine > 0).sort((a, b) => b.nine - a.nine).slice(0, 10);
-const matches = Object.values(statsCache as Record<string, { t: string }>).filter(m => R[m.t]?.s === season).length;
+const matches = new Set(rows.map(r => r.fid)).size;
+const since = rows.reduce((y, r) => Math.min(y, Number(r.date.slice(0, 4)) || y), new Date().getFullYear());
 const total180 = rows.reduce((s, r) => s + r.t80, 0);
 
 const who = (id: string) => names.get(id) || 'Unknown';
 const metaOf = (id: string) => rankById.get(id) ?? null;
 const link = (id: string) => (metaOf(id)?.slug ? `/players/${metaOf(id)!.slug}` : null);
-const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 ---
 <Layout
-  title={`PDC darts records ${season}: best averages, 180s and nine-darters`}
-  description={`The ${season} PDC season's best: highest match averages, most 180s, every 170 checkout and the nine-dart club.`}
+  title="PDC darts all-time records: best averages, 180s and nine-darters"
+  description="The best single-match numbers on record in PDC darts: highest match averages, first-nine averages, most 180s in a match and the nine-dart club."
   active="stats"
   v2Page
 >
   <header class="page-head">
-    <h1>Season records</h1>
+    <h1>All-time records</h1>
     <p class="page-head__dek">
-      The best single-match numbers of the {season} season, from {matches.toLocaleString('en-GB')} main-tour matches with full stats ({total180.toLocaleString('en-GB')} maximums and counting).
+      The best single-match numbers on record, from {matches.toLocaleString('en-GB')} televised matches with full stats since {since} ({total180.toLocaleString('en-GB')} maximums and counting).
     </p>
     <div class="page-head__actions">
-      <a class="btn" href="/stats">Stats leaders</a>
+      <a class="btn" href="/stats">Last 12 months stats</a>
       <a class="btn" href="/rankings">Order of Merit</a>
     </div>
   </header>
@@ -172,31 +178,6 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       </ol>
     </section>
 
-    <section class="rec__group" aria-labelledby="rec-170-h">
-      <h2 id="rec-170-h" class="sec-head">The 170 club ({ton70.length} this season)</h2>
-      <ol class="rec-list">
-        {kings170.map(([id, n], i) => {
-          const m = metaOf(id);
-          return (
-            <li class="row-link">
-              <span class="rec-pos num">{i + 1}</span>
-              <PlayerCell name={who(id)} href={link(id)} country={m?.country} rank={m?.pos} />
-              <b class="rec-val rec-val--plain num">{n}</b>
-            </li>
-          );
-        })}
-      </ol>
-      <h3 class="sec-label rec-latest-h">Latest 170 finishes</h3>
-      <ul class="rec-latest">
-        {ton70.slice(0, 4).map(r => (
-          <li>
-            <b>{who(r.pid)}</b>
-            <small>{ev(r.tid)} · {day(r.date)}</small>
-          </li>
-        ))}
-      </ul>
-    </section>
-
     <section class="rec__group" aria-labelledby="rec-9-h">
       <h2 id="rec-9-h" class="sec-head">Nine-dart club</h2>
       <ol class="rec-list">
@@ -211,4 +192,5 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
       <p class="note">Career totals across televised and floor PDC events.</p>
     </section>
   </div>
+  <p class="note">Match records count televised PDC events only (the majors, Premier League and World Series), in matches of at least six legs with complete stats.</p>
 </Layout>

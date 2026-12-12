@@ -72,33 +72,6 @@
 .rec__group--lead .rec-list li:first-child .rec-val {
   font-size: 34px;
 }
-.rec-latest-h {
-  margin: var(--s5) 0 var(--s2);
-}
-.rec-latest {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: var(--hair) solid var(--rule);
-}
-.rec-latest li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--s1) var(--s3);
-  padding: 8px 0;
-  border-bottom: var(--hair) solid var(--rule);
-  font-size: var(--t-sm);
-}
-.rec-latest b {
-  color: var(--name);
-  font-weight: 700;
-}
-.rec-latest small {
-  color: var(--mut);
-  font-size: var(--t-xs);
-  font-weight: 500;
-}
 @media (max-width: 860px) {
   .rec {
     grid-template-columns: minmax(0, 1fr);
