@@ -1,6 +1,6 @@
 /* ---------- play ---------- */
 .predictor,
-.checkout-game {
+.guess-game {
   margin-top: var(--s6);
 }
 .predictor {
@@ -12,7 +12,7 @@
 }
 .pred {
   display: grid;
-  grid-template-columns: 64px minmax(0, 1fr) 120px 90px;
+  grid-template-columns: 64px minmax(0, 1fr) 120px 64px;
   gap: var(--s3);
   align-items: center;
   padding: var(--s3) 0;
@@ -20,15 +20,19 @@
 }
 .pred__time {
   color: var(--mut);
+  font-size: var(--t-sm);
   font-weight: 600;
 }
 .pred__pick {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: var(--s2);
+  min-width: 0;
 }
 .pred__pick label {
   position: relative;
+  display: block;
+  min-width: 0;
 }
 .pred__pick input {
   position: absolute;
@@ -40,21 +44,80 @@
 .pred__p {
   display: flex;
   align-items: center;
-  gap: 6px;
-  color: var(--name);
-  min-height: 48px;
-  padding: 0 var(--s4);
+  gap: var(--s2);
+  width: 100%;
+  min-width: 0;
+  min-height: 54px;
+  padding: var(--s2) var(--s3);
   border: var(--hair) solid var(--rule-2);
   border-radius: var(--r-md);
-  font: 700 var(--t-lg) var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-head);
+  background: var(--bg-2);
+  color: var(--name);
+  overflow: hidden;
+  transition:
+    background var(--dur) var(--ease-out),
+    border-color var(--dur) var(--ease-out);
 }
 .pred__p--b {
   justify-content: flex-end;
 }
+.pred__who {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.pred__p--b .pred__who {
+  text-align: right;
+  justify-items: end;
+}
+.pred__name {
+  display: block;
+  max-width: 100%;
+  font: 700 var(--t-lg)/1.15 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-head);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pred__meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--mut);
+}
+.pred__av {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  background: var(--bg-3);
+  border: var(--hair) solid var(--rule-2);
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--spot);
+}
+.pred__av img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 18%;
+  display: block;
+}
 .pred__pick input:checked + .pred__p--a {
   background: var(--p1-solid);
   border-color: var(--p1-solid);
+  color: #fff;
+}
+.pred__pick input:checked + .pred__p--a .pred__meta {
   color: #fff;
 }
 .pred__pick input:checked + .pred__p--b {
@@ -62,18 +125,20 @@
   border-color: var(--p2-fill);
   color: var(--board-black);
 }
-.pred__pick input:checked + .pred__p::after {
-  content: 'Your pick';
-  font: 600 11px var(--font-ui);
-  margin-left: auto;
+.pred__pick input:checked + .pred__p--b .pred__meta {
+  color: var(--board-black);
 }
-.pred__pick input:checked + .pred__p--b::after {
-  order: -1;
-  margin: 0 auto 0 0;
+.pred__pick input:checked + .pred__p .pred__meta::after {
+  content: '· Pick';
+  font-weight: 700;
 }
 .pred__pick input:focus-visible + .pred__p {
   outline: 2px solid var(--spot);
   outline-offset: 2px;
+}
+.pred__score {
+  display: block;
+  min-width: 0;
 }
 .pred__score select {
   width: 100%;
@@ -81,63 +146,187 @@
   border-radius: var(--r-md);
   border: var(--hair) solid var(--edge);
   background: var(--bg-2);
+  color: var(--fg);
   padding: 0 var(--s3);
 }
 .pred__score select:disabled {
-  opacity: 0.45;
+  opacity: 0.55;
 }
 .pred__saved {
   color: var(--mut);
   font-size: var(--t-xs);
-}
-.co {
-  margin-top: var(--s4);
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr);
-  gap: var(--s3) var(--s6);
-  align-items: end;
-  padding: var(--s5);
-  border: var(--hair) solid var(--rule-2);
-  border-radius: var(--r-md);
-  max-width: 820px;
-}
-.co__target strong {
-  display: block;
-  font: 800 88px/0.9 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  color: var(--spot);
-}
-.co__form {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--s2);
-  align-items: end;
-}
-.co__result {
-  grid-column: 1 / -1;
-  min-height: 1.6em;
   font-weight: 600;
 }
-.co__result.is-ok {
-  color: var(--p2);
+
+/* ---------- guess the player ---------- */
+.guess-game {
+  margin-top: var(--s7);
 }
-.co__result.is-bad {
+.guess-game .note {
+  margin-bottom: var(--s4);
+}
+.game {
+  display: grid;
+  grid-template-columns: minmax(0, 380px) minmax(0, 1fr);
+  gap: var(--s5);
+  align-items: start;
+}
+.pic {
+  position: relative;
+  aspect-ratio: 3 / 4;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  overflow: hidden;
+  background: radial-gradient(90% 70% at 50% 100%, rgb(var(--spot-glow) / 0.25), transparent 70%), var(--stage);
+}
+.pic img {
+  height: 92%;
+  width: auto;
+  filter: brightness(0) drop-shadow(0 0 1px rgb(255 255 255 / 0.5));
+  transition: filter 1.2s var(--ease-out);
+}
+.pic img.reveal {
+  filter: none;
+}
+.pic .sec-label {
+  position: absolute;
+  top: var(--s4);
+  left: var(--s4);
+  margin: 0;
+  color: var(--spot);
+}
+.clues {
+  list-style: none;
+  counter-reset: c;
+  margin: 0 0 var(--s4);
+  padding: 0;
+  display: grid;
+  gap: var(--s2);
+}
+.clues li {
+  counter-increment: c;
+  display: flex;
+  gap: var(--s3);
+  align-items: center;
+  padding: var(--s3) var(--s4);
+  border-radius: var(--r-md);
+  border: var(--hair) solid var(--rule);
+  background: var(--bg-2);
+  color: var(--mut);
+  font-weight: 600;
+}
+.clues li::before {
+  content: counter(c);
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  font-size: 22px;
+  width: 24px;
+  text-align: center;
+  flex: none;
+}
+.clues li.on {
+  background: var(--bg-3);
+  border-color: var(--rule-2);
+  color: var(--fg);
+}
+.clues li.on::before {
   color: var(--p1);
 }
+.guess {
+  display: flex;
+  gap: var(--s2);
+}
+.guess input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  font: inherit;
+  font-size: var(--t-md);
+  padding: 0 var(--s4);
+  border-radius: var(--r-md);
+  border: var(--hair) solid var(--edge);
+  background: var(--bg-2);
+  color: var(--fg);
+}
+.guess input::placeholder {
+  color: var(--fg-2);
+  opacity: 1;
+}
+.tries {
+  list-style: none;
+  padding: 0;
+  margin: var(--s3) 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.tries li {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  background: rgb(229 57 47 / 0.2);
+  color: var(--p1);
+}
+.tries li.hit {
+  background: rgb(37 163 92 / 0.22);
+  color: var(--p2);
+}
+.done .big {
+  font: 850 40px/0.95 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  text-transform: uppercase;
+  color: var(--board-cream);
+  margin: var(--s2) 0;
+}
+.done .row {
+  display: flex;
+  gap: var(--s2);
+  flex-wrap: wrap;
+  margin: var(--s3) 0;
+}
+.done .small {
+  font-size: var(--t-xs);
+  color: var(--mut);
+}
+
 @media (max-width: 720px) {
   .pred {
-    grid-template-columns: 1fr 110px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2);
   }
   .pred__time {
-    grid-column: 1 / -1;
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .pred__saved {
+    grid-column: 2;
+    grid-row: 1;
+    justify-self: end;
   }
   .pred__pick {
     grid-column: 1 / -1;
+    grid-row: 2;
+  }
+  .pred__score {
+    grid-column: 1 / -1;
+    grid-row: 3;
+    width: 100%;
   }
   .pred__p {
+    padding: var(--s2);
+  }
+  .pred__name {
     font-size: var(--t-md);
   }
-  .co {
-    grid-template-columns: 1fr;
+  .game {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pic {
+    max-height: 340px;
+    aspect-ratio: auto;
+    height: 340px;
   }
 }

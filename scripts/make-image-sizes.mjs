@@ -49,6 +49,14 @@ for (const f of await readdir(ROOT + 'public/portraits')) {
   await sharp(`${ROOT}public/portraits/${f}`).resize({ width: 112, withoutEnlargement: true }).webp({ quality: 76 }).toFile(out);
   made++;
 }
+// 56px avatars for small 26–32px table and predictor slots (2x on standard phones).
+for (const f of await readdir(ROOT + 'public/avatars')) {
+  if (!f.endsWith('.webp') || f.endsWith('-56.webp')) continue;
+  const out = `${ROOT}public/avatars/${f.replace(/\.webp$/, '-56.webp')}`;
+  if (existsSync(out)) continue;
+  await sharp(`${ROOT}public/avatars/${f}`).resize({ width: 56, height: 56, fit: 'cover', position: 'top' }).webp({ quality: 76 }).toFile(out);
+  made++;
+}
 // 200w cut-out tier for small thumbnails, and intrinsic dimensions of every 400w cut-out.
 const cutoutSizes = {};
 const cutoutFiles = (await readdir(ROOT + 'public/cutouts')).filter(f => f.endsWith('-400.webp')).sort();

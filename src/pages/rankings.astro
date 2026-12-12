@@ -1,13 +1,14 @@
 ---
-// PDC Order of Merit & Live Race in V2 prototype layout with sparklines, defending-money chips and event filter.
+// PDC Order of Merit & Live Race: list-first layout with compact sticky controls,
+// filter disclosure, one-line live-race explainer and shared PlayerCell rows.
 import Layout from '../layouts/Layout.astro';
-import Icon from '../components/v2/Icon.astro';
+import '../styles/v2/rankings.css';
+import PlayerCell from '../components/PlayerCell.astro';
 import data from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
-import { flag, countryName, age } from '../lib/pdc.mjs';
-import { snapshotTime, money, initials } from '../lib/format.mjs';
-import { avatarSrc } from '../lib/images.mjs';
+import { countryName, age } from '../lib/pdc.mjs';
+import { snapshotTime, money } from '../lib/format.mjs';
 import { loadProfile } from '../lib/players';
 
 const prev = (data.previous || {}) as Record<string, number>;
@@ -19,8 +20,8 @@ const spark = (id: string) => {
     hi = Math.max(...v),
     W = 56,
     H = 18;
-  const pts = v.map((r, i) => `${((i / (v.length - 1)) * (W - 4) + 2).toFixed(1)},${(hi === lo ? H / 2 : 2 + ((r - lo) / (hi - lo)) * (H - 4)).toFixed(1)}`).join(' ');
-  return `<svg class="rk-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Ranking trend: ${v.map(r => '#' + r).join(', ')}"><polyline points="${pts}" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+  const pts = v.map((r, i) => `${Math.round((i / (v.length - 1)) * (W - 4) + 2)},${Math.round(hi === lo ? H / 2 : 2 + ((r - lo) / (hi - lo)) * (H - 4))}`).join(' ');
+  return `<svg class="rk-spark" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><polyline points="${pts}"/></svg>`;
 };
 const shortMoney = (n?: number | null) => {
   if (!n) return '';
@@ -33,11 +34,8 @@ const lr = liveRaceData as any;
 const liveById = new Map<string, any>((lr.race || []).map((p: any) => [String(p.id), p]));
 const hasLive = !!lr.event && (lr.race || []).length > 0;
 const todayUK = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
-// While the race's event is being played, the live race is the default view (production behaviour).
 const liveNow = hasLive && lr.event.startDate <= todayUK && lr.event.endDate >= todayUK;
-const raceStamp = hasLive && lr.updatedAt
-  ? snapshotTime(lr.updatedAt)
-  : '';
+const raceStamp = hasLive && lr.updatedAt ? snapshotTime(lr.updatedAt) : '';
 const eventShort = hasLive ? lr.event.name.replace(/^\d{4}(\/\d{2})?\s+/, '') : '';
 const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateString('en-GB', {
   day: 'numeric',
@@ -45,7 +43,6 @@ const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateSt
   year: 'numeric',
   timeZone: 'Europe/London',
 });
-
 
 const rows = data.players.map(p => {
   const prof = loadProfile(p.id);
@@ -58,7 +55,6 @@ const rows = data.players.map(p => {
     name: p.name,
     slug: prof?.slug || p.slug,
     hasProfile: !!prof,
-    pic: avatarSrc(p.name),
     nick: prof?.nick || p.nick || null,
     country: p.country,
     countryName: countryName(p.country) || '',
@@ -89,54 +85,69 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     <div class="rk-head__txt">
       <h1>Order of Merit</h1>
       <p class="page-head__dek">
-        Prize money won over the last two years. Official list as of {changedAt}.
+        Two-year prize money. Official list as of {changedAt}.
         {hasLive && ` Live race projected for ${eventShort}.`}
       </p>
-      <div class="page-head__actions">
-        <a class="btn" href="/stats">Stats leaders</a>
-        <a class="btn" href="/races">Qualification races</a>
-        <a class="btn" href="/h2h">Head to head</a>
-      </div>
     </div>
   </header>
 
-  <div class="toolbar" role="group" aria-label="Filter the rankings">
-    <label class="field">
-      <span>Find a player</span>
-      <input type="search" data-rank-filter placeholder="Name or country" />
-    </label>
-    {hasLive && (
-      <fieldset class="seg" data-rank-view>
-        <legend>List</legend>
-        <label><input type="radio" name="view" value="live" checked={liveNow} /><span>Live race</span></label>
-        <label><input type="radio" name="view" value="official" checked={!liveNow} /><span>Official</span></label>
-      </fieldset>
-    )}
-    <fieldset class="seg" data-rank-band>
-      <legend>Show</legend>
-      <label><input type="radio" name="band" value="16" /><span>Top 16</span></label>
-      <label><input type="radio" name="band" value="32" /><span>Top 32</span></label>
-      <label><input type="radio" name="band" value="64" checked /><span>Top 64</span></label>
-      <label><input type="radio" name="band" value="999" /><span>All</span></label>
-    </fieldset>
-    {hasLive && (
-      <label class="check" data-rank-event-wrap hidden={!liveNow}>
-        <input type="checkbox" data-rank-event /> <span>In {eventShort} only</span>
-      </label>
-    )}
-    <label class="check"><input type="checkbox" data-rank-follows /> <span>Only players I follow</span></label>
+  <div class="rk-bar" role="group" aria-label="Filter the rankings">
+    <div class="rk-bar__main">
+      <div class="rk-search">
+        <label class="visually-hidden" for="rk-q">Find a player</label>
+        <input id="rk-q" type="search" data-rank-filter placeholder="Find a player or country" />
+      </div>
+      {hasLive && (
+        <fieldset class="seg rk-view" data-rank-view>
+          <legend class="visually-hidden">List</legend>
+          <label><input type="radio" name="view" value="live" checked={liveNow} /><span>Live race</span></label>
+          <label><input type="radio" name="view" value="official" checked={!liveNow} /><span>Official</span></label>
+        </fieldset>
+      )}
+      <details class="rk-filters" data-rank-filters>
+        <summary class="btn btn--sm">
+          Filter
+          <span class="rk-fcount" data-filter-count hidden></span>
+        </summary>
+        <div class="rk-filters__panel">
+          <fieldset class="seg" data-rank-band>
+            <legend>Show</legend>
+            <label><input type="radio" name="band" value="16" /><span>Top 16</span></label>
+            <label><input type="radio" name="band" value="32" /><span>Top 32</span></label>
+            <label><input type="radio" name="band" value="64" checked /><span>Top 64</span></label>
+            <label><input type="radio" name="band" value="999" /><span>All</span></label>
+          </fieldset>
+          <div class="rk-filters__checks">
+            {hasLive && (
+              <label class="check" data-rank-event-wrap hidden={!liveNow}>
+                <input type="checkbox" data-rank-event /> <span>In {eventShort} only</span>
+              </label>
+            )}
+            <label class="check"><input type="checkbox" data-rank-follows /> <span>Only players I follow</span></label>
+          </div>
+        </div>
+      </details>
+    </div>
   </div>
 
   {hasLive && (
-    <aside class="rk-how" id="how-live" aria-labelledby="how-live-h" data-rank-how hidden={!liveNow}>
-      <h2 id="how-live-h">How the live race works</h2>
-      <p>
-        The live race shows where the Order of Merit would stand if the {eventShort} ended now. Each player gets the prize money
-        they have already won at this event, and loses the money from last year's edition that drops out of their two-year total.
-        It moves as results come in and updates hourly{raceStamp && <> (last update {raceStamp})</>}. The official list changes only when the PDC publishes it.
-      </p>
-    </aside>
+    <details class="rk-how" id="how-live" data-rank-how hidden={!liveNow}>
+      <summary>How the live race works</summary>
+      <div class="rk-how__body">
+        <p>
+          The live race shows where the Order of Merit would stand if the {eventShort} ended now. Each player gets the prize money
+          they have already won at this event, and loses the money from last year's edition that drops out of their two-year total.
+          It moves as results come in and updates hourly{raceStamp && <> (last update {raceStamp})</>}. The official list changes only when the PDC publishes it.
+        </p>
+      </div>
+    </details>
   )}
+
+  <svg class="visually-hidden" aria-hidden="true">
+    <defs>
+      <path id="rk-star" d="M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z" />
+    </defs>
+  </svg>
 
   <div class="table-wrap">
     <table class="data-table rank-table" data-rank-table>
@@ -154,7 +165,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         </tr>
       </thead>
       <tbody>
-        {rows.map(r => (
+        {rows.map((r, i) => (
           <tr
             class="row-link"
             data-pos={r.pos}
@@ -179,16 +190,13 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
               </span>
             </td>
             <th scope="row" class="player-cell">
-              <div class="rk-player">
-                <span class="avatar rk-av" style="--size:34px">
-                  {r.pic ? <img src={r.pic} alt="" width="34" height="34" loading="lazy" decoding="async" /> : initials(r.name)}
-                </span>
-                <div>
-                  <a class="row-link__target" href={r.hasProfile ? `/players/${r.slug}` : `https://www.pdc.tv/players/${r.slug}`}>{r.name}</a>{' '}
-                  <Fragment set:html={flag(r.country)} />
-                  {r.nick && <span class="nick">{r.nick}</span>}
-                </div>
-              </div>
+              <PlayerCell
+                name={r.name}
+                href={r.hasProfile ? `/players/${r.slug}` : `https://www.pdc.tv/players/${r.slug}`}
+                country={r.country}
+                sub={r.countryName}
+                eager={i < 8}
+              />
             </th>
             <td class="num" data-money-out>{money(r.money)}</td>
             {hasLive && (
@@ -213,7 +221,7 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
                 aria-pressed="false"
                 aria-label={`Follow ${r.name}`}
               >
-                <Icon name="star" size={16} />
+                <svg class="icon rk-star-svg" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#rk-star" /></svg>
               </button>
             </td>
           </tr>
@@ -227,7 +235,17 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       </div>
     </div>
   </div>
+
   <p class="note">Average: darts-weighted three-dart average over the last 12 months. Sparkline: recent ranking trend. Form rating: Oche News Elo.</p>
+
+  <nav class="rk-more" aria-labelledby="rk-more-h">
+    <h2 id="rk-more-h" class="sec-label">More rankings and stats</h2>
+    <div class="rk-more__links">
+      <a class="btn" href="/stats">Stats leaders</a>
+      <a class="btn" href="/races">Qualification races</a>
+      <a class="btn" href="/h2h">Head to head</a>
+    </div>
+  </nav>
 
   <script>
     import { followed, toggleFollow } from '../lib/follow.mjs';
@@ -243,10 +261,14 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       const eventCb = document.querySelector<HTMLInputElement>('[data-rank-event]');
       const evCols = [...table.querySelectorAll<HTMLElement>('[data-ev-col]')];
       const empty = document.querySelector<HTMLElement>('[data-rank-empty]');
+      const filterCount = document.querySelector<HTMLElement>('[data-filter-count]');
+      const filtersDetails = document.querySelector<HTMLDetailsElement>('[data-rank-filters]');
       let band = 64;
       const liveDefault = !!document.querySelector<HTMLInputElement>('[data-rank-view] input[value="live"]')?.checked;
-      let view: 'official' | 'live' = location.hash === '#official' ? 'official' : location.hash === '#live' || location.hash === '#how-live' || liveDefault ? 'live' : 'official';
-      const how = document.querySelector<HTMLElement>('[data-rank-how]');
+      let view: 'official' | 'live' =
+        location.hash === '#official' ? 'official' : location.hash === '#live' || location.hash === '#how-live' || liveDefault ? 'live' : 'official';
+      const how = document.querySelector<HTMLDetailsElement>('[data-rank-how]');
+      if (location.hash === '#how-live' && how) how.open = true;
       let sortKey: 'pos' | 'money' | 'avg' | 'elo' = 'pos';
       let sortDir: 1 | -1 = 1;
 
@@ -260,6 +282,13 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         });
       };
 
+      const updateFilterBadge = () => {
+        if (!filterCount) return;
+        const active = (band !== 64 ? 1 : 0) + (followsCb?.checked ? 1 : 0) + (view === 'live' && eventCb?.checked ? 1 : 0);
+        filterCount.textContent = String(active);
+        filterCount.hidden = active === 0;
+      };
+
       let lastLayout = '';
       let sorted: HTMLTableRowElement[] = [...rows];
       const apply = () => {
@@ -271,33 +300,32 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         if (eventWrap) eventWrap.hidden = view !== 'live';
         if (how) how.hidden = view !== 'live';
         evCols.forEach(el => (el.hidden = view !== 'live'));
+        updateFilterBadge();
 
-        // Rewriting and re-sorting 236 rows is only needed when the view or sort changes;
-        // typing in the filter just shows and hides rows (it was re-sorting on every keystroke).
         const layout = `${view}|${sortKey}|${sortDir}`;
         if (layout !== lastLayout) {
           lastLayout = layout;
           rows.forEach(tr => {
-          const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
-          const mv = view === 'live' ? Number(tr.dataset.liveMove) : Number(tr.dataset.move);
-          const m = view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
-          const po = tr.querySelector('[data-pos-out]');
-          const mo = tr.querySelector('[data-money-out]');
-          const mvo = tr.querySelector<HTMLElement>('[data-move-out]');
-          if (po) po.textContent = String(pos);
-          if (mo) mo.textContent = fmtMoney(m);
-          if (mvo) {
-            mvo.hidden = !mv;
-            mvo.className = mv ? `move ${mv > 0 ? 'up' : 'down'}` : 'move';
-            mvo.textContent = mv ? String(Math.abs(mv)) : '';
-          }
-        });
+            const pos = view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+            const mv = view === 'live' ? Number(tr.dataset.liveMove) : Number(tr.dataset.move);
+            const m = view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
+            const po = tr.querySelector('[data-pos-out]');
+            const mo = tr.querySelector('[data-money-out]');
+            const mvo = tr.querySelector<HTMLElement>('[data-move-out]');
+            if (po) po.textContent = String(pos);
+            if (mo) mo.textContent = fmtMoney(m);
+            if (mvo) {
+              mvo.hidden = !mv;
+              mvo.className = mv ? `move ${mv > 0 ? 'up' : 'down'}` : 'move';
+              mvo.textContent = mv ? String(Math.abs(mv)) : '';
+            }
+          });
 
-        const val = (tr: HTMLTableRowElement) => {
-          if (sortKey === 'pos') return view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
-          if (sortKey === 'money') return view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
-          return Number(tr.dataset[sortKey] || 0);
-        };
+          const val = (tr: HTMLTableRowElement) => {
+            if (sortKey === 'pos') return view === 'live' ? Number(tr.dataset.livePos) : Number(tr.dataset.pos);
+            if (sortKey === 'money') return view === 'live' ? Number(tr.dataset.liveMoney) : Number(tr.dataset.money);
+            return Number(tr.dataset[sortKey] || 0);
+          };
           sorted = [...rows].sort((a, b) => (val(a) - val(b)) * sortDir);
           const frag = document.createDocumentFragment();
           sorted.forEach(tr => frag.appendChild(tr));
@@ -338,8 +366,29 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         if (filterInput) filterInput.value = '';
         if (followsCb) followsCb.checked = false;
         if (eventCb) eventCb.checked = false;
+        band = 64;
+        const b64 = document.querySelector<HTMLInputElement>('[data-rank-band] input[value="64"]');
+        if (b64) b64.checked = true;
         apply();
       });
+
+      // Close desktop filter popover on Escape or outside click.
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && filtersDetails?.open) filtersDetails.open = false;
+      };
+      const onDocClick = (e: MouseEvent) => {
+        if (filtersDetails?.open && !filtersDetails.contains(e.target as Node)) filtersDetails.open = false;
+      };
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          document.removeEventListener('keydown', onKey);
+          document.removeEventListener('click', onDocClick);
+        },
+        { once: true },
+      );
 
       table.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => {
         btn.addEventListener('click', () => {
@@ -369,35 +418,3 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
-
-<style>
-  .rk-head { grid-template-columns: minmax(0, 1fr); gap: var(--s5); }
-  .rk-head__txt { display: grid; gap: var(--s3); min-width: 0; }
-  .rk-head__txt :global(.page-head__actions) { flex-wrap: wrap; }
-  .rk-how { margin: 0 0 var(--s5); padding: var(--s4) var(--s5); border: var(--hair) solid var(--rule-2); border-radius: var(--r-md); background: var(--bg-2); max-width: 75ch; }
-  .rk-how h2 { font-size: var(--t-lg); margin-bottom: var(--s2); }
-  .rk-how p { margin: 0; color: var(--fg-2); font-size: var(--t-sm); }
-  .rk-pos-wrap { display: inline-grid; grid-template-columns: 32px 34px; align-items: baseline; gap: 4px; }
-  .rk-pos-wrap strong { text-align: right; }
-  .rk-pos-wrap .move { margin-left: 0; text-align: left; }
-  .rk-player { display: flex; align-items: center; gap: var(--s3); }
-    .rk-player :global(.flag) { margin-left: 3px; }
-    .rk-avg { white-space: nowrap; }
-  .rk-avg :global(.rk-spark) { display: inline-block; vertical-align: middle; color: var(--mut); margin-right: 10px; }
-  .rk-ev { white-space: nowrap; }
-  /* Breathing room between the prize money and this event's columns */
-  [data-rank-table] [data-ev-col] { padding-left: var(--s7); }
-  .rk-pill { display: inline-flex; align-items: center; height: 22px; padding: 0 7px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); font-size: 11px; font-weight: 700; margin-right: 6px; }
-  .rk-pill.alive { background: var(--spot); color: var(--on-spot); }
-  .rk-delta { display: inline-flex; align-items: center; font-size: 12px; font-weight: 700; font-variant-numeric: tabular-nums; margin-right: 6px; }
-  .rk-delta.up { color: var(--p2); }
-  .rk-delta.down { color: var(--p1); }
-  /* As production: the number one card sits beside the title on wide screens only; on phones it was an empty card. */
-  /* Phones: a narrower rank column and no nickname line, so names sit on one line */
-  @media (max-width: 720px) {
-    .rk-pos-wrap { grid-template-columns: 24px 30px; gap: 2px; }
-    .rk-av { --size: 28px !important; }
-    .rk-player { gap: var(--s2); }
-    .nick { display: none; }
-  }
-</style>

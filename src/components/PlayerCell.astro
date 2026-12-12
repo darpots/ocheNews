@@ -1,0 +1,144 @@
+---
+// Shared player cell used across rankings, races, stats and records:
+// 32px avatar (56w/112w srcset) or consistent dark-disc initials fallback (>= 11px),
+// player name on one line with ellipsis, and a compact second line (flag · #rank or meta).
+import { avatarSrc } from '../lib/images.mjs';
+import { initials } from '../lib/format.mjs';
+import { flag } from '../lib/pdc.mjs';
+
+interface Props {
+  name: string;
+  href?: string | null;
+  country?: string | null;
+  rank?: number | null;
+  sub?: string | null;
+  /** Add .row-link__target to the anchor so an outer .row-link covers the whole row. */
+  stretch?: boolean;
+  /** Load the avatar eagerly (use for the first few above-the-fold rows only). */
+  eager?: boolean;
+}
+
+const { name, href = null, country = null, rank = null, sub = null, stretch = true, eager = false } = Astro.props;
+const src112 = avatarSrc(name);
+const src56 = src112 ? src112.replace(/\.webp$/, '-56.webp') : null;
+const flagHtml = country ? flag(country) : '';
+const hasMeta = Boolean(flagHtml || rank != null || sub);
+---
+<span class="pcell">
+  <span class="pcell__av" aria-hidden="true">
+    {src56 ? (
+      <img
+        src={src56}
+        srcset={`${src56} 56w, ${src112} 112w`}
+        sizes="32px"
+        alt=""
+        width="32"
+        height="32"
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    ) : (
+      <span class="pcell__ini">{initials(name)}</span>
+    )}
+  </span>
+  <span class="pcell__txt">
+    {href ? (
+      <a class:list={['pcell__name', { 'row-link__target': stretch }]} href={href}>{name}</a>
+    ) : (
+      <span class="pcell__name">{name}</span>
+    )}
+    {hasMeta && (
+      <span class="pcell__meta">
+        {flagHtml && <Fragment set:html={flagHtml} />}
+        {flagHtml && (rank != null || sub) && <span class="pcell__sep" aria-hidden="true">·</span>}
+        {rank != null && <span class="pcell__rk num">#{rank}</span>}
+        {rank != null && sub && <span class="pcell__sep" aria-hidden="true">·</span>}
+        {sub && <span class="pcell__sub">{sub}</span>}
+      </span>
+    )}
+  </span>
+</span>
+
+<style is:global>
+  .pcell {
+    display: flex;
+    align-items: center;
+    gap: var(--s3);
+    min-width: 0;
+  }
+  .pcell__av {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    flex: none;
+    overflow: hidden;
+    display: grid;
+    place-items: center;
+    background: var(--bg-3);
+    border: var(--hair) solid var(--rule-2);
+  }
+  .pcell__av img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 18%;
+  }
+  .pcell__ini {
+    font-family: var(--font-display);
+    font-weight: 800;
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-size: 12px;
+    line-height: 1;
+    letter-spacing: 0.02em;
+    color: var(--spot);
+  }
+  .pcell__txt {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+  .pcell__name {
+    display: block;
+    color: var(--name);
+    font-weight: 700;
+    font-size: var(--t-sm);
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .pcell__meta {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    color: var(--mut);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.2;
+  }
+  .pcell__meta .flag {
+    flex: none;
+    margin: 0;
+  }
+  .pcell__sep {
+    flex: none;
+    opacity: 0.6;
+  }
+  .pcell__rk {
+    flex: none;
+    font-weight: 600;
+  }
+  .pcell__sub {
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  @media (max-width: 720px) {
+    .pcell {
+      gap: var(--s2);
+    }
+  }
+</style>

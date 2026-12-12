@@ -4,11 +4,12 @@
 // how much. Lists from src/data/rankings.json (World) and src/data/lists.json
 // (ProTour, European Tour, Players Championship). Rules: PDC Tour rules 2026, 3.1.
 import Layout from '../layouts/Layout.astro';
+import '../styles/v2/races.css';
+import PlayerCell from '../components/PlayerCell.astro';
 import lists from '../data/lists.json';
 import rankings from '../data/rankings.json';
 import calendar from '../data/calendar.json';
-import { money, dateRange, avatarColours, initials } from '../lib/format.mjs';
-import { flag, countryName } from '../lib/pdc.mjs';
+import { money, dateRange, initials } from '../lib/format.mjs';
 import { avatarSrc } from '../lib/images.mjs';
 import { playerLink } from '../lib/lists';
 import { loadProfile } from '../lib/players';
@@ -40,9 +41,9 @@ const ofSeason = (re: RegExp, season: number | null) => events.find(e => re.test
 const daysTo = (d: string) => Math.ceil((Date.parse(d) - Date.parse(today)) / 864e5);
 const longDay = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
 const world = rankings.players as P[];
+const worldRankOf = new Map(world.map(p => [String(p.id), p.pos]));
 const protour = (lists.protour?.players ?? []) as P[];
 
-/** The field from one list: the top `size` are in (the first `seeds` seeded), then the chasers, with the gap to the last place in. */
 function fromList(players: P[], size: number, seeds: number, via: (p: P) => string, chase = 6, startSeat = 1): Row[] {
   const line = players[size - 1]?.money ?? 0;
   return players.slice(0, size + chase).map((p, i) => ({
@@ -54,7 +55,6 @@ function fromList(players: P[], size: number, seeds: number, via: (p: P) => stri
   }));
 }
 
-// World Masters: the top 24 in the world on the cut-off date (top 16 seeded); eight more come through the preliminary rounds.
 const masters = nextOf(/world masters/i);
 const mastersRace: Race = {
   key: 'masters',
@@ -65,11 +65,10 @@ const mastersRace: Race = {
   status: masters ? `Live race · ${daysTo(masters.start)} days to go` : 'Live race',
   how: "The world's top 24 on the cut-off date go straight in, with the top 16 seeded. 8 more come through preliminary rounds on the day before. The cut-off falls in mid-January, just after the World Championship (it was 12 January for the 2026 Masters), so the World Championship can still shake this up.",
   list: 'the PDC Order of Merit: prize money over two years',
-  rows: fromList(world, 24, 16, p => `World #${p.pos}`),
+  rows: fromList(world, 24, 16, p => money(p.money)),
   size: 24,
 };
 
-// World Matchplay and World Grand Prix: the world's top 16, then the top 16 on the ProTour list not already in.
 const top16 = world.slice(0, 16);
 const inTop = new Set(top16.map(p => p.id));
 const ptRest = protour.filter(p => !inTop.has(p.id));
@@ -86,8 +85,8 @@ const matchplayRows: Row[] = [
 ];
 const wm = nextOf(/^world matchplay$/i);
 const gp = nextOf(/^world grand prix$/i);
-// Same rule for both, but each list freezes on its own date, so each is its own race.
-const ptHow = (freeze: string) => `Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before the tournament (${freeze} for the 2026 edition).`;
+const ptHow = (freeze: string) =>
+  `Two routes in, 32 players. The world's top 16 are seeded. Then the 16 highest on the ProTour Order of Merit who aren't already in. The lists freeze after the last floor event before the tournament (${freeze} for the 2026 edition).`;
 const ptRace = (key: string, name: string, ev: typeof wm, freeze: string): Race => ({
   key,
   tab: name,
@@ -103,13 +102,22 @@ const ptRace = (key: string, name: string, ev: typeof wm, freeze: string): Race 
 const matchplayRace = ptRace('matchplay', 'World Matchplay', wm, '8 July');
 const gpRace = ptRace('grand-prix', 'World Grand Prix', gp, '14 September');
 
-// Season lists: European Championship (European Tour top 32), Players Championship Finals (Players Championship top 64).
-function seasonRace(key: string, tab: string, name: string, list: { season: number | null; players: P[] } | null, re: RegExp, size: number, listName: string, how: string, startKey: 'et' | 'pc', startsWith: string): Race {
+function seasonRace(
+  key: string,
+  tab: string,
+  name: string,
+  list: { season: number | null; players: P[] } | null,
+  re: RegExp,
+  size: number,
+  listName: string,
+  how: string,
+  startKey: 'et' | 'pc',
+  startsWith: string,
+): Race {
   const season = list?.season ?? null;
   const ev = ofSeason(re, season);
   const closed = !!ev && ev.start <= today;
   const next = nextOf(re);
-  // A closed race waits for next season's first event (src/data/lists.json seasonStarts).
   const startsOn: string | null = closed ? ((lists as any).seasonStarts?.[String((season ?? 0) + 1)]?.[startKey] ?? null) : null;
   const opensIn = startsOn ? daysTo(startsOn) : null;
   return {
@@ -125,34 +133,60 @@ function seasonRace(key: string, tab: string, name: string, list: { season: numb
     size,
     startsOn,
     startsWith,
-    note: closed ? `The ${(season ?? 0) + 1} race starts from zero with ${startsWith}${startsOn ? ` on ${longDay(startsOn)}` : ''}. Until then, this is how the ${season} race finished: these players made the ${season} ${name}.` : undefined,
+    note: closed
+      ? `The ${(season ?? 0) + 1} race starts from zero with ${startsWith}${startsOn ? ` on ${longDay(startsOn)}` : ''}. Until then, this is how the ${season} race finished: these players made the ${season} ${name}.`
+      : undefined,
   };
 }
-const euroRace = seasonRace('european-championship', 'European Championship', 'European Championship', lists.et as any, /^european championship$/i, 32, 'European Tour Order of Merit', "The top 32 on the European Tour Order of Merit: prize money from that year's European Tour events only. The list starts from zero each January and freezes after the last European Tour event in October.", 'et', 'the first European Tour event');
-const pcfRace = seasonRace('players-championship-finals', 'PC Finals', 'Players Championship Finals', lists.pc as any, /^players championship finals$/i, 64, 'Players Championship Order of Merit', "The top 64 on the Players Championship Order of Merit: prize money from that year's Players Championship floor events only. The list starts from zero each January and freezes after the last event in early November.", 'pc', 'Players Championship 1');
+const euroRace = seasonRace(
+  'european-championship',
+  'European Championship',
+  'European Championship',
+  lists.et as any,
+  /^european championship$/i,
+  32,
+  'European Tour Order of Merit',
+  "The top 32 on the European Tour Order of Merit: prize money from that year's European Tour events only. The list starts from zero each January and freezes after the last European Tour event in October.",
+  'et',
+  'the first European Tour event',
+);
+const pcfRace = seasonRace(
+  'players-championship-finals',
+  'PC Finals',
+  'Players Championship Finals',
+  lists.pc as any,
+  /^players championship finals$/i,
+  64,
+  'Players Championship Order of Merit',
+  "The top 64 on the Players Championship Order of Merit: prize money from that year's Players Championship floor events only. The list starts from zero each January and freezes after the last event in early November.",
+  'pc',
+  'Players Championship 1',
+);
 
-// All five races, in event order, each with a countdown: to the event while the race
-// is on, or to the day the next race opens.
 const races = [mastersRace, matchplayRace, gpRace, euroRace, pcfRace].map(r => {
   const opens = !r.live && r.startsOn ? daysTo(r.startsOn) : null;
   const toEvent = r.ev && r.ev.start > today ? daysTo(r.ev.start) : null;
-  return { ...r, count: r.live ? toEvent : opens, countLabel: r.live ? 'days to the event' : 'days until the race opens' };
+  return { ...r, count: r.live ? toEvent : opens };
 });
-const av = (name: string) => {
-  const [c1, c2] = avatarColours(name);
-  return `--c1:${c1};--c2:${c2}`;
-};
 const groupLabel = { seed: 'Seeded', in: 'Qualified', out: 'Chasing' } as const;
 const bubble = (r: Race) => [...r.rows.filter(x => x.group !== 'out').slice(-3), ...r.rows.filter(x => x.group === 'out').slice(0, 3)];
-// Each player's 12-month three-dart average, from their profile (blank when there isn't one)
 const avgCache = new Map<string, string>();
 const avg12 = (id?: string | null) => {
   if (!id) return '';
-  if (!avgCache.has(id)) { const a = loadProfile(id)?.season?.stats?.avg; avgCache.set(id, a ? a.toFixed(2) : ''); }
+  if (!avgCache.has(id)) {
+    const a = loadProfile(id)?.season?.stats?.avg;
+    avgCache.set(id, a ? a.toFixed(2) : '');
+  }
   return avgCache.get(id)!;
 };
 ---
-<Layout title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals" description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out." active="calendar" crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]} v2Page>
+<Layout
+  title="PDC qualification races: who's in the World Masters, Matchplay, Grand Prix, European Championship and PC Finals"
+  description="How players qualify for the PDC's big TV events through the ranking lists, who is in, and who is just missing out."
+  active="calendar"
+  crumbs={[['Calendar', '/calendar'], ['Qualification races', '/races']]}
+  v2Page
+>
   <header class="page-head">
     <h1>Qualification races</h1>
     <p class="page-head__dek">Most TV events take their players straight from a ranking list on a set date. Here's who is in, and who is just missing out.</p>
@@ -162,72 +196,107 @@ const avg12 = (id?: string | null) => {
     </div>
   </header>
 
-  <section class="how">
-    <div class="step"><b class="poster-num">1</b><div><strong>Win prize money</strong><span>Every pound a player wins goes onto the PDC's ranking lists.</span></div></div>
-    <div class="step"><b class="poster-num">2</b><div><strong>The list freezes</strong><span>Each event has a cut-off date. The list on that day is the one that counts.</span></div></div>
-    <div class="step"><b class="poster-num">3</b><div><strong>The top players go</strong><span>The top 16, 24, 32 or 64 are in. One place below the line and you're watching on TV.</span></div></div>
-  </section>
+  <details class="races-how">
+    <summary>How qualification races work</summary>
+    <ol class="races-how__list">
+      <li><strong>1. Win prize money:</strong> every pound a player wins goes onto the PDC's ranking lists.</li>
+      <li><strong>2. The list freezes:</strong> each event has a cut-off date, and the standings on that day count.</li>
+      <li><strong>3. The top players go:</strong> the top 16, 24, 32 or 64 qualify — one place below the line misses out.</li>
+    </ol>
+  </details>
 
-  <section class="races-body">
-    <div class="race-tabs" role="tablist" aria-label="Races">
+  <section class="races-body" aria-label="Qualification race tables">
+    <div class="tabs race-tabs" role="tablist" aria-label="Races">
       {races.map((r, i) => (
-        <button role="tab" id={`tab-${r.key}`} aria-controls={r.key} aria-selected={i === 0 ? 'true' : 'false'} data-tab={r.key} class:list={{ off: !r.live }}>
-          <span class="tc">
-            <b class="poster-num">{r.count ?? '–'}</b>
-            <small>{r.count === 1 ? r.countLabel.replace('days', 'day') : r.countLabel}</small>
-          </span>
-          <span class="tt">
-            <strong>{r.tab}</strong>
-            <span class:list={['tstate', { live: r.live }]}>{r.live ? 'Race live' : 'Race not open yet'}</span>
+        <button
+          type="button"
+          role="tab"
+          id={`tab-${r.key}`}
+          aria-controls={r.key}
+          aria-selected={i === 0 ? 'true' : 'false'}
+          aria-describedby={`tab-desc-${r.key}`}
+          data-tab={r.key}
+          class:list={{ off: !r.live }}
+        >
+          <span class="race-tab__name">{r.tab}</span>
+          <span class="race-tab__meta" aria-hidden="true">
+            {r.count != null && (
+              <span class="race-tab__days">
+                {r.count} {r.count === 1 ? 'day' : 'days'}
+              </span>
+            )}
+            <span class:list={['tstate', { live: r.live }]}>{r.live ? 'Race live' : 'Not open yet'}</span>
           </span>
         </button>
+      ))}
+    </div>
+    <div class="visually-hidden">
+      {races.map(r => (
+        <span id={`tab-desc-${r.key}`}>
+          {r.count != null ? `${r.count} ${r.count === 1 ? 'day' : 'days'} ${r.live ? 'to the event' : 'until the race opens'}, ` : ''}
+          {r.live ? 'race live' : 'race not open yet'}
+        </span>
       ))}
     </div>
 
     {races.map((r, i) => (
       <div class="panel" role="tabpanel" id={r.key} aria-labelledby={`tab-${r.key}`} hidden={i !== 0}>
-        <header class="ph">
+        <header class="race-panel__head">
           <div>
-            <span class="lbl">{r.when || (r.ev ? dateRange(r.ev.start, r.ev.end) : 'Dates to come')}</span>
-            <h2>{r.name}</h2>
+            <span class="sec-label">{r.when || (r.ev ? dateRange(r.ev.start, r.ev.end) : 'Dates to come')}</span>
+            <h2 class="sec-head">{r.name}</h2>
             <p class="how-in">{r.how}</p>
             <p class="src">The list: {r.list}</p>
-            {r.note && <p class="note">{r.note}</p>}
+            {r.note && <p class="race-note">{r.note}</p>}
           </div>
-          <div class:list={['status', { live: r.live }]}>
-            {r.live && <span class="ldot" />}
+          <div class:list={['race-status', { live: r.live }]}>
+            {r.live && <span class="ldot" aria-hidden="true" />}
             {r.status}
           </div>
         </header>
 
         {r.rows.length > 0 ? (
           <>
-            <h3 class="sub">On the bubble</h3>
+            <h3 class="sec-label race-sub">On the bubble</h3>
             <div class="bubble">
-              {bubble(r).map(p => (
-                <a class:list={['bc', p.group === 'out' ? 'out' : 'in']} href={playerLink(p.id) ?? undefined}>
-                  <span class="avatar" style={`--size:56px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="56" height="56" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-                  <span class="bn">{p.name}</span>
-                  <span class="bs">{p.group === 'out' ? `${money(p.gap ?? 0)} short` : `In by ${money(p.gap ?? 0)}`}</span>
-                  <span class="bp">#{p.seat}</span>
-                </a>
-              ))}
+              {bubble(r).map(p => {
+                const src = avatarSrc(p.name);
+                return (
+                  <a class:list={['bc', p.group === 'out' ? 'out' : 'in']} href={playerLink(p.id) ?? undefined}>
+                    <span class="bc__av" aria-hidden="true">
+                      {src ? (
+                        <img src={src} alt="" width="48" height="48" loading="lazy" decoding="async" />
+                      ) : (
+                        <span class="bc__ini">{initials(p.name)}</span>
+                      )}
+                    </span>
+                    <span class="bn">{p.name}</span>
+                    <span class="bs">{p.group === 'out' ? `${money(p.gap ?? 0)} short` : `In by ${money(p.gap ?? 0)}`}</span>
+                    <span class="bp">#{p.seat}</span>
+                  </a>
+                );
+              })}
             </div>
 
-            <div class="table">
+            <div class="race-table">
               {r.rows.map((p, j) => (
                 <>
                   {(j === 0 || r.rows[j - 1].group !== p.group) && (
-                    <div class:list={['gh', `g-${p.group}`]}>{p.group === 'out' ? `Chasing: outside the top ${r.size}` : groupLabel[p.group]}</div>
+                    <div class:list={['sec-label', 'gh', `g-${p.group}`]}>
+                      {p.group === 'out' ? `Chasing: outside the top ${r.size}` : groupLabel[p.group]}
+                    </div>
                   )}
                   <a class:list={['row', `g-${p.group}`]} href={playerLink(p.id) ?? undefined}>
-                    <span class="seat poster-num">{p.seat}</span>
-                    <span class="avatar" style={`--size:38px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="38" height="38" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-                    <span class="who">
-                      <b>{p.name}</b>
-                      <small>{p.country && <span set:html={flag(p.country)} />} {countryName(p.country)}</small>
+                    <span class="seat num">{p.seat}</span>
+                    <PlayerCell name={p.name} country={p.country} rank={worldRankOf.get(String(p.id)) ?? null} eager={i === 0 && j < 6} />
+                    <span class="avg">
+                      {avg12(p.id) && (
+                        <>
+                          <b>{avg12(p.id)}</b>
+                          <small>12-month avg</small>
+                        </>
+                      )}
                     </span>
-                    <span class="avg">{avg12(p.id) && <><b>{avg12(p.id)}</b><small>12-month avg</small></>}</span>
                     <span class="via">{p.via}</span>
                     <span class="gap">{p.gap != null && (p.group === 'out' ? `−${money(p.gap)}` : `+${money(p.gap)}`)}</span>
                   </a>
@@ -236,13 +305,24 @@ const avg12 = (id?: string | null) => {
             </div>
           </>
         ) : (
-          <p class="empty state-empty">Standings for this race are not available yet. <a href="/rankings">See the Order of Merit</a>.</p>
+          <p class="empty state-empty">
+            Standings for this race are not available yet. <a href="/rankings">See the Order of Merit</a>.
+          </p>
         )}
-        <p class="foot">{r.key === 'matchplay' || r.key === 'grand-prix' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
+        <p class="foot">
+          {r.key === 'matchplay' || r.key === 'grand-prix'
+            ? 'The gap column is the ProTour money between a player and the line.'
+            : 'The gap column is the prize money between a player and the line.'}{' '}
+          The PDC's own rules decide ties and late withdrawals.
+        </p>
       </div>
     ))}
 
-    <p class="also">Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the Order of Merit to decide which round they start in; the World Cup picks each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World Championship mix the lists with qualifiers.</p>
+    <p class="also">
+      Other events use the lists in other ways: the UK Open lets every Tour Card holder in and uses the Order of Merit to decide which round they start in; the World Cup picks
+      each country's top two; European Tour events take the top 16 in the world and the next 16 on the ProTour list, with the rest from qualifiers. The Grand Slam and the World
+      Championship mix the lists with qualifiers.
+    </p>
   </section>
 
   <script>
@@ -268,164 +348,3 @@ const avg12 = (id?: string | null) => {
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
-
-<style>
-  .how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); margin-bottom: var(--s6); }
-  .step {
-    display: flex; gap: var(--s4); align-items: flex-start;
-    background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md);
-    padding: var(--s4) var(--s5);
-  }
-  .step b {
-    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-tight);
-    font-size: 32px; line-height: 1; color: var(--spot);
-  }
-  .step strong { display: block; font-size: var(--t-md); font-weight: 700; color: var(--fg); margin-bottom: 4px; }
-  .step span { font-size: var(--t-sm); color: var(--fg-2); line-height: 1.45; }
-
-  .race-tabs { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s2); margin-bottom: var(--s5); }
-  .race-tabs button {
-    display: flex; align-items: center; gap: var(--s3); text-align: left;
-    border: var(--hair) solid var(--rule); background: var(--bg-2); color: var(--fg);
-    border-radius: var(--r-md); padding: var(--s3); font: inherit; cursor: pointer;
-    transition: border-color .15s var(--ease-out), background .15s var(--ease-out);
-  }
-  .race-tabs button:hover { border-color: var(--rule-2); background: var(--bg-3); }
-  .race-tabs button[aria-selected='true'] {
-    border-color: var(--spot); background: var(--bg-3);
-    box-shadow: inset 0 0 0 1px var(--spot);
-  }
-  .tc {
-    flex: none; width: 66px; height: 66px; border-radius: var(--r-sm);
-    background: var(--bg); border: var(--hair) solid var(--rule);
-    display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
-  }
-  .tc b {
-    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-tight);
-    font-size: 28px; line-height: 1; color: var(--spot); font-variant-numeric: tabular-nums;
-  }
-  .off .tc b { color: var(--mut); }
-  .tc small {
-    font-size: 8.5px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase;
-    color: var(--mut); margin-top: 3px; line-height: 1.1; padding: 0 3px;
-  }
-  .tt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-  .tt strong { font-size: var(--t-sm); font-weight: 700; line-height: 1.2; color: var(--fg); }
-  .tstate { font-size: var(--t-xs); font-weight: 600; color: var(--mut); }
-  .tstate.live { color: var(--fg-2); display: inline-flex; align-items: center; gap: 6px; }
-  .tstate.live::before {
-    content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--p2);
-    box-shadow: 0 0 0 2px rgba(60, 194, 116, 0.25);
-  }
-  .note {
-    margin: var(--s3) 0 0; padding: var(--s3) var(--s4); border-radius: var(--r-sm);
-    background: var(--bg-3); border: var(--hair) solid var(--rule);
-    font-size: var(--t-sm); color: var(--fg-2); max-width: 720px;
-  }
-
-  .panel {
-    background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md);
-    padding: var(--s6);
-  }
-  .ph { display: flex; justify-content: space-between; gap: var(--s5); align-items: flex-start; padding-bottom: var(--s5); border-bottom: var(--hair) solid var(--rule); }
-  .ph .lbl { font-size: var(--t-xs); font-weight: 700; letter-spacing: .09em; text-transform: uppercase; color: var(--mut); }
-  .ph h2 {
-    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-head);
-    font-size: clamp(28px, 3.6vw, 40px); line-height: 1.05; letter-spacing: -.015em;
-    color: var(--fg); margin: var(--s1) 0 var(--s3);
-  }
-  .how-in { margin: 0; max-width: 68ch; font-size: var(--t-md); color: var(--fg-2); line-height: 1.5; }
-  .src { margin: var(--s2) 0 0; font-size: var(--t-xs); font-weight: 600; color: var(--mut); }
-  .status {
-    flex: none; display: inline-flex; align-items: center; gap: 8px;
-    font-weight: 700; font-size: var(--t-xs); letter-spacing: .06em; text-transform: uppercase;
-    padding: 7px 14px; border-radius: 999px;
-    background: var(--bg-3); border: var(--hair) solid var(--rule); color: var(--fg-2);
-  }
-  .status.live { background: rgba(60, 194, 116, 0.14); border-color: rgba(60, 194, 116, 0.4); color: var(--p2); }
-  .ldot { width: 7px; height: 7px; border-radius: 50%; background: var(--p2); animation: pulse 1.6s infinite; }
-  @keyframes pulse { 50% { opacity: .35; } }
-
-  .sub {
-    font-size: var(--t-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    color: var(--mut); margin: var(--s6) 0 var(--s3);
-  }
-  .bubble { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--s2); }
-  .bc {
-    position: relative; display: flex; flex-direction: column; align-items: center; text-align: center;
-    gap: 6px; padding: var(--s4) var(--s2) var(--s3); border-radius: var(--r-md);
-    text-decoration: none; border: var(--hair) solid var(--rule); background: var(--bg-3);
-  }
-  .bc[href]:hover { border-color: var(--rule-2); }
-  @media (prefers-reduced-motion: no-preference) {
-    .bc[href] { transition: border-color var(--dur) var(--ease-out), transform var(--dur) var(--ease-out); }
-    .bc[href]:hover { transform: translateY(-1px); }
-  }
-  .bc.in { background: rgba(60, 194, 116, 0.08); border-color: rgba(60, 194, 116, 0.35); }
-  .bc.out { background: rgba(255, 90, 78, 0.08); border-color: rgba(255, 90, 78, 0.32); }
-  .bn { font-weight: 700; font-size: var(--t-sm); line-height: 1.2; color: var(--name); }
-  .bs { font-size: var(--t-xs); font-weight: 700; color: var(--fg-2); font-variant-numeric: tabular-nums; }
-  .bc.in .bs { color: var(--p2); }
-  .bc.out .bs { color: var(--p1); }
-  .bp { position: absolute; top: 8px; left: 10px; font-size: 11px; font-weight: 700; color: var(--mut); font-variant-numeric: tabular-nums; }
-
-  .table { margin-top: var(--s6); display: grid; }
-  .gh {
-    font-size: var(--t-xs); font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
-    padding: var(--s4) var(--s2) var(--s2); color: var(--mut);
-  }
-  .gh.g-out {
-    margin-top: var(--s3); padding-top: var(--s4);
-    border-top: 1px dashed var(--spot); color: var(--spot);
-  }
-  .row {
-    display: grid; grid-template-columns: 40px 38px minmax(0, 1fr) 96px auto 104px;
-    gap: var(--s3); align-items: center; padding: 10px var(--s2);
-    border-top: var(--hair) solid var(--rule); text-decoration: none;
-  }
-  .gh + .row { border-top: 0; }
-  a.row[href]:is(:hover, :focus-visible) { background: var(--bg-3); }
-  .row.g-out .who b { color: var(--fg-2); }
-  a.row[href]:is(:hover, :focus-visible) .who b, .bc[href]:is(:hover, :focus-visible) .bn { color: var(--hover); }
-  @media (prefers-reduced-motion: reduce) { a.row, .bc { transition: none; } }
-  .seat {
-    font-family: var(--font-display); font-weight: 800; font-variation-settings: 'wdth' var(--wdth-tight);
-    font-size: 18px; color: var(--mut); font-variant-numeric: tabular-nums;
-  }
-  .who { min-width: 0; }
-  .who b { display: block; font-size: var(--t-md); font-weight: 700; color: var(--name); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .who small { font-size: var(--t-xs); font-weight: 500; color: var(--mut); }
-  .via { font-size: var(--t-sm); font-weight: 600; color: var(--fg-2); white-space: nowrap; font-variant-numeric: tabular-nums; }
-  .avg { display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; font-variant-numeric: tabular-nums; }
-  .avg b { font-size: var(--t-sm); font-weight: 700; color: var(--fg); }
-  .avg small { font-size: 11px; color: var(--mut); font-weight: 500; }
-  .gap { text-align: right; font-size: var(--t-sm); font-weight: 700; font-variant-numeric: tabular-nums; color: var(--p2); }
-  .row.g-out .gap { color: var(--p1); }
-  .foot { margin: var(--s4) 0 0; font-size: var(--t-xs); color: var(--mut); }
-  .also { margin: var(--s5) 0 0; max-width: 72ch; font-size: var(--t-sm); color: var(--fg-2); line-height: 1.55; }
-
-  @media (max-width: 1200px) {
-    .race-tabs button { flex-direction: column; align-items: flex-start; gap: 8px; padding: 10px; }
-    .tc { width: 100%; height: auto; flex-direction: row; gap: 8px; padding: 8px 10px; justify-content: flex-start; }
-    .tc b { font-size: 24px; }
-    .tc small { margin: 0; text-align: left; }
-  }
-  @media (max-width: 960px) {
-    .how { grid-template-columns: 1fr; }
-    .bubble { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .ph { flex-direction: column; }
-    .race-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .race-tabs button:last-child { grid-column: 1 / -1; }
-  }
-  @media (max-width: 560px) {
-    .how { gap: var(--s2); margin-bottom: var(--s4); }
-    .step { padding: var(--s3) var(--s4); gap: var(--s3); }
-    .step b { font-size: 26px; }
-    .panel { padding: var(--s4); }
-    .row { grid-template-columns: 30px 38px minmax(0, 1fr) auto; }
-    .avg { display: none; }
-    .gap { display: none; }
-    .race-tabs { gap: 8px; }
-    .via { font-size: var(--t-xs); }
-  }
-</style>

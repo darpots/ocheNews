@@ -29,19 +29,19 @@ const { rows, cut, cutLabel = 'Qualification line', head = ['Player', 'Prize mon
 </table>
 
 <style>
-  .rl { width: 100%; border-collapse: collapse; font-size: 14px; }
-  .rl th { text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; opacity: .65; padding: 0 8px 8px; }
-  .rl td { padding: 8px; border-top: 1px solid var(--line); vertical-align: middle; }
-  .rl .p { width: 44px; font-size: 18px; opacity: .7; }
+  .rl { width: 100%; border-collapse: collapse; font-size: var(--t-sm); }
+  .rl th { text-align: left; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); padding: 0 8px 8px; }
+  .rl td { padding: 8px; border-top: var(--hair) solid var(--rule); vertical-align: middle; }
+  .rl .p { width: 44px; font-size: 18px; color: var(--mut); }
   .rl .v { text-align: right; font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .rl .n { font-weight: 700; }
   .rl .n a { text-decoration: none; }
-  .rl .n small { display: block; font-size: 12px; font-weight: 600; opacity: .65; }
+  .rl .n small { display: block; font-size: 12px; font-weight: 600; color: var(--mut); }
   .rl .fl { margin-right: 8px; }
-  .rl tr.m-in .p, .rl tr.m-seed .p, .rl tr.m-card .p { opacity: 1; }
-  .rl tr.m-seed .n::after { content: 'Seed'; margin-left: 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: var(--volt); color: #0b0c10; }
-  .rl tr.m-card .n::after { content: 'Tour Card'; margin-left: 8px; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: var(--volt); color: #0b0c10; }
-  .rl tr.cut td { border-top: 2px dashed var(--volt); padding: 4px 8px; }
-  .rl tr.cut span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .rl tr.m-in .p, .rl tr.m-seed .p, .rl tr.m-card .p { color: var(--fg); }
+  .rl tr.m-seed .n::after { content: 'Seed'; margin-left: 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: var(--spot); color: var(--on-spot); }
+  .rl tr.m-card .n::after { content: 'Tour Card'; margin-left: 8px; font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 2px 6px; border-radius: 999px; background: var(--spot); color: var(--on-spot); }
+  .rl tr.cut td { border-top: 2px dashed var(--spot); padding: 4px 8px; }
+  .rl tr.cut span { font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--mut); }
   .rl tr.cut + tr td { border-top: 0; }
 </style>

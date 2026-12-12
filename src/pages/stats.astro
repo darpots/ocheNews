@@ -2,8 +2,8 @@
 // Leaderboards over the last 12 months for every ranked player, built from their profiles (refreshed daily).
 import Layout from '../layouts/Layout.astro';
 import '../styles/v2/stats.css';
+import PlayerCell from '../components/PlayerCell.astro';
 import { rankedProfiles, playerHref } from '../lib/players';
-import { flag } from '../lib/pdc.mjs';
 import eloData from '../data/elo.json';
 
 const all = rankedProfiles().map(({ rank, profile: p }) => ({ rank, p, s: p.season || {}, st: p.season?.stats || {} }));
@@ -27,20 +27,24 @@ const board = (
     .map(({ x, v }) => ({ p: x.p, rank: x.rank.pos, v, shown: fmt(v), sub: sub?.(x) }));
 
 const boards = [
-  { key: 'avg', title: 'Three-dart average', rows: board(qual, x => x.st.avg, v => v.toFixed(2)) },
-  { key: 'f9', title: 'First 9 average', rows: board(qual, x => x.st.f9, v => v.toFixed(2)) },
-  { key: 't80', title: '180s', rows: board(all, x => x.st.t80, v => String(v)) },
-  { key: 't80pm', title: '180s per match', rows: board(qual, x => x.st.t80 / x.st.matches, v => v.toFixed(2)) },
-  { key: 'co', title: 'Checkout percentage', rows: board(all.filter(x => (x.st.coAtt || 0) >= MIN_CO), x => x.st.co, v => `${v.toFixed(1)}%`) },
-  { key: 'n170', title: '170 checkouts', rows: board(all, x => x.st.n170, v => String(v)) },
-  { key: 'titles', title: 'Titles (last 12 months)', rows: board(all, x => x.s.titles?.length, v => String(v)) },
-  { key: 'win', title: 'Win rate', rows: board(all.filter(x => (x.s.played || 0) >= MIN), x => (x.s.won / x.s.played) * 100, v => `${Math.round(v)}%`) },
-  { key: 'nine', title: 'Nine-darters (career)', rows: board(all, x => x.p.nineDarters, v => String(v)) },
-];
+  { key: 'avg', short: 'Average', title: 'Three-dart average', rows: board(qual, x => x.st.avg, v => v.toFixed(2)) },
+  { key: 'f9', short: 'First 9', title: 'First 9 average', rows: board(qual, x => x.st.f9, v => v.toFixed(2)) },
+  { key: 't80', short: '180s', title: '180s', rows: board(all, x => x.st.t80, v => String(v)) },
+  { key: 't80pm', short: '180s / match', title: '180s per match', rows: board(qual, x => x.st.t80 / x.st.matches, v => v.toFixed(2)) },
+  { key: 'co', short: 'Checkout %', title: 'Checkout percentage', rows: board(all.filter(x => (x.st.coAtt || 0) >= MIN_CO), x => x.st.co, v => `${v.toFixed(1)}%`) },
+  { key: 'n170', short: '170s', title: '170 checkouts', rows: board(all, x => x.st.n170, v => String(v)) },
+  { key: 'titles', short: 'Titles', title: 'Titles (last 12 months)', rows: board(all, x => x.s.titles?.length, v => String(v)) },
+  { key: 'win', short: 'Win rate', title: 'Win rate', rows: board(all.filter(x => (x.s.played || 0) >= MIN), x => (x.s.won / x.s.played) * 100, v => `${Math.round(v)}%`) },
+  { key: 'nine', short: 'Nine-darters', title: 'Nine-darters (career)', rows: board(all, x => x.p.nineDarters, v => String(v)) },
+].filter(b => b.rows.length > 0);
 
 const byId = new Map(all.map(x => [String(x.p.id), x.p]));
 const rankOf = new Map(all.map(x => [String(x.p.id), x.rank.pos]));
 const eloTop = ((eloData as any).players || []).slice(0, 10);
+const jumps = [
+  ...boards.map(b => ({ id: b.key, label: b.short })),
+  ...(eloTop.length > 0 ? [{ id: 'elo', label: 'Form rating' }] : []),
+];
 ---
 <Layout
   title="PDC darts stats: averages, 180s and checkouts"
@@ -56,16 +60,24 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
     </div>
   </header>
 
-  {boards.some(b => b.rows.length) || eloTop.length > 0 ? (
+  {jumps.length > 0 && (
+    <nav class="stats-jump" aria-label="Jump to leaderboard">
+      {jumps.map(j => (
+        <a class="btn btn--sm" href={`#${j.id}`}>{j.label}</a>
+      ))}
+    </nav>
+  )}
+
+  {boards.length > 0 || eloTop.length > 0 ? (
     <div class="boards">
-      {boards.filter(b => b.rows.length).map(b => (
+      {boards.map((b, bi) => (
         <section class="lb" id={b.key} aria-labelledby={`lb-${b.key}`}>
-          <h2 id={`lb-${b.key}`}>{b.title}</h2>
+          <h2 id={`lb-${b.key}`} class="sec-head">{b.title}</h2>
           <ol class="lb__list">
             {b.rows.map((r, i) => (
               <li class:list={['row-link', { lb__top: i === 0 }]}>
                 <span class="lb__pos num">{i + 1}</span>
-                <a class="row-link__target" href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /> <span class="lb__rk num">#{r.rank}</span></a>
+                <PlayerCell name={r.p.name} href={playerHref(r.p.slug)} country={r.p.country} rank={r.rank} eager={bi < 2 && i < 3} />
                 <strong class="num">{r.shown}</strong>
               </li>
             ))}
@@ -75,14 +87,19 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
 
       {eloTop.length > 0 && (
         <section class="lb" id="elo" aria-labelledby="lb-elo">
-          <h2 id="lb-elo">Form rating</h2>
+          <h2 id="lb-elo" class="sec-head">Form rating</h2>
           <ol class="lb__list">
             {eloTop.map((e: any, i: number) => {
               const p = byId.get(String(e.id));
               return (
                 <li class:list={['row-link', { lb__top: i === 0 }]}>
                   <span class="lb__pos num">{i + 1}</span>
-                  <a class="row-link__target" href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} />{rankOf.get(String(e.id)) && <span class="lb__rk num">#{rankOf.get(String(e.id))}</span>}</a>
+                  <PlayerCell
+                    name={e.name}
+                    href={p ? playerHref(p.slug) : '/rankings#form'}
+                    country={e.country}
+                    rank={rankOf.get(String(e.id)) ?? null}
+                  />
                   <strong class="num">{Math.round(e.rating)}</strong>
                 </li>
               );

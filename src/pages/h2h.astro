@@ -12,6 +12,8 @@ const players = playPlayers(128).map(p => ({
   slug: p.slug,
   pos: p.pos,
   cut: p.cut,
+  cutW: p.cutW,
+  cutH: p.cutH,
   country: p.countryName,
   avg: p.avg,
   f9: p.f9,
@@ -43,7 +45,7 @@ const players = playPlayers(128).map(p => ({
     <button class="btn btn--primary" type="submit">Compare</button>
   </form>
 
-  <div id="h-out" aria-live="polite" set:html={renderComparison(players[0], players[1])} />
+  <div id="h-out" set:html={renderComparison(players[0], players[1])} />
 
   <script is:inline type="application/json" id="h-data" set:html={jsonForHtml(players)} />
   <script>

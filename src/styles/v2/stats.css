@@ -1,52 +1,53 @@
 /* ---------- stats leaderboards ---------- */
+.stats-jump {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-bottom: var(--s6);
+}
+.stats-jump .btn--sm {
+  min-height: 36px;
+  padding: 0 var(--s3);
+  font-size: var(--t-sm);
+}
 .boards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
   gap: var(--s7) var(--s6);
 }
-.lb h2 {
-  font-size: var(--t-lg);
+.lb .sec-head {
   padding-bottom: var(--s2);
+  margin-bottom: var(--s2);
   border-bottom: var(--hair) solid var(--rule-2);
 }
 .lb__list li {
   display: grid;
-  grid-template-columns: 28px minmax(0, 1fr) auto;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
   gap: var(--s3);
-  align-items: baseline;
-  padding: 8px 0;
+  align-items: center;
+  padding: 9px 0;
   border-bottom: var(--hair) solid var(--rule);
 }
 .lb__pos {
   color: var(--mut);
   font-size: var(--t-sm);
-}
-.lb__list a {
-  color: var(--fg);
-  text-decoration: none;
-  font-weight: 500;
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  min-width: 0;
-}
-.lb__list a:hover {
-  text-decoration: underline;
-}
-/* Order of Merit position after the flag */
-.lb__rk {
-  color: var(--mut);
-  font-size: var(--t-xs);
   font-weight: 600;
 }
 .lb__list strong {
   font: 700 18px var(--font-display);
   font-variation-settings: 'wdth' var(--wdth-num);
+  white-space: nowrap;
 }
-.lb__top a {
-  font-weight: 700;
+.lb__top .pcell__name {
+  font-weight: 800;
 }
 .lb__top strong {
   font-size: 26px;
   color: var(--board-cream);
+}
+@media (max-width: 720px) {
+  .boards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
 }

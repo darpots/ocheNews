@@ -1,7 +1,21 @@
 // Browser script for /h2h (moved out of the page so it can be checked and tested on its own).
-import { fetchH2H, h2hSummary, renderH2H } from '../../lib/h2h.mjs';
+import { fetchH2H, renderH2H } from '../../lib/h2h.mjs';
 import { renderComparison, type ComparisonPlayer } from '../../lib/h2h-comparison';
+import { surnameOf } from '../../lib/pdc.mjs';
 import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
+
+function leadSummary(games: { w: number }[], nameA: string, nameB: string) {
+  if (!games.length) return `${nameA} and ${nameB} have not met in PDC events.`;
+  const wA = games.filter(g => g.w === 0).length;
+  const wB = games.filter(g => g.w === 1).length;
+  const draws = games.length - wA - wB;
+  const drawn = draws ? ` (${draws} drawn)` : '';
+  const tail = games.length > 6 ? ' · last 6 below' : '';
+  const noun = `meeting${games.length === 1 ? '' : 's'}`;
+  if (wA > wB) return `${nameA} leads ${nameB} ${wA}–${wB}${drawn} in ${games.length} ${noun}${tail}.`;
+  if (wB > wA) return `${nameB} leads ${nameA} ${wB}–${wA}${drawn} in ${games.length} ${noun}${tail}.`;
+  return `${nameA} and ${nameB} are level ${wA}–${wB}${drawn} in ${games.length} ${noun}${tail}.`;
+}
 
 function init() {
   const form = document.getElementById('h-form') as HTMLFormElement | null;
@@ -30,10 +44,11 @@ function init() {
     try {
       const games = await fetchH2H(a.id, b.id);
       if (current !== comparison) return;
-      const sn = (p: ComparisonPlayer) => p.name.split(' ').slice(1).join(' ') || p.name;
+      const snA = surnameOf({ name: a.name }) || a.name;
+      const snB = surnameOf({ name: b.name }) || b.name;
       setBusy(meet, false);
-      summary.textContent = h2hSummary(games, 'meeting') || '';
-      list.innerHTML = renderH2H(games, [sn(a), sn(b)]);
+      summary.textContent = leadSummary(games, snA, snB);
+      list.innerHTML = renderH2H(games, [snA, snB]);
     } catch {
       if (current !== comparison) return;
       setBusy(meet, false);

@@ -353,3 +353,60 @@
   font-size: var(--t-sm);
   font-weight: 500;
 }
+.profile__key-sub {
+  display: block;
+  margin-top: 3px;
+  font: 500 12px/1.3 var(--font-ui);
+  font-variation-settings: normal;
+  color: var(--mut);
+}
+.profile__key-live {
+  color: var(--fg-2);
+}
+.titles {
+  max-width: 70ch;
+}
+.prof-season-titles,
+.prof-title-group {
+  margin-top: var(--s5);
+}
+.prof-titles {
+  display: grid;
+  gap: var(--s1);
+}
+.title-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  max-width: 75ch;
+}
+.title-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  padding: 4px var(--s3);
+  border-radius: var(--r-sm);
+  border: var(--hair) solid var(--rule-2);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  line-height: 1.3;
+}
+.title-chip a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 24px;
+  color: var(--link);
+  font-weight: 600;
+}
+.title-chip__n {
+  color: var(--spot);
+  font-weight: 700;
+}
+.prof-match-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}

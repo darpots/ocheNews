@@ -1,0 +1,310 @@
+/* ---------- rankings ---------- */
+.rk-head {
+  margin-bottom: var(--s4);
+}
+.rk-head__txt {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
+}
+
+/* Compact sticky control bar: search + Live/Official + Filters disclosure */
+.rk-bar {
+  position: sticky;
+  top: 60px;
+  z-index: 15;
+  background: var(--bg);
+  border-bottom: var(--hair) solid var(--rule);
+  padding: var(--s2) 0 var(--s3);
+  margin-bottom: var(--s3);
+}
+.rk-bar__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+}
+.rk-search {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.rk-search input {
+  width: 100%;
+  height: 44px;
+  padding: 0 var(--s3);
+  border-radius: var(--r-md);
+  border: var(--hair) solid var(--edge);
+  background: var(--bg-2);
+  color: var(--fg);
+  font-size: var(--t-md);
+}
+.rk-search input::placeholder {
+  color: var(--mut);
+}
+.rk-view {
+  flex: none;
+}
+.rk-view span {
+  height: 44px;
+  padding: 0 var(--s3);
+}
+.rk-filters {
+  position: relative;
+  flex: none;
+}
+.rk-filters > summary {
+  list-style: none;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 var(--s3);
+  font-size: var(--t-sm);
+}
+.rk-filters > summary::-webkit-details-marker {
+  display: none;
+}
+.rk-filters[open] > summary {
+  background: var(--bg-3);
+  border-color: var(--spot);
+}
+.rk-fcount {
+  display: inline-grid;
+  place-items: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--spot);
+  color: var(--on-spot);
+  font-size: 11px;
+  font-weight: 800;
+}
+.rk-filters__panel {
+  margin-top: var(--s3);
+  padding: var(--s4);
+  border: var(--hair) solid var(--rule-2);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--s3) var(--s5);
+}
+.rk-filters__checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s1) var(--s4);
+}
+@media (min-width: 721px) {
+  .rk-filters__panel {
+    position: absolute;
+    right: 0;
+    top: 100%;
+    z-index: 20;
+    width: max-content;
+    max-width: min(560px, calc(100vw - 32px));
+    box-shadow: var(--shadow);
+  }
+}
+
+/* One-line disclosure for how the live race works */
+.rk-how {
+  margin: 0 0 var(--s4);
+}
+.rk-how > summary {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  min-height: 36px;
+  color: var(--fg-2);
+  font-size: var(--t-sm);
+  font-weight: 600;
+  list-style: none;
+}
+.rk-how > summary::-webkit-details-marker {
+  display: none;
+}
+.rk-how > summary::before {
+  content: '▸';
+  color: var(--p1);
+  transition: transform var(--dur) var(--ease-out);
+}
+.rk-how[open] > summary::before {
+  transform: rotate(90deg);
+}
+.rk-how > summary:hover {
+  color: var(--hover);
+}
+.rk-how__body {
+  margin-top: var(--s2);
+  padding: var(--s3) var(--s4);
+  border-left: 3px solid var(--p1-fill);
+  background: var(--bg-2);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+}
+.rk-how__body p {
+  margin: 0;
+  max-width: 68ch;
+  color: var(--fg-2);
+  font-size: var(--t-sm);
+  line-height: 1.55;
+}
+
+/* Table & rank movement column */
+.rk-pos-wrap {
+  display: inline-grid;
+  grid-template-columns: 30px 32px;
+  align-items: baseline;
+  gap: 4px;
+}
+.rk-pos-wrap strong {
+  text-align: right;
+}
+.rk-pos-wrap .move {
+  margin-left: 0;
+  text-align: left;
+}
+.rk-avg {
+  white-space: nowrap;
+}
+.rk-spark {
+  display: inline-block;
+  vertical-align: middle;
+  color: var(--mut);
+  margin-right: 10px;
+}
+.rk-spark polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+.rk-ev {
+  white-space: nowrap;
+}
+[data-rank-table] [data-ev-col] {
+  padding-left: var(--s6);
+}
+.rk-pill {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: var(--r-sm);
+  background: var(--bg-3);
+  color: var(--fg-2);
+  font-size: 11px;
+  font-weight: 700;
+  margin-right: 6px;
+}
+.rk-pill.alive {
+  background: var(--spot);
+  color: var(--on-spot);
+}
+.rk-delta {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-right: 6px;
+}
+.rk-delta.up {
+  color: var(--p2);
+}
+.rk-delta.down {
+  color: var(--p1);
+}
+.follow[aria-pressed='true'] svg use {
+  fill: currentColor;
+}
+.rk-star-svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}
+
+/* Related pages moved to the bottom */
+.rk-more {
+  margin-top: var(--s7);
+  padding-top: var(--s5);
+  border-top: var(--hair) solid var(--rule);
+}
+.rk-more__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* Phones: compact sticky bar + narrow rank/movement column */
+@media (max-width: 720px) {
+  .rk-bar {
+    padding: var(--s2) 0;
+  }
+  .rk-bar__main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--s2);
+  }
+  .rk-search {
+    grid-column: 1 / -1;
+  }
+  .rk-view {
+    justify-self: start;
+  }
+  .rk-filters {
+    position: static;
+    justify-self: end;
+  }
+  .rk-filters__panel {
+    width: 100%;
+    padding: var(--s3);
+  }
+  .rk-filters__panel fieldset.seg span {
+    padding: 0 var(--s3);
+  }
+  [data-rank-table] th,
+  [data-rank-table] td {
+    padding: 8px 6px;
+  }
+  [data-rank-table] th:first-child,
+  [data-rank-table] td:first-child {
+    padding-left: 0;
+    width: 38px;
+  }
+  [data-rank-table] td:last-child,
+  [data-rank-table] th:last-child {
+    padding-right: 0;
+    width: 36px;
+  }
+  .rk-pos-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    min-width: 32px;
+  }
+  .rk-pos-wrap strong {
+    font-size: 16px;
+    line-height: 1.1;
+    text-align: center;
+  }
+  .rk-pos-wrap .move {
+    font-size: 11px;
+    line-height: 1.1;
+  }
+  .rk-pos-wrap .move::before {
+    border-width: 3px;
+    margin-right: 2px;
+  }
+  .rk-pos-wrap .move.up::before {
+    border-bottom-width: 5px;
+    vertical-align: 1px;
+  }
+  .rk-pos-wrap .move.down::before {
+    border-top-width: 5px;
+    vertical-align: 0;
+  }
+}

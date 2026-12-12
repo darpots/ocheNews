@@ -2,13 +2,60 @@
 .h2h-stage {
   padding: var(--s5) 0;
 }
+.h2h-mid-lbl {
+  margin: 0;
+}
 .h2h-tape {
   margin: var(--s5) var(--s5) 0;
+}
+.h2h-tape .tape__head {
+  padding: var(--s2) 0;
+  border-bottom-color: var(--rule-2);
+}
+.h2h-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font: 700 var(--t-xs)/1.2 var(--font-ui);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  padding: 0;
+  text-align: left;
+}
+.h2h-col--mid {
+  justify-content: center;
+  color: var(--mut);
+}
+.h2h-col--b {
+  justify-content: flex-end;
+  text-align: right;
+}
+.h2h-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+.h2h-dot--a {
+  background: var(--p1-fill);
+}
+.h2h-dot--b {
+  background: var(--p2-fill);
+}
+/* Keep red = player one and green = player two, while marking the stronger figure by
+   weight and brightness so colour alone never reads like a pass/fail verdict. */
+.h2h-tape .tape__row b.is-lead {
+  font-weight: 850;
+}
+.h2h-tape .tape__row b.is-trail {
+  font-weight: 500;
+  color: var(--mut);
 }
 .h2h-meet {
   margin-top: var(--s7);
 }
-.h2h-meet h2 {
+.h2h-meet .sec-head {
   margin-bottom: var(--s3);
 }
 .h2h-meet time {

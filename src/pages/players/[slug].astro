@@ -9,6 +9,8 @@ import { rankedProfiles, playerHref } from '../../lib/players';
 import { flag, countryName, age, formatLabel, cleanName } from '../../lib/pdc.mjs';
 import tournament from '../../data/tournament.json';
 import calendar from '../../data/calendar.json';
+import rankings from '../../data/rankings.json';
+import liveRaceData from '../../data/live-race.json';
 import eloData from '../../data/elo.json';
 import { ukTime, money, initials, newsDate } from '../../lib/format.mjs';
 
@@ -38,6 +40,34 @@ const pct = (v?: number | null) => (v != null && Number.isFinite(v) ? `${Number(
 const ord = (n: number) => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
 
 const eloEntry = ((eloData as any).players || []).find((e: any) => String(e.id) === String(p.id));
+const officialDate = new Date((rankings as any).changedAt || Date.now()).toLocaleDateString('en-GB', {
+  day: 'numeric',
+  month: 'short',
+  timeZone: 'Europe/London',
+});
+const lr = liveRaceData as any;
+const todayUK = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/London' });
+const liveOn = !!lr.event && lr.event.startDate <= todayUK && lr.event.endDate >= todayUK;
+const liveEntry = liveOn ? (lr.race || []).find((x: any) => String(x.id) === String(p.id)) : null;
+
+// Group repeating titles (e.g. multiple Premier League nights or Players Championships) into compact chips.
+const groupTitles = (list: string[]) => {
+  const counts = new Map<string, { label: string; count: number; single: string }>();
+  for (const raw of list) {
+    const clean = raw.replace(/\s*\(European Tour \d+\)$/i, '').trim();
+    const key = /^Premier League \(Night \d+\)$/i.test(clean)
+      ? '__pl_night__'
+      : /^Players Championship \d+$/i.test(clean)
+        ? '__pc__'
+        : clean;
+    const label = key === '__pl_night__' ? 'Premier League nights' : key === '__pc__' ? 'Players Championships' : clean;
+    const cur = counts.get(key);
+    if (cur) cur.count++;
+    else counts.set(key, { label, count: 1, single: clean });
+  }
+  return [...counts.values()].map(c => ({ label: c.count > 1 ? c.label : c.single, count: c.count }));
+};
+const seasonTitleChips = s.titles?.length ? groupTitles(s.titles) : [];
 const tour = tournament.tournament as any;
 const nextMatch =
   tour.stages
@@ -158,7 +188,18 @@ const boardNums = BOARD.map((n, i) => {
 
       <dl class="profile__keys">
         <div><dt>World ranking</dt><dd class="num">#{rank.pos}</dd></div>
-        <div><dt>Prize money (2 years)</dt><dd class="num">{money(rank.money)}</dd></div>
+        <div>
+          <dt>Prize money (2 years)</dt>
+          <dd class="num">
+            {money(rank.money)}
+            <small class="profile__key-sub">Official · {officialDate}</small>
+            {liveEntry && (
+              <small class="profile__key-sub profile__key-live">
+                Live race: {money(liveEntry.money)} (#{liveEntry.live})
+              </small>
+            )}
+          </dd>
+        </div>
         <div>
           <dt>Form rating</dt>
           <dd class="num">{eloEntry ? Math.round(eloEntry.rating) : '–'}{eloEntry?.pos && <small> ({ord(eloEntry.pos)})</small>}</dd>
@@ -169,7 +210,7 @@ const boardNums = BOARD.map((n, i) => {
 
     {nextMatch && opp && (
       <section class="callout prof-next" aria-label="Next match">
-        <span class="lbl">Next match · {tour.name}</span>
+        <span class="sec-label">Next match · {tour.name}</span>
         <p>
           <strong>v {opp.name}</strong> · {nextMatch.stage} · {formatLabel(nextMatch.fmt)}
           {nextMatch.time && <> · {ukTime(nextMatch.time, nextMatch.date)}</>}
@@ -181,7 +222,7 @@ const boardNums = BOARD.map((n, i) => {
     )}
 
     <section class="profile__season" aria-labelledby="season-h">
-      <h2 id="season-h">Last 12 months</h2>
+      <h2 id="season-h" class="sec-head">Last 12 months</h2>
       <dl class="stat-row">
         <div>
           <dt>Average{avgPlace ? ` (${ord(avgPlace)} of ${tourAvgs.length})` : ''}</dt>
@@ -195,36 +236,55 @@ const boardNums = BOARD.map((n, i) => {
         <div><dt>Best checkout</dt><dd class="num">{st.hi ?? '–'}</dd></div>
         <div><dt>Nine-darters (career)</dt><dd class="num">{p.nineDarters ?? 0}</dd></div>
       </dl>
-      {s.titles?.length > 0 && <p class="titles"><strong>Titles in the last 12 months:</strong> {s.titles.join(', ')}</p>}
+      {seasonTitleChips.length > 0 && (
+        <div class="prof-season-titles">
+          <h3 class="sec-label">
+            {s.titles.length} {s.titles.length === 1 ? 'title' : 'titles'} in the last 12 months
+          </h3>
+          <ul class="title-chips">
+            {seasonTitleChips.map(c => (
+              <li class="title-chip">
+                {c.label}
+                {c.count > 1 && <span class="title-chip__n num">×{c.count}</span>}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
 
     <div class="profile__grid">
       <section aria-labelledby="form-h">
-        <h2 id="form-h">Recent matches</h2>
+        <h2 id="form-h" class="sec-head">Recent matches</h2>
         {p.form?.length > 0 ? (
-          <table class="data-table">
-            <caption class="visually-hidden">Last 10 matches</caption>
-            <thead>
-              <tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col" class="num">Average</th></tr>
-            </thead>
-            <tbody>
-              {p.form.slice(0, 10).map((f: any) => (
-                <tr class="row-link">
-                  <td>{shortDate(f.date)}</td>
-                  <th scope="row">{f.id ? <a class="row-link__target" href={`/match?id=${f.id}`}>{f.opp}</a> : f.opp}<small>{f.event}{f.stage ? `, ${f.stage}` : ''}</small></th>
-                  <td><span class={`result ${f.won ? 'w' : 'l'}`}>{f.won ? 'Won' : 'Lost'}</span> <span class="num">{f.my}–{f.their}</span></td>
-                  <td class="num">{num(f.avg)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          <div class="table-wrap">
+            <table class="data-table">
+              <caption class="visually-hidden">Last 10 matches</caption>
+              <thead>
+                <tr><th scope="col">Date</th><th scope="col">Opponent</th><th scope="col">Result</th><th scope="col" class="num">Average</th></tr>
+              </thead>
+              <tbody>
+                {p.form.slice(0, 10).map((f: any) => (
+                  <tr class="row-link">
+                    <td>{shortDate(f.date)}</td>
+                    <th scope="row">
+                      {f.id ? <a class="row-link__target prof-match-link" href={`/match?id=${f.id}`}>{f.opp}</a> : f.opp}
+                      <small>{f.event}{f.stage ? `, ${f.stage}` : ''}</small>
+                    </th>
+                    <td><span class={`result ${f.won ? 'w' : 'l'}`}>{f.won ? 'Won' : 'Lost'}</span> <span class="num">{f.my}–{f.their}</span></td>
+                    <td class="num">{num(f.avg)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         ) : (
           <p class="empty state-empty">No recent matches recorded. <a href="/calendar">See the calendar</a> for upcoming events.</p>
         )}
       </section>
 
       <section aria-labelledby="avg-h">
-        <h2 id="avg-h">Average by event</h2>
+        <h2 id="avg-h" class="sec-head">Average by event</h2>
         {evAvg.length > 1 ? (
           <>
             <figure class="chart">
@@ -244,21 +304,23 @@ const boardNums = BOARD.map((n, i) => {
             </figure>
             <details class="table-toggle">
               <summary>Show as a table</summary>
-              <table class="data-table">
-                <thead><tr><th scope="col">Event</th><th scope="col">Round reached</th><th scope="col" class="num">Average</th></tr></thead>
-                <tbody>
-                  {evAvg.slice().reverse().map((e: any) => {
-                    const href = evHref(e.id);
-                    return (
-                      <tr class="row-link">
-                        <th scope="row">{href ? <a class="row-link__target" href={href}>{e.name}</a> : e.name}</th>
-                        <td>{e.label}</td>
-                        <td class="num">{num(e.avg)}</td>
-                      </tr>
-                    );
-                  })}
-                </tbody>
-              </table>
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead><tr><th scope="col">Event</th><th scope="col">Round reached</th><th scope="col" class="num">Average</th></tr></thead>
+                  <tbody>
+                    {evAvg.slice().reverse().map((e: any) => {
+                      const href = evHref(e.id);
+                      return (
+                        <tr class="row-link">
+                          <th scope="row">{href ? <a class="row-link__target prof-match-link" href={href}>{e.name}</a> : e.name}</th>
+                          <td>{e.label}</td>
+                          <td class="num">{num(e.avg)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </details>
           </>
         ) : (
@@ -269,7 +331,7 @@ const boardNums = BOARD.map((n, i) => {
 
     {p.history?.length > 0 && (
       <section aria-labelledby="hist-h">
-        <h2 id="hist-h">Tournament history</h2>
+        <h2 id="hist-h" class="sec-head">Tournament history</h2>
         <div class="table-wrap">
           <table class="data-table">
             <thead>
@@ -281,7 +343,7 @@ const boardNums = BOARD.map((n, i) => {
                 return (
                   <tr class="row-link">
                     <td>{shortDate(h.date)}</td>
-                    <th scope="row">{href ? <a class="row-link__target" href={href}>{h.name}</a> : h.name}</th>
+                    <th scope="row">{href ? <a class="row-link__target prof-match-link" href={href}>{h.name}</a> : h.name}</th>
                     <td>{h.label}</td>
                     <td class="num">{h.w}–{h.l}</td>
                     <td class="num">{num(h.avg)}</td>
@@ -296,7 +358,7 @@ const boardNums = BOARD.map((n, i) => {
 
     {(career.length > 0 || titleGroups.length > 0) && (
       <section aria-labelledby="career-h">
-        <h2 id="career-h">Career titles</h2>
+        <h2 id="career-h" class="sec-head">Career titles</h2>
         {career.length > 0 && (
           <dl class="stat-row">
             {career.map(([k, v]) => <div><dt>{k}</dt><dd class="num">{v}</dd></div>)}
@@ -305,15 +367,19 @@ const boardNums = BOARD.map((n, i) => {
         {titleGroups.length > 0 && (
           <div class="prof-titles">
             {titleGroups.map(g => (
-              <p class="titles">
-                <strong>{g.label}:</strong>{' '}
-                {g.items.map((h: any, i: number) => (
-                  <>
-                    {i > 0 && ', '}
-                    {evHref(h.id) ? <a href={evHref(h.id)!}>{h.name} ({h.season})</a> : `${h.name} (${h.season})`}
-                  </>
-                ))}
-              </p>
+              <div class="prof-title-group">
+                <h3 class="sec-label">{g.label} ({g.items.length})</h3>
+                <ul class="title-chips">
+                  {g.items.map((h: any) => {
+                    const href = evHref(h.id);
+                    return (
+                      <li class="title-chip">
+                        {href ? <a href={href}>{h.name} ({h.season})</a> : `${h.name} (${h.season})`}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
             ))}
           </div>
         )}
@@ -322,11 +388,11 @@ const boardNums = BOARD.map((n, i) => {
 
     {stories.length > 0 && (
       <section aria-labelledby="pnews-h">
-        <h2 id="pnews-h">Latest news on {p.name}</h2>
+        <h2 id="pnews-h" class="sec-head">Latest news on {p.name}</h2>
         <ul class="link-list">
           {stories.map(x => (
             <li class="row-link">
-              <a class="row-link__target" href={`/news/${x.slug}`}>{x.headline}</a>
+              <a class="row-link__target prof-match-link" href={`/news/${x.slug}`}>{x.headline}</a>
               <time datetime={x.date}>{newsDate(x.date)}</time>
             </li>
           ))}

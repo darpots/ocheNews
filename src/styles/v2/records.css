@@ -1,0 +1,118 @@
+/* ---------- season records ---------- */
+.rec {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--s7) var(--s6);
+  align-items: start;
+}
+.rec__group {
+  min-width: 0;
+}
+.rec__group--lead {
+  grid-row: span 2;
+}
+.rec__group > .sec-head {
+  padding-bottom: var(--s2);
+  margin-bottom: var(--s2);
+  border-bottom: var(--hair) solid var(--rule-2);
+}
+.rec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.rec-list li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr) auto;
+  gap: var(--s3);
+  align-items: center;
+  padding: 10px 0;
+  border-bottom: var(--hair) solid var(--rule);
+}
+.rec-pos {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  font-size: 20px;
+  color: var(--mut);
+}
+.rec-who {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.rec-ctx {
+  margin: 0;
+  padding-left: calc(32px + var(--s3));
+  font-size: var(--t-xs);
+  line-height: 1.4;
+  color: var(--mut);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.rec-ctx b {
+  color: var(--fg-2);
+  font-weight: 700;
+}
+.rec-val {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  font-size: 28px;
+  line-height: 1;
+  color: var(--spot);
+  white-space: nowrap;
+}
+.rec-val--plain {
+  color: var(--fg);
+}
+.rec__group--lead .rec-list li:first-child .rec-val {
+  font-size: 34px;
+}
+.rec-latest-h {
+  margin: var(--s5) 0 var(--s2);
+}
+.rec-latest {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: var(--hair) solid var(--rule);
+}
+.rec-latest li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s1) var(--s3);
+  padding: 8px 0;
+  border-bottom: var(--hair) solid var(--rule);
+  font-size: var(--t-sm);
+}
+.rec-latest b {
+  color: var(--name);
+  font-weight: 700;
+}
+.rec-latest small {
+  color: var(--mut);
+  font-size: var(--t-xs);
+  font-weight: 500;
+}
+@media (max-width: 860px) {
+  .rec {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+  }
+  .rec__group--lead {
+    grid-row: auto;
+  }
+}
+@media (max-width: 720px) {
+  .rec-ctx {
+    padding-left: calc(32px + var(--s2));
+  }
+  .rec-val {
+    font-size: 24px;
+  }
+}

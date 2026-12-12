@@ -27,13 +27,21 @@ const known = new Set([
   ...rankings.players.map(p => p.name.toLowerCase()),
 ]);
 const sections = SECTIONS.filter(sec => live.some(s => sectionOf(s) === sec));
+// Keep the primary row to <= 5 category chips (All + up to 4 sections); move extra sections and
+// player/tournament topics into the Topics disclosure.
+const primarySections = sections.slice(0, 4);
+const extraSections = sections.slice(4);
 const counts = new Map<string, number>();
 for (const s of live) for (const t of new Set([...s.tags, ...s.players.slice(0, 2)])) if (known.has(t.toLowerCase())) counts.set(t, (counts.get(t) || 0) + 1);
-const tags = [...counts]
-  .filter(([, n]) => n >= 2)
-  .sort((a, b) => b[1] - a[1])
-  .map(([t]) => t)
-  .slice(0, 6);
+const topicTags = [
+  ...extraSections,
+  ...[...counts]
+    .filter(([, n]) => n >= 2)
+    .sort((a, b) => b[1] - a[1])
+    .map(([t]) => t)
+    .filter(t => !sections.includes(t as any))
+    .slice(0, 8),
+];
 ---
 <Layout
   title="PDC darts news, results and interviews"
@@ -51,9 +59,22 @@ const tags = [...counts]
   ) : (
     <>
       <div class="toolbar news-filter" role="group" aria-label="Filter stories">
-        <button type="button" class="btn btn--sm" data-tag="" aria-pressed="true">All stories</button>
-        {sections.map(t => <button type="button" class="btn btn--sm" data-tag={t} aria-pressed="false">{t}</button>)}
-        {tags.map(t => <button type="button" class="btn btn--sm btn--sub" data-tag={t} aria-pressed="false">{t}</button>)}
+        <button type="button" class="btn btn--sm" data-tag="" aria-pressed="true">All</button>
+        {primarySections.map(t => (
+          <button type="button" class="btn btn--sm" data-tag={t} aria-pressed="false">{t}</button>
+        ))}
+        {topicTags.length > 0 && (
+          <details class="news-topics" data-news-topics>
+            <summary class="btn btn--sm btn--sub">
+              <span data-topic-label>Topics</span>
+            </summary>
+            <div class="news-topics__panel">
+              {topicTags.map(t => (
+                <button type="button" class="btn btn--sm btn--sub" data-tag={t} data-topic-chip aria-pressed="false">{t}</button>
+              ))}
+            </div>
+          </details>
+        )}
       </div>
 
       <NewsFeed stories={[lead, ...rest]} />
@@ -72,10 +93,17 @@ const tags = [...counts]
     function init() {
       const chips = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
       const empty = document.getElementById('news-empty');
+      const topics = document.querySelector<HTMLDetailsElement>('[data-news-topics]');
+      const topicLabel = document.querySelector<HTMLElement>('[data-topic-label]');
+      const topicSummary = topics?.querySelector<HTMLElement>('summary');
       chips.forEach(c =>
         c.addEventListener('click', () => {
           const tag = c.dataset.tag!;
+          const isTopic = c.hasAttribute('data-topic-chip');
           chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+          if (topicLabel) topicLabel.textContent = isTopic ? `Topics: ${tag}` : 'Topics';
+          if (topicSummary) topicSummary.classList.toggle('is-active', isTopic);
+          if (isTopic && topics) topics.open = false;
           let shown = 0;
           document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
             const hide = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
@@ -91,31 +119,119 @@ const tags = [...counts]
       document.getElementById('news-reset')?.addEventListener('click', () => {
         document.querySelector<HTMLButtonElement>('[data-tag=""]')?.click();
       });
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape' && topics?.open) topics.open = false;
+      };
+      const onDocClick = (e: MouseEvent) => {
+        if (topics?.open && !topics.contains(e.target as Node)) topics.open = false;
+      };
+      document.addEventListener('keydown', onKey);
+      document.addEventListener('click', onDocClick);
+      document.addEventListener(
+        'astro:before-swap',
+        () => {
+          document.removeEventListener('keydown', onKey);
+          document.removeEventListener('click', onDocClick);
+        },
+        { once: true },
+      );
     }
     document.addEventListener('astro:page-load', init);
   </script>
 </Layout>
 
 <style>
-  .news-filter { gap: var(--s2); }
-  /* Phones: one swipeable row, so the first story sits near the top instead of below eleven chips */
-  @media (max-width: 720px) {
-    .news-filter {
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
-      margin-inline: calc(var(--gutter) * -1);
-      padding-inline: var(--gutter);
-      scroll-padding-inline: var(--gutter);
-      -webkit-mask-image: linear-gradient(to right, #000 85%, transparent);
-      mask-image: linear-gradient(to right, #000 85%, transparent);
-    }
-    .news-filter::-webkit-scrollbar { display: none; }
-    .news-filter .btn { flex: none; white-space: nowrap; }
+  .news-filter {
+    gap: var(--s2);
+    align-items: center;
+    position: relative;
   }
-  .btn--sm { min-height: 36px; padding: 0 var(--s3); font-size: var(--t-sm); }
-  .btn--sub { border-color: var(--rule); color: var(--fg-2); }
-  .cover :global(.v2-news-art) { width: 100%; height: 100%; display: flex; }
-  .cover :global(.v2-news-art img.photo) { width: 100%; height: 100%; object-fit: cover; }
-  .cover :global(.v2-news-art.panel .cut) { position: static; translate: none; width: auto; height: 112%; max-width: 100%; margin: 4% auto 0; object-fit: contain; object-position: 50% 100%; }
+  .btn--sm {
+    min-height: 36px;
+    padding: 0 var(--s3);
+    font-size: var(--t-sm);
+  }
+  .btn--sub {
+    border-color: var(--rule);
+    color: var(--fg-2);
+  }
+  .news-topics {
+    position: relative;
+  }
+  .news-topics > summary {
+    list-style: none;
+    cursor: pointer;
+  }
+  .news-topics > summary::-webkit-details-marker {
+    display: none;
+  }
+  .news-topics > summary::after {
+    content: '▾';
+    font-size: 11px;
+    color: var(--mut);
+  }
+  .news-topics[open] > summary::after {
+    content: '▴';
+  }
+  .news-topics > summary.is-active {
+    background: var(--spot);
+    color: var(--on-spot);
+    border-color: var(--spot);
+  }
+  .news-topics > summary.is-active::after {
+    color: var(--on-spot);
+  }
+  .news-topics__panel {
+    margin-top: var(--s2);
+    padding: var(--s3);
+    border: var(--hair) solid var(--rule-2);
+    border-radius: var(--r-md);
+    background: var(--bg-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s2);
+  }
+  @media (min-width: 721px) {
+    .news-topics__panel {
+      position: absolute;
+      left: 0;
+      top: 100%;
+      z-index: 20;
+      width: min(440px, calc(100vw - 32px));
+      box-shadow: var(--shadow);
+    }
+  }
+  @media (max-width: 720px) {
+    .news-topics {
+      position: static;
+    }
+    .news-topics[open] {
+      flex-basis: 100%;
+    }
+  }
+  .credit a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+  }
+  .cover :global(.v2-news-art) {
+    width: 100%;
+    height: 100%;
+    display: flex;
+  }
+  .cover :global(.v2-news-art img.photo) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cover :global(.v2-news-art.panel .cut) {
+    position: static;
+    translate: none;
+    width: auto;
+    height: 112%;
+    max-width: 100%;
+    margin: 4% auto 0;
+    object-fit: contain;
+    object-position: 50% 100%;
+  }
 </style>

@@ -31,28 +31,29 @@ const news = (await getCollection('news'))
   </header>
 
   <section aria-labelledby="fol-h">
-    <h2 id="fol-h">Players you follow</h2>
+    <h2 id="fol-h" class="sec-head">Players you follow</h2>
     <div id="my">
       <div class="empty state-empty">
         <h3>No players followed yet</h3>
         <p>Pick a player below or <a href="/rankings">browse the rankings</a>.</p>
       </div>
       <div class="sugg">{players.slice(0, 16).map(p => (
-        <button type="button" class="chip" data-add={p.id} data-name={p.name}>☆ {p.name}</button>
+        <button type="button" class="btn btn--sm" data-add={p.id} data-name={p.name}>☆ {p.name}</button>
       ))}</div>
     </div>
   </section>
   </div>
 
   <section aria-labelledby="set-h">
-    <h2 id="set-h">Settings</h2>
+    <h2 id="set-h" class="sec-head">Settings</h2>
     <div class="settings">
       <div>
-        <p class="lbl">TV delay</p>
-        <button class="btn" type="button" id="my-tv-open">Change TV sync</button>
+        <h3 class="sec-label">TV sync</h3>
+        <p class="settings__hint">Hold live scores back to match your TV or stream.</p>
+        <button class="btn" type="button" id="my-tv-open">TV sync</button>
       </div>
       <div>
-        <p class="lbl">Start again</p>
+        <h3 class="sec-label">Start again</h3>
         <button class="btn" type="button" id="my-clear">Clear follows and picks on this device</button>
       </div>
     </div>
@@ -83,6 +84,8 @@ const news = (await getCollection('news'))
   /* Keep Settings below the initial viewport while the personalized cards load. */
   .follows { min-block-size: calc(100svh - 90px); }
   #my :global(.sugg) { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  #my :global(.btn--sm) { min-height: 36px; padding: 0 var(--s3); font-size: var(--t-sm); }
+  .settings__hint { margin: 0 0 var(--s2); color: var(--mut); font-size: var(--t-sm); max-width: 60ch; }
   #my :global(.my-error) { margin-bottom: var(--s4); }
   #my :global(.cards) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
   #my :global(.pc) { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); border: var(--hair) solid var(--rule); border-radius: var(--r-md); background: var(--bg-2); }
@@ -92,7 +95,7 @@ const news = (await getCollection('news'))
   #my :global(.nm) { font-family: var(--font-display); font-weight: 800; font-size: var(--t-lg); text-decoration: none; }
   #my :global(.unf) { border: 0; background: var(--spot); color: var(--on-spot); border-radius: 50%; width: 34px; height: 34px; font-size: 16px; cursor: pointer; }
   #my :global(.form) { display: flex; align-items: center; gap: 4px; }
-  #my :global(.form .lbl) { margin-right: var(--s2); color: var(--mut); }
+  #my :global(.form .sec-label) { margin: 0 var(--s2) 0 0; }
   #my :global(.form i) { font-style: normal; font-weight: 700; font-size: 12px; width: 26px; height: 26px; border-radius: 3px; display: grid; place-items: center; background: var(--bg-3); color: var(--mut); }
   #my :global(.form i.w) { background: color-mix(in oklab, var(--p2-fill) 25%, var(--bg)); color: var(--p2); }
   #my :global(.gm), #my :global(.nw) { list-style: none; margin: 0; padding: 0; }

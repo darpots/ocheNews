@@ -10,19 +10,19 @@ import { SITE } from '../lib/site.mjs';
     <p class="page-head__dek">{SITE.tagline}, in one place, built by a darts fan.</p>
   </header>
   <section>
-    <h2>What's here</h2>
+    <h2 class="sec-head">What's here</h2>
     <ul>
-      <li><a href="/">Today</a>: the match on now with the score left in every leg, what's next and the latest results.</li>
+      <li><a href="/">Home</a>: the match on now with the score left in every leg, what's next and the latest results.</li>
       <li><a href="/calendar">Calendar</a>: every PDC major, Premier League night, World Series and European Tour event, with who's showing it.</li>
       <li><a href="/stats">Stats</a> and <a href="/rankings">rankings</a>: the season's best averages, 180s and checkouts, and the live race for the Order of Merit.</li>
-      <li><a href="/news">News</a>: our own reports on the PDC tour, out every morning and evening.</li>
+      <li><a href="/news">News</a>: our own reports on the PDC tour, out at 5am, 1pm and 7pm (UK).</li>
     </ul>
-    <h2>Where the data comes from</h2>
+    <h2 class="sec-head">Where the data comes from</h2>
     <p>Scores, fixtures, statistics and rankings come from the PDC's public live-scoring and results feeds. Live scores update every few seconds while a match is on. Everything is shown in UK time.</p>
     <p>Photo credits and licences are listed on the <a href="/credits">credits page</a>.</p>
-    <h2>Not official</h2>
+    <h2 class="sec-head">Not official</h2>
     <p>{SITE.name} is an independent fan site. It isn't affiliated with or endorsed by the Professional Darts Corporation, Sky Sports, ITV or any player.</p>
-    <h2 id="contact">Contact</h2>
+    <h2 id="contact" class="sec-head">Contact</h2>
     <p>Spotted a mistake, got an idea, or something not working? Send a message and it comes straight to us. Add your email if you'd like a reply.</p>
     <form class="contact" id="contact-form" novalidate>
       <input type="hidden" name="access_key" value={SITE.contactKey} />

@@ -45,6 +45,11 @@ function init() {
   };
   const img = document.getElementById('g-img') as HTMLImageElement;
   img.src = p.cut;
+  const base = p.cut.replace(/-400\.webp$/, '');
+  if (base !== p.cut) {
+    img.srcset = `${base}-200.webp 200w, ${base}-400.webp 400w, ${base}-800.webp 800w`;
+    img.sizes = '(max-width: 760px) 260px, 380px';
+  }
   if (p.cutW && p.cutH) {
     img.width = p.cutW;
     img.height = p.cutH;

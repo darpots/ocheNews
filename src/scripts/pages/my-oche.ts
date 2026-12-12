@@ -53,10 +53,10 @@ async function init() {
         .filter((f: any) => f.p1?.id === p.id || f.p2?.id === p.id)
         .sort((a: any, b: any) => `${b.date}${b.time}`.localeCompare(`${a.date}${a.time}`))
         .slice(0, 3);
-      return `<article class="pc tile tile-card">
-        <header>${meta?.avatar ? `<img src="${esc(meta.avatar)}" alt="" width="52" height="52">` : ''}<div><a class="nm" href="/players/${esc(meta?.slug || '')}">${esc(p.name)}</a><span class="muted">${meta ? `World #${meta.pos} · ${meta.avg ? meta.avg.toFixed(2) + ' avg' : ''}` : ''}</span></div>
+      return `<article class="pc">
+        <header>${meta?.avatar ? `<img src="${esc(meta.avatar)}" alt="" width="52" height="52">` : ''}<div><a class="nm" href="/players/${esc(meta?.slug || '')}">${esc(p.name)}</a><span class="small">${meta ? `World #${meta.pos}${meta.avg ? ' · ' + meta.avg.toFixed(2) + ' avg' : ''}` : ''}</span></div>
           <button type="button" class="unf" data-drop="${esc(p.id)}" data-name="${esc(p.name)}" aria-label="Unfollow ${esc(p.name)}">★</button></header>
-        ${form ? `<div class="form"><span class="lbl">Form</span>${form}</div>` : ''}
+        ${form ? `<div class="form"><span class="sec-label">Form</span>${form}</div>` : ''}
         ${
           games.length
             ? `<ul class="gm">${games
@@ -73,8 +73,8 @@ async function init() {
                 })
                 .join('')}</ul>`
             : tourFailed
-              ? '<p class="muted small">Match schedule unavailable.</p>'
-              : `<p class="muted small">Not in the ${esc(t.name)}.</p>`
+              ? '<p class="small">Match schedule unavailable.</p>'
+              : `<p class="small">Not in the ${esc(t.name)}.</p>`
         }
         ${theirs.length ? `<ul class="nw">${theirs.map((n: any) => `<li><a href="/news/${esc(n.slug)}">${esc(n.headline)}</a></li>`).join('')}</ul>` : ''}
       </article>`;

@@ -118,3 +118,33 @@ h1.article__title {
 .article__body a:hover {
   color: var(--hover);
 }
+.art-view {
+  margin: var(--s5) 0;
+  padding: var(--s4) var(--s5);
+  border-left: 3px solid var(--board-red);
+  border-radius: 0 var(--r-md) var(--r-md) 0;
+  background: var(--bg-2);
+}
+.art-view__lbl {
+  color: var(--p1);
+  margin-bottom: var(--s2);
+}
+.art-view p {
+  margin: 0;
+  color: var(--fg);
+}
+.article__credit {
+  margin-top: var(--s3);
+}
+.article__credit a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 28px;
+}
+.article__side .side-block .sec-label {
+  font-size: 13px;
+  margin-bottom: var(--s3);
+}
+.people a {
+  min-height: 28px;
+}

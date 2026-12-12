@@ -24,7 +24,7 @@ let cardIndex = 0;
 
 {entries.map(([month, events]) => (
   <section class="cal__month" aria-labelledby={`m-${month}`} data-month={month}>
-    <h2 id={`m-${month}`}>{monthLong(month + '-01')}</h2>
+    <h2 id={`m-${month}`} class="sec-head">{monthLong(month + '-01')}</h2>
     <ol class="cal__list" role="list">
       {events.map((event, index) => {
         const order = cardIndex++;
@@ -69,18 +69,19 @@ let cardIndex = 0;
                   decoding="async"
                 />
               )}
-              <span class="ev-date" aria-hidden="true">
-                <span>
-                  <b>{dayNum(event.start) + (duration > 1 && !crossesMonth ? `–${dayNum(event.end)}` : '')}</b>
-                  {startMonth}
-                </span>
-                {crossesMonth && (
+              <span class="ev-date num" aria-hidden="true">
+                {crossesMonth ? (
                   <>
-                    <span>–</span>
-                    <span>
-                      <b>{dayNum(event.end)}</b>
-                      {monthShort(event.end)}
+                    <span class="ev-date__num ev-date__num--sm">{dayNum(event.start)}</span>
+                    <span class="ev-date__m">{startMonth}</span>
+                    <span class="ev-date__to">– {dayNum(event.end)} {monthShort(event.end)}</span>
+                  </>
+                ) : (
+                  <>
+                    <span class:list={['ev-date__num', { 'ev-date__num--rng': duration > 1 }]}>
+                      {dayNum(event.start) + (duration > 1 ? `–${dayNum(event.end)}` : '')}
                     </span>
+                    <span class="ev-date__m">{startMonth}</span>
                   </>
                 )}
               </span>
@@ -140,7 +141,7 @@ let cardIndex = 0;
     isolation: isolate;
     overflow: hidden;
     display: grid;
-    grid-template-columns: max-content minmax(0, 1fr);
+    grid-template-columns: 72px minmax(0, 1fr);
     grid-template-rows: 1fr auto;
     align-items: start;
     gap: 0 var(--s3);
@@ -159,6 +160,13 @@ let cardIndex = 0;
   }
   .ev--live {
     border-color: var(--p1);
+  }
+  .ev > .bg-pic {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    display: block;
+    pointer-events: none;
   }
   .ev-art,
   .ev::before {
@@ -191,38 +199,71 @@ let cardIndex = 0;
     pointer-events: none;
   }
   .ev-date {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: var(--s1);
-    min-width: var(--s8);
-    padding: var(--s2);
-    border: var(--hair) solid var(--rule-2);
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    gap: 2px;
+    width: 72px;
+    min-height: 64px;
+    padding: 6px 6px;
     border-radius: var(--r-sm);
-    background: var(--bg-2);
-    color: var(--fg-2);
+    background: var(--board-cream);
+    color: var(--board-black);
     text-align: center;
-    font-size: var(--t-xs);
+    font-size: 11px;
     font-weight: 700;
-    line-height: 1.2;
+    line-height: 1.1;
     text-transform: uppercase;
+    letter-spacing: 0.06em;
   }
-  .ev-date b,
+  .ev-date__num {
+    display: block;
+    font-family: var(--font-display);
+    font-weight: 850;
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-size: 32px;
+    line-height: 0.95;
+    color: var(--board-black);
+  }
+  .ev-date__num--rng {
+    font-size: 24px;
+  }
+  .ev-date__num--sm {
+    font-size: 26px;
+  }
+  .ev-date__m {
+    display: block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--board-black);
+  }
+  .ev-date__to {
+    display: block;
+    margin-top: 2px;
+    padding-top: 2px;
+    border-top: 1px solid rgb(18 20 25 / 0.22);
+    width: 100%;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--board-black);
+    white-space: nowrap;
+  }
   .ev-name {
-    font-family: var(--poster);
+    font-family: var(--font-display);
     font-weight: 850;
     font-variation-settings: 'wdth' var(--wdth-poster);
     color: var(--fg);
   }
-  .ev-date b {
-    display: block;
-    font-size: clamp(1.5rem, 1.25rem + 0.7vw, 2rem);
-    line-height: 1;
-  }
   .ev-main {
+    grid-column: 2;
+    grid-row: 1 / span 2;
     display: grid;
     gap: var(--s1);
     align-content: start;
+    min-width: 0;
   }
   .ev-top {
     display: flex;
@@ -278,7 +319,7 @@ let cardIndex = 0;
   .ev-winner__label {
     display: block;
     color: var(--p1);
-    font-family: var(--poster);
+    font-family: var(--font-display);
     font-size: var(--t-xs);
     font-weight: 850;
     font-variation-settings: 'wdth' var(--wdth-poster);
@@ -309,7 +350,13 @@ let cardIndex = 0;
       padding-right: calc(var(--portrait-width) + var(--s5));
     }
     .ev--portrait .ev-date {
+      grid-column: 1;
+      grid-row: 1;
       justify-self: start;
+    }
+    .ev--portrait .ev-main {
+      grid-column: 1;
+      grid-row: 2;
     }
     .ev-portrait {
       top: auto;

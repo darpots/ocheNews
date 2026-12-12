@@ -27,7 +27,12 @@ const published = new Date(story.date).toLocaleDateString('en-GB', { weekday: 'l
 const shareImage = `/og/news/${story.slug}.jpg`;
 const keys = keyNumbers(story);
 const quote = pullQuote(story);
-const paras = linkedBody(story);
+const paras = linkedBody(story).map(html => {
+  const m = html.match(/(?:^|\s)Our view:\s*([\s\S]+)$/i);
+  if (!m) return { body: html, view: null as string | null };
+  const before = html.slice(0, m.index).trim();
+  return { body: before || null, view: m[1].trim() };
+});
 const gallery = (story.gallery || []).map(g => ({ ...g, img: galleryImage(g.image, story.slug) })).filter(g => g.img);
 const galleryAt = new Map<number, typeof gallery>();
 gallery.forEach((g, i) => {
@@ -103,7 +108,6 @@ const jsonld = {
       <div class="cover" style="aspect-ratio: 16/9">
         <NewsArt story={story} class="v2-news-art" eager sizes="(max-width: 720px) 100vw, 760px" />
       </div>
-      <figcaption><a href="/credits">Photo credits</a></figcaption>
     </figure>
 
     <div class="article__body">
@@ -121,7 +125,13 @@ const jsonld = {
 
       {paras.map((p, i) => (
         <>
-          <p set:html={p} />
+          {p.body && <p set:html={p.body} />}
+          {p.view && (
+            <aside class="art-view" aria-label="Our view">
+              <span class="sec-label art-view__lbl">Our view</span>
+              <p set:html={p.view} />
+            </aside>
+          )}
           {quote && quote.after === i && (
             <blockquote class="pull">
               <p>“{quote.text}”</p>
@@ -170,18 +180,19 @@ const jsonld = {
 
       {story.verdict && (
         <aside class="callout art-verdict" aria-label="Oche News Verdict">
-          <span class="lbl">The Oche News Verdict</span>
+          <span class="sec-label">The Oche News Verdict</span>
           <p><strong>{story.verdict.pick}</strong>{story.verdict.score && <> to win <strong class="num">{story.verdict.score}</strong></>}</p>
         </aside>
       )}
 
       <p class="article__corrections">Spotted a mistake? <a href="/about">Tell us and we'll correct it</a>; corrections are noted at the end of the story.</p>
+      <p class="credit article__credit"><a href="/credits">Photo credits</a></p>
     </div>
 
     <aside class="article__side" aria-label="In this story">
       {named.length > 0 && (
         <section class="side-block">
-          <h2>In this story</h2>
+          <h2 class="sec-label">In this story</h2>
           <ul class="people">
             {named.map(p => (
               <li class="row-link">
@@ -194,7 +205,7 @@ const jsonld = {
       )}
       {more.length > 0 && (
         <section class="side-block">
-          <h2>More news</h2>
+          <h2 class="sec-label">More news</h2>
           <ul class="link-list">
             {more.map(x => (
               <li class="row-link">

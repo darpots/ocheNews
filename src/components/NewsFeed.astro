@@ -1,8 +1,7 @@
 ---
 // The one news layout, used on /news and on an event's News tab: a lead story with a big
-// picture, four more beside it, then everything older by day (headline and standfirst left,
-// picture right). Stories come in the order to show them; the lead is the first that isn't a
-// preview. Every story is one link (the headline), and the whole row opens it.
+// picture, four more beside it under a "Top stories" heading, then everything older by day
+// with a consistent left-thumbnail row layout and category label on every story.
 import NewsArt from './NewsArt.astro';
 import { newsDate } from '../lib/format.mjs';
 import { expiresAt, sectionOf, kindLabel } from '../lib/news';
@@ -28,11 +27,8 @@ for (const s of older) {
 const dayHeading = (d: string) =>
   new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
 const tagsOf = (s: any) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
-// "News" is the default kind: only the others are worth saying.
-const kindOf = (s: any) => {
-  const l = s.kind === 'recap' ? 'Round-up' : kindLabel(s);
-  return l === 'News' ? null : l;
-};
+// Always show the category label on every story for consistency.
+const kindOf = (s: any) => (s.kind === 'recap' ? 'Round-up' : kindLabel(s));
 ---
 
 {lead && (
@@ -45,26 +41,31 @@ const kindOf = (s: any) => {
         <h2 class="story__title"><a class="row-link__target" href={`/news/${lead.slug}`}>{lead.headline}</a></h2>
         <p class="story__dek">{lead.standfirst}</p>
         <p class="story__meta">
-          {kindOf(lead) && <span>{kindOf(lead)}</span>}
+          <span>{kindOf(lead)}</span>
           <time datetime={lead.date}>{newsDate(lead.date)}</time>
         </p>
       </article>
 
       {second.length > 0 && (
-        <ol class="news-top__list">
-          {second.map(s => (
-            <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-              <div class="cover" aria-hidden="true">
-                <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 140px" />
-              </div>
-              <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-              <p class="story__meta">
-                {kindOf(s) && <span>{kindOf(s)}</span>}
-                <time datetime={s.date}>{newsDate(s.date)}</time>
-              </p>
-            </li>
-          ))}
-        </ol>
+        <div class="news-top__side">
+          <h2 class="sec-label news-top__h">Top stories</h2>
+          <ol class="news-top__list">
+            {second.map(s => (
+              <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+                <div class="cover" aria-hidden="true">
+                  <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 140px" />
+                </div>
+                <div class="story__copy">
+                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                  <p class="story__meta">
+                    <span>{kindOf(s)}</span>
+                    <time datetime={s.date}>{newsDate(s.date)}</time>
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       )}
     </section>
 
@@ -72,21 +73,22 @@ const kindOf = (s: any) => {
       <div class="news-days">
         {[...byDay].map(([d, list]) => (
           <section class="news-day" aria-labelledby={`${idBase}-${d}`}>
-            <h2 id={`${idBase}-${d}`} class="news-day__h">{dayHeading(d)}</h2>
+            <h2 id={`${idBase}-${d}`} class="sec-head news-day__h">{dayHeading(d)}</h2>
             <ul>
               {list.map(s => (
                 <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
                   <div class="story__pic" aria-hidden="true">
                     <div class="cover">
-                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 240px" />
+                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 180px" />
                     </div>
                   </div>
-                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-                  <p class="story__dek">{s.standfirst}</p>
-                  <p class="story__meta">
-                    {kindOf(s) && <span>{kindOf(s)}</span>}
-                    <time datetime={s.date}>{newsDate(s.date)}</time>
-                  </p>
+                  <div class="story__copy">
+                    <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                    <p class="story__dek">{s.standfirst}</p>
+                    <p class="story__meta">
+                      <span>{kindOf(s)}</span>
+                    </p>
+                  </div>
                 </li>
               ))}
             </ul>
@@ -96,3 +98,58 @@ const kindOf = (s: any) => {
     )}
   </>
 )}
+
+<style is:global>
+  .news-top__side {
+    min-width: 0;
+  }
+  .news-top__h {
+    margin-bottom: var(--s3);
+  }
+  .news-day__h {
+    padding-bottom: var(--s2);
+    border-bottom: var(--hair) solid var(--rule-2);
+    color: var(--fg);
+  }
+  /* Consistent thumbnail-left row layout across Top stories and daily archive */
+  .story--thumb,
+  .story--row {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-areas: 'pic copy';
+    column-gap: var(--s4);
+    align-items: start;
+  }
+  .story--row {
+    grid-template-columns: 180px minmax(0, 1fr);
+    padding: var(--s4) 0;
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .story--thumb > .cover,
+  .story--row > .story__pic {
+    grid-area: pic;
+    grid-row: auto;
+  }
+  .story__copy {
+    grid-area: copy;
+    min-width: 0;
+  }
+  .story--thumb .story__title,
+  .story--row .story__title {
+    margin-top: 0;
+  }
+  .story--row .story__dek {
+    display: block;
+    margin-top: var(--s1);
+  }
+  @media (max-width: 960px) {
+    .story--thumb,
+    .story--row {
+      grid-template-columns: 112px minmax(0, 1fr);
+      column-gap: var(--s3);
+    }
+    .story--row .story__dek {
+      display: none;
+    }
+  }
+</style>

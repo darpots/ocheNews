@@ -2,6 +2,8 @@
 // Season records from every main-tour match with stats (data/stats-cache.json,
 // filled by the daily players job): the best single-match numbers of the season.
 import Layout from '../layouts/Layout.astro';
+import '../styles/v2/records.css';
+import PlayerCell from '../components/PlayerCell.astro';
 import statsCache from '../../data/stats-cache.json';
 import results from '../../data/results-cache.json';
 import rankings from '../data/rankings.json';
@@ -11,8 +13,7 @@ import { cleanName } from '../lib/pdc.mjs';
 type Side = [string, number, number, number, number, number, number, number, number];
 const R = results as Record<string, any>;
 const season = new Date().getFullYear();
-const slugOf = new Map(rankings.players.map(p => [String(p.id), p.slug]));
-// Player names and each match's date, score and stage from the tournament summaries.
+const rankById = new Map(rankings.players.map(p => [String(p.id), p]));
 const names = new Map<string, string>();
 const fxInfo = new Map<string, { date: string; s: [number, number]; ids: [string, string]; stage: string }>();
 for (const t of Object.values(R)) {
@@ -21,21 +22,48 @@ for (const t of Object.values(R)) {
 }
 for (const p of rankings.players) names.set(String(p.id), p.name);
 
-interface Row { pid: string; opp: string; tid: string; fid: string; avg: number; f9: number | null; t80: number; hi: number; darts: number; date: string; score: string; stage: string }
+interface Row {
+  pid: string;
+  opp: string;
+  tid: string;
+  fid: string;
+  avg: number;
+  f9: number | null;
+  t80: number;
+  hi: number;
+  darts: number;
+  date: string;
+  score: string;
+  stage: string;
+}
 const rows: Row[] = [];
 for (const [fid, m] of Object.entries(statsCache as unknown as Record<string, { t: string; a: Side; b: Side }>)) {
   const t = R[m.t];
   if (!t || t.s !== season) continue;
   const info = fxInfo.get(fid);
-  for (const [me, them] of [[m.a, m.b], [m.b, m.a]] as [Side, Side][]) {
+  for (const [me, them] of [
+    [m.a, m.b],
+    [m.b, m.a],
+  ] as [Side, Side][]) {
     if (!me[2]) continue;
     const mine = info ? (info.ids[0] === me[0] ? 0 : 1) : 0;
-    rows.push({ pid: me[0], opp: them[0], tid: m.t, fid, avg: (me[1] / me[2]) * 3, f9: me[4] ? (me[3] / me[4]) * 3 : null, t80: me[5], hi: me[8], darts: me[2],
-      date: info?.date || t.e, score: info ? `${info.s[mine]}–${info.s[1 - mine]}` : '', stage: info?.stage || '' });
+    rows.push({
+      pid: me[0],
+      opp: them[0],
+      tid: m.t,
+      fid,
+      avg: (me[1] / me[2]) * 3,
+      f9: me[4] ? (me[3] / me[4]) * 3 : null,
+      t80: me[5],
+      hi: me[8],
+      darts: me[2],
+      date: info?.date || t.e,
+      score: info ? `${info.s[mine]}–${info.s[1 - mine]}` : '',
+      stage: info?.stage || '',
+    });
   }
 }
 const ev = (tid: string) => cleanName(R[tid]?.n || '').name.replace(/^European Tour \d+ - /, '');
-// Averages need a decent sample: at least 30 darts (ten visits).
 const topAvg = rows.filter(r => r.darts >= 30).sort((a, b) => b.avg - a.avg).slice(0, 12);
 const topF9 = rows.filter(r => r.f9 && r.darts >= 30).sort((a, b) => b.f9! - a.f9!).slice(0, 8);
 const top180 = [...rows].sort((a, b) => b.t80 - a.t80 || b.avg - a.avg).slice(0, 8);
@@ -48,97 +76,139 @@ const matches = Object.values(statsCache as Record<string, { t: string }>).filte
 const total180 = rows.reduce((s, r) => s + r.t80, 0);
 
 const who = (id: string) => names.get(id) || 'Unknown';
-const link = (id: string) => (slugOf.get(id) ? `/players/${slugOf.get(id)}` : null);
+const metaOf = (id: string) => rankById.get(id) ?? null;
+const link = (id: string) => (metaOf(id)?.slug ? `/players/${metaOf(id)!.slug}` : null);
 const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 ---
-<Layout title={`PDC darts records ${season}: best averages, 180s and nine-darters`} description={`The ${season} PDC season's best: highest match averages, most 180s, every 170 checkout and the nine-dart club.`} active="stats" v2Page>
+<Layout
+  title={`PDC darts records ${season}: best averages, 180s and nine-darters`}
+  description={`The ${season} PDC season's best: highest match averages, most 180s, every 170 checkout and the nine-dart club.`}
+  active="stats"
+  v2Page
+>
   <header class="page-head">
     <h1>Season records</h1>
-    <p class="page-head__dek">The best single-match numbers of the {season} season, from {matches.toLocaleString('en-GB')} main-tour matches with full stats ({total180.toLocaleString('en-GB')} maximums and counting).</p>
+    <p class="page-head__dek">
+      The best single-match numbers of the {season} season, from {matches.toLocaleString('en-GB')} main-tour matches with full stats ({total180.toLocaleString('en-GB')} maximums and counting).
+    </p>
     <div class="page-head__actions">
       <a class="btn" href="/stats">Stats leaders</a>
       <a class="btn" href="/rankings">Order of Merit</a>
     </div>
   </header>
 
-  <section class="rec">
-    <article class="stage on-stage big">
-      <h2 class="lbl">Highest match averages</h2>
-      <ol class="list">
+  <div class="rec">
+    <section class="rec__group rec__group--lead" aria-labelledby="rec-avg-h">
+      <h2 id="rec-avg-h" class="sec-head">Highest match averages</h2>
+      <ol class="rec-list">
         {topAvg.map((r, i) => {
+          const m = metaOf(r.pid);
           const profile = link(r.pid);
           return (
             <li class:list={[{ 'row-link': !profile }]}>
-              <span class="n poster-num">{i + 1}</span>
-              <span class="w">{profile ? <a href={profile}>{who(r.pid)}</a> : who(r.pid)}<small>v {who(r.opp)} {r.score && <b class="num">{r.score}</b>}</small><small>{ev(r.tid)} · {day(r.date)}</small>{r.stage && <small>{r.stage}</small>}</span>
-              <a class:list={['v poster-num', { 'row-link__target': !profile }]} href={`/match?id=${r.fid}`}>{r.avg.toFixed(2)}</a>
+              <span class="rec-pos num">{i + 1}</span>
+              <div class="rec-who">
+                <PlayerCell name={who(r.pid)} href={profile} country={m?.country} rank={m?.pos} stretch={false} eager={i < 5} />
+                <p class="rec-ctx">
+                  v {who(r.opp)} {r.score && <b class="num">{r.score}</b>} · {ev(r.tid)} · {day(r.date)}{r.stage && ` · ${r.stage}`}
+                </p>
+              </div>
+              <a
+                class:list={['rec-val num', { 'row-link__target': !profile }]}
+                href={`/match?id=${r.fid}`}
+                aria-label={`${r.avg.toFixed(2)} average: ${who(r.pid)} v ${who(r.opp)}`}
+              >
+                {r.avg.toFixed(2)}
+              </a>
             </li>
           );
         })}
       </ol>
-    </article>
+    </section>
 
-    <article class="tile tile-card">
-      <h2 class="lbl">Most 180s in a match</h2>
-      <ol class="list">
-        {top180.map((r, i) => (
-          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.t80} maximums: ${who(r.pid)} v ${who(r.opp)}`}>{r.t80}</a></li>
-        ))}
+    <section class="rec__group" aria-labelledby="rec-180-h">
+      <h2 id="rec-180-h" class="sec-head">Most 180s in a match</h2>
+      <ol class="rec-list">
+        {top180.map((r, i) => {
+          const m = metaOf(r.pid);
+          return (
+            <li class="row-link">
+              <span class="rec-pos num">{i + 1}</span>
+              <div class="rec-who">
+                <PlayerCell name={who(r.pid)} country={m?.country} rank={m?.pos} />
+                <p class="rec-ctx">
+                  v {who(r.opp)} · {ev(r.tid)}
+                </p>
+              </div>
+              <a class="rec-val num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.t80} maximums: ${who(r.pid)} v ${who(r.opp)}`}>
+                {r.t80}
+              </a>
+            </li>
+          );
+        })}
       </ol>
-    </article>
+    </section>
 
-    <article class="tile tile-card">
-      <h2 class="lbl">Best first-nine average</h2>
-      <ol class="list">
-        {topF9.map((r, i) => (
-          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{who(r.pid)}<small>v {who(r.opp)} · {ev(r.tid)}</small></span><a class="v poster-num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.f9!.toFixed(2)} first-nine average: ${who(r.pid)} v ${who(r.opp)}`}>{r.f9!.toFixed(2)}</a></li>
-        ))}
+    <section class="rec__group" aria-labelledby="rec-f9-h">
+      <h2 id="rec-f9-h" class="sec-head">Best first-nine average</h2>
+      <ol class="rec-list">
+        {topF9.map((r, i) => {
+          const m = metaOf(r.pid);
+          return (
+            <li class="row-link">
+              <span class="rec-pos num">{i + 1}</span>
+              <div class="rec-who">
+                <PlayerCell name={who(r.pid)} country={m?.country} rank={m?.pos} />
+                <p class="rec-ctx">
+                  v {who(r.opp)} · {ev(r.tid)}
+                </p>
+              </div>
+              <a class="rec-val num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.f9!.toFixed(2)} first-nine average: ${who(r.pid)} v ${who(r.opp)}`}>
+                {r.f9!.toFixed(2)}
+              </a>
+            </li>
+          );
+        })}
       </ol>
-    </article>
+    </section>
 
-    <article class="tile tile-card">
-      <h2 class="lbl">The 170 club · {ton70.length} this season</h2>
-      <ol class="list">
-        {kings170.map(([id, n], i) => (
-          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w">{link(id) ? <a class="row-link__target" href={link(id)!}>{who(id)}</a> : who(id)}</span><b class="v poster-num">{n}</b></li>
-        ))}
+    <section class="rec__group" aria-labelledby="rec-170-h">
+      <h2 id="rec-170-h" class="sec-head">The 170 club ({ton70.length} this season)</h2>
+      <ol class="rec-list">
+        {kings170.map(([id, n], i) => {
+          const m = metaOf(id);
+          return (
+            <li class="row-link">
+              <span class="rec-pos num">{i + 1}</span>
+              <PlayerCell name={who(id)} href={link(id)} country={m?.country} rank={m?.pos} />
+              <b class="rec-val rec-val--plain num">{n}</b>
+            </li>
+          );
+        })}
       </ol>
-      <h3 class="latest-h">Latest</h3>
-      <ul class="latest">
-        {ton70.slice(0, 4).map(r => <li><b>{who(r.pid)}</b><small>{ev(r.tid)} · {day(r.date)}</small></li>)}
+      <h3 class="sec-label rec-latest-h">Latest 170 finishes</h3>
+      <ul class="rec-latest">
+        {ton70.slice(0, 4).map(r => (
+          <li>
+            <b>{who(r.pid)}</b>
+            <small>{ev(r.tid)} · {day(r.date)}</small>
+          </li>
+        ))}
       </ul>
-    </article>
+    </section>
 
-    <article class="tile tile-card">
-      <h2 class="lbl">Nine-dart club · career, televised and floor</h2>
-      <ol class="list">
+    <section class="rec__group" aria-labelledby="rec-9-h">
+      <h2 id="rec-9-h" class="sec-head">Nine-dart club</h2>
+      <ol class="rec-list">
         {nine.map((p, i) => (
-          <li class="row-link"><span class="n poster-num">{i + 1}</span><span class="w"><a class="row-link__target" href={`/players/${p.slug}`}>{p.name}</a></span><b class="v poster-num">{p.nine}</b></li>
+          <li class="row-link">
+            <span class="rec-pos num">{i + 1}</span>
+            <PlayerCell name={p.name} href={`/players/${p.slug}`} country={p.country} rank={p.pos} />
+            <b class="rec-val rec-val--plain num">{p.nine}</b>
+          </li>
         ))}
       </ol>
-    </article>
-  </section>
+      <p class="note">Career totals across televised and floor PDC events.</p>
+    </section>
+  </div>
 </Layout>
-
-<style>
-  .rec { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-  .rec .tile { padding: 22px 24px; }
-  .rec .big { grid-row: span 2; padding: 22px 24px; }
-  .lbl { margin-bottom: 12px; }
-  .tile-ink .lbl { color: var(--volt); }
-  .list { list-style: none; margin: 0; padding: 0; }
-  .list li { display: grid; grid-template-columns: 34px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--line); }
-  .tile-ink .list li { border-color: rgba(255, 255, 255, .1); }
-  .n { font-size: 24px; opacity: .6; }
-  .w { font-weight: 700; min-width: 0; }
-  .w a { display: inline-block; padding-block: 4px; text-decoration: none; }
-  .w small { display: block; font-size: 12px; font-weight: 600; opacity: .7; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .v { font-size: 30px; text-decoration: none; }
-  .tile-ink .v { color: var(--volt); }
-  .w small b { font-weight: 700; }
-  .latest-h { margin: 18px 0 6px; font-size: var(--t-sm); color: var(--mut); font-weight: 600; }
-  .latest { list-style: none; margin: 0; padding: 0; }
-  .latest li { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-top: 1px solid var(--line); font-size: 14px; }
-  .latest small { color: var(--mut); font-weight: 600; text-align: right; }
-  @media (max-width: 820px) { .rec { grid-template-columns: 1fr; } .rec .big { grid-row: auto; } }
-</style>
