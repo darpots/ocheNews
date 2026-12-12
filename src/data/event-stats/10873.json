@@ -40,6 +40,16 @@
   },
   {
    "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "value": 95.55,
+   "matches": 1
+  },
+  {
+   "player": {
     "id": "31031",
     "name": "Jeffrey De Graaf",
     "country": "SE",
@@ -80,6 +90,16 @@
   },
   {
    "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "value": 93.05,
+   "matches": 1
+  },
+  {
+   "player": {
     "id": "49046",
     "name": "Kaya Baysal",
     "country": "TR",
@@ -87,30 +107,20 @@
    },
    "value": 92.91,
    "matches": 1
-  },
-  {
-   "player": {
-    "id": "11109",
-    "name": "Christian Kist",
-    "country": "NL",
-    "ranking": 81
-   },
-   "value": 91.75,
-   "matches": 1
-  },
-  {
-   "player": {
-    "id": "38498",
-    "name": "Tommy Morris",
-    "country": "GB-ENG",
-    "ranking": 69
-   },
-   "value": 91.54,
-   "matches": 1
   }
  ],
  "eventAverageMin": 1,
  "total180sByPlayer": [
+  {
+   "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "value": 9,
+   "matches": 1
+  },
   {
    "player": {
     "id": "32087",
@@ -163,6 +173,16 @@
   },
   {
    "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "value": 5,
+   "matches": 1
+  },
+  {
+   "player": {
     "id": "32079",
     "name": "Callan Rydz",
     "country": "GB-ENG",
@@ -189,26 +209,6 @@
     "ranking": 51
    },
    "value": 4,
-   "matches": 1
-  },
-  {
-   "player": {
-    "id": "11109",
-    "name": "Christian Kist",
-    "country": "NL",
-    "ranking": 81
-   },
-   "value": 3,
-   "matches": 1
-  },
-  {
-   "player": {
-    "id": "81",
-    "name": "Joe Cullen",
-    "country": "GB-ENG",
-    "ranking": 32
-   },
-   "value": 2,
    "matches": 1
   }
  ],
