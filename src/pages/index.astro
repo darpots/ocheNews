@@ -389,13 +389,24 @@ const playCards = [
       </ol>
       <ol class="mini-rank" start="4">
         {top.slice(3, 10).map((r: any) => (
-          <li class="row-link">
-            <span class="num mini-rank__pos">{r.pos}</span>
-            <a class="row-link__target" href={`/players/${r.slug}`}>
-              {r.name} {r.country && <Fragment set:html={flag(r.country)} />}
-              {r.move ? <span class={`move ${r.move > 0 ? 'up' : 'down'}`}><span class="visually-hidden">{r.move > 0 ? 'up' : 'down'}</span>{Math.abs(r.move)}</span> : null}
+          <li>
+            <a class="mini-rank__tile" href={`/players/${r.slug}`} title={r.name}>
+              <span class="mini-rank__head">
+                <span class="num mini-rank__pos">{r.pos}</span>
+                {r.move ? (
+                  <span class={`move ${r.move > 0 ? 'up' : 'down'}`}>
+                    <span class="visually-hidden">{r.move > 0 ? 'up ' : 'down '}</span>
+                    {Math.abs(r.move)}
+                  </span>
+                ) : null}
+              </span>
+              <span class="mini-rank__who">
+                <span class="mini-rank__name" aria-hidden="true">{surnameOf(r)}</span>
+                <span class="visually-hidden">{r.name}</span>
+                {r.country && <Fragment set:html={flag(r.country)} />}
+              </span>
+              <span class="num mini-rank__m">{money(r.money)}</span>
             </a>
-            <span class="num mini-rank__m">{money(r.money)}</span>
           </li>
         ))}
       </ol>
