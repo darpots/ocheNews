@@ -6,6 +6,8 @@ import { isStale, EXPIRE_SCRIPT, sectionOf, SECTIONS } from '../../lib/news';
 import calendar from '../../data/calendar.json';
 import rankings from '../../data/rankings.json';
 import tournamentData from '../../data/tournament.json';
+import { oopRow } from '../../lib/feature.mjs';
+import '../../styles/v2/oop.css';
 
 const cutoff = Date.now() - 31 * 864e5;
 const stories = (await getCollection('news'))
@@ -55,24 +57,11 @@ type Fixture = {
   p1?: { id: string; name: string; last?: string };
   p2?: { id: string; name: string; last?: string };
 };
-const surnameOf = (p: { name: string; last?: string }) => p.last || p.name.split(' ').slice(1).join(' ') || p.name;
 const allFixtures: Fixture[] = ((tournamentData.tournament as any)?.stages || []).flatMap((st: any) => st.fixtures || []);
 const latestResults = allFixtures
   .filter(f => f.status === 'result' && f.p1 && f.p2 && f.winner != null)
   .sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`))
-  .slice(0, 6)
-  .map(f => {
-    const p1Won = String(f.winner) === String(f.p1!.id);
-    const w = p1Won ? f.p1! : f.p2!;
-    const l = p1Won ? f.p2! : f.p1!;
-    return {
-      id: f.id,
-      winner: surnameOf(w),
-      loser: surnameOf(l),
-      winScore: p1Won ? (f.s1 ?? 0) : (f.s2 ?? 0),
-      loseScore: p1Won ? (f.s2 ?? 0) : (f.s1 ?? 0),
-    };
-  });
+  .slice(0, 6);
 const railTopics = topicTags.length > 0 ? topicTags : sections;
 ---
 <Layout
@@ -115,15 +104,7 @@ const railTopics = topicTags.length > 0 ? topicTags : sections;
             {latestResults.length > 0 && (
               <section class="nl-rail__sec" aria-labelledby="nl-results-h">
                 <h2 id="nl-results-h">Latest results</h2>
-                <div class="nl-rail__results">
-                  {latestResults.map(r => (
-                    <a class="nl-res" href={`/match?id=${r.id}`}>
-                      <span class="nl-res__w">{r.winner}</span>
-                      <b class="nl-res__score num">{r.winScore}–{r.loseScore}</b>
-                      <span class="nl-res__l">{r.loser}</span>
-                    </a>
-                  ))}
-                </div>
+                <ol class="oop nl-rail__results" set:html={latestResults.map(f => oopRow(f)).join('')} />
               </section>
             )}
             {railTopics.length > 0 && (
@@ -152,7 +133,6 @@ const railTopics = topicTags.length > 0 ? topicTags : sections;
           <button type="button" class="btn" id="news-reset">Show all stories</button>
         </div>
       </div>
-      <p class="credit"><a href="/credits">Photo credits</a></p>
     </>
   )}
 
@@ -315,38 +295,6 @@ const railTopics = topicTags.length > 0 ? topicTags : sections;
     letter-spacing: 0;
     color: var(--fg);
     margin: 0 0 var(--s2);
-  }
-  .nl-res {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-    gap: var(--s2);
-    align-items: center;
-    font-size: var(--t-sm);
-    padding: 9px 0;
-    border-bottom: var(--hair) solid var(--rule);
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .nl-res__w {
-    font-weight: 700;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .nl-res__score {
-    font-family: var(--font-display);
-    font-variation-settings: 'wdth' var(--wdth-poster);
-    font-size: 1.25rem;
-    font-weight: 850;
-    line-height: 1;
-    color: var(--board-cream);
-  }
-  .nl-res__l {
-    color: var(--mut);
-    text-align: right;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .nl-rail__topics {
     display: flex;
