@@ -265,11 +265,23 @@ export function roundFor(rounds, day) {
   return (on.find(r => !r.done) || on[on.length - 1] || rounds[0])?.key ?? '';
 }
 
-/** The round picker uses the shared single-select chip styles. */
+/** The round picker: finished, live, picked and final rounds get their timeline states. */
 export function renderTabs(rounds, active) {
-  const chip = (key, label, when) =>
-    `<button type="button" class="day btn btn--sm" data-round="${esc(key)}" aria-pressed="${key === active}"><span>${esc(label)}</span><b>${esc(when)}</b></button>`;
-  return (rounds.length > 1 ? chip('all', 'All rounds', 'Every match') : '') + rounds.map(r => chip(r.key, r.key, r.when)).join('');
+  const last = rounds[rounds.length - 1];
+  const tab = (key, label, when, cls = '') =>
+    `<button type="button" class="day${cls}${key === active ? ' on' : ''}" data-round="${esc(key)}" aria-pressed="${key === active}"><span>${esc(label)}</span><b>${esc(when)}</b></button>`;
+  const all = rounds.length > 1 ? tab('all', 'All rounds', 'Every match', ' all') : '';
+  return (
+    all +
+    rounds
+      .map(r => {
+        const live = r.fixtures?.some(f => f.status === 'live') ? ' live' : '';
+        const past = r.done ? ' past' : '';
+        const fin = r === last && rounds.length > 1 && /final$/i.test(r.key) ? ' fin' : '';
+        return tab(r.key, r.key, r.when, `${past}${live}${fin}`);
+      })
+      .join('')
+  );
 }
 
 /** Match days for the selected round, or every published round. */

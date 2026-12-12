@@ -194,6 +194,15 @@ function init() {
     }
   };
 
+  const centerRound = (smooth = false) => {
+    const on = strip.querySelector<HTMLElement>('.day[aria-pressed="true"], .day.on');
+    if (!on) return;
+    strip.scrollTo({
+      left: strip.scrollLeft + on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2,
+      behavior: smooth ? scrollBehavior() : 'auto',
+    });
+  };
+
   const paintSchedule = (animate = false) => {
     setBusy(board, false);
     if (!days.length) {
@@ -207,11 +216,13 @@ function init() {
       return;
     }
     scheduleKey = key;
+    const first = !buttonMarkup;
     const next = renderTabs(rounds, current);
     if (next !== buttonMarkup) {
       patch(strip, next);
       buttonMarkup = next;
     }
+    if (!animate || first) centerRound(!first);
     const before = animate ? new Map([...board.querySelectorAll<HTMLElement>('.fx')].map(li => [li.dataset.id, li.dataset.sig])) : null;
     patch(board, renderRound(t, rounds, current, portraits));
     markFollowed(board);
@@ -426,6 +437,7 @@ function init() {
       else {
         buttonMarkup = renderTabs(rounds, current);
         scheduleKey = `${revision}:${current}`;
+        centerRound(false);
         void loadStats();
       }
     } else if (live || (!document.hidden && (t.end >= today || !isComplete))) setBusy(board, true);

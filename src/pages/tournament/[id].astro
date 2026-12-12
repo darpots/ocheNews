@@ -132,8 +132,18 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
         <span class="live-dot" id="liveflag" hidden={!eventLive}>Live updates</span>
       </div>
       <div class="bactions">
-        {t.winner && champHref && <a class="champ" id="champ" href={champHref}><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></a>}
-        {t.winner && !champHref && <p class="champ" id="champ"><span class="avatar" style={`--size:30px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="30" height="30" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>🏆 Won by <b>{t.winner.name}</b></p>}
+        {t.winner && champHref && (
+          <a class="champ" id="champ" href={champHref}>
+            <span class="avatar" style={`--size:36px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="36" height="36" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>
+            <span class="champ__text"><small class="champ__label">Champion</small> <b class="champ__name">{t.winner.name}</b></span>
+          </a>
+        )}
+        {t.winner && !champHref && (
+          <p class="champ" id="champ">
+            <span class="avatar" style={`--size:36px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="36" height="36" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>
+            <span class="champ__text"><small class="champ__label">Champion</small> <b class="champ__name">{t.winner.name}</b></span>
+          </p>
+        )}
         <a class="newsbtn" href="#news" data-open-news>Tournament news <span>{news.length}</span></a>
         {race && (
           <a class="racebtn" href={`/races${race.live ? `#${race.key}` : ''}`}>
@@ -237,8 +247,13 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .newsbtn { display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px; background: var(--board-cream); color: var(--board-black); text-decoration: none; font-weight: 800; font-size: var(--t-sm); padding: 0 var(--s2) 0 var(--s4); border-radius: var(--r-sm); transition: transform var(--dur) var(--ease-out); }
   .newsbtn:hover { transform: translateY(-2px); }
   .newsbtn span { background: var(--bg-2); color: var(--fg); border-radius: var(--r-sm); padding: 2px 8px; font-size: 12px; }
-  .champ { margin: 0; display: inline-flex; align-items: center; gap: var(--s2); min-height: 40px; background: var(--gold-soft); box-shadow: inset 0 0 0 var(--hair) var(--gold); color: var(--stage-fg); padding: 0 var(--s4) 0 5px; border-radius: 999px; font-size: var(--t-sm); text-decoration: none; }
-  .champ b { color: var(--board-cream); }
+  .champ { margin: 0; display: inline-flex; align-items: center; gap: var(--s3); min-height: 44px; padding: var(--s1) var(--s4) var(--s1) var(--s2); border-radius: var(--r-sm); background: var(--stage-2); box-shadow: inset 3px 0 0 var(--board-cream), inset 0 0 0 var(--hair) var(--rule-2); color: var(--stage-fg); text-decoration: none; transition: box-shadow var(--dur) var(--ease-out), background var(--dur) var(--ease-out); }
+  a.champ:hover { background: var(--bg-3); box-shadow: inset 3px 0 0 var(--board-cream), inset 0 0 0 var(--hair) var(--board-cream); }
+  a.champ:hover .champ__name { color: var(--hover); }
+  a.champ:focus-visible { outline: 2px solid var(--spot); outline-offset: 2px; }
+  .champ__text { display: flex; flex-direction: column; gap: 2px; line-height: 1; }
+  .champ__label { font-family: var(--font-ui); font-variation-settings: 'wdth' 100; font-size: var(--t-xs); font-weight: 500; color: var(--stage-mut); }
+  .champ__name { font-family: var(--font-display); font-variation-settings: 'wdth' var(--wdth-poster); font-size: var(--t-lg); font-weight: 800; text-transform: uppercase; letter-spacing: 0.01em; color: var(--board-cream); transition: color var(--dur) var(--ease-out); }
   .racebtn { display: inline-flex; align-items: center; gap: 10px; min-height: 40px; padding: 4px var(--s4) 4px var(--s3); border-radius: var(--r-sm); background: rgb(243 230 200 / 0.06); box-shadow: inset 0 0 0 var(--hair) var(--rule-2); color: var(--stage-fg); text-decoration: none; line-height: 1.15; }
   .racebtn b { display: block; font-size: var(--t-sm); color: var(--board-cream); }
   .racebtn small { display: block; font-size: 11px; font-weight: 600; color: var(--stage-mut); }
@@ -338,9 +353,25 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
 
   /* ---------- Schedule: the round timeline, then each session's matches ---------- */
   #tschedule { padding-bottom: var(--s7); }
-  .days { display: flex; gap: var(--s2); overflow-x: auto; padding: 4px 2px 10px; scrollbar-width: thin; }
-  .days :global(.day) { flex: 0 0 auto; display: grid; justify-items: start; gap: 2px; min-height: 44px; padding-block: 5px; white-space: nowrap; }
-  .days :global(.day b) { font-size: 11px; font-weight: 600; }
+  .days { display: flex; gap: var(--s2); margin-top: var(--s4); overflow-x: auto; max-width: 100%; padding: var(--s1) 0 var(--s3); scroll-snap-type: x mandatory; scrollbar-width: thin; }
+  .days :global(.day) { scroll-snap-align: center; flex: 1 0 116px; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; min-height: 48px; padding: var(--s2) var(--s3) var(--s2); border: 0; border-top: 3px solid var(--rule-2); border-radius: 0; background: transparent; color: var(--fg-2); text-align: left; cursor: pointer; transition: border-color var(--dur) var(--ease-out), background var(--dur) var(--ease-out), color var(--dur) var(--ease-out); }
+  .days :global(.day span) { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-variation-settings: 'wdth' var(--wdth-head); font-size: var(--t-md); font-weight: 700; line-height: 1.15; color: var(--fg-2); white-space: nowrap; }
+  .days :global(.day b) { font-family: var(--font-ui); font-variation-settings: 'wdth' 100; font-size: var(--t-xs); font-weight: 500; font-variant-numeric: tabular-nums; color: var(--mut); white-space: nowrap; }
+  .days :global(.day.past) { border-top-color: var(--board-green); }
+  .days :global(.day.live) { border-top-color: var(--live); }
+  .days :global(.day.live span::before) { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--live); flex: none; }
+  .days :global(.day.fin) { border-top-color: var(--hover); }
+  .days :global(.day.fin span) { color: var(--board-cream); }
+  .days :global(.day:hover) { background: var(--bg-2); }
+  .days :global(.day:hover span) { color: var(--spot); text-decoration: underline; text-underline-offset: 3px; }
+  .days :global(.day:focus-visible) { outline: 2px solid var(--spot); outline-offset: -2px; }
+  .days :global(.day.on),
+  .days :global(.day[aria-pressed='true']) { border-top-color: var(--spot); background: var(--bg-2); box-shadow: inset 0 -2px 0 var(--spot); }
+  .days :global(.day.on span),
+  .days :global(.day[aria-pressed='true'] span) { color: var(--spot); font-weight: 800; }
+  .days :global(.day.on b),
+  .days :global(.day[aria-pressed='true'] b) { color: var(--fg-2); }
+  .days :global(.day.live.on) { border-top-color: var(--live); }
   .board { margin-bottom: var(--s5); }
   .board-error { margin-top: var(--s4); }
   .board :global(.session) { display: flex; align-items: center; gap: var(--s2); flex-wrap: wrap; margin: var(--s4) 0 var(--s2); color: var(--fg); font-size: var(--t-sm); }
@@ -433,6 +464,9 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     .bactions { margin-top: var(--s3); }
     .newsbtn { display: none; }
     .progress { margin-top: var(--s3); }
+    .days { -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); scroll-padding-inline: 28px; padding-inline-end: 28px; }
+    .days :global(.day) { flex: 1 0 92px; padding-inline: var(--s2); }
+    .days :global(.day span) { font-size: var(--t-sm); }
 
 
     /* Phones: players stacked and left-aligned, the legs box on the right of each, the state on the line between */
