@@ -1865,3 +1865,7 @@ a[href^='/players/']:not(.btn, .spot),
 .bg-pic {
   display: contents;
 }
+/* ...and its <source> must not become a grid cell of the card (it pushed the date tile over). */
+.bg-pic > source {
+  display: none;
+}

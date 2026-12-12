@@ -42,7 +42,8 @@ const portraits = {};
 const champHref = t.winner ? playerLink(t.winner.id) : null;
 const champPic = t.winner ? avatarSrc(t.winner.name) : null;
 // The champion's full cut-out, standing in the banner as on their profile page.
-const champCut = t.winner ? cutout(t.winner.name) : null;
+// The PDC studio shot, as on player pages (the licensed cut-out only when PDC has none).
+const champCut = t.winner ? cutout(t.winner.name, 'pdc') : null;
 const av = (name: string) => {
   const [c1, c2] = avatarColours(name);
   return `--c1:${c1};--c2:${c2}`;
@@ -116,7 +117,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     </picture>
     {champCut && (
       <div class="champ-cut" aria-hidden="true">
-        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" />}
+        {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 560px) 128px, (max-width: 900px) 300px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 560px) 128px, (max-width: 900px) 300px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" />}
       </div>
     )}
     <div class="wrap banner-in">
@@ -205,21 +206,21 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .banner { position: relative; color: var(--stage-fg); overflow: hidden; isolation: isolate; padding: var(--s6) 0 var(--s6); background: var(--stage); border-bottom: var(--hair) solid var(--stage-rule); }
   .hero-bg { position: absolute; inset: 0; z-index: -3; width: 100%; height: 100%; object-fit: cover; object-position: center 35%; }
   .banner::before { content: ''; position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgb(18 20 25 / 0.97) 0%, rgb(18 20 25 / 0.86) 45%, rgb(18 20 25 / 0.5) 100%), linear-gradient(0deg, rgb(18 20 25 / 0.92) 0%, rgb(18 20 25 / 0) 55%); }
-  /* The champion stands in the banner, feet running off the bottom */
-  .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - var(--maxw)) / 2 + var(--gutter))); bottom: calc(-1 * var(--s6)); height: calc(100% + 10px); pointer-events: none; }
-  .champ-cut a { pointer-events: auto; display: block; height: 100%; }
-  .champ-cut img { height: 100%; min-height: 380px; width: auto; max-width: none; filter: drop-shadow(0 20px 30px rgb(0 0 0 / 0.55)); animation: champrise 1s var(--ease-out) both; }
+  /* The champion stands in the banner. PDC studio shots run from waist to knee, so (as on player
+     pages) the picture is sized by width and pinned at the head, and the body fades out at the foot. */
+  .champ-cut { position: absolute; z-index: 0; right: max(2%, calc((100% - var(--maxw)) / 2 + var(--gutter))); top: var(--s5); bottom: 0; width: 340px; overflow: hidden; pointer-events: none; -webkit-mask-image: linear-gradient(#000 78%, transparent); mask-image: linear-gradient(#000 78%, transparent); }
+  .champ-cut a { pointer-events: auto; display: block; }
+  .champ-cut img { display: block; width: 100%; height: auto; max-width: none; animation: champrise 1s var(--ease-out) both; }
   @keyframes champrise { from { opacity: 0; transform: translateY(40px); } }
   .banner-in { position: relative; z-index: 1; pointer-events: none; }
   .banner-in a, .banner-in button, .banner-in [id] { pointer-events: auto; }
   @media (max-width: 900px) {
-    .champ-cut { right: -30px; opacity: 0.45; }
-    .champ-cut img { min-height: 300px; }
+    .champ-cut { right: -30px; width: 300px; opacity: 0.45; }
   }
   @media (max-width: 560px) {
-    .champ-cut { opacity: 1; right: 0; bottom: 0; height: 150px; -webkit-mask-image: linear-gradient(to top, transparent, #000 22%); mask-image: linear-gradient(to top, transparent, #000 22%); }
-    .champ-cut img { min-height: 0; animation-name: champfade; }
-    .banner.has-champ .progress { max-width: calc(100% - 118px); }
+    .champ-cut { opacity: 1; right: 0; top: auto; bottom: 0; width: 128px; height: 168px; }
+    .champ-cut img { animation-name: champfade; }
+    .banner.has-champ .progress { max-width: calc(100% - 138px); }
   }
   @keyframes champfade { from { opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .champ-cut img { animation: none; } }
