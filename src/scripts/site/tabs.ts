@@ -37,3 +37,5 @@ document.addEventListener('keydown', e => {
 document.addEventListener('astro:page-load', wire);
 // This module can load after the first astro:page-load has already fired: wire the page now too.
 wire();
+
+export {}; // a module, so the shell can import it on demand

@@ -123,8 +123,9 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
     ? `<div class="ft-also"><span class="lbl">Also live</span>${also.map(o => `<a href="/match?id=${esc(o.id)}">${esc(surnameOf(o.p1))} <b>${scoreHtml(o.s1, o.s2)}</b> ${esc(surnameOf(o.p2))}</a>`).join('')}</div>`
     : '';
   const fmtHtml = fmt ? ` · <span class="fl-long">${esc(fmt)}</span>${fmtShort !== fmt ? `<span class="fl-short">${esc(fmtShort)}</span>` : ''}` : '';
-  // The page's main heading is the match (visually it's the names under the pictures).
-  return `<h1 class="sr-only">${esc(`${f.p1.name} v ${f.p2.name}`)}</h1>
+  // The page's main heading is the site's, constant whatever is on; the featured match is the
+  // section heading under it (visually it's the names under the pictures).
+  return `<h1 class="sr-only">Oche News: PDC darts scores, schedule and news</h1><h2 class="sr-only">${esc(`${f.p1.name} v ${f.p2.name}`)}</h2>
     <div class="ft-top">${tag}<span class="lbl ft-stage">${esc(f.stage || '')}${fmtHtml}${inPlay && f.legNow ? ` · Leg ${f.legNow.leg}` : ''}</span></div>
     <div class="ft-stage-row${playing ? ' play' : ''}${brk ? ' brk' : ''}">
       <div class="ft-p l">${toProfile(f.p1, pic(f.p1, 'l', pairPrefer(f.p1?.name, f.p2?.name)))}</div>

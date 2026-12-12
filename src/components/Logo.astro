@@ -39,13 +39,13 @@ const arc = (r: number, a0: number, a1: number) => {
 
 <style>
   .logo { display: inline-flex; align-items: center; gap: calc(var(--h) * .28); line-height: 1; }
-  .mark { flex: none; transition: transform .7s var(--spring); }
+  .mark { flex: none; transition: transform .7s var(--ease-out); }
   .logo:hover .mark { transform: rotate(-14deg) scale(1.06); }
   .mark .dart { transform-origin: 32.5px 31.5px; }
   .logo:hover .dart { animation: wobble .6s var(--ease); }
   @keyframes wobble { 30% { transform: rotate(4deg); } 60% { transform: rotate(-2deg); } }
   .word { display: inline-flex; flex-direction: column; justify-content: center; }
-  .the { font-family: var(--font-ui, var(--body)); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--red-text); margin-top: calc(var(--h) * .1); padding-left: .1em; }
+  .the { font-family: var(--font-ui, var(--body)); font-weight: 800; font-size: calc(var(--h) * .27); letter-spacing: .32em; text-transform: uppercase; color: var(--p1); margin-top: calc(var(--h) * .1); padding-left: .1em; }
   .oche {
     position: relative; font-family: var(--font-display, var(--display)); font-weight: 850; font-variation-settings: 'wdth' 88; font-size: calc(var(--h) * .74); letter-spacing: -.03em;
     color: var(--fg); padding-bottom: calc(var(--h) * .12);
@@ -53,10 +53,10 @@ const arc = (r: number, a0: number, a1: number) => {
   /* the oche: the throw line, with a red toe-line edge */
   .oche::after {
     content: ''; position: absolute; left: 0; right: -.12em; bottom: 0; height: calc(var(--h) * .07); border-radius: 2px;
-    background: linear-gradient(90deg, var(--fg) 0 82%, var(--board-red, var(--red)) 82% 100%);
+    background: linear-gradient(90deg, var(--fg) 0 82%, var(--board-red) 82% 100%);
   }
   .light .oche { color: #fff; }
   /* The small red word on a dark background: a lighter red so it passes 4.5:1 contrast */
   .light .the { color: #ff6b61; }
-  .light .oche::after { background: linear-gradient(90deg, #fff 0 82%, var(--red) 82% 100%); }
+  .light .oche::after { background: linear-gradient(90deg, #fff 0 82%, var(--board-red) 82% 100%); }
 </style>

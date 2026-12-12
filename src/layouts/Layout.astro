@@ -106,7 +106,6 @@ const groups = [
     label: 'Events and players',
     links: [
       { label: 'Qualification races', href: '/races' },
-      { label: 'Order of Merit', href: '/rankings' },
       { label: 'Records', href: '/records' },
       { label: 'Head to head', href: '/h2h' },
     ],
@@ -116,7 +115,6 @@ const groups = [
     links: [
       { label: 'Game predictor', href: '/play#predictor' },
       { label: 'Guess the player', href: '/play#guess' },
-      { label: 'Head to head', href: '/h2h' },
     ],
   },
   {
@@ -188,7 +186,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
         </nav>
         <div class="site-tools">
           <button class="tool tv-delay" type="button" id="tvs-btn" aria-haspopup="dialog" aria-expanded="false" aria-controls="tvs-pop" title="Match the live scores to your TV">
-            <Icon name="tv" /><span class="tool__label" data-tvs-label>TV sync</span>
+            <Icon name="tv" /><span class="tool__label" data-tvs-label>TV<span class="tool__more"> sync</span></span>
           </button>
           <a class="tool tool--icon" href="/my" title="My Oche: the players you follow" aria-current={active === 'my' ? 'page' : undefined}>
             <Icon name="star" /><span class="visually-hidden">My Oche</span>
@@ -265,8 +263,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
       <div class="menu-group awake-set" hidden>
         <h3>Keep screen on</h3>
         <div class="awake-row" role="group" aria-label="Keep screen on">
-          <button type="button" data-awake-set="on">On</button>
-          <button type="button" data-awake-set="off">Off</button>
+          <button class="btn btn--sm" type="button" data-awake-set="on">On</button>
+          <button class="btn btn--sm" type="button" data-awake-set="off">Off</button>
         </div>
       </div>
     </dialog>
@@ -275,37 +273,29 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
       <div class="search-form" role="search">
         <label class="visually-hidden" for="sq">Search players, events and news</label>
         <Icon name="search" />
-        <input
-          id="sq"
-          type="search"
-          placeholder="Search players, events and news"
-          autocomplete="off"
-          role="combobox"
-          aria-label="Search players, events and news"
-          aria-autocomplete="list"
-          aria-expanded="false"
-          aria-controls="sr"
-        />
+        <input id="sq" type="search" placeholder="Search players, events and news" autocomplete="off" aria-controls="sr" />
         <button class="btn btn--ghost" type="button" data-close-search>Close</button>
       </div>
-      <ul id="sr" role="listbox" aria-label="Search results"></ul>
+      {/* Real links, not a listbox: Down Arrow moves from the field into them (scripts/site/search.ts). */}
+      <ul id="sr" aria-label="Search results" hidden></ul>
       <div id="sr-state" class="search-state" hidden></div>
+      <p id="sr-status" class="visually-hidden" role="status" aria-live="polite"></p>
     </dialog>
 
     <dialog id="tvs-pop" class="dialog tv-dialog" aria-labelledby="tvs-title">
       <div class="tv-dialog__head">
-        <h2 id="tvs-title">Match your TV</h2>
-        <form method="dialog"><button class="btn btn--ghost" aria-label="Close TV delay">Close</button></form>
+        <h2 id="tvs-title">TV sync</h2>
+        <form method="dialog"><button class="btn btn--ghost" aria-label="Close TV sync">Close</button></form>
       </div>
-      <p>Streams and satellite run behind the live scores. Hold the live scores back to match your TV. Saved on this device.</p>
+      <p>Match the live scores to your TV. Streams and satellite run behind the live scores, so hold the scores back by the same gap. Saved on this device.</p>
       <div class="tv-sync">
         <h3 class="tv-sync__title">Sync to a game shot</h3>
         <p>Tap the moment you see a leg won on your TV. We'll hold the scores back by exactly that gap.</p>
         <button class="btn btn--sync" type="button" id="tvs-sync"><Icon name="tv" /> Game shot on my TV</button>
         <div class="tv-fine">
-          <button class="btn" type="button" data-tvs-step="-1" aria-label="One second less">−1s</button>
+          <button class="btn" type="button" data-tvs-step="-1">−1s<span class="visually-hidden"> (one second less)</span></button>
           <span class="tv-fine__now"><strong id="tvs-now">Off</strong></span>
-          <button class="btn" type="button" data-tvs-step="1" aria-label="One second more">+1s</button>
+          <button class="btn" type="button" data-tvs-step="1">+1s<span class="visually-hidden"> (one second more)</span></button>
         </div>
         <p class="note" id="tvs-tip" role="status">Tap it the moment you see a leg won on TV.</p>
       </div>
@@ -319,12 +309,13 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
     </dialog>
 
     <script>
-      import '../scripts/site/tv-sync';
+      // The shell every page runs, kept small: search, the TV-sync dialog, tab keys and the live
+      // feed each load on first need (dynamic imports, which Vite splits into their own files).
       import '../scripts/site/preferences';
       import { liveNotificationsEnabled } from '../lib/follow.mjs';
-      import { afterPaint } from '../lib/live-poll.mjs';
-      import '../scripts/site/search';
+      import { paintTvButton, savedTvDelay } from '../scripts/site/tv-label';
 
+      // ---- live feed: the home page's "What's on" strip and followed players' alerts ----
       let liveBar: Promise<void> | undefined;
       let stopLiveBar: (() => void) | undefined;
       let pageVersion = 0;
@@ -332,7 +323,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
         const enabled = () => !!document.querySelector('[data-ds-live], [data-ds-line]') || liveNotificationsEnabled();
         if (!enabled() || liveBar) return;
         const version = pageVersion;
-        liveBar = afterPaint()
+        liveBar = import('../lib/live-poll.mjs')
+          .then(({ afterPaint }) => afterPaint())
           .then(async () => {
             if (version !== pageVersion || !enabled()) return;
             const { startLiveBar } = await import('../scripts/site/live-bar');
@@ -353,9 +345,30 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
         liveBar = undefined;
       });
 
+      // ---- tab sets' arrow keys: only on pages that have one ----
+      document.addEventListener('astro:page-load', () => {
+        if (document.querySelector('[role="tablist"]')) import('../scripts/site/tabs');
+      });
+
+      // ---- menu ----
       document.querySelectorAll<HTMLButtonElement>('[data-v2-dialog]').forEach(button => {
         const dialog = document.getElementById(button.dataset.v2Dialog!) as HTMLDialogElement | null;
         button.addEventListener('click', () => dialog?.showModal());
+      });
+
+      // ---- search: ⌘K / Ctrl+K or any [data-open-search] control loads it ----
+      const openSearch = () => import('../scripts/site/search').then(m => m.openSearch());
+      document.addEventListener('click', e => {
+        if ((e.target as HTMLElement).closest('[data-open-search]')) {
+          e.preventDefault();
+          openSearch();
+        }
+      });
+      document.addEventListener('keydown', e => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          openSearch();
+        }
       });
       const search = document.querySelector<HTMLDialogElement>('#search');
       search?.addEventListener('keydown', event => {
@@ -364,15 +377,27 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           search.close();
         }
       });
+
+      // ---- TV sync: the button's label from storage now, the dialog's code when it first opens ----
+      paintTvButton(savedTvDelay());
+      const tvBtn = document.getElementById('tvs-btn');
+      const tvPop = document.getElementById('tvs-pop') as HTMLDialogElement | null;
+      tvBtn?.addEventListener('click', () => {
+        if (tvPop && !tvPop.open) tvPop.showModal();
+      });
+      // Watch the open state, so the dialog works however it was opened (My Oche opens it too).
+      if (tvPop)
+        new MutationObserver(() => {
+          tvBtn?.setAttribute('aria-expanded', String(tvPop.open));
+          if (tvPop.open) import('../scripts/site/tv-sync').then(m => m.onOpen());
+        }).observe(tvPop, { attributes: true, attributeFilter: ['open'] });
+
       // Fire astro:page-load on initial load so all page scripts initialise cleanly.
       if (document.readyState === 'loading') {
         document.addEventListener('DOMContentLoaded', () => document.dispatchEvent(new Event('astro:page-load')));
       } else {
         document.dispatchEvent(new Event('astro:page-load'));
       }
-    </script>
-      <script>
-      import '../scripts/site/tabs';
     </script>
   </body>
 </html>

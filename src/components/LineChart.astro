@@ -44,12 +44,12 @@ const refTextY = refY == null ? 0 : tailAbove ? Math.min(y(refY) + 15, H - B - 4
   document.addEventListener('astro:page-load', wire);
 </script>
 <style>
-  .lc { position: relative; background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 12px; }
+  .lc { position: relative; background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); padding: 12px; }
   svg { width: 100%; height: auto; display: block; }
-  .g { stroke: var(--line); stroke-width: 1; }
-  .a { fill: var(--muted); font-size: 12px; font-family: var(--body); }
+  .g { stroke: var(--rule); stroke-width: 1; }
+  .a { fill: var(--mut); font-size: 12px; font-family: var(--font-ui); }
   /* A halo in the card colour keeps the label readable where the line passes behind it */
-  .rl { font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--card); stroke-width: 5px; stroke-linejoin: round; }
-  .ref { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 4 4; }
-  .tip { position: absolute; top: 6px; transform: translateX(-50%); background: var(--ink); color: #fff; font-size: 12px; font-weight: 600; padding: 6px 10px; border-radius: 8px; white-space: nowrap; pointer-events: none; }
+  .rl { font-weight: 700; fill: var(--fg); paint-order: stroke; stroke: var(--bg-2); stroke-width: 5px; stroke-linejoin: round; }
+  .ref { stroke: var(--rule-2); stroke-width: 1; stroke-dasharray: 4 4; }
+  .tip { position: absolute; top: 6px; transform: translateX(-50%); background: var(--bg-3); color: var(--fg); font-size: 0.75rem; font-weight: 600; padding: 6px 10px; border-radius: var(--r-sm); white-space: nowrap; pointer-events: none; }
 </style>

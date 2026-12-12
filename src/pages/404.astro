@@ -37,8 +37,12 @@ import { dartParts } from '../lib/dart.mjs';
   <section class="stage on-stage">
     <div class="nf">
       <p class="eyebrow">Error 404 · Bounce out</p>
+      {/* The heading comes before the board in reading and focus order; CSS shows the board above it. */}
+      <h1>That one's gone in the wall</h1>
+      <p class="lede">The page you were aiming at isn't on the board. It may have moved, or the link may be out of date.</p>
       <div class="score404">
         <span class="four" aria-hidden="true">4</span>
+        <div class="board-wrap">
         <button class="board" type="button" id="board" aria-label="Throw a dart at the board" aria-describedby="call">
           <svg viewBox="-232 -232 464 464" aria-hidden="true">
             <circle r={R.edge} class="surround" />
@@ -52,10 +56,6 @@ import { dartParts } from '../lib/dart.mjs';
             <circle r={R.doubleOut} class="wire" />
             <circle r={R.outer} class="ring-g" />
             <circle r={R.bull} class="ring-r" />
-            {segments.map(s => {
-              const [x, y] = s.label.split(' ');
-              return <text x={x} y={y} class="num">{s.n}</text>;
-            })}
             <!-- The one that missed: in the wall, top right. -->
             <g transform="translate(246 -112)"><g class="dart miss"><use href="#dart" /></g></g>
             <g id="darts"></g>
@@ -67,10 +67,17 @@ import { dartParts } from '../lib/dart.mjs';
             </defs>
           </svg>
         </button>
+        {/* The numbers ring sits over the button, not in it: text inside the button would become
+            part of its visible label ("5 20 1 18…") and no longer match its name. */}
+        <svg class="board-nums" viewBox="-232 -232 464 464" aria-hidden="true">
+          {segments.map(s => {
+            const [x, y] = s.label.split(' ');
+            return <text x={x} y={y} class="num">{s.n}</text>;
+          })}
+        </svg>
+        </div>
         <span class="four" aria-hidden="true">4</span>
       </div>
-      <h1>That one's gone in the wall</h1>
-      <p class="lede">The page you were aiming at isn't on the board. It may have moved, or the link may be out of date.</p>
 
       <div class="scorer" aria-label="Your throw">
         <ol class="throws" id="throws">
@@ -89,13 +96,13 @@ import { dartParts } from '../lib/dart.mjs';
     <div class="routes">
       {routes.map(r => (
         <a class="route" href={r.href}>
-          <span class="chalk">{r.score}</span>
+          <span class="chalk" aria-hidden="true">{r.score}</span>
           <span class="rt"><b>{r.label}</b><small>{r.text}</small></span>
           <span class="go" aria-hidden="true">→</span>
         </a>
       ))}
       <button class="route" type="button" data-open-search>
-        <span class="chalk bull">Bull</span>
+        <span class="chalk bull" aria-hidden="true">Bull</span>
         <span class="rt"><b>Search</b><small>Players, events and news</small></span>
         <span class="go" aria-hidden="true">→</span>
       </button>
@@ -110,14 +117,18 @@ import { dartParts } from '../lib/dart.mjs';
 <style>
   .stage { background: radial-gradient(120% 90% at 50% 0%, var(--stage-2) 0%, var(--stage) 60%); color: var(--stage-fg); overflow: hidden; }
   .nf { padding: 40px 0 44px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
-  .eyebrow { color: var(--volt); font-size: 12px; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; display: block; }
+  /* Shown as eyebrow, board, heading; the DOM has the heading before the board. */
+  .nf > .eyebrow { order: -2; }
+  .score404 { order: -1; }
+  .eyebrow { color: var(--spot); font-size: 0.75rem; font-weight: 800; letter-spacing: .16em; text-transform: uppercase; display: block; }
 
   .score404 { --b: min(300px, 38vw); display: flex; align-items: center; justify-content: center; gap: clamp(4px, 1.5vw, 18px); margin: 4px 0 6px; }
   .four { font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: calc(var(--b) * 1.18); line-height: .82; color: var(--stage-fg); text-shadow: 0 10px 40px rgba(0, 0, 0, .5); }
-  .board { width: var(--b); height: var(--b); padding: 0; border: 0; background: none; border-radius: 50%; cursor: crosshair; position: relative; -webkit-tap-highlight-color: transparent; }
-  .board { z-index: 1; } /* in front of the 4s: the missed dart sits in the right-hand one */
+  .board { display: block; width: var(--b); height: var(--b); padding: 0; border: 0; background: none; border-radius: 50%; cursor: crosshair; position: relative; -webkit-tap-highlight-color: transparent; }
+  .board-wrap { position: relative; z-index: 1; width: var(--b); height: var(--b); flex: none; } /* in front of the 4s: the missed dart sits in the right-hand one */
+  .board-nums { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
   .board svg { width: 100%; height: 100%; overflow: visible; display: block; filter: drop-shadow(0 18px 30px rgba(0, 0, 0, .55)); }
-  .board:focus-visible { outline: 3px solid var(--volt); outline-offset: 6px; }
+  .board:focus-visible { outline: 3px solid var(--spot); outline-offset: 6px; }
   .surround { fill: var(--stage); stroke: var(--stage-rule); stroke-width: 3; }
   .seg-d { fill: var(--board-black); }
   .seg-l { fill: var(--board-cream); }
@@ -127,7 +138,7 @@ import { dartParts } from '../lib/dart.mjs';
   .num { fill: var(--stage-fg); font: 700 22px var(--font-ui); text-anchor: middle; dominant-baseline: central; }
   :global(.dart) { pointer-events: none; }
   :global(.dart > use) { filter: drop-shadow(-3px 4px 2px rgba(0, 0, 0, .45)); }
-  .miss { animation: thud .9s .25s var(--ease) both; transform-origin: 0 0; }
+  .miss { animation: thud .9s .25s var(--ease-out) both; transform-origin: 0 0; }
   @keyframes thud {
     0% { opacity: 0; transform: translate(70px, -70px) scale(1.9); }
     35% { opacity: 1; transform: none; }
@@ -143,32 +154,32 @@ import { dartParts } from '../lib/dart.mjs';
   }
 
   h1 { font-size: clamp(34px, 6vw, 60px); color: var(--stage-fg); margin: 0; }
-  .lede { color: var(--on-ink); font-size: 18px; max-width: 540px; margin: 0; }
+  .lede { color: var(--fg-2); font-size: 1.125rem; max-width: 540px; margin: 0; }
 
   .scorer { margin-top: 12px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px 18px; padding: 16px 20px; border-radius: var(--r-md); background: var(--stage-2); box-shadow: inset 0 0 0 1px var(--stage-rule); width: min(100%, 520px); text-align: left; }
   .throws { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .throws li { display: flex; flex-direction: column; gap: 2px; padding: 8px 10px; border-radius: var(--r-sm); background: rgb(var(--spot-glow) / 0.06); }
-  .throws span, .total span { font-size: 11px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--on-ink-2); }
+  .throws span, .total span { font-size: 0.6875rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); }
   .throws b { font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: 26px; line-height: 1; }
   .total { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-  .total b { font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: 46px; line-height: 1; color: var(--volt); font-variant-numeric: tabular-nums; }
-  .call { grid-column: 1 / -1; margin: 0; color: var(--on-ink); font-size: 15px; min-height: 1.5em; }
+  .total b { font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: 46px; line-height: 1; color: var(--spot); font-variant-numeric: tabular-nums; }
+  .call { grid-column: 1 / -1; margin: 0; color: var(--fg-2); font-size: 0.9375rem; min-height: 1.5em; }
   .call :global(strong) { color: var(--stage-fg); }
 
   .out { padding: 36px 0 12px; }
   .out h2 { font-size: clamp(24px, 3.4vw, 34px); margin: 0 0 16px; }
-  .out h2 .eyebrow { color: var(--red-text); margin-bottom: 6px; }
+  .out h2 .eyebrow { color: var(--p1); margin-bottom: 6px; }
   .routes { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
-  .route { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-md); background: var(--card); box-shadow: var(--shadow-sm), inset 0 0 0 1px var(--line); color: inherit; text-decoration: none; font: inherit; text-align: left; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s; }
+  .route { display: flex; align-items: center; gap: 14px; padding: 14px 16px; border-radius: var(--r-md); background: var(--bg-2); box-shadow: 0 1px 2px rgb(0 0 0 / 0.3), inset 0 0 0 1px var(--rule); color: inherit; text-decoration: none; font: inherit; text-align: left; cursor: pointer; transition: transform .2s var(--ease-out), box-shadow .2s; }
   button.route { border: 0; width: 100%; }
   .route:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
-  .route:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
+  .route:focus-visible { outline: 3px solid var(--spot); outline-offset: 2px; }
   .chalk { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--r-sm); background: var(--stage); color: var(--spot); font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: 24px; letter-spacing: .02em; }
   .chalk.bull { color: #fff; background: var(--board-red); }
   .rt { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
-  .rt b { font-size: 16px; }
-  .rt small { color: var(--muted); font-size: 13px; }
-  .go { font-weight: 800; color: var(--muted); }
+  .rt b { font-size: 1rem; }
+  .rt small { color: var(--mut); font-size: var(--t-xs); }
+  .go { font-weight: 800; color: var(--mut); }
 
   @media (max-width: 640px) {
     .nf { padding-top: 28px; }

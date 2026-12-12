@@ -332,7 +332,7 @@
 
 /* ---------- reserved heights while loading (zero CLS on state swap) ---------- */
 
-#board {
+div#board {
   min-block-size: 360px;
 }
 
