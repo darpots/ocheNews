@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-12T13:07:26.150Z",
+ "updatedAt": "2026-12-12T16:07:23.477Z",
  "tournament": {
   "winner": null,
   "id": "10873",
@@ -221,8 +221,8 @@
      {
       "id": "518525",
       "date": "2026-12-12",
-      "time": "14:45",
-      "status": "upcoming",
+      "time": "14:32",
+      "status": "result",
       "p1": {
        "id": "32079",
        "name": "Callan Rydz",
@@ -239,15 +239,36 @@
        "country": "TR",
        "ranking": null
       },
-      "s1": 0,
+      "s1": 3,
       "s2": 0,
-      "winner": null,
-      "order": null
+      "winner": "32079",
+      "order": null,
+      "stats": [
+       {
+        "avg": 93.24,
+        "f9": null,
+        "t80": 4,
+        "t140": 8,
+        "t100": 13,
+        "co": 50,
+        "hi": 132
+       },
+       {
+        "avg": 92.91,
+        "f9": null,
+        "t80": 2,
+        "t140": 9,
+        "t100": 12,
+        "co": 45.45,
+        "hi": 90
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518554",
       "date": "2026-12-12",
-      "time": "20:45",
+      "time": "20:15",
       "status": "upcoming",
       "p1": {
        "id": "33014",
@@ -273,8 +294,8 @@
      {
       "id": "518522",
       "date": "2026-12-12",
-      "time": "13:45",
-      "status": "upcoming",
+      "time": "13:35",
+      "status": "result",
       "p1": {
        "id": "2040",
        "name": "Cameron Menzies",
@@ -292,9 +313,30 @@
        "ranking": null
       },
       "s1": 0,
-      "s2": 0,
-      "winner": null,
-      "order": null
+      "s2": 3,
+      "winner": "45904",
+      "order": null,
+      "stats": [
+       {
+        "avg": 88.57,
+        "f9": null,
+        "t80": 5,
+        "t140": 6,
+        "t100": 16,
+        "co": 19.05,
+        "hi": 80
+       },
+       {
+        "avg": 89.84,
+        "f9": null,
+        "t80": 4,
+        "t140": 7,
+        "t100": 19,
+        "co": 39.13,
+        "hi": 96
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518521",
@@ -351,7 +393,7 @@
      {
       "id": "518572",
       "date": "2026-12-12",
-      "time": "15:45",
+      "time": "15:25",
       "status": "upcoming",
       "p1": {
        "id": "32956",
@@ -377,8 +419,8 @@
      {
       "id": "518515",
       "date": "2026-12-12",
-      "time": "12:50",
-      "status": "upcoming",
+      "time": "12:49",
+      "status": "result",
       "p1": {
        "id": "36712",
        "name": "Scott Williams",
@@ -395,10 +437,31 @@
        "country": "NL",
        "ranking": 101
       },
-      "s1": 0,
+      "s1": 3,
       "s2": 0,
-      "winner": null,
-      "order": null
+      "winner": "36712",
+      "order": null,
+      "stats": [
+       {
+        "avg": 93.59,
+        "f9": null,
+        "t80": 4,
+        "t140": 5,
+        "t100": 19,
+        "co": 50,
+        "hi": 170
+       },
+       {
+        "avg": 85.27,
+        "f9": null,
+        "t80": 1,
+        "t140": 5,
+        "t100": 15,
+        "co": 33.33,
+        "hi": 58
+       }
+      ],
+      "statsLive": true
      },
      {
       "id": "518555",
@@ -2095,9 +2158,16 @@
       "time": "12:30",
       "status": "upcoming",
       "p1": null,
-      "p2": null,
+      "p2": {
+       "id": "32079",
+       "name": "Callan Rydz",
+       "last": "Rydz",
+       "nick": "The Riot",
+       "country": "GB-ENG",
+       "ranking": 42
+      },
       "s1": null,
-      "s2": null,
+      "s2": 0,
       "winner": null,
       "order": null
      },
@@ -2106,7 +2176,14 @@
       "date": "2026-12-20",
       "time": "12:30",
       "status": "upcoming",
-      "p1": null,
+      "p1": {
+       "id": "45904",
+       "name": "Jack Drayton",
+       "last": "Drayton",
+       "nick": "Bossman Jnr",
+       "country": "GB-ENG",
+       "ranking": null
+      },
       "p2": {
        "id": "31031",
        "name": "Jeffrey De Graaf",
@@ -2115,7 +2192,7 @@
        "country": "SE",
        "ranking": 40
       },
-      "s1": null,
+      "s1": 0,
       "s2": 0,
       "winner": null,
       "order": null
@@ -2169,9 +2246,16 @@
        "country": "GB-ENG",
        "ranking": 32
       },
-      "p2": null,
+      "p2": {
+       "id": "36712",
+       "name": "Scott Williams",
+       "last": "Williams",
+       "nick": "Shaggy",
+       "country": "GB-ENG",
+       "ranking": 51
+      },
       "s1": 0,
-      "s2": null,
+      "s2": 0,
       "winner": null,
       "order": null
      }
