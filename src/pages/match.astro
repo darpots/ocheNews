@@ -114,12 +114,10 @@ import '../styles/v2/match.css';
   .mh-in :global(.s1 .pic:has(.studio)) { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent); mask-image: linear-gradient(to left, #000 70%, transparent); }
   .mh-in :global(.pic .por) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 30px; }
   .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--spot); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--spot) 35%, transparent); }
-  .mh-in :global(.who) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; gap: var(--s1); min-block-size: 104px; padding: 0 var(--s2) 14px; min-width: 0; text-align: center; }
+  .mh-in :global(.who) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; gap: var(--s1); min-block-size: 104px; padding: 0 var(--s2) 14px; min-width: 0; text-align: center; container-type: inline-size; }
   .mh-in :global(.who a), .mh-in :global(.who > span) { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; color: var(--name); line-height: .94; text-align: center; }
   .mh-in :global(.who .nf) { display: block; max-width: 100%; font-size: var(--mh-given); font-weight: 700; font-variation-settings: 'wdth' var(--wdth-head, 88); letter-spacing: .08em; line-height: 1.1; opacity: .82; overflow-wrap: break-word; }
-  .mh-in :global(.who .nl) { display: block; max-width: 100%; font-size: var(--mh-surname); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); letter-spacing: -.01em; line-height: .92; overflow-wrap: break-word; text-wrap: balance; }
-  .mh-in :global(.who .nl.nl--long) { font-size: calc(var(--mh-surname) * .82); }
-  .mh-in :global(.who .nl.nl--xlong) { font-size: calc(var(--mh-surname) * .68); overflow-wrap: anywhere; }
+  .mh-in :global(.who .nl) { display: block; max-width: 100%; font-size: min(var(--mh-surname), calc(100cqi / var(--surname-width))); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); letter-spacing: -.01em; line-height: .92; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   /* Names are board cream. Only once there's a winner does the other name dim */
   .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a), .mh-in :global(.duel:has(.side.won) .side:not(.won) .who > span) { color: var(--fg-2); }
   .mh-in :global(.who a) { min-height: 24px; }
@@ -359,7 +357,7 @@ import '../styles/v2/match.css';
     .mh-in :global(.kpis) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; }
     .mh-in :global(.pic) { width: min(96px, 100%); height: 120px; }
-    .mh-in :global(.who) { min-block-size: 0; padding: 0 var(--s1) 10px; }
+    .mh-in :global(.who) { min-block-size: 0; padding: 0 calc(var(--s1) / 2) 10px; }
     .mh-in :global(.who small) { font-size: clamp(12px, 3.2vw, 14px); }
     .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: min(72px, 100%); height: auto; aspect-ratio: 1; font-size: 26px; margin-bottom: 20px; }
     /* Phones: one line per stat — left value, label in the middle, right value (no bars) */

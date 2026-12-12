@@ -1,5 +1,5 @@
 // Match centre: player names, colours, the back link and the share button.
-import { esc } from '../../lib/html.mjs';
+import { esc, posterSurname } from '../../lib/html.mjs';
 import type { Participant } from '../../lib/pdc-types';
 
 /** Player 1 board red and player 2 board green, used in charts and legends. */
@@ -60,11 +60,7 @@ export const nameHtml = (p?: Participant) => {
   const { first, last } = splitName(p);
   const parts: string[] = [];
   if (first) parts.push(`<span class="nf">${esc(first)}</span>`);
-  if (last) {
-    const longest = Math.max(...last.split(/\s+/).map(w => w.length));
-    const cls = last.length >= 16 || longest >= 13 ? 'nl nl--xlong' : last.length >= 12 || longest >= 10 ? 'nl nl--long' : 'nl';
-    parts.push(`<span class="${cls}">${esc(last)}</span>`);
-  }
+  if (last) parts.push(posterSurname(last));
   return parts.join(' ');
 };
 

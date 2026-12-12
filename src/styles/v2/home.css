@@ -846,6 +846,7 @@
 }
 .home-stage .ft-id b {
   display: block;
+  container-type: inline-size;
   margin-top: -0.45em;
   font: 800 clamp(1.85rem, 1.1rem + 2.6vw, 3.35rem) / 0.92 var(--font-display);
   font-variation-settings: 'wdth' var(--wdth-tight);
@@ -863,6 +864,13 @@
   line-height: 1.1;
   text-transform: uppercase;
   opacity: 0.82;
+}
+.home-stage .ft-id .nl {
+  display: block;
+  font-size: min(1em, calc(100cqi / var(--surname-width)));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 .home-stage .ft-who.l .ft-id b {
   border-left: 3px solid var(--p1-fill);

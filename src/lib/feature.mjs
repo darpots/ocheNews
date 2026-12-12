@@ -8,7 +8,7 @@ import { flag, formatLabel, surnameOf, onBreak } from './pdc.mjs';
 import { ukClock, scoreHtml } from './format.mjs';
 import { startDart, dartPips, lastVisitDarts, cardLeft, visitCard } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
-import { esc } from './html.mjs';
+import { esc, posterSurname } from './html.mjs';
 import { compareStart, resultWinner } from './schedule.mjs';
 
 const initials = n =>
@@ -46,12 +46,12 @@ function pic(p, side, prefer) {
   return `<span class="ft-ini ${side}" role="img" aria-label="${esc(p?.name || 'To be decided')}"><span>${esc(initials(p?.name || '?'))}</span></span>`;
 }
 
-/** The name as first name and surname spans (on phones they sit on two lines). */
+/** The name as first name and surname spans. */
 function nameLines(p) {
   const full = p?.name || '',
     last = p?.last && full.endsWith(p.last) ? p.last : full.split(' ').slice(1).join(' ');
   const first = last ? full.slice(0, full.length - last.length).trim() : full;
-  return last ? `<span class="nf">${esc(first)}</span> <span class="nl">${esc(last)}</span>` : esc(full);
+  return last ? `<span class="nf">${esc(first)}</span> ${posterSurname(last)}` : full && posterSurname(full);
 }
 
 /** One player's leg in play: score left (the hero number), who's throwing, their match average under it. */
