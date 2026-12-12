@@ -210,11 +210,13 @@ const boardNums = BOARD.map((n, i) => {
 
     {nextMatch && opp && (
       <section class="callout prof-next" aria-label="Next match">
-        <span class="sec-label">Next match · {tour.name}</span>
-        <p>
-          <strong>v {opp.name}</strong> · {nextMatch.stage} · {formatLabel(nextMatch.fmt)}
-          {nextMatch.time && <> · {ukTime(nextMatch.time, nextMatch.date)}</>}
-        </p>
+        <div class="prof-next__info">
+          <span class="sec-label">Next match · {tour.name}</span>
+          <p>
+            <strong>v {opp.name}</strong> · {nextMatch.stage} · {formatLabel(nextMatch.fmt)}
+            {nextMatch.time && <> · {ukTime(nextMatch.time, nextMatch.date)}</>}
+          </p>
+        </div>
         <div class="prof-next__act">
           <a class="btn btn--primary" href={`/match?id=${nextMatch.id}`}>Match centre</a>
         </div>
@@ -342,7 +344,7 @@ const boardNums = BOARD.map((n, i) => {
                 const href = evHref(h.id);
                 return (
                   <tr class="row-link">
-                    <td>{shortDate(h.date)}</td>
+                    <td class="prof-hist-date">{shortDate(h.date)} {String(h.date).slice(0, 4)}</td>
                     <th scope="row">{href ? <a class="row-link__target prof-match-link" href={href}>{h.name}</a> : h.name}</th>
                     <td>{h.label}</td>
                     <td class="num">{h.w}–{h.l}</td>
@@ -432,5 +434,8 @@ const boardNums = BOARD.map((n, i) => {
 <style>
   .prof-next { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
   .prof-next__act { margin-left: auto; }
+  .prof-next__info { display: flex; flex-direction: column; gap: var(--s1); min-width: 0; }
+  .prof-next__info .sec-label, .prof-next__info p { margin: 0; }
+  .prof-hist-date { white-space: nowrap; }
   .prof-pager { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s5); border-top: var(--hair) solid var(--rule); flex-wrap: wrap; }
 </style>
