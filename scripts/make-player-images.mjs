@@ -7,11 +7,12 @@
 // PDC headshots are not licensed to us: fine for a personal site, to be replaced
 // with licensed images before the site goes commercial (see /credits).
 // Writes src/data/player-images.json: { key: flags } where a = avatar, c = CC cut-out,
-// p = PDC cut-out (made for everyone with a headshot), h = has a PDC headshot. Re-runs only fetch headshots that changed.
-import { readFile, writeFile, mkdir } from 'node:fs/promises';
+// p = PDC cut-out, h = has a PDC headshot. Re-runs fetch changed headshots or restore missing images.
+import { readFile, writeFile, mkdir, rm } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import sharp from 'sharp';
 import { API, keyName } from '../src/lib/pdc.mjs';
+import { cleanCutout, hasOpaqueBorder } from './lib/cutout-alpha.mjs';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const read = async (f, d) => (existsSync(ROOT + f) ? JSON.parse(await readFile(ROOT + f, 'utf8')) : d);
@@ -21,6 +22,10 @@ const portraits = await read('src/data/portraits.json', {});
 const faces = await read('src/data/faces.json', {});
 const cache = await read('data/headshot-cache.json', {}); // key -> PDC image file name last processed
 const prev = await read('src/data/player-images.json', {});
+const cutouts = await read('src/data/cutouts.json', {});
+const cutoutSizes = await read('src/data/cutout-sizes.json', {});
+const widths = [200, 400, 800];
+const cutoutPath = (base, width = 0) => `${ROOT}public/cutouts/${base}${width ? `-${width}` : ''}.webp`;
 
 // Who needs images: every ranked player plus everyone in the current event.
 const people = new Map();
@@ -69,9 +74,26 @@ async function headSquare(buf, size) {
   return sharp(buf).extract({ left, top: y0, width: side, height: side }).resize(size, size).webp({ quality: 78 }).toBuffer();
 }
 
+async function writeCutout(base, image) {
+  if (image) {
+    const variants = await Promise.all(widths.map(width => sharp(image).resize({ width, withoutEnlargement: true }).webp({ quality: 76 }).toBuffer()));
+    if (!(await Promise.all(variants.map(hasOpaqueBorder))).some(Boolean)) {
+      await Promise.all(variants.map((variant, i) => writeFile(cutoutPath(base, widths[i]), variant)));
+      const { width, height } = await sharp(variants[1]).metadata();
+      cutoutSizes[base] = [width, height];
+      return true;
+    }
+  }
+  console.warn(`Skipping cut-out for ${base}: opaque background`);
+  await Promise.all(widths.map(width => rm(cutoutPath(base, width), { force: true })));
+  delete cutoutSizes[base];
+  return false;
+}
+
 let fetched = 0,
   made = 0;
-const out = {};
+// Keep entries for players who dropped out of the lists this run.
+const out = { ...prev };
 const ids = [...people.entries()];
 for (let i = 0; i < ids.length; i += 6) {
   await Promise.all(
@@ -82,18 +104,19 @@ for (let i = 0; i < ids.length; i += 6) {
           .split('')
           .filter(Boolean),
       );
-      // PDC headshot (only re-processed when its file name changes).
+      // PDC headshot: refresh when the source changes or an image is missing.
       const pa = await json(`${API.participants}${id}`);
       const file = pa?.data?.attributes?.media?.find(m => m.type === 'profile')?.image || null;
-      if (file && (cache[key] !== file || !existsSync(`${ROOT}public/avatars/${key}.webp`) || !existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`))) {
+      const pdcBase = `${key}-pdc`;
+      if (file && (cache[key] !== file || !existsSync(`${ROOT}public/avatars/${key}.webp`) || !existsSync(cutoutPath(pdcBase, 400)))) {
         const res = await fetch(`${API.images}fit-in/900x900/${file}`).catch(() => null);
         if (res?.ok) {
           const buf = Buffer.from(await res.arrayBuffer());
-          const trimmed = await sharp(buf).trim({ threshold: 1 }).png().toBuffer();
+          const clean = await cleanCutout(buf);
+          const trimmed = clean && clean !== buf ? clean : await sharp(buf).trim({ threshold: 1 }).png().toBuffer();
           await sharp(await headSquare(trimmed, 112)).toFile(`${ROOT}public/avatars/${key}.webp`);
-          // PDC cut-outs for everyone with a headshot: news panels use them (sharp, consistent studio shots).
-          for (const w of [200, 400, 800])
-            await sharp(trimmed).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(`${ROOT}public/cutouts/${key}-pdc-${w}.webp`);
+          // News panels prefer PDC cut-outs for consistent studio shots.
+          await writeCutout(pdcBase, clean && trimmed);
           cache[key] = file;
           fetched++;
         }
@@ -114,25 +137,30 @@ for (let i = 0; i < ids.length; i += 6) {
       }
       if (existsSync(`${ROOT}public/avatars/${key}.webp`)) flags.add('a');
       // Cut-outs: CC first (with smaller copies), else PDC.
-      if (existsSync(`${ROOT}public/cutouts/${key}.webp`)) {
-        for (const w of [200, 400, 800]) {
-          const o = `${ROOT}public/cutouts/${key}-${w}.webp`;
-          if (!existsSync(o)) {
-            await sharp(`${ROOT}public/cutouts/${key}.webp`).resize({ width: w, withoutEnlargement: true }).webp({ quality: 76 }).toFile(o);
-            made++;
-          }
+      flags.delete('c');
+      const ccSource = cutoutPath(key);
+      if (existsSync(ccSource)) {
+        const clean = await cleanCutout(ccSource);
+        if (clean === ccSource && widths.every(width => existsSync(cutoutPath(key, width)))) flags.add('c');
+        else if (await writeCutout(key, clean)) {
+          if (clean !== ccSource) await sharp(clean).webp({ quality: 82, alphaQuality: 90 }).toFile(ccSource);
+          flags.add('c');
+          made += widths.length;
+        } else {
+          await rm(ccSource);
+          delete cutouts[key];
         }
-        flags.add('c');
       }
-      if (existsSync(`${ROOT}public/cutouts/${key}-pdc-400.webp`)) flags.add('p');
+      if (existsSync(cutoutPath(pdcBase, 400))) flags.add('p');
       else flags.delete('p');
       if (flags.has('a') || flags.has('c') || flags.has('p')) out[key] = [...flags].sort().join('');
+      else delete out[key];
     }),
   );
 }
 
-// Keep entries for players who dropped out of the lists this run (files are still there).
-for (const [k, v] of Object.entries(prev)) if (!out[k]) out[k] = v;
 await writeFile(ROOT + 'src/data/player-images.json', JSON.stringify(Object.fromEntries(Object.entries(out).sort())));
+await writeFile(ROOT + 'src/data/cutouts.json', JSON.stringify(cutouts, null, 1) + '\n');
+await writeFile(ROOT + 'src/data/cutout-sizes.json', JSON.stringify(Object.fromEntries(Object.entries(cutoutSizes).sort())) + '\n');
 await writeFile(ROOT + 'data/headshot-cache.json', JSON.stringify(cache, null, 1));
 console.log(`player images: ${people.size} players, ${fetched} PDC headshots fetched, ${made} other files made, ${Object.keys(out).length} in the index`);
