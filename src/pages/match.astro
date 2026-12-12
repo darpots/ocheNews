@@ -4,10 +4,7 @@
 // every 15 seconds while the match is live.
 import Layout from '../layouts/Layout.astro';
 import '../styles/v2/match.css';
-import eloData from '../data/elo.json';
-import { jsonForScript } from '../lib/html.mjs';
 // Elo ratings for the win chance: { playerId: [rating, Elo ranking] } (players with 20+ matches).
-const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [p.id, [Math.round(p.rating), p.pos]]));
 ---
 <Layout title="Match centre" description="Live score, statistics, leg table and head to head for a PDC darts match." active="live" noindex v2Page>
   <div class="match-page">
@@ -44,13 +41,6 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     <button type="button" role="tab" id="match-tab-stats" aria-controls="match-panel-stats" data-mt="stats" aria-selected="true">Match stats</button>
     <button type="button" role="tab" id="match-tab-h2h" aria-controls="match-panel-h2h" data-mt="h2h" tabindex="-1" aria-selected="false">Head to head &amp; form</button>
   </div>
-  <!-- Before and during a match: each player's chance of winning, from their Elo ratings -->
-  <section class="h2h wchance" id="wc" hidden>
-    <h2 class="sec-head">Win chance</h2>
-    <p class="sub" id="wc-sub"></p>
-    <div id="wc-box"></div>
-  </section>
-  <script is:inline type="application/json" id="elo-r" set:html={jsonForScript(eloRatings)}></script>
 
   <div id="match-panel-stats" role="tabpanel" aria-labelledby="match-tab-stats" tabindex="0" hidden>
   <p class="state-empty mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
@@ -264,8 +254,6 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.inplay a) { color: #fff; font-weight: 700; }
   .mh-in :global(.inplay .live-dot) { color: #ff8a98; margin-right: 6px; }
   .tape, .h2h { margin-top: 28px; }
-  .wchance :global(.hh-sum) { border-radius: var(--tile); }
-  .wchance :global(.wc-elo) { font-size: 12px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
   .mb-wait { margin-top: 22px; }
 
   .mh-in :global(.kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--stage-rule); }

@@ -11,7 +11,6 @@ import type { Fixture, Leg, LiveMatch, PlayerStats } from '../../lib/pdc-types';
 import { backHref, fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
 import { compare, legend, updateAverageChart, legTable, wireTip, wireLegs } from './charts';
-import { winChanceBox } from './win-chance';
 import { completeTimeline, fixtureUrl, matchFormat, readTimeline, type TimelineDoc } from './timeline';
 import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
 
@@ -305,7 +304,6 @@ async function load() {
     const incompleteSets = completedSetPlay && (legs.some(l => l.winner == null) || new Set(legs.map(l => l.set)).size < setTotal);
     if (isResult && noLegs)
       html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring. ' : ''}Leg-by-leg detail is not available yet.</p>`;
-    winChanceBox(f, !isResult);
     if (started && noLegs && !m?.stats && !sync?.holdKey)
       html += `<p class="inplay"><span class="live-dot">On now</span> Scores appear here once the first leg begins.</p>`;
     patch(mh, html);
