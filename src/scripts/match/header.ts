@@ -114,7 +114,7 @@ export function header(
       return `<div class="lb-s s${k}${thr === k ? ' on' : ''}">
         <b class="poster-num">${starter === k ? startDart('lb-dart') : ''}${c}${left(k)}</b>${won == null ? dartPips(thr === k, hold != null ? 3 : leg.dartsIn, 'lb-pips', after) : ''}</div>`;
     };
-    const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs</span><b class="poster-num lb-legs">${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
+    const mid = `<div class="lb-mid">${brk ? '<span class="brk-tag">Break</span>' : ''}<span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs</span><b class="poster-num lb-legs">${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}</div>`;
     return `
     <p class="stg">${stage} · Leg ${leg.legNumber} · <span class="live-dot">Live</span></p>
     <div class="board${brk ? ' brk' : ''}">
