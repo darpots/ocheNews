@@ -36,8 +36,8 @@ jobs:
           git fetch origin "${GITHUB_REF_NAME}"
           changed=$(git diff --name-only origin/main...FETCH_HEAD)
           echo "$changed"
-          if echo "$changed" | grep -vqE '^((src/content/news|data/news-facts)/[^/]+\.json|src/data/news-library\.json|public/news-img/[a-z0-9-]+(-600|-1200)?\.(jpg|webp))$'; then
-            echo "::error::Branch changes files outside the news stories, facts and picture library — not auto-publishing."
+          if echo "$changed" | grep -vqE '^((src/content/news|data/news-facts)/[^/]+\.json|src/data/(news-library|schedules)\.json|src/data/draws/[0-9]+\.json|public/news-img/[a-z0-9-]+(-600|-1200)?\.(jpg|webp))$'; then
+            echo "::error::Branch changes files outside the news stories, facts, picture library and announced schedules/draws — not auto-publishing."
             exit 1
           fi
           git checkout FETCH_HEAD -- $changed
@@ -47,7 +47,7 @@ jobs:
       - uses: ./.github/actions/commit
         with:
           message: 'news: publish newsdesk update'
-          paths: src/content/news data/news-facts src/data/news-library.json public/news-img
+          paths: src/content/news data/news-facts src/data/news-library.json src/data/schedules.json src/data/draws public/news-img
       - name: Delete the branch
         run: git push origin --delete "${GITHUB_REF_NAME}" || true
       - if: failure() || cancelled()

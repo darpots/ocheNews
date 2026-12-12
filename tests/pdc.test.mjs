@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { cleanName, normaliseTournament, flag, age, BROADCASTERS } from '../src/lib/pdc.mjs';
 import { dateRange } from '../src/lib/format.mjs';
 
@@ -186,7 +187,7 @@ test('an announced order of play is used only while the feed shows the placehold
   assert.equal(f.startTime, '19:00:00');
   assert.equal(f.scheduleOrder, 3);
   // Humphries v Bates is on 16 December, evening.
-  const ids = Object.entries((await import('../src/data/schedules.mjs')).SCHEDULES['10873'].fixtures);
+  const ids = Object.entries(JSON.parse(readFileSync(new URL('../src/data/schedules.json', import.meta.url), 'utf8'))['10873'][0].fixtures);
   const hit = ids.find(([, v]) => v[0] === '2026-12-16' && v[1] === '19:00' && v[2] === 3);
   assert.ok(hit);
   const [hid, [hd, ht]] = hit;

@@ -393,6 +393,7 @@ const newsKick = (s: any) => {
                   </span>
                 ) : null}
               </span>
+              <span class="mini-rank__first" aria-hidden="true">{r.name.slice(0, r.name.length - surnameOf(r).length).trim()}</span>
               <span class="mini-rank__who">
                 <span class="mini-rank__name" aria-hidden="true">{surnameOf(r)}</span>
                 <span class="visually-hidden">{r.name}</span>

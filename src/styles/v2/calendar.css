@@ -11,8 +11,3 @@
 .cal__earlier > summary::marker {
   color: var(--p1);
 }
-.credit a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-}

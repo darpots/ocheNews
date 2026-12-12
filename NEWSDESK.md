@@ -194,8 +194,9 @@ Only pictures we are free to use: the library in `src/data/news-library.json` (C
 
 1. `npm run news:check`. It **must pass**: lengths, banned phrases and machine tells, outlet names, leg-by-leg narration, every number found in the facts file, near-duplicate headlines, repeated endings, equipment share, the daily limit, `covers` overlapping another story, and the Morning Oche's pictures. Fix the story, not the checker.
 2. `npm run build` (the content schema validates every file).
-3. Commit only files in `src/content/news/`, `data/news-facts/`, and pictures you added (`src/data/news-library.json`, `public/news-img/`), message `news: <n> new report(s)` (or `news: update <slug>`), and push. If pushing to `main` is not allowed, push to `claude/newsdesk-<timestamp>`; the `publish-newsdesk` action merges it.
-4. Do not edit any other files, and do not delete reports (a daily action prunes old ones).
+3. Commit only files in `src/content/news/`, `data/news-facts/`, pictures you added (`src/data/news-library.json`, `public/news-img/`) and announced orders of play or draws (`src/data/schedules.json`, `src/data/draws/<event id>.json`, section 9), message `news: <n> new report(s)` (or `news: update <slug>`), and push. If pushing to `main` is not allowed, push to `claude/newsdesk-<timestamp>`; the `publish-newsdesk` action merges it.
+4. An order of play or draw on its own (no story) is committed as `data: announced order of play for <event>, <round>`.
+5. Do not edit any other files, and do not delete reports (a daily action prunes old ones).
 
 ## 7. Equipment news (`gear`)
 
@@ -217,5 +218,17 @@ Write it as news, not an advert: what it is, who uses it or designed it, what's 
 - **Get the words right.** Try the captions first: `yt-dlp --skip-download --write-auto-subs --sub-langs en --sub-format json3 -o "/tmp/v.%(ext)s" <url>`. If that fails (YouTube often blocks it), use only what the title and description say. **Never quote words you have not seen in the captions**, and treat a title's capital-letter summary as the channel's headline, not a quote.
 - Quote at most two lines, under 20 words each, and credit the channel in the text ("he told talkSPORT Darts"). Set `video` so the interview is embedded in the story, add `{ "name": "<channel>", "url": "<video url>" }` to `sources`, and tag it `Interview`.
 - An interview that adds to a story we already have is an **update** to that story (section 2), not a new one.
+
+## 9. Orders of play and draws the feed doesn't have yet (every edition)
+
+The PDC's match feed can list a whole round on one placeholder day and time long after pdc.tv has published the real order of play, and it can lack an event's fixtures after the draw is out. Readers then see every match on the wrong day. You fix that, for the current event and any event in the next 14 days:
+
+1. `node scripts/news/announced.mjs --status`. It lists each round still on a placeholder, with every match's fixture id and the players the feed knows. If it says nothing is on a placeholder, skip this section.
+2. Look in the research (and the pdc.tv newsroom) for the PDC's own announcement: "schedule confirmed", "order of play", "draw". Only pdc.tv counts as a source.
+3. **Order of play**: add or extend that round's entry in `src/data/schedules.json` under the event id: `{ "round", "name", "source" (the pdc.tv page), "published" (its date), "placeholder" ([date, "HH:MM"] exactly as --status prints it), "fixtures": { "<fixture id>": ["YYYY-MM-DD", "HH:MM" session start, order within the session from 1] } }`. Match each announced tie to its fixture id **by a player the feed names in that fixture**. A fixture showing "(to be decided)" for both players cannot be matched yet: leave it out, and add it in a later edition once the feed names a player.
+4. **Draw** (the feed has no fixtures for the event): `src/data/draws/<event id>.json` with `{ "note", "stage", "matches": [[seed or null, "Name", seed or null, "Name"], ...] }` in bracket order, top half first, like `src/data/draws/10872.json`.
+5. `npm run news:check` runs `announced.mjs --check`: every fixture id must be in the event's feed, dates inside the event, one match per slot, and a pdc.tv source. Fix the file until it passes, then build and commit (section 6).
+
+Never guess a time or a pairing. The site uses these only while the feed still shows the placeholder; once the PDC's own times arrive, they win.
 
 Finish with a one-line summary: what you published or updated, and what you skipped and why.

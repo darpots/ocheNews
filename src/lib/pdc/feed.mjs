@@ -2,7 +2,7 @@
 // countries and flags, match stats, and short labels for events and formats.
 // Plain JS so both the Node refresh scripts and the browser can use it.
 import { ukDate } from '../html.mjs';
-import { SCHEDULES } from '../../data/schedules.mjs';
+import SCHEDULES from '../../data/schedules.json' with { type: 'json' };
 
 export const API = {
   tournaments: 'https://tournaments.darts.web.gc.pdcservices.co.uk/v2/',
@@ -106,14 +106,16 @@ function slimPlayer(p) {
 }
 
 /**
- * Lay an announced order of play (src/data/schedules.mjs) over one raw PDC fixture
+ * Lay an announced order of play (src/data/schedules.json: per event, one entry per round) over one raw PDC fixture
  * (its attributes: startDate, startTime) while the feed still shows the round's
  * placeholder day and time. Mutates and returns the fixture; adds scheduleOrder
  * (the match's place in its session) when it used the announced schedule.
  */
 export function withSchedule(tournamentId, f) {
-  const s = SCHEDULES[String(tournamentId)];
   const id = String(f?.fixtureID ?? f?.id ?? '');
+  /** @type {Record<string, any[]>} */
+  const all = SCHEDULES;
+  const s = (all[String(tournamentId)] || []).find(r => r.fixtures?.[id]);
   const at = s?.fixtures[id];
   if (!at) return f;
   const [pd, pt] = s.placeholder;

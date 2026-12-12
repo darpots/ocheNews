@@ -16,7 +16,7 @@ to.setUTCMonth(to.getUTCMonth() + 15);
 const iso = d => d.toISOString().slice(0, 10);
 
 const rows = [];
-for (const season of [year - 2, year - 1, year, year + 1]) {
+for (const season of [year - 2, year - 1, year, year + 1, year + 2]) {
   rows.push(...(await getAll(API.tournaments, { seasonID: season }, 100)));
 }
 if (rows.length < 50) throw new Error(`Calendar looks incomplete (${rows.length} tournaments)`);
