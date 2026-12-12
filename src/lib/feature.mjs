@@ -5,7 +5,7 @@
 // biggest thing, each player's score left in the leg comes second, and the
 // averages are small and labelled. Set play also shows the legs in the set.
 import { flag, formatLabel, surnameOf, onBreak, visitShown } from './pdc.mjs';
-import { ukTime, ukClock, scoreHtml } from './format.mjs';
+import { ukClock, scoreHtml } from './format.mjs';
 import { startDart, dartPips, lastVisitDarts, cardLeft } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 import { esc } from './html.mjs';
@@ -110,7 +110,7 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
     : done || inPlay || (f.s1 ?? 0) + (f.s2 ?? 0) > 0
       ? `<div class="ft-score poster-num${Math.max(f.s1 ?? 0, f.s2 ?? 0) >= 10 ? ' wide' : ''}">${f.s1 ?? 0}<span>–</span>${f.s2 ?? 0}</div>${setLine}${inPlay ? (sets ? '<div class="lbl ft-sub">Sets</div>' : '') : `<div class="lbl ft-sub">${mode === 'now' ? 'Latest score' : `Final${sets ? ' · sets' : ''}`}</div>`}`
       : mode === 'next'
-        ? `<div class="ft-time poster-num">${esc(ukTime(f.time, f.date)?.replace(/ (GMT|BST)$/, '') || 'TBC')}</div><div class="lbl ft-sub">UK start time</div>`
+        ? `<div class="ft-time poster-num">${esc(ukClock(f.time) || 'TBC')}</div><div class="lbl ft-sub">UK start time</div>`
         : '<div class="ft-score ft-vs poster-num">v</div><div class="lbl ft-sub">Waiting for the first dart</div>';
   // Name, flag and ranking sit over the bottom of the player's picture; a result's average goes under it.
   const side = (p, won, s, k) => `<div class="ft-who ${k ? 'r' : 'l'}${won ? ' won' : ''}">

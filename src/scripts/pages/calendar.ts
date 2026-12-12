@@ -106,7 +106,7 @@ function init() {
   if (jump && controls) {
     const seen = new IntersectionObserver(([e]) => (jump.hidden = e.isIntersecting));
     seen.observe(controls);
-    jump.onclick = () => controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    jump.onclick = () => controls.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
     document.addEventListener('astro:before-swap', () => seen.disconnect(), { once: true });
   }
   const showChoice = () => {

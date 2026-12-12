@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { fixtureRow, matchDays, matchRounds, progress, renderTabs } from '../src/lib/render-matches.mjs';
+import { fixtureRow, matchDays, matchRounds, progress, renderTabs, renderRound } from '../src/lib/render-matches.mjs';
 
 const p = (id, name) => ({ id, name, country: 'EN', ranking: 5 });
 const fx = (over = {}) => ({
@@ -61,7 +61,21 @@ test('the round strip marks the chosen round as pressed and shows its dates', ()
   );
   assert.equal(def, 'Quarter-finals');
   const html = renderTabs(rounds, def);
-  assert.match(html, /class="day on" data-round="Quarter-finals" aria-pressed="true"/);
-  assert.match(html, /class="day past" data-round="Last 32" aria-pressed="false"><span>Last 32<\/span><b>11–12 Dec<\/b>/);
-  assert.match(html, /class="day fin" data-round="Final"/);
+  assert.match(html, /data-round="Quarter-finals" aria-pressed="true"/);
+  assert.match(html, /data-round="Last 32" aria-pressed="false"><span>Last 32<\/span><b>11–12 Dec<\/b>/);
+  assert.match(html, /data-round="Final" aria-pressed="false"/);
+});
+
+test('during an event the schedule opens on today and previous results are loaded on expansion', () => {
+  const today = '2026-12-12';
+  const friday = '2026-12-11';
+  const t = { ...event([friday, today]), start: friday, end: today };
+  const { rounds, def } = matchRounds(t, today);
+  const html = renderRound(t, rounds, def, {}, today);
+  assert.ok(html.indexOf('day-2026-12-12') < html.indexOf('day-2026-12-11'));
+  assert.match(html, /aria-expanded="false" aria-controls="results-2026-12-11">Fri 11 Dec · 1 result/);
+  assert.doesNotMatch(html, /data-id="0"/);
+  const opened = renderRound(t, rounds, def, {}, today, new Set([friday]));
+  assert.match(opened, /aria-expanded="true"/);
+  assert.match(opened, /data-id="0"/);
 });

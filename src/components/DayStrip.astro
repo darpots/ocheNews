@@ -118,7 +118,10 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
       b.addEventListener('click', () => pick(b));
       b.addEventListener('keydown', e => {
         const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        if (k) pick(tabs[(i + k + tabs.length) % tabs.length], true);
+        const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : k ? (i + k + tabs.length) % tabs.length : null;
+        if (next === null) return;
+        e.preventDefault();
+        pick(tabs[next], true);
       });
     });
   }
@@ -126,23 +129,23 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
 </script>
 
 <style>
-  .daystrip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 18px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--line); border-radius: 18px; background: var(--card); }
-  .ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--paper-2); }
-  .ds-tabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--muted); font: inherit; cursor: pointer; transition: background .2s, color .2s; }
+  .daystrip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 18px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--rule); border-radius: 18px; background: var(--bg-2); }
+  .ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-3); }
+  .ds-tabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--mut); font: inherit; cursor: pointer; transition: background .2s, color .2s; }
   .ds-tabs button b { font-size: 14px; }
   .ds-tabs button small { font-size: 11px; font-weight: 600; }
-  .ds-tabs button[aria-selected='true'] { background: var(--card); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
+  .ds-tabs button[aria-selected='true'] { background: var(--bg-2); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
   .ds-panel { min-width: 0; }
   .ds-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
   .ds-panel a { color: inherit; }
   .ds-panel li a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 10px; text-decoration: none; transition: background .2s; }
-  .ds-panel li a:hover { background: var(--paper-2); }
+  .ds-panel li a:hover { background: var(--bg-3); }
   .ds-tv { flex: none; display: inline-flex; }
   .ds-txt { display: flex; flex-direction: column; min-width: 0; }
   .ds-txt b { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
-  .ds-txt small { font-size: 13px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .ds-go { margin-left: auto; color: var(--muted); font-weight: 800; }
-  .ds-empty { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--muted); }
+  .ds-txt small { font-size: 13px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds-go { margin-left: auto; color: var(--mut); font-weight: 800; }
+  .ds-empty { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--mut); }
   .ds-empty b { color: var(--fg); }
   /* Links inside the sentence: a 44px-tall hit area without changing the line */
   .ds-empty a { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 700; color: var(--fg); }

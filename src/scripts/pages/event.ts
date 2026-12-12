@@ -2,20 +2,9 @@
 import { normaliseTournament, fixtureStatsUrl, slimStats, applyLive, onBreak } from '../../lib/pdc.mjs';
 import { patch, patchElement, setText } from '../../lib/morph.mjs';
 import { fetchTournament, liveFor, liveDown, isLiveNow, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { fetchLive, pollLive } from '../../lib/live-poll.mjs';
-import {
-  matchDays,
-  matchRounds,
-  unknownMatches,
-  roundFor,
-  renderRound,
-  renderDay,
-  renderTabs,
-  progress,
-  fixtureRow,
-  renderDraw,
-  renderBlog,
-} from '../../lib/render-matches.mjs';
+import { fetchLive, idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
+import { matchDays, matchRounds, roundFor, renderRound, renderTabs, progress, fixtureRow, hasDraw, renderDraw, renderBlog } from '../../lib/render-matches.mjs';
+import { updateAge } from '../../lib/format.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
 import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
@@ -26,6 +15,22 @@ function init() {
   const board = document.getElementById('board');
   if (!board) return;
   const { t: initial, portraits, blogNews } = JSON.parse(document.getElementById('t-data')!.textContent!);
+  const strip = document.getElementById('days')!;
+  const drawBox = document.getElementById('tdrawin');
+  const blog = document.getElementById('tblog');
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('[role="tab"][data-view]')];
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const scrollBehavior = () => (motion.matches ? 'auto' : 'smooth');
+  let visible = 'schedule';
+  let revision = 0;
+  let drawRevision = -1;
+  let blogKey = '';
+  let scheduleKey = '';
+  let frame = 0;
+  let animatePending = false;
+  let buttonMarkup = '';
+  const expanded = new Set<string>();
+  let lastUpdated = 0;
   const isComplete = initial.stages.length > 0 && initial.stages.every((s: any) => s.fixtures.every((f: any) => f.status === 'result'));
   let t = initial;
   // Averages and 180s come from each match's timeline; finished matches are fetched once.
@@ -45,7 +50,7 @@ function init() {
   // Official stats are retried at most every two minutes per match until they appear.
   const triedAt = new Map<string, number>();
   async function loadStats() {
-    if (loading || document.hidden || !navigator.onLine) return;
+    if (loading || visible !== 'schedule' || document.hidden || !navigator.onLine) return;
     loading = true;
     try {
       const shown = new Set([...board!.querySelectorAll<HTMLElement>('.fx')].map(li => li.dataset.id));
@@ -74,7 +79,7 @@ function init() {
               statsCache.set(f.id, st);
               f.stats = st;
               const li = board!.querySelector<HTMLElement>(`.fx[data-id="${f.id}"]`);
-              if (li) patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
+              if (li && visible === 'schedule') patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
             } catch {
               /* stats are optional */
             }
@@ -83,7 +88,7 @@ function init() {
       );
       // No official stats yet: use the live figures until they arrive.
       const gaps = want.slice(0, i).filter(({ f }: any) => !f.stats);
-      if (gaps.length) {
+      if (gaps.length && !idleDelay()) {
         const lv = await liveFor(
           t.id,
           gaps.map(({ f }: any) => f.id),
@@ -94,17 +99,17 @@ function init() {
           f.stats = m.stats;
           f.statsLive = true;
           const li = board!.querySelector<HTMLElement>(`.fx[data-id="${f.id}"]`);
-          if (li) patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
+          if (li && visible === 'schedule') patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
         }
       }
     } finally {
       loading = false;
     }
   }
-  const today = ukDate();
+  let today = ukDate();
   const plan = matchDays(t, today);
   let days = plan.days;
-  const def = plan.def;
+  let def = plan.def;
   let { rounds, def: defRound } = matchRounds(t, today);
   // The round in the address (?round=, set as rounds are picked) wins; a day (?day=, from the
   // home page and the match page's back link) opens the round played that day.
@@ -129,6 +134,7 @@ function init() {
           ? lastRoundOn(askedDay) || roundFor(rounds, askedDay)
           : defRound;
   // The day the blog follows: today's in the picked round, else its latest day so far.
+  let focusDay = askedDay && days.includes(askedDay) ? askedDay : today;
   const blogDay = () => {
     const r = rounds.find(x => x.key === current);
     if (!r) return def;
@@ -177,7 +183,7 @@ function init() {
       board.innerHTML = errorHtml('Could not load the schedule. Check your connection and try again.', { retryAttr: 'data-event-retry' });
       return;
     }
-    if (boardError) {
+    if (boardError?.hidden) {
       boardError.innerHTML = errorHtml('Could not update live scores. Check your connection and try again.', {
         retryAttr: 'data-event-retry',
         inline: true,
@@ -186,72 +192,74 @@ function init() {
     }
   };
 
-  const paint = (animate = false) => {
+  const paintSchedule = (animate = false) => {
     setBusy(board, false);
     if (!days.length) {
-      patch(document.getElementById('days'), '');
+      patch(strip, '');
       patch(board, empty());
       return;
     }
-    const before = new Map([...board.querySelectorAll<HTMLElement>('.fx')].map(li => [li.dataset.id, li.dataset.sig]));
-    // Patched, not rewritten: a live update changes only the rows whose score moved,
-    // so the rest of the board (photos, fade-ins, the day strip) doesn't redraw or flicker.
-    patch(
-      document.getElementById('days'),
-      (rounds.length > 1
-        ? `<button class="day all${current === 'all' ? ' on' : ''}" data-round="all" aria-pressed="${current === 'all'}"><span>All rounds</span><b>Every match</b></button>`
-        : '') + renderTabs(rounds, current),
-    );
-    patch(
-      board,
-      current === 'all'
-        ? days
-            .filter(d => {
-              const hide = unknownMatches(t);
-              return t.stages.some((s: any) => s.fixtures.some((f: any) => f.date === d && !hide.has(f.id)));
-            })
-            .map(
-              d =>
-                `<div class="dayblock"><h2 class="dayhead">${new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</h2>${renderDay(t, d, portraits)}</div>`,
-            )
-            .join('')
-        : renderRound(t, rounds, current, portraits),
-    );
-    board.querySelectorAll<HTMLElement>('.stage:not(.in)').forEach(s => requestAnimationFrame(() => s.classList.add('in')));
-    markFollowed(board);
-    // Flash only the rows that changed (restarting the animation on a row that stayed).
-    if (animate)
-      board.querySelectorAll<HTMLElement>('.fx').forEach(li => {
-        if (before.has(li.dataset.id) && before.get(li.dataset.id) !== li.dataset.sig) {
-          li.classList.remove('flash');
-          void li.offsetWidth;
-          li.classList.add('flash');
-        }
-      });
-    // The blog follows the day picked on the schedule (the latest day when showing every day).
-    patch(document.getElementById('tblog'), renderBlog(t, current === 'all' ? def : blogDay(), blogNews || [], live));
-    const draw = renderDraw(t);
-    if (draw) {
-      patch(document.getElementById('tdrawin'), draw);
-      followPath();
-      (document.querySelector('.vt[data-view="draw"]') as HTMLElement).hidden = false;
+    const key = `${revision}:${current}:${focusDay}:${[...expanded].join(',')}`;
+    if (key === scheduleKey) {
+      void loadStats();
+      return;
     }
-    const p = progress(t);
-    const prog = document.getElementById('prog')!,
-      fill = document.getElementById('pfill')!;
-    if (prog.hidden !== !p.total) prog.hidden = !p.total;
-    if (fill.style.width !== p.pct + '%') fill.style.width = p.pct + '%';
-    setText(document.getElementById('pdone'), String(p.done));
-    setText(document.getElementById('ptotal'), String(p.total));
-    // Centre the selected day within the day strip only. (scrollIntoView also scrolled
-    // the whole page back up to the strip on every live update.)
-    const strip = document.getElementById('days'),
-      on = strip?.querySelector<HTMLElement>('.on');
-    if (strip && on && !animate)
-      strip.scrollTo({
-        left: strip.scrollLeft + on.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth - on.offsetWidth) / 2,
-      });
-    loadStats();
+    scheduleKey = key;
+    const next = renderTabs(rounds, current);
+    if (next !== buttonMarkup) {
+      patch(strip, next);
+      buttonMarkup = next;
+    }
+    const before = animate ? new Map([...board.querySelectorAll<HTMLElement>('.fx')].map(li => [li.dataset.id, li.dataset.sig])) : null;
+    patch(board, renderRound(t, rounds, current, portraits, today, expanded, focusDay));
+    markFollowed(board);
+    if (before) {
+      for (const li of board.querySelectorAll<HTMLElement>('.fx')) {
+        if (before.has(li.dataset.id) && before.get(li.dataset.id) !== li.dataset.sig) li.classList.add('flash');
+      }
+    }
+    void loadStats();
+  };
+  board.addEventListener('animationend', e => {
+    if (e.animationName === 'flash') (e.target as HTMLElement).classList.remove('flash');
+  });
+
+  const paintView = (animate = false) => {
+    if (visible === 'schedule') paintSchedule(animate);
+    if (visible === 'blog') {
+      const day = current === 'all' ? def : blogDay();
+      const key = `${revision}:${day}`;
+      if (blogKey !== key) {
+        patch(blog, renderBlog(t, day, blogNews || [], live));
+        blogKey = key;
+      }
+    }
+    if (visible === 'draw' && drawRevision !== revision) {
+      patch(drawBox, renderDraw(t));
+      followPath();
+      drawRevision = revision;
+    }
+  };
+
+  const updateStamp = () => {
+    if (lastUpdated) setText(document.getElementById('updated'), `· updated ${updateAge(lastUpdated)}`);
+  };
+  const repaint = (animate = false) => {
+    animatePending ||= animate;
+    if (frame) return;
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      tabs.find(b => b.dataset.view === 'draw')!.hidden = !hasDraw(t);
+      tabs.find(b => b.dataset.view === 'blog')!.hidden = !days.length;
+      const p = progress(t);
+      document.getElementById('prog')!.hidden = !p.total;
+      document.getElementById('pfill')!.style.width = p.pct + '%';
+      setText(document.getElementById('pdone'), String(p.done));
+      setText(document.getElementById('ptotal'), String(p.total));
+      updateStamp();
+      paintView(animatePending);
+      animatePending = false;
+    });
   };
   // Follow a player through the draw: their matches stay lit, the rest fade back.
   const pick = document.getElementById('drfollow') as HTMLSelectElement | null;
@@ -263,13 +271,12 @@ function init() {
     /* storage blocked */
   }
   function followPath(scroll = false) {
-    const box = document.getElementById('tdrawin');
-    const draw = box?.querySelector<HTMLElement>('.draw');
-    if (!box || !draw || !pick) return;
+    const draw = drawBox?.querySelector<HTMLElement>('.draw');
+    if (!draw || !pick) return;
     // The list of players, alphabetical by first name, rebuilt only when the draw gains names.
     const names = new Map<string, string>();
-    box.querySelectorAll<HTMLElement>('.dr-p[data-pid]').forEach(el => names.set(el.dataset.pid!, el.dataset.pname!));
-    if (pick.options.length - 1 !== names.size) {
+    draw.querySelectorAll<HTMLElement>('.dr-p[data-pid]').forEach(el => names.set(el.dataset.pid!, el.dataset.pname!));
+    if (pick.options.length - 1 !== names.size || [...pick.options].slice(1).some(option => names.get(option.value) !== option.text)) {
       pick.innerHTML =
         '<option value="">Pick a player</option>' +
         [...names]
@@ -291,7 +298,7 @@ function init() {
       if (mine) furthest = m;
     });
     // Bring their latest match into view (down the page and across the draw).
-    if (scroll && furthest) (furthest as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    if (scroll && furthest) (furthest as HTMLElement).scrollIntoView({ behavior: scrollBehavior(), block: 'center', inline: 'center' });
   }
   const setFollow = (id: string) => {
     following = id;
@@ -305,43 +312,61 @@ function init() {
   };
   pick?.addEventListener('change', () => setFollow(pick.value));
   clear?.addEventListener('click', () => setFollow(''));
-  document.getElementById('days')!.addEventListener('click', e => {
+  strip.addEventListener('click', e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-round]');
-    if (!b) return;
+    if (!b || b.dataset.round === current) return;
     current = b.dataset.round!;
+    focusDay = today;
     remember();
-    const willFetch = live || (!document.hidden && (t.end >= today || !isComplete));
-    if (days.length || !willFetch) paint();
-    else setBusy(board, true);
+    repaint();
   });
-  const willFetch = live || (!document.hidden && (t.end >= today || !isComplete));
-  if (days.length || !willFetch) paint();
-  else setBusy(board, true);
+  board.addEventListener('click', e => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-results]');
+    if (!button) return;
+    const day = button.dataset.results!;
+    if (!expanded.delete(day)) expanded.add(day);
+    repaint();
+  });
 
   // Live refresh straight from the PDC feed while the event is on.
+  let feed: unknown;
+  let scheduleSig = '';
   const refresh = async () => {
-    const fresh = normaliseTournament(await fetchTournament(t.id));
+    const data = await fetchTournament(t.id);
+    if (data === feed) return false;
+    feed = data;
+    const fresh = normaliseTournament(data);
     // Keep the published draw until the feed has fixtures of its own.
     if (!fresh.stages.some((s: any) => s.fixtures.length) && t.draw) (fresh as typeof fresh & { draw?: unknown }).draw = t.draw;
+    const sig = JSON.stringify(fresh);
+    if (sig === scheduleSig) return false;
+    scheduleSig = sig;
     t = fresh;
     merge();
     liveSig = '';
+    return true;
   };
   const repaintSchedule = () => {
-    ({ days } = matchDays(t, today));
+    ({ days, def } = matchDays(t, today));
     ({ rounds, def: defRound } = matchRounds(t, today));
     if (current !== 'all' && !rounds.some(r => r.key === current)) current = defRound;
-    paint(true);
+    revision++;
+    repaint(true);
   };
   // Live scores and averages from PDC's live data every few seconds.
   let liveSig = '';
+  const fixtures = () => t.stages.flatMap((s: any) => s.fixtures);
+  const idleDelay = () => idlePollDelay(fixtures().map((f: any) => (f.status !== 'result' && isLiveNow(f.id) ? { ...f, status: 'live' } : f)));
   const liveIds = () =>
-    t.stages
-      .flatMap((s: any) => s.fixtures)
+    fixtures()
       .filter((f: any) => (f.date === today && f.status !== 'result') || (f.date === today && !f.stats) || f.statsLive)
       .map((f: any) => f.id);
   const liveTick = async (redraw = true) => {
     if (document.hidden) return;
+    if (live && idleDelay()) {
+      unwatch(onPush);
+      return;
+    }
     const ids = liveIds();
     if (!ids.length) return;
     const lv = await liveFor(t.id, ids);
@@ -377,15 +402,22 @@ function init() {
         f.legNow = f.status === 'live' ? legs.get(String(f.id)) || null : null;
       }),
     );
-    if (redraw) paint(true);
+    if (redraw) {
+      revision++;
+      repaint(true);
+    }
     return !liveDown(lv);
   };
   const onPush = () => poll?.refresh();
-  // Schedule / News tabs (#news opens the news tab).
-  const tabs = document.querySelectorAll<HTMLButtonElement>('.vt');
-  const show = (v: string) => {
-    tabs.forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === v)));
-    for (const k of ['schedule', 'blog', 'draw', 'prize', 'news']) document.getElementById(`t${k}`)!.hidden = v !== k;
+  const show = (view: string) => {
+    if (!tabs.some(b => b.dataset.view === view && !b.hidden)) return;
+    visible = view;
+    for (const b of tabs) {
+      const selected = b.dataset.view === view;
+      b.setAttribute('aria-selected', String(selected));
+      document.getElementById(b.getAttribute('aria-controls')!)!.hidden = !selected;
+    }
+    repaint();
   };
   tabs.forEach(b =>
     b.addEventListener('click', () => {
@@ -394,6 +426,17 @@ function init() {
     }),
   );
   if (['#news', '#draw', '#prize', '#blog'].includes(location.hash)) show(location.hash.slice(1));
+  if (visible === 'schedule') {
+    if (days.length) {
+      if (board.dataset.today !== today || board.dataset.round !== current || focusDay !== today) repaint();
+      else {
+        buttonMarkup = renderTabs(rounds, current);
+        scheduleKey = `${revision}:${current}:${focusDay}:`;
+        void loadStats();
+      }
+    } else if (live || (!document.hidden && (t.end >= today || !isComplete))) setBusy(board, true);
+    else paintSchedule();
+  }
   board.addEventListener('click', e => {
     if ((e.target as HTMLElement).closest('[data-show-draw]')) {
       e.preventDefault();
@@ -405,7 +448,7 @@ function init() {
     e.preventDefault();
     show('news');
     history.replaceState(history.state, '', location.pathname + location.search + '#news');
-    document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.querySelector('.viewtabs')!.scrollIntoView({ behavior: scrollBehavior(), block: 'start' });
   });
 
   const scheduleSection = document.getElementById('tschedule');
@@ -432,36 +475,49 @@ function init() {
   });
 
   let scheduleAt = 0;
+  let wasIdle = false;
   let poll: ReturnType<typeof pollLive> | undefined;
   if (live) {
-    document.getElementById('liveflag')!.hidden = false;
+    const stampTimer = window.setInterval(updateStamp, 5_000);
     poll = pollLive(
       async resumed => {
-        const updateSchedule = resumed || Date.now() - scheduleAt >= 28_000;
+        const date = ukDate();
+        if (today !== date) {
+          const isDefault = current === defRound && focusDay === today;
+          if (focusDay === today) focusDay = date;
+          today = date;
+          if (isDefault) current = matchRounds(t, today).def;
+          repaintSchedule();
+        }
+        const idle = idleDelay() > 0;
+        const updateSchedule = resumed || !scheduleAt || idle || wasIdle || Date.now() - scheduleAt >= 28_000;
+        wasIdle = idle;
         let scheduleOk = true;
+        let scheduleChanged = false;
         if (updateSchedule) {
           try {
-            await refresh();
+            scheduleChanged = await refresh();
             scheduleAt = Date.now();
           } catch {
             scheduleOk = false;
           }
         }
-        const scheduleChanged = updateSchedule && scheduleOk;
         const scoresOk = await liveTick(!scheduleChanged);
-        if (scheduleChanged) {
-          repaintSchedule();
-          setText(document.getElementById('updated'), `· updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
-        }
+        if (scheduleChanged) repaintSchedule();
         const ok = scheduleOk && scoresOk !== false;
-        if (ok) clearBoardError();
-        else showBoardError();
+        if (ok) {
+          lastUpdated = Date.now();
+          updateStamp();
+          clearBoardError();
+        } else showBoardError();
         return ok;
       },
-      () => (isPushing() ? PUSH_TICK : LIVE_TICK),
+      () => idleDelay() || (isPushing() ? PUSH_TICK : LIVE_TICK),
     );
     stopPolling = () => {
       poll?.stop();
+      window.clearInterval(stampTimer);
+      cancelAnimationFrame(frame);
       unwatch(onPush);
     };
     document.addEventListener('astro:before-swap', stopPolling, { once: true });

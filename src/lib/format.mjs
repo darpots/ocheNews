@@ -49,7 +49,7 @@ export const initials = name =>
     .join('')
     .toUpperCase();
 
-/** "GMT" or "BST": the UK clock on a date ("YYYY-MM-DD"), today when none given. */
+/** The UTC offset in effect in the UK, for converting local start times. */
 export function ukZone(date) {
   const d = date ? new Date(`${date}T12:00:00Z`) : new Date();
   const n =
@@ -57,13 +57,27 @@ export function ukZone(date) {
   return n === 'GMT' || n === 'BST' ? n : /\+1/.test(n) ? 'BST' : 'GMT';
 }
 
-/** A UK start time ("20:15") on the 12-hour clock in scoreboard caps: "8:15PM" ("9PM" on the hour). */
-export function ukClock(hhmm) {
+/** A UK start time ("20:15") on the 12-hour clock: "8:15pm". */
+export function ukClock(hhmm, showMinutes = false) {
   if (!hhmm) return null;
   const [h, m] = hhmm.slice(0, 5).split(':').map(Number);
   if (!Number.isFinite(h)) return null;
-  return `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'AM' : 'PM'}`;
+  return `${h % 12 || 12}${m || showMinutes ? `:${String(m).padStart(2, '0')}` : ''}${h < 12 ? 'am' : 'pm'}`;
 }
 
-/** Start time with its UK zone: "8:15pm GMT". */
-export const ukTime = (hhmm, date) => (ukClock(hhmm) ? `${ukClock(hhmm)} ${ukZone(date)}` : null);
+/** A displayed start time, with the UK label. */
+export const ukTime = (hhmm, _date) => (ukClock(hhmm) ? `${ukClock(hhmm)} UK` : null);
+
+const londonTime = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const londonDay = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', day: 'numeric', month: 'short' });
+
+export const ukHHMM = (at = Date.now()) => londonTime.format(at);
+export const snapshotTime = at => {
+  const date = new Date(at);
+  return `${londonDay.format(date)}, ${ukClock(ukHHMM(date.getTime()), true)}`;
+};
+
+export function updateAge(at, now = Date.now()) {
+  const minutes = Math.max(0, Math.floor((now - at) / 60_000));
+  return minutes === 0 ? 'just now' : `${minutes} min ago`;
+}

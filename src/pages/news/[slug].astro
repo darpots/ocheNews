@@ -9,7 +9,7 @@ import { imageDims } from '../../lib/image-dims';
 import { sectionOf, kindLabel } from '../../lib/news';
 import { SITE } from '../../lib/site.mjs';
 import { flag } from '../../lib/pdc.mjs';
-import { newsDate } from '../../lib/format.mjs';
+import { snapshotTime, newsDate } from '../../lib/format.mjs';
 import { keyNumbers, pullQuote, linkedBody, playerPath } from '../../lib/story-facts';
 import rankings from '../../data/rankings.json';
 
@@ -93,7 +93,7 @@ const jsonld = {
         <time datetime={story.date}>{published}</time>
         {story.updated && (
           <span>
-            Updated <time datetime={story.updated}>{new Date(story.updated).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Europe/London' })}</time>
+            Updated <time datetime={story.updated}>{snapshotTime(story.updated)}</time>
           </span>
         )}
       </p>

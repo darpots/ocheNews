@@ -1,8 +1,9 @@
 import { liveScore, withSchedule } from '../../lib/pdc.mjs';
 import { notifyLive, liveNotificationsEnabled } from '../../lib/follow.mjs';
-import { fetchTournament, liveFor, liveDown, watchLive, unwatch, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
-import { pollLive } from '../../lib/live-poll.mjs';
+import { fetchTournament, liveFor, liveDown, isLiveNow, watchLive, unwatch, isPushing, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
 import { ukDate } from '../../lib/html.mjs';
+import { ukHHMM } from '../../lib/format.mjs';
 
 export function startLiveBar() {
   const bar = document.getElementById('livebar');
@@ -14,6 +15,14 @@ export function startLiveBar() {
   const surname = (p: any) => p?.lastName || '';
   let feed: any;
   let list: any[] = [];
+  const idleDelay = () =>
+    idlePollDelay(
+      list.map(f => ({
+        date: f.startDate,
+        time: f.startTime,
+        status: /result/i.test(f.status) ? 'result' : /live|progress/i.test(f.status) || isLiveNow(f.fixtureID) ? 'live' : 'upcoming',
+      })),
+    );
   const onPush = () => poll.refresh();
   const poll = pollLive(
     async () => {
@@ -29,10 +38,9 @@ export function startLiveBar() {
       }
       const d = today();
       // Live scores laid over the schedule (the official result wins once it's in).
-      const lv = await liveFor(
-        id!,
-        list.filter((f: any) => f.startDate === d).map((f: any) => String(f.fixtureID)),
-      );
+      const idle = idleDelay() > 0;
+      if (idle) unwatch(onPush);
+      const lv = await liveFor(id!, idle ? [] : list.filter((f: any) => f.startDate === d && !/result/i.test(f.status)).map((f: any) => String(f.fixtureID)));
       const fx = list.map((f: any) => {
         const m = lv.get(String(f.fixtureID));
         if (!m || m.status === 'upcoming' || /result/i.test(f.status)) return f;
@@ -41,7 +49,7 @@ export function startLiveBar() {
       });
       // The public feed only updates when a match finishes, so a match counts as
       // "on now" once its start time has passed and it has no result yet.
-      const nowLdn = new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
+      const nowLdn = ukHHMM();
       const pending = fx
         .filter((f: any) => f.startDate === d && !/result/i.test(f.status))
         .sort((x: any, y: any) => (x.startTime || '').localeCompare(y.startTime || '') || (x.scheduleOrder ?? 0) - (y.scheduleOrder ?? 0));
@@ -81,7 +89,7 @@ export function startLiveBar() {
       }
       return !liveDown(lv);
     },
-    () => (!displaysLive ? 60_000 : isPushing() ? PUSH_TICK : LIVE_TICK),
+    () => idleDelay() || (!displaysLive ? 60_000 : isPushing() ? PUSH_TICK : LIVE_TICK),
   );
   return () => {
     poll.stop();

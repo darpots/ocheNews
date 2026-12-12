@@ -14,11 +14,13 @@ import {
   LIVE_TICK,
   PUSH_TICK,
 } from '../../lib/live-client.mjs';
-import { pollLive } from '../../lib/live-poll.mjs';
+import { idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
 import { matchday, featureTile, oopRow, tapeInner } from '../../lib/feature.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
 import { ukDate } from '../../lib/html.mjs';
+import { snapshotTime, ukHHMM, updateAge } from '../../lib/format.mjs';
+import { errorHtml } from '../site/states';
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 
 let timer: number | undefined;
@@ -37,7 +39,6 @@ function init() {
   // The tile's content (redrawn in place); the freshness line and status sit outside it.
   const inner = document.getElementById('feature-in') || box;
   const today = () => ukDate();
-  const hhmm = () => new Date().toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', hour12: false });
 
   // Countdown to the next event's first match (its UK start time, else midday) when nothing is on.
   const count = box.querySelector<HTMLElement>('[data-count]');
@@ -83,12 +84,8 @@ function init() {
       note.hidden = !label;
     };
     const stopHolding = onDelayTick(showHolding);
-    const clock = (ms: number) =>
-      new Date(ms).toLocaleTimeString('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
-    // "Updated 21:42:10" after every good refresh; after a minute without one while a match
-    // is on, the scores dim and the line says so, so a stalled feed never looks live.
-    // If the feed can't be reached from the start, say so after 30 seconds and show when the
-    // score on screen is from (the page's build), rather than letting it pass as live.
+    // The freshness region announces failures and stale scores, and stays quiet during normal updates.
+    const error = (message: string) => errorHtml(message, { retryAttr: 'data-home-retry', inline: true }).replace(' role="alert"', '');
     const loadedAt = Date.now();
     const builtAt = Number(box.dataset.built) || loadedAt;
     const showFresh = () => {
@@ -96,23 +93,15 @@ function init() {
       if (!lastOk) {
         const cold = fetchFailed || (inPlayNow && (!navigator.onLine || Date.now() - loadedAt > 30_000));
         box.classList.toggle('stale', cold && inPlayNow);
+        fresh.setAttribute('aria-live', cold ? 'polite' : 'off');
         if (!cold) return;
-        fresh.setAttribute('aria-live', 'polite');
-        patch(
-          fresh,
-          `<span>Could not reach live scores. Showing scores from ${clock(builtAt).slice(0, 5)}.</span><button type="button" class="btn" data-home-retry>Try again</button>`,
-        );
+        patch(fresh, error(`Could not reach live scores. Showing scores from ${snapshotTime(builtAt)}.`));
       } else {
         const stale = fetchFailed || !navigator.onLine || (inPlayNow && Date.now() - lastOk > 60_000);
         box.classList.toggle('stale', stale);
         // Screen readers hear when scores stop updating, not every routine "Updated" tick.
         fresh.setAttribute('aria-live', stale ? 'polite' : 'off');
-        patch(
-          fresh,
-          stale
-            ? `<span>Could not update live scores. Last update ${clock(lastOk)}.</span><button type="button" class="btn" data-home-retry>Try again</button>`
-            : `<span>Updated ${clock(lastOk)}</span>`,
-        );
+        patch(fresh, stale ? error(`Could not update live scores. Last update ${snapshotTime(lastOk)}.`) : `<span>Updated ${updateAge(lastOk)}</span>`);
       }
       if (fresh.hidden) fresh.hidden = false;
     };
@@ -137,21 +126,29 @@ function init() {
     // Patched in place: only the scores or rows that changed are touched.
     const draw = (el: HTMLElement, html: string) => patch(el, html);
     const onPush = () => poll.refresh();
+    const idleDelay = () =>
+      base
+        ? idlePollDelay(base.stages.flatMap((s: any) => s.fixtures.map((f: any) => (f.status !== 'result' && isLiveNow(f.id) ? { ...f, status: 'live' } : f))))
+        : 0;
     const refresh = async () => {
       const fresh = await fetchTournament(box.dataset.id!);
       if (fresh !== feed) {
         base = normaliseTournament(fresh);
         feed = fresh;
       }
-      const ids = base.stages
-        .flatMap((s: any) => s.fixtures)
-        .filter((f: any) => f.date === today())
-        .map((f: any) => f.id);
+      const idle = idleDelay() > 0;
+      if (idle) unwatch(onPush);
+      const ids = idle
+        ? []
+        : base.stages
+            .flatMap((s: any) => s.fixtures)
+            .filter((f: any) => f.date === today())
+            .map((f: any) => f.id);
       const lv = await liveFor(box.dataset.id!, ids);
       const t = structuredClone(base);
       const synced = new Map<string, NonNullable<Awaited<ReturnType<typeof syncedMatch>>>>();
-      if (getDelay()) {
-        const scheduled = matchday(t, today(), hhmm());
+      if (!idle && getDelay()) {
+        const scheduled = matchday(t, today(), ukHHMM());
         // Check the latest result too: the schedule can mark a match finished
         // before the winning dart reaches the viewer's TV.
         const candidates = new Set([scheduled.now, ...scheduled.todays.filter(f => isLiveNow(f.id)), scheduled.results.find(f => f.date === today())]);
@@ -175,7 +172,7 @@ function init() {
           }
       }
       applyLive(t, lv);
-      const md = matchday(t, today(), hhmm());
+      const md = matchday(t, today(), ukHHMM());
       // Matches under way: have PDC push every change to us.
       const inPlay = ids.filter(isLiveNow);
       if (inPlay.length) void watchLive(box.dataset.id!, inPlay, onPush);
@@ -270,7 +267,7 @@ function init() {
             throw err;
           })
           .finally(showFresh),
-      () => (isPushing() ? PUSH_TICK : LIVE_TICK),
+      () => idleDelay() || (isPushing() ? PUSH_TICK : LIVE_TICK),
     );
     document.addEventListener(
       'astro:before-swap',

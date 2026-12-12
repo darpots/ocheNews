@@ -6,7 +6,7 @@ import data from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import eloData from '../data/elo.json';
 import { flag, countryName, age } from '../lib/pdc.mjs';
-import { money, initials } from '../lib/format.mjs';
+import { snapshotTime, money, initials } from '../lib/format.mjs';
 import { avatarSrc } from '../lib/images.mjs';
 import { loadProfile } from '../lib/players';
 
@@ -36,7 +36,7 @@ const todayUK = new Date().toLocaleDateString('en-CA', { timeZone: 'Europe/Londo
 // While the race's event is being played, the live race is the default view (production behaviour).
 const liveNow = hasLive && lr.event.startDate <= todayUK && lr.event.endDate >= todayUK;
 const raceStamp = hasLive && lr.updatedAt
-  ? new Date(lr.updatedAt).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/London' })
+  ? snapshotTime(lr.updatedAt)
   : '';
 const eventShort = hasLive ? lr.event.name.replace(/^\d{4}(\/\d{2})?\s+/, '') : '';
 const changedAt = new Date((data as any).changedAt || Date.now()).toLocaleDateString('en-GB', {

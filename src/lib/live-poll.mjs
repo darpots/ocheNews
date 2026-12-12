@@ -1,3 +1,5 @@
+import { ukDate } from './html.mjs';
+
 /** Exponential retry delay with up to 20% downward jitter. */
 export function retryDelay(failures, random = Math.random) {
   return Math.round(Math.min(60_000, 8_000 * 2 ** (failures - 1)) * (1 - random() * 0.2));
@@ -76,4 +78,31 @@ export async function afterPaint() {
     if (typeof requestIdleCallback === 'function') requestIdleCallback(resolve, { timeout: 1_000 });
     else requestAnimationFrame(() => setTimeout(resolve, 0));
   });
+}
+
+const ACTIVE_WINDOW = 30 * 60_000;
+const IDLE_TICK = 5 * 60_000;
+const londonOffset = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', timeZoneName: 'short' });
+
+/**
+ * Milliseconds until the next idle feed check or the opening of the live-score
+ * window. Zero means scores should be fetched now. Feed times are UK local.
+ * @param {{date?: string, time?: string, status?: string}[]} fixtures
+ * @param {number} now
+ */
+export function idlePollDelay(fixtures, now = Date.now()) {
+  const today = ukDate(now);
+  let next = Infinity;
+  for (const f of fixtures) {
+    if (f.status === 'result') continue;
+    if (f.status === 'live' && (!f.date || f.date >= today)) return 0;
+    // Yesterday's unresolved cards can remain in the public feed.
+    if (!f.date || f.date < today || !f.time) continue;
+    const starts = Date.parse(`${f.date}T${f.time.slice(0, 5)}:00Z`);
+    if (Number.isFinite(starts)) next = Math.min(next, starts);
+  }
+  if (!Number.isFinite(next)) return IDLE_TICK;
+  const zone = londonOffset.formatToParts(next).find(part => part.type === 'timeZoneName')?.value;
+  const utcStart = zone === 'BST' ? next - 60 * 60_000 : next;
+  return Math.min(IDLE_TICK, Math.max(0, utcStart - now - ACTIVE_WINDOW));
 }

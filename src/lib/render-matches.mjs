@@ -3,7 +3,7 @@
 // always produce identical markup.
 import { flag, tvBadge, surnameOf, formatLabel, onBreak } from './pdc.mjs';
 import { avatarSrc } from './images.mjs';
-import { avatarColours, initials, longDate, shortDate, ukClock, ukZone, money } from './format.mjs';
+import { avatarColours, initials, longDate, shortDate, weekday, ukClock, money } from './format.mjs';
 import { koRounds, bracketColumns, isRedrawn, drawNotes, projectSlots } from './redraw.mjs';
 import { esc } from './html.mjs';
 
@@ -47,7 +47,7 @@ export function fixtureRow(f, portraits) {
   const setLegs = live && sets && f.liveLegs ? ` · Set ${f.liveSet || 1}, legs ${f.liveLegs[0]}–${f.liveLegs[1]}` : '';
   const state = live
     ? `<span class="live-dot">Live</span>${esc(setLegs)}${onBreak(f.legNow) ? ' · Break' : ''}`
-    : `<span class="ft">${group}${f.status === 'result' ? 'Result' : f.order > 1 ? 'Order of play' : f.time ? ukZone(f.date) : 'Time TBC'}</span>`;
+    : `<span class="ft">${group}${f.status === 'result' ? 'Result' : f.order > 1 ? 'Order of play' : f.time ? 'UK' : 'Time TBC'}</span>`;
   const lbl = sets ? 'Sets' : 'Legs';
   return `<li class="fx ${f.status}${live ? ' big' : ''}${st ? ' has-stats' : ''}" data-players="${esc([f.p1?.id, f.p2?.id].filter(Boolean).join(' '))}" data-id="${esc(f.id)}" data-sig="${esc(`${f.s1}-${f.s2}-${f.status}-${st ? st[0]?.avg + '/' + st[1]?.avg : ''}-${(f.proj || []).map(x => x?.player?.id || x?.either?.map(p => p.id).join('/') || '').join(',')}`)}">
     ${side(f.p1, f.s1, w1, decided, portraits, 'l', scored, live, lbl, st?.[0], best === 1, f.proj?.[0])}
@@ -69,7 +69,7 @@ export function matchDays(t, today) {
 }
 
 /** Afternoon or evening session, from a UK start time. */
-const sessionOf = time => (time && time < '17:00' ? 'Afternoon session' : 'Evening session');
+const sessionOf = time => (time && time < '17:00' ? 'Afternoon' : 'Evening');
 
 /**
  * Matches with nothing to show yet: neither player known, in a round with no order of play
@@ -86,11 +86,9 @@ export function unknownMatches(t) {
   return ids;
 }
 
-export function renderDay(t, day, portraits, round = '') {
+export function renderDay(t, day, portraits, round = '', slots = projectSlots(t), hide = unknownMatches(t)) {
   // Chronological order of play, in sessions (afternoon / evening, with who's showing it);
   // consecutive matches from the same round share a heading.
-  const slots = projectSlots(t);
-  const hide = unknownMatches(t);
   const all = t.stages
     .filter(s => !round || roundLabel(s.name) === round)
     .flatMap(s => s.fixtures.filter(f => f.date === day && !hide.has(f.id)).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
@@ -113,12 +111,12 @@ export function renderDay(t, day, portraits, round = '') {
     .map((b, i) => {
       const head =
         b.session && b.session !== shownSession
-          ? `<p class="session"><b>${b.session}</b>${b.fixtures[0].time ? `<span>from ${esc(ukClock(b.fixtures[0].time))} ${ukZone(day)}</span>` : ''}${tv ? `<span class="s-tv">${tv}</span>` : ''}</p>`
+          ? `<p class="session"><b>${b.session}</b>${b.fixtures[0].time ? `<span>· from ${esc(ukClock(b.fixtures[0].time))}</span>` : ''}${tv ? `<span class="s-tv">· ${tv}</span>` : ''}</p>`
           : '';
       shownSession = b.session || shownSession;
       return `${head}
     <section class="stage" style="--d:${i * 70}ms">
-      <h3><span>${esc(b.label)}</span><small>${b.fixtures.length} match${b.fixtures.length === 1 ? '' : 'es'}${b.fmt ? ` · ${esc(b.fmt)}` : ''}${b.note && b.fixtures.some(f => !f.p1 || !f.p2) ? ` · <span class="draw-note">${esc(b.note)}</span>` : ''}</small></h3>
+      <h3 class="sec-label"><span>${esc(b.label)}</span><small>${b.fixtures.length} match${b.fixtures.length === 1 ? '' : 'es'}${b.fmt ? ` · ${esc(b.fmt)}` : ''}${b.note && b.fixtures.some(f => !f.p1 || !f.p2) ? ` · <span class="draw-note">${esc(b.note)}</span>` : ''}</small></h3>
       <ol class="fixtures">${b.fixtures.map(f => fixtureRow(f, portraits)).join('')}</ol>
     </section>`;
     })
@@ -137,6 +135,11 @@ function pairUp(cells) {
  * the two it came from. Events redrawn after every round get plain columns in
  * order of play instead, with no bracket lines (they would join the wrong matches).
  */
+export function hasDraw(t) {
+  const rounds = koRounds(t);
+  return rounds.length >= 2 || (!rounds.length && !!t.draw?.matches?.length);
+}
+
 export function renderDraw(t) {
   const ko = koRounds(t);
   if (!ko.length && t.draw?.matches?.length) return renderPublishedDraw(t);
@@ -173,7 +176,7 @@ export function renderDraw(t) {
   const note = redrawn
     ? '<p class="muted dr-note">This event is redrawn after every round, so each column is that round\'s draw, in order of play, rather than a bracket.</p>'
     : '';
-  return `${note}<div class="draw${redrawn ? ' redraw' : ''}" style="--cols:${cols.length}">${cols.map((c, i) => `<div class="dr-col"><h3>${esc(ko[i].name)}</h3><div class="dr-list">${redrawn ? c.map(cell).join('') : pairUp(c.map(cell))}</div></div>`).join('')}</div>`;
+  return `${note}<div class="draw${redrawn ? ' redraw' : ''}" style="--cols:${cols.length}">${cols.map((c, i) => `<div class="dr-col"><h2 class="sec-label">${esc(ko[i].name)}</h2><div class="dr-list">${redrawn ? c.map(cell).join('') : pairUp(c.map(cell))}</div></div>`).join('')}</div>`;
 }
 
 /** The published draw (no fixtures in the feed yet): the first round, then blank slots for each later round. */
@@ -192,7 +195,7 @@ function renderPublishedDraw(t) {
     n = Math.max(1, Math.floor(n / 2));
     cols.push({ name: s.name, cells: Array.from({ length: n }, () => cell([null, null])) });
   }
-  return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h3>${esc(c.name)}</h3><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
+  return `<p class="muted dr-note">The published draw. Scores and match links appear once the PDC's fixtures are live.</p><div class="draw" style="--cols:${cols.length}">${cols.map(c => `<div class="dr-col"><h2 class="sec-label">${esc(c.name)}</h2><div class="dr-list">${pairUp(c.cells)}</div></div>`).join('')}</div>`;
 }
 
 /**
@@ -260,26 +263,46 @@ export function roundFor(rounds, day) {
   return (on.find(r => !r.done) || on[on.length - 1] || rounds[0])?.key ?? '';
 }
 
-/** The round picker: finished rounds, the picked round and the final get their bar colours. */
+/** The round picker uses the shared single-select chip styles. */
 export function renderTabs(rounds, active) {
-  const last = rounds[rounds.length - 1];
-  return rounds
-    .map(
-      r =>
-        `<button class="day${r.key === active ? ' on' : ''}${r.done ? ' past' : ''}${r === last && rounds.length > 1 && /final$/i.test(r.key) ? ' fin' : ''}" data-round="${esc(r.key)}" aria-pressed="${r.key === active}"><span>${esc(r.key)}</span><b>${esc(r.when)}</b></button>`,
-    )
-    .join('');
+  const chip = (key, label, when) =>
+    `<button type="button" class="day btn btn--sm" data-round="${esc(key)}" aria-pressed="${key === active}"><span>${esc(label)}</span><b>${esc(when)}</b></button>`;
+  return (rounds.length > 1 ? chip('all', 'All rounds', 'Every match') : '') + rounds.map(r => chip(r.key, r.key, r.when)).join('');
 }
 
-/** One round's matches: a single day as usual, or each of its days under a date heading. */
-export function renderRound(t, rounds, key, portraits) {
+/** Match days for the selected round, or every published round. */
+export function renderRound(t, rounds, key, portraits, today = '', expanded = new Set(), focusDay = today) {
   const r = rounds.find(x => x.key === key);
-  if (!r) return renderDay(t, '', portraits);
+  const fixtures = r ? r.fixtures : t.stages.flatMap(s => s.fixtures);
   const hide = unknownMatches(t);
-  if (r.fixtures.every(f => hide.has(f.id)))
-    return `<div class="empty state-empty state-empty--box"><h3>${esc(key)}: ${esc(r.when)}</h3><p>Matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
-  if (r.dates.length === 1) return renderDay(t, r.dates[0], portraits, key);
-  return r.dates.map(d => `<div class="dayblock"><h2 class="dayhead">${esc(longDate(d))}</h2>${renderDay(t, d, portraits, key)}</div>`).join('');
+  const byDate = new Map();
+  for (const f of fixtures) {
+    if (!hide.has(f.id)) {
+      if (!byDate.has(f.date)) byDate.set(f.date, []);
+      byDate.get(f.date).push(f);
+    }
+  }
+  if (!byDate.size && r)
+    return `<div class="empty state-empty state-empty--box"><h2>${esc(key)}: ${esc(r.when)}</h2><p>Matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
+  const dates = [...byDate.keys()].sort();
+  const live = today && t.start <= today && today <= t.end;
+  // Keep the requested day first and prior results within reach.
+  const order = live && byDate.has(focusDay) ? [focusDay, ...dates.filter(d => d < focusDay).reverse(), ...dates.filter(d => d > focusDay)] : dates;
+  const slots = projectSlots(t);
+  return order
+    .map(day => {
+      const matches = byDate.get(day);
+      const collapsible = live && day < today && day !== focusDay && matches.every(f => f.status === 'result');
+      const open = expanded.has(day);
+      const body = !collapsible || open ? renderDay(t, day, portraits, r?.key, slots, hide) : '';
+      if (!day) return body;
+      return `<div class="dayblock" id="day-${esc(day)}">${
+        collapsible
+          ? `<h2 class="dayhead"><button type="button" class="btn" data-results="${esc(day)}" aria-expanded="${open}" aria-controls="results-${esc(day)}">${weekday(day)} ${shortDate(day)} · ${matches.length} result${matches.length === 1 ? '' : 's'}</button></h2><div id="results-${esc(day)}"${open ? '' : ' hidden'}>${body}</div>`
+          : `<h2 class="dayhead sec-label">${esc(longDate(day))}</h2>${body}`
+      }</div>`;
+    })
+    .join('');
 }
 
 export function progress(t) {
@@ -298,7 +321,7 @@ export function renderBlog(t, day, stories = [], live = false) {
     .flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name })))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
   if (!all.length)
-    return `<div class="empty state-empty state-empty--box"><h3>No updates for this day</h3><p>Pick a day with matches on the Schedule tab to follow the blog.</p></div>`;
+    return `<div class="empty state-empty state-empty--box"><h2>No updates for this day</h2><p>Pick a day with matches on the Schedule tab to follow the blog.</p></div>`;
   const name = p => esc(p?.name || 'TBC');
   const n2 = v => (v == null ? null : Number(v).toFixed(2));
   const entry = f => {
@@ -354,7 +377,7 @@ export function renderBlog(t, day, stories = [], live = false) {
           : done
             ? `${done} of ${s.fixtures.length} played`
             : 'Not started';
-      return `<section class="bl-s"><h3>${esc(s.name)}${s.time ? ` <small>from ${esc(ukClock(s.time))}</small>` : ''}<span class="bl-st">${status}</span></h3><ol>${next}${items.join('') || '<li class="bl"><span class="bl-t"></span><div><p>Updates appear here as each match finishes.</p></div></li>'}</ol></section>`;
+      return `<section class="bl-s"><h2 class="sec-head">${esc(s.name)}${s.time ? ` <small>from ${esc(ukClock(s.time))}</small>` : ''}<span class="bl-st">${status}</span></h2><ol>${next}${items.join('') || '<li class="bl"><span class="bl-t"></span><div><p>Updates appear here as each match finishes.</p></div></li>'}</ol></section>`;
     })
     .join('');
   const intro = live
