@@ -81,7 +81,8 @@ function legParts(l, k, s) {
 
 /** HTML for the feature tile. mode: 'now' | 'next' | 'result'. also: other matches live now. */
 /** links: { playerId: '/players/slug' } for players with a profile here; their picture and name link to it. */
-export function featureTile(f, mode, eventName, also = [], links = {}) {
+/** eventHref: the event page; the event name in the tile's top line links to it. */
+export function featureTile(f, mode, eventName, also = [], links = {}, eventHref = '') {
   const href = p => (p?.id && links[p.id]) || null;
   const toProfile = (p, html) => (href(p) ? `<a class="ft-plink" href="${esc(href(p))}" tabindex="-1" aria-hidden="true">${html}</a>` : html);
   const done = f.status === 'result';
@@ -90,12 +91,13 @@ export function featureTile(f, mode, eventName, also = [], links = {}) {
   const st = f.stats || null;
   const sets = !!f.fmt?.sets;
   const inPlay = mode === 'now' && f.status === 'live';
+  const evName = eventHref ? `<a class="ft-ev" href="${esc(eventHref)}">${esc(eventName)}</a>` : esc(eventName);
   const tag =
     mode === 'now'
-      ? `<span class="lbl ft-live${inPlay ? ' is-live' : ''}">${inPlay ? 'Live' : 'On now'} · ${esc(eventName)}</span>`
+      ? `<span class="lbl ft-live${inPlay ? ' is-live' : ''}">${inPlay ? 'Live' : 'On now'} · ${evName}</span>`
       : mode === 'next'
-        ? `<span class="lbl ft-next">Next up · ${esc(eventName)}</span>`
-        : `<span class="lbl ft-res">Result · ${esc(eventName)}</span>`;
+        ? `<span class="lbl ft-next">Next up · ${evName}</span>`
+        : `<span class="lbl ft-res">Result · ${evName}</span>`;
   const legs = f.liveLegs;
   const setLine = sets && inPlay && legs ? `<div class="ft-set">Set ${f.liveSet || 1} · legs <b>${scoreHtml(legs[0], legs[1])}</b></div>` : '';
   const playing = inPlay && f.legNow;

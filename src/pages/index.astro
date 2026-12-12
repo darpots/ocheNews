@@ -196,7 +196,7 @@ const newsKick = (s: any) => {
     >
       <div class="ft-in" id="feature-in">
         {feature ? (
-          <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [], profileLinks)} />
+          <Fragment set:html={featureTile(feature.f, feature.mode, t.name, feature.mode === 'now' ? md.also : [], profileLinks, `/tournament/${t.id}`)} />
         ) : nextEvent ? (
           <a class:list={['ne', { 'has-cut': neCut }]} href={`/tournament/${nextEvent.id}`}>
             {neBg && (

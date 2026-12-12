@@ -223,7 +223,11 @@ function init() {
           holdTimer = window.setTimeout(onPush, hold.left + 50);
         }
       }
-      if (pick) draw(inner, featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks));
+      if (pick)
+        draw(
+          inner,
+          featureTile(pick[0] as any, pick[1] as string, box.dataset.name!, pick[1] === 'now' ? md.also : [], profileLinks, `/tournament/${box.dataset.id}`),
+        );
       holdKey = pick ? (synced.get(String((pick[0] as any).id))?.holdKey ?? null) : null;
       showHolding();
       // The tale of the tape and the Match centre button follow the match the tile shows.

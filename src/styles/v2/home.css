@@ -728,6 +728,16 @@
   font-weight: 700;
   color: var(--stage-fg);
 }
+/* The event name in the tile's top line opens the event page */
+.home-stage .ft-ev {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+.home-stage .ft-ev:hover {
+  color: var(--hover);
+}
 .home-stage .ft-live.is-live {
   color: var(--p1);
   display: inline-flex;
