@@ -8,6 +8,7 @@ import data from '../data/tournament.json';
 import rankings from '../data/rankings.json';
 import { keyName, surnameOf } from './pdc.mjs';
 import { esc } from './html.mjs';
+import { weekday, shortDate } from './format.mjs';
 
 type Story = {
   slug: string;
@@ -77,6 +78,52 @@ export function pullQuote(story: Story): { text: string; by: string; after: numb
 export function playerPath(name: string): string | null {
   const slug = slugs.get(keyName(name));
   return slug ? `/players/${slug}` : null;
+}
+
+/** A player's current-event status for the article sidebar, from tournament.json. */
+export interface PlayerEventStatus {
+  kind: 'live' | 'next' | 'out';
+  text: string;
+}
+
+export function playerEventStatus(player: { id?: string; name: string }, tournament: any = data.tournament): PlayerEventStatus | null {
+  if (!tournament?.stages?.length) return null;
+  const pid = player.id ? String(player.id) : null;
+  const pname = keyName(player.name);
+  const matchesPlayer = (p: any) => (p && pid && String(p.id) === pid) || (p?.name && keyName(p.name) === pname);
+
+  const entries: { f: any; stage: string; stageIdx: number; me: any; opp: any }[] = [];
+  tournament.stages.forEach((s: any, stageIdx: number) => {
+    for (const f of s.fixtures || []) {
+      if (matchesPlayer(f.p1)) entries.push({ f, stage: s.name, stageIdx, me: f.p1, opp: f.p2 });
+      else if (matchesPlayer(f.p2)) entries.push({ f, stage: s.name, stageIdx, me: f.p2, opp: f.p1 });
+    }
+  });
+  if (!entries.length) return null;
+
+  const live = entries.find(e => /live|progress/i.test(String(e.f.status || '')));
+  if (live) {
+    const oppName = live.opp ? surnameOf(live.opp) : '';
+    return { kind: 'live', text: oppName ? `On now v ${oppName}` : 'On now' };
+  }
+
+  const upcoming = entries
+    .filter(e => !e.f.winner && String(e.f.status || '') !== 'result')
+    .sort(
+      (a, b) =>
+        a.stageIdx - b.stageIdx || String(a.f.date || '').localeCompare(String(b.f.date || '')) || String(a.f.time || '').localeCompare(String(b.f.time || '')),
+    )[0];
+  if (upcoming) {
+    const when = upcoming.f.date ? `, ${weekday(upcoming.f.date)} ${shortDate(upcoming.f.date)}` : '';
+    return { kind: 'next', text: `Next: ${upcoming.stage}${when}` };
+  }
+
+  const results = entries.filter(e => e.f.winner).sort((a, b) => b.stageIdx - a.stageIdx || String(b.f.date || '').localeCompare(String(a.f.date || '')));
+  const last = results[0];
+  if (last && String(last.f.winner) !== String(last.me.id)) {
+    return { kind: 'out', text: `Out in the ${last.stage}` };
+  }
+  return null;
 }
 
 export function linkedBody(story: Story): string[] {

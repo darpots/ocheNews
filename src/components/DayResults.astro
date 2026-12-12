@@ -11,6 +11,8 @@ const rows = t && day && String(t.id) === String(tournament)
   ? t.stages.flatMap((s: any) => (s.fixtures || []).filter((f: any) => f.date === day && f.winner && f.p1 && f.p2).map((f: any) => ({ ...f, stage: s.name })))
       .sort((a: any, b: any) => (a.time || '').localeCompare(b.time || ''))
   : [];
+const stages = [...new Set(rows.map((f: any) => f.stage).filter(Boolean))];
+const singleStage = stages.length === 1 ? stages[0] : null;
 const side = (f: any) => {
   const w = String(f.winner) === String(f.p1.id);
   return { win: w ? f.p1 : f.p2, lose: w ? f.p2 : f.p1, ws: w ? f.s1 : f.s2, ls: w ? f.s2 : f.s1, avg: (w ? f.stats?.[0] : f.stats?.[1])?.avg };
@@ -18,37 +20,87 @@ const side = (f: any) => {
 ---
 {rows.length > 0 && (
   <section class="day-results" aria-label="Results">
-    <h2 class="sec-head">Every result</h2>
-    <ol>
-      {rows.map((f: any) => { const r = side(f); return (
-        <li><a href={`/match?id=${f.id}`}>
-          <span class="rd">{f.stage}</span>
-          <span class="w">{r.win.name} <span set:html={flag(r.win.country)} /></span>
-          <b class="poster-num">{r.ws}–{r.ls}</b>
-          <span class="l">{r.lose.name} <span set:html={flag(r.lose.country)} /></span>
-          {r.avg && <span class="avg">{r.avg.toFixed(2)} avg</span>}
-        </a></li>
-      ); })}
+    <div class="day-results__head">
+      <h2 class="sec-head">Every result</h2>
+      {singleStage && <span class="day-results__round">{singleStage}</span>}
+    </div>
+    <ol class:list={{ 'has-round': !singleStage }}>
+      {rows.map((f: any) => {
+        const r = side(f);
+        const inner = (
+          <>
+            {!singleStage && <span class="rd">{f.stage}</span>}
+            <span class="w">{r.win.name} <span set:html={flag(r.win.country)} /></span>
+            <b class="sc num">{r.ws}–{r.ls}</b>
+            <span class="l">{r.lose.name} <span set:html={flag(r.lose.country)} /></span>
+            <span class="avg num">{r.avg ? `${r.avg.toFixed(2)} avg` : ''}</span>
+            <span class="go" aria-hidden="true">{f.id ? '›' : ''}</span>
+          </>
+        );
+        return (
+          <li>
+            {f.id ? (
+              <a class="day-results__row" href={`/match?id=${f.id}`}>{inner}</a>
+            ) : (
+              <div class="day-results__row">{inner}</div>
+            )}
+          </li>
+        );
+      })}
     </ol>
   </section>
 )}
 <style>
-  .day-results { margin: 34px 0 10px; }
-  h2 { font-size: 24px; margin: 0 0 12px; }
-  ol { list-style: none; margin: 0; padding: 0; border-radius: 18px; overflow: hidden; background: var(--rule); display: grid; gap: 2px; }
-  a { display: grid; grid-template-columns: 110px 1fr auto 1fr 84px; align-items: center; gap: 12px; padding: 12px 16px; background: var(--bg-2); text-decoration: none; color: inherit; font-size: 15px; }
-  a:is(:hover, :focus-visible) { background: var(--bg-3); color: var(--hover); }
-  a:is(:hover, :focus-visible) :is(.w, .l) { color: var(--hover); }
-  @media (prefers-reduced-motion: reduce) { a { transition: none; } }
-  .rd { font-size: 11px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--mut); }
-  .w, .l { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
-  .w { font-weight: 800; justify-content: flex-end; text-align: right; }
-  .l { color: var(--mut); }
-  b { font-size: 24px; }
-  .avg { font-size: 12px; font-weight: 700; color: var(--mut); text-align: right; }
+  .day-results { margin: var(--s6) 0 var(--s3); }
+  .day-results__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--s3); margin: 0 0 var(--s2); }
+  .day-results__head h2 { font-size: 1.25rem; margin: 0; }
+  .day-results__round { color: var(--mut); font-size: var(--t-sm); font-weight: 500; text-align: right; }
+  ol { list-style: none; margin: 0; padding: 0; border: var(--hair) solid var(--rule); border-radius: var(--r-md); overflow: hidden; }
+  li + li { border-top: var(--hair) solid var(--rule); }
+  .day-results__row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 64px minmax(0, 1fr) 86px 20px;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 14px;
+    text-decoration: none;
+    color: var(--fg);
+    font-size: 0.9375rem;
+    font-weight: 400;
+    transition: background var(--dur);
+  }
+  ol.has-round .day-results__row {
+    grid-template-columns: 104px minmax(0, 1fr) 64px minmax(0, 1fr) 86px 20px;
+  }
+  a.day-results__row:is(:hover, :focus-visible) { background: var(--bg-2); }
+  a.day-results__row:focus-visible { outline: 2px solid var(--spot); outline-offset: -2px; }
+  a.day-results__row:is(:hover, :focus-visible) :is(.w, .go) { color: var(--hover); }
+  @media (prefers-reduced-motion: reduce) { .day-results__row { transition: none; } }
+  .rd { font-size: var(--t-xs); font-weight: 600; color: var(--mut); }
+  .w, .l { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+  .w { font-weight: 700; color: var(--board-cream); justify-content: flex-end; text-align: right; }
+  .l { color: var(--mut); font-weight: 400; }
+  .sc {
+    text-align: center;
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-weight: 850;
+    font-size: 1.5rem;
+    line-height: 1;
+    color: var(--board-cream);
+  }
+  .avg { font-size: var(--t-xs); font-weight: 400; color: var(--mut); text-align: right; white-space: nowrap; }
+  .go { color: var(--mut); text-align: right; font-weight: 400; }
   @media (max-width: 640px) {
-    a { grid-template-columns: 1fr auto 1fr; gap: 6px 10px; padding: 10px 12px; font-size: 14px; }
+    .day-results__row,
+    ol.has-round .day-results__row {
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 14px;
+      gap: 6px 8px;
+      padding: 10px 12px;
+      font-size: var(--t-sm);
+    }
     .rd { grid-column: 1 / -1; }
     .avg { display: none; }
+    .sc { font-size: 1.25rem; }
   }
 </style>
