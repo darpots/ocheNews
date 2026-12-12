@@ -151,6 +151,11 @@
 }
 
 /* Table & rank movement column */
+[data-rank-table] tbody th,
+[data-rank-table] tbody td {
+  padding-block: 15px;
+  vertical-align: middle;
+}
 .rk-pos-wrap {
   display: inline-grid;
   grid-template-columns: 30px 32px;
@@ -268,6 +273,10 @@
   [data-rank-table] th,
   [data-rank-table] td {
     padding: 8px 6px;
+  }
+  [data-rank-table] tbody th,
+  [data-rank-table] tbody td {
+    padding: 12px 6px;
   }
   [data-rank-table] th:first-child,
   [data-rank-table] td:first-child {

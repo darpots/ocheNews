@@ -68,7 +68,7 @@ const robots = !isProd
     : 'max-image-preview:large, max-snippet:-1, max-video-preview:-1';
 
 const t = current.tournament;
-// Five destinations, one word each, in the owner's order. On phones the tab bar adds the current event
+// Six destinations, one word each, in the owner's order. On phones the tab bar adds the current event
 // (with its live scores) under its short name (production's "Worlds"); "Live" is a status pill, never a section.
 const eventShort: Record<string, string> = {
   'World Championship': 'Worlds',
@@ -80,6 +80,7 @@ const eventShort: Record<string, string> = {
 };
 const eventLabel = eventShort[t.name] || t.name;
 const nav = [
+  { key: 'home', label: 'Home', href: '/', icon: 'home' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
   { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
   { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
@@ -96,11 +97,7 @@ const tabs = [
 const groups = [
   {
     label: 'Sections',
-    links: [
-      { key: 'home', label: 'Home', href: '/', icon: 'home' },
-      ...nav,
-      { key: 'my', label: 'My Oche', href: '/my', icon: 'star' },
-    ],
+    links: [...nav, { key: 'my', label: 'My Oche', href: '/my', icon: 'star' }],
   },
   {
     label: 'Events and players',

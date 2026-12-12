@@ -1,5 +1,5 @@
 ---
-import { bgFor, days, isLive, type Ev } from '../lib/calendar-cards';
+import { bgFor, days, eventLocation, isLive, type Ev } from '../lib/calendar-cards';
 import { dateRange, dayNum, monthLong, monthShort } from '../lib/format.mjs';
 import { avatarSrc, cutout } from '../lib/images.mjs';
 import { imageDims, avifSrcset } from '../lib/image-dims';
@@ -40,6 +40,7 @@ let cardIndex = 0;
         const artSrc = photoFor(event, index);
         const artDims = imageDims(artSrc, { width: 600, height: 400 });
         const artAvif = avifSrcset(artSrc);
+        const location = eventLocation(event);
         return (
           <li class="cal__ev" data-ch={event.broadcaster ?? 'none'} data-major={event.major ? '1' : '0'}>
             <a class:list={['ev', 'on-stage', { 'ev--live': live, 'ev--portrait': portrait }]} href={`/tournament/${event.id}`}>
@@ -93,7 +94,7 @@ let cardIndex = 0;
                 </span>
                 <h3 class="ev-name">{[event.name, event.tag].filter(Boolean).join(' ')}</h3>
                 <span class="sr-only">{dateRange(event.start, event.end)}</span>
-                {(event.venue || event.city) && <span class="ev-venue">{event.venue || event.city}</span>}
+                {location && <span class="ev-venue">{location}</span>}
                 {(live || winner) && (
                   <span class="ev-foot">
                     {live && (
@@ -187,12 +188,13 @@ let cardIndex = 0;
   }
   .ev--portrait {
     --portrait-width: clamp(100px, 30%, 176px);
+    --portrait-right: var(--s6);
     padding-right: calc(var(--portrait-width) + var(--s7));
   }
   .ev-portrait {
     position: absolute;
     top: var(--s2);
-    right: var(--s6);
+    right: var(--portrait-right);
     width: var(--portrait-width);
     height: auto;
     filter: drop-shadow(0 6px 12px rgb(0 0 0 / 0.45));
@@ -276,18 +278,36 @@ let cardIndex = 0;
     font-weight: 700;
   }
   .ev-top :global(.tv) {
+    height: 32px;
+    padding: 0 14px;
     box-shadow: none;
   }
-  .ev-tv,
+  .ev-top :global(.tv img) {
+    height: 17px;
+  }
+  .ev-top :global(.tv-itv img) {
+    height: 20px;
+  }
+  .ev-top :global(.tv-pdctv img) {
+    height: 15px;
+  }
+  .ev-top :global(.tv-tv) {
+    font-size: var(--t-xs);
+  }
+  .ev-tv {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 12px;
+    border-radius: var(--r-sm);
+    border: var(--hair) solid var(--rule-2);
+    background: var(--bg-2);
+    font-size: var(--t-sm);
+    line-height: 1;
+  }
   .ev-major {
     padding: 2px var(--s2);
     border-radius: var(--r-sm);
-  }
-  .ev-tv {
-    border: var(--hair) solid var(--rule-2);
-    background: var(--bg-2);
-  }
-  .ev-major {
     background: var(--spot);
     color: var(--on-spot);
   }
@@ -333,17 +353,20 @@ let cardIndex = 0;
     color: var(--mut);
     white-space: nowrap;
   }
-  /* With a winner's picture, the winner box sits over the foot of the picture. */
+  /* With a winner's picture, the winner box sits centred over the foot of the picture. */
   .ev--portrait .ev-winner {
     position: absolute;
     z-index: 1;
-    right: var(--s6);
+    right: calc(var(--portrait-right) + var(--portrait-width) / 2);
     bottom: var(--s3);
+    transform: translateX(50%);
     width: max-content;
-    max-width: calc(var(--portrait-width) + var(--s6));
+    max-width: calc(var(--portrait-width) + var(--portrait-right) * 2 - var(--s4));
+    text-align: center;
   }
   @media (max-width: 480px) {
     .ev--portrait {
+      --portrait-right: var(--s5);
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto 1fr;
       gap: var(--s2);
@@ -361,7 +384,7 @@ let cardIndex = 0;
     .ev-portrait {
       top: auto;
       bottom: 0;
-      right: var(--s5);
+      right: var(--portrait-right);
       max-height: calc(100% - var(--s2));
       object-fit: cover;
       object-position: top;

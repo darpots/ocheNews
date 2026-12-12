@@ -162,37 +162,55 @@
   text-underline-offset: 0.15em;
 }
 
-/* Player spotlight: a cut-out and one big number */
+/* Player spotlight: two-column layout so headline text never overlaps a light photo background */
 .spot {
   position: relative;
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 42%);
+  gap: var(--s3);
   min-height: 300px;
-  padding: var(--s5);
+  padding: 0;
+  overflow: hidden;
   background: var(--bg);
   color: var(--fg);
   text-decoration: none;
-  align-content: space-between;
 }
-.spot__ctx {
+.spot__body {
   position: relative;
   z-index: 1;
+  display: grid;
+  align-content: space-between;
+  gap: var(--s3);
+  min-width: 0;
+  padding: var(--s5) 0 var(--s5) var(--s5);
+}
+.spot__ctx {
   color: var(--mut);
   font-size: var(--t-sm);
 }
 .spot__name {
+  font: 800 clamp(1.75rem, 2.8vw, 2.75rem)/0.92 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.spot__media {
   position: relative;
   z-index: 1;
-  font: 800 clamp(2.5rem, 4vw, 3.5rem)/0.9 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  max-width: 60%;
+  align-self: stretch;
+  overflow: hidden;
+}
+.spot__media::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(to right, var(--bg) 0%, transparent 28%);
 }
 .spot__cut {
-  position: absolute;
-  right: -10px;
-  bottom: 0;
+  display: block;
+  width: 100%;
   height: 100%;
-  width: auto;
-  max-width: 62%;
   object-fit: contain;
   object-position: 100% 100%;
   filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5));
@@ -204,14 +222,11 @@
   background: radial-gradient(70% 70% at 85% 100%, color-mix(in oklab, var(--board-green) 45%, transparent), transparent 70%);
 }
 .spot__stat {
-  position: relative;
-  z-index: 1;
   display: grid;
   gap: var(--s1);
-  max-width: 55%;
 }
 .spot__stat strong {
-  font: 800 clamp(3.5rem, 5vw, 4.5rem)/0.85 var(--font-display);
+  font: 800 clamp(2.5rem, 4vw, 3.75rem)/0.85 var(--font-display);
   font-variation-settings: 'wdth' var(--wdth-poster);
   color: var(--spot);
 }
@@ -222,6 +237,19 @@
 .spot:hover .spot__name {
   text-decoration: underline;
   text-decoration-thickness: 3px;
+}
+@media (max-width: 480px) {
+  .spot {
+    grid-template-columns: minmax(0, 1.25fr) minmax(100px, 0.75fr);
+    gap: var(--s2);
+    min-height: 240px;
+  }
+  .spot__body {
+    padding: var(--s4) 0 var(--s4) var(--s4);
+  }
+  .spot__name {
+    font-size: clamp(1.5rem, 6.5vw, 2.125rem);
+  }
 }
 
 /* Order of Merit: the top three on stage, the rest as a list */
@@ -585,7 +613,8 @@
   font-size: var(--t-xs);
 }
 .spot__cut.studio {
-  object-position: 100% 0%;
+  object-fit: cover;
+  object-position: 50% 0%;
 }
 .podium__cut.studio {
   object-position: 100% 0%;

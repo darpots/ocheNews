@@ -293,22 +293,26 @@ const playCards = [
 
       {spotPick && (
         <a class="spot stage on-stage" id="spot" href={`/players/${spotPick.slug}`}>
-          <span class="spot__ctx">{spotWhen.join(', ')}</span>
-          <span class="spot__name">{spotPick.last}</span>
-          <img
-            class:list={['spot__cut', { studio: spotPick.src.includes('-pdc-') }]}
-            src={spotPick.src}
-            srcset={spotPick.srcset}
-            sizes="260px"
-            alt=""
-            width={spotPick.w}
-            height={spotPick.h}
-            loading="eager"
-            decoding="async"
-          />
-          <span class="spot__stat">
-            <strong class="num">{spotPick.avg}</strong>
-            <span>Average, last 12 months.<br />World #{spotPick.pos}</span>
+          <span class="spot__body">
+            <span class="spot__ctx">{spotWhen.join(', ')}</span>
+            <span class="spot__name">{spotPick.last}</span>
+            <span class="spot__stat">
+              <strong class="num">{spotPick.avg}</strong>
+              <span>Average, last 12 months.<br />World #{spotPick.pos}</span>
+            </span>
+          </span>
+          <span class="spot__media" aria-hidden="true">
+            <img
+              class:list={['spot__cut', { studio: spotPick.src.includes('-pdc-') }]}
+              src={spotPick.src}
+              srcset={spotPick.srcset}
+              sizes="(max-width: 480px) 160px, 220px"
+              alt=""
+              width={spotPick.w}
+              height={spotPick.h}
+              loading="eager"
+              decoding="async"
+            />
           </span>
         </a>
       )}

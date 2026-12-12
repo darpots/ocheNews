@@ -6,7 +6,7 @@ import { avatarSrc, cutout } from '../lib/images.mjs';
 import { getCollection } from 'astro:content';
 import current from '../data/tournament.json';
 import venuePhotos from '../data/venue-photos.json';
-import { isMajor } from '../lib/pdc.mjs';
+import { countryName, isMajor } from '../lib/pdc.mjs';
 import { avatarColours } from '../lib/format.mjs';
 import { ukDate } from './html.mjs';
 
@@ -27,6 +27,155 @@ for (const e of events) {
 }
 export const place = (e: { venue: string | null; city: string | null }) =>
   e.venue && e.city && e.venue.includes(e.city) ? e.venue : [e.venue, e.city].filter(Boolean).join(' · ');
+
+const normPlace = (s: string) =>
+  s
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
+
+const CITY_COUNTRY: Record<string, string> = {
+  aberdeen: 'Scotland',
+  amsterdam: 'Netherlands',
+  antwerp: 'Belgium',
+  auckland: 'New Zealand',
+  barnsley: 'England',
+  basel: 'Switzerland',
+  belfast: 'Northern Ireland',
+  berlin: 'Germany',
+  birmingham: 'England',
+  blackpool: 'England',
+  bratislava: 'Slovakia',
+  brighton: 'England',
+  brisbane: 'Australia',
+  budapest: 'Hungary',
+  cardiff: 'Wales',
+  copenhagen: 'Denmark',
+  coventry: 'England',
+  'den bosch': 'Netherlands',
+  dortmund: 'Germany',
+  dubai: 'United Arab Emirates',
+  dublin: 'Ireland',
+  edinburgh: 'Scotland',
+  exeter: 'England',
+  frankfurt: 'Germany',
+  ghent: 'Belgium',
+  glasgow: 'Scotland',
+  gliwice: 'Poland',
+  goettingen: 'Germany',
+  gothenburg: 'Sweden',
+  gottingen: 'Germany',
+  graz: 'Austria',
+  hamilton: 'New Zealand',
+  hildesheim: 'Germany',
+  jena: 'Germany',
+  kiel: 'Germany',
+  krakow: 'Poland',
+  leeds: 'England',
+  leeuwarden: 'Netherlands',
+  leicester: 'England',
+  leverkusen: 'Germany',
+  lieven: 'France',
+  lievin: 'France',
+  liverpool: 'England',
+  london: 'England',
+  maastricht: 'Netherlands',
+  manama: 'Bahrain',
+  manchester: 'England',
+  melbourne: 'Australia',
+  'milton keynes': 'England',
+  minehead: 'England',
+  munich: 'Germany',
+  'new york': 'USA',
+  newcastle: 'England',
+  nottingham: 'England',
+  paris: 'France',
+  prague: 'Czechia',
+  premstatten: 'Austria',
+  riesa: 'Germany',
+  riyadh: 'Saudi Arabia',
+  rosmalen: 'Netherlands',
+  rotterdam: 'Netherlands',
+  saarbrucken: 'Germany',
+  salzburg: 'Austria',
+  sheffield: 'England',
+  sindelfingen: 'Germany',
+  sydney: 'Australia',
+  trier: 'Germany',
+  vienna: 'Austria',
+  warsaw: 'Poland',
+  wieze: 'Belgium',
+  wigan: 'England',
+  wollongong: 'Australia',
+  wolverhampton: 'England',
+  zwolle: 'Netherlands',
+};
+
+const NAME_COUNTRY: [RegExp, string][] = [
+  [/\bdutch\b/i, 'Netherlands'],
+  [/\bgerman\b/i, 'Germany'],
+  [/\baustrian\b/i, 'Austria'],
+  [/\bbelgian\b|\bflanders\b/i, 'Belgium'],
+  [/\bswiss\b/i, 'Switzerland'],
+  [/\bczech\b/i, 'Czechia'],
+  [/\bhungarian\b/i, 'Hungary'],
+  [/\bpoland\b|\bpolish\b/i, 'Poland'],
+  [/\bslovak/i, 'Slovakia'],
+  [/\baustralian\b/i, 'Australia'],
+  [/\bnew zealand\b/i, 'New Zealand'],
+  [/\bbahrain\b/i, 'Bahrain'],
+  [/\bsaudi\b/i, 'Saudi Arabia'],
+  [/\bdubai\b/i, 'United Arab Emirates'],
+  [/\bnordic\b/i, 'Denmark'],
+  [/\bus darts\b/i, 'USA'],
+];
+
+export function eventCountry(e: { country?: string | null; city?: string | null; venue?: string | null; name?: string | null }): string | null {
+  if (e.country) {
+    const raw = e.country.trim();
+    if (/^[a-z]{2}(?:-[a-z]{3})?$/i.test(raw)) return countryName(raw.toUpperCase()) || raw;
+    return raw;
+  }
+  if (e.city) {
+    const full = normPlace(e.city);
+    if (CITY_COUNTRY[full]) return CITY_COUNTRY[full];
+    const head = normPlace(e.city.split(',')[0]);
+    if (CITY_COUNTRY[head]) return CITY_COUNTRY[head];
+  }
+  if (e.venue) {
+    const v = normPlace(e.venue);
+    for (const [city, country] of Object.entries(CITY_COUNTRY)) {
+      if (v.includes(city)) return country;
+    }
+  }
+  if (e.name) {
+    for (const [re, country] of NAME_COUNTRY) {
+      if (re.test(e.name)) return country;
+    }
+  }
+  return null;
+}
+
+export function eventLocation(e: { venue: string | null; city: string | null; country?: string | null; name?: string | null }): string | null {
+  let base = e.venue?.trim() || '';
+  const cityHead = e.city ? e.city.split(',')[0].trim() : '';
+  if (!base && cityHead) {
+    base = cityHead;
+  } else if (base && cityHead) {
+    const nb = normPlace(base);
+    const nc = normPlace(cityHead);
+    if (!nb.includes(nc) && !(nc === 'lieven' && nb.includes('lievin'))) {
+      base = `${base}, ${cityHead}`;
+    }
+  }
+  const country = eventCountry(e);
+  if (country) {
+    if (!base) return country;
+    if (!normPlace(base).includes(normPlace(country))) return `${base}, ${country}`;
+  }
+  return base || null;
+}
 export const kind = (e: Ev) => e.broadcaster;
 // Completed events start hidden in the HTML too (the site rebuilds daily), so the
 // "Include past 2 years" toggle is right even before the script below runs.
