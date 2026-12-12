@@ -50,6 +50,9 @@
   white-space: normal;
   overflow-wrap: anywhere;
 }
+.rec-ctx span {
+  display: block;
+}
 .rec-ctx b {
   color: var(--fg-2);
   font-weight: 700;

@@ -116,7 +116,9 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
               <div class="rec-who">
                 <PlayerCell name={who(r.pid)} href={profile} country={m?.country} rank={m?.pos} stretch={false} eager={i < 5} />
                 <p class="rec-ctx">
-                  v {who(r.opp)} {r.score && <b class="num">{r.score}</b>} · {ev(r.tid)} · {day(r.date)}{r.stage && ` · ${r.stage}`}
+                  <span>v {who(r.opp)} {r.score && <b class="num">{r.score}</b>}</span>
+                  <span>{ev(r.tid)}{r.stage && ` · ${r.stage}`}</span>
+                  <span>{day(r.date)}</span>
                 </p>
               </div>
               <a
@@ -143,7 +145,9 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
               <div class="rec-who">
                 <PlayerCell name={who(r.pid)} country={m?.country} rank={m?.pos} />
                 <p class="rec-ctx">
-                  v {who(r.opp)} · {ev(r.tid)}
+                  <span>v {who(r.opp)} {r.score && <b class="num">{r.score}</b>}</span>
+                  <span>{ev(r.tid)}{r.stage && ` · ${r.stage}`}</span>
+                  <span>{day(r.date)}</span>
                 </p>
               </div>
               <a class="rec-val num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.t80} maximums: ${who(r.pid)} v ${who(r.opp)}`}>
@@ -166,7 +170,9 @@ const day = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB'
               <div class="rec-who">
                 <PlayerCell name={who(r.pid)} country={m?.country} rank={m?.pos} />
                 <p class="rec-ctx">
-                  v {who(r.opp)} · {ev(r.tid)}
+                  <span>v {who(r.opp)} {r.score && <b class="num">{r.score}</b>}</span>
+                  <span>{ev(r.tid)}{r.stage && ` · ${r.stage}`}</span>
+                  <span>{day(r.date)}</span>
                 </p>
               </div>
               <a class="rec-val num row-link__target" href={`/match?id=${r.fid}`} aria-label={`${r.f9!.toFixed(2)} first-nine average: ${who(r.pid)} v ${who(r.opp)}`}>
