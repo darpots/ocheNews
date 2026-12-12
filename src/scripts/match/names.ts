@@ -5,14 +5,68 @@ import type { Participant } from '../../lib/pdc-types';
 /** Player 1 board red and player 2 board green, used in charts and legends. */
 export const COLOURS = ['var(--p1)', 'var(--p2)'];
 
+/** Lowercase surname particles kept with the surname line (e.g. "van Gerwen", "De Zwaan", "van den Bergh"). */
+const SURNAME_PARTICLES = new Set([
+  'van',
+  'von',
+  'de',
+  'den',
+  'der',
+  'del',
+  'della',
+  'da',
+  'dos',
+  'du',
+  'la',
+  'le',
+  'ten',
+  'ter',
+  'te',
+  'op',
+  'di',
+  'st',
+  'st.',
+]);
+
 export const fullName = (p?: Participant) => [p?.firstName, p?.lastName].filter(Boolean).join(' ');
-export const surname = (p?: Participant) => p?.lastName || fullName(p);
-/** The name for the header: first name and surname in their own spans, so on phones they sit on two lines. */
-export const nameHtml = (p?: Participant) =>
-  [p?.firstName, p?.lastName]
-    .filter(Boolean)
-    .map((x, i) => `<span class="n${i ? 'l' : 'f'}">${esc(x)}</span>`)
-    .join(' ');
+
+/** Split a player's name into given name and surname, keeping multi-part surname particles on the surname line. */
+export function splitName(p?: Participant): { first: string; last: string } {
+  const f = (p?.firstName || '').trim();
+  const l = (p?.lastName || '').trim();
+  if (f && l) {
+    const fw = f.split(/\s+/);
+    const lw = l.split(/\s+/);
+    while (fw.length > 1 && SURNAME_PARTICLES.has(fw[fw.length - 1].toLowerCase())) {
+      lw.unshift(fw.pop()!);
+    }
+    return { first: fw.join(' '), last: lw.join(' ') };
+  }
+  if (l) return { first: '', last: l };
+  if (!f) return { first: '', last: '' };
+  const words = f.split(/\s+/);
+  if (words.length === 1) return { first: '', last: words[0] };
+  const lw = [words.pop()!];
+  while (words.length > 1 && SURNAME_PARTICLES.has(words[words.length - 1].toLowerCase())) {
+    lw.unshift(words.pop()!);
+  }
+  return { first: words.join(' '), last: lw.join(' ') };
+}
+
+export const surname = (p?: Participant) => splitName(p).last || fullName(p);
+
+/** The name for the header: given name smaller on top, surname large below in poster caps. */
+export const nameHtml = (p?: Participant) => {
+  const { first, last } = splitName(p);
+  const parts: string[] = [];
+  if (first) parts.push(`<span class="nf">${esc(first)}</span>`);
+  if (last) {
+    const longest = Math.max(...last.split(/\s+/).map(w => w.length));
+    const cls = last.length >= 16 || longest >= 13 ? 'nl nl--xlong' : last.length >= 12 || longest >= 10 ? 'nl nl--long' : 'nl';
+    parts.push(`<span class="${cls}">${esc(last)}</span>`);
+  }
+  return parts.join(' ');
+};
 
 /** Back to the event on the match's day (the event page opens the round they were looking at, or "All rounds"). */
 export function backHref(tournamentId: unknown, date?: string) {

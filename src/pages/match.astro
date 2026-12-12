@@ -86,34 +86,22 @@ import '../styles/v2/match.css';
 
 <style>
   .mhead { margin-top: 0; color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
-  .mh-in { padding: var(--s5) 0 0; min-height: calc(490px + var(--s5)); }
+  .mh-in { padding: var(--s5) 0 0; min-height: calc(490px + var(--s5)); --mh-surname: clamp(44px, 5.4vw, 76px); --mh-given: clamp(14px, 1.5vw, 22px); }
   /* Loading and short match states keep the footer below the first viewport. */
   .match-page { min-block-size: 100svh; }
   .match-stale { margin-top: var(--s4); }
   .mh-in :global(.stg) { margin: 10px 0 0; font-weight: 700; color: rgba(255, 255, 255, .8); }
-  .mh-in :global(.duel) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 16px; margin-top: 8px; padding-inline: 0; }
-  .mh-in :global(.side) { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
-  .mh-in :global(.s1) { flex-direction: row-reverse; text-align: right; }
-  /* Each player is one centred column — picture, score, then name, flag and ranking —
-     in every state and at every width. */
-  .mh-in :global(div.duel) { grid-template-areas: 'w0 . . w1' 'p0 sc sc p1'; } /* name, flag and ranking above the picture */
-  .mh-in :global(div.duel), .mh-in :global(div.board) { margin-top: 18px; } /* a little room between the stage line and the names */
+  /* Each player owns one centred column (name, flag/rank, photo, and live score) on one shared axis. */
+  .mh-in :global(.duel) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'w0 . w1' 'p0 sc p1'; align-items: end; column-gap: 0; row-gap: 0; margin-top: 18px; padding: 0 0 24px; }
+  .mh-in :global(.duel .side) { display: contents; }
+  .mh-in :global(div.board) { margin-top: 18px; } /* a little room between the stage line and the names */
   .mh-in :global(.duel .s0 .pic) { grid-area: p0; justify-self: center; }
   .mh-in :global(.duel .s1 .pic) { grid-area: p1; justify-self: center; }
   .mh-in :global(.duel .s0 .who) { grid-area: w0; }
   .mh-in :global(.duel .s1 .who) { grid-area: w1; }
-  .mh-in :global(.duel .s0 .who), .mh-in :global(.duel .s1 .who) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
-  .mh-in :global(.duel .s0 .av), .mh-in :global(.duel .s1 .av) { align-self: center; align-items: center; }
-  .mh-in :global(.board .who.w0), .mh-in :global(.board .who.w1) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
-  .mh-in :global(.board .who.w0 .av), .mh-in :global(.board .who.w1 .av) { align-self: center; align-items: center; }
-  /* Tablet and desktop: the live scoreboard's proportions before and after a match too */
+  .mh-in :global(.duel .score) { grid-area: sc; align-self: center; justify-self: center; padding: 0 24px; }
   @media (min-width: 761px) {
-    .mh-in :global(.duel) { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: 0; row-gap: 0; align-items: end; padding-bottom: 24px; }
-    .mh-in :global(.duel .side) { display: contents; }
     .mh-in :global(.duel .pic) { width: 200px; height: 230px; }
-    .mh-in :global(.duel .score) { grid-area: sc; align-self: center; padding: 0 24px; }
-    .mh-in :global(.duel .who) { padding: 0 0 14px; }
-    .mh-in :global(.duel .who a), .mh-in :global(.duel .who > span) { font-size: clamp(26px, 3vw, 44px); }
   }
   .mh-in :global(.pic) { width: 170px; height: 210px; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
   .mh-in :global(.pic .cut) { height: 100%; width: auto; max-width: none; }
@@ -125,23 +113,24 @@ import '../styles/v2/match.css';
   .mh-in :global(.s1 .pic:has(.studio)) { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent); mask-image: linear-gradient(to left, #000 70%, transparent); }
   .mh-in :global(.pic .por) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 30px; }
   .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--spot); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--spot) 35%, transparent); }
-  .mh-in :global(.who) { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-block-size: 104px; padding-bottom: 14px; min-width: 0; }
-  .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); color: var(--name); line-height: 1; text-align: center; overflow-wrap: anywhere; }
+  .mh-in :global(.who) { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; align-self: stretch; gap: var(--s1); min-block-size: 104px; padding: 0 var(--s2) 14px; min-width: 0; text-align: center; }
+  .mh-in :global(.who a), .mh-in :global(.who > span) { display: flex; flex-direction: column; align-items: center; gap: 2px; max-width: 100%; font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; color: var(--name); line-height: .94; text-align: center; }
+  .mh-in :global(.who .nf) { display: block; max-width: 100%; font-size: var(--mh-given); font-weight: 700; font-variation-settings: 'wdth' var(--wdth-head, 88); letter-spacing: .08em; line-height: 1.1; opacity: .82; overflow-wrap: break-word; }
+  .mh-in :global(.who .nl) { display: block; max-width: 100%; font-size: var(--mh-surname); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); letter-spacing: -.01em; line-height: .92; overflow-wrap: break-word; text-wrap: balance; }
+  .mh-in :global(.who .nl.nl--long) { font-size: calc(var(--mh-surname) * .82); }
+  .mh-in :global(.who .nl.nl--xlong) { font-size: calc(var(--mh-surname) * .68); overflow-wrap: anywhere; }
   /* Names are board cream. Only once there's a winner does the other name dim */
-  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { color: var(--fg-2); }
-  /* Phones: first name, then surname, on two lines */
-  @media (max-width: 640px) { .mh-in :global(.who .nf), .mh-in :global(.who .nl) { display: block; } }
-  .mh-in :global(.who a) { display: block; align-content: center; min-height: 24px; }
-  .mh-in :global(.who small) { color: rgba(255, 255, 255, .75); font-size: clamp(14px, 4vw, 19.5px); white-space: nowrap; }
+  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a), .mh-in :global(.duel:has(.side.won) .side:not(.won) .who > span) { color: var(--fg-2); }
+  .mh-in :global(.who a) { min-height: 24px; }
+  .mh-in :global(.who small) { color: var(--stage-mut); font-size: clamp(13px, 1.25vw, 17px); white-space: nowrap; margin-top: 2px; }
   /* Averages: in the header's own style (dark panel like the leg in play, poster numerals, small caps label), player colour as the edge */
-  .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stage-rule); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
-  .mh-in :global(.s1 .av) { align-self: flex-end; align-items: flex-end; }
-  .mh-in :global(.av i) { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); line-height: 1.2; }
+  .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: center; align-items: center; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stage-rule); color: var(--stage-fg); border-radius: 12px; padding: 7px 14px 8px; font-family: var(--font-display); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
+  .mh-in :global(.av i) { font-style: normal; font-family: var(--font-ui); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); line-height: 1.2; }
   .mh-in :global(.s0 .av) { box-shadow: inset 3px 0 0 var(--p1); }
   .mh-in :global(.s1 .av) { box-shadow: inset -3px 0 0 var(--p2); }
   /* Live scoreboard: the same average boxes under the names */
   .mh-in :global(.board .w0 .av) { box-shadow: inset 3px 0 0 var(--p1); }
-  .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 var(--p2); align-self: flex-end; align-items: flex-end; }
+  .mh-in :global(.board .w1 .av) { box-shadow: inset -3px 0 0 var(--p2); }
   .mh-in :global(.score) { display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; font-family: var(--display); }
   .mh-in :global(.sc-n) { display: flex; align-items: center; gap: 10px; }
   /* Set play: "Sets · Set 3, legs 2–1" under the sets score */
@@ -154,12 +143,12 @@ import '../styles/v2/match.css';
   .mh-in :global(.score small) { position: absolute; }
   .mh-in :global(.score small) { display: none; }
 
-  /* ---- In play: the scoreboard (pictures, score left with average, legs between, names) ---- */
-  .mh-in :global(.board) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); grid-template-areas: 'w0 w0 w1 w1' 'p0 . . p1' 'b0 m m b1'; align-items: end; margin-top: 10px; padding-bottom: 24px; }
+  /* ---- In play: the scoreboard (name, photo, score left on one shared centre axis per side, sets/legs between) ---- */
+  .mh-in :global(.board) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'w0 . w1' 'p0 . p1' 'b0 m b1'; align-items: end; margin-top: 10px; padding-bottom: 24px; }
   .mh-in :global(.board .pic) { width: 200px; height: 230px; }
   .mh-in :global(.board .p0) { grid-area: p0; justify-self: center; }
   .mh-in :global(.board .p1) { grid-area: p1; justify-self: center; }
-  .mh-in :global(.lb-s) { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding-top: 16px; }
+  .mh-in :global(.lb-s) { position: relative; display: flex; flex-direction: column; align-items: center; justify-self: center; gap: 6px; padding-top: 16px; }
   .mh-in :global(.lb-s.s0) { grid-area: b0; }
   .mh-in :global(.lb-s.s1) { grid-area: b1; }
   .mh-in :global(.lb-s b) { position: relative; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(120px, 13vw, 200px); line-height: .82; color: var(--stage-fg); font-variant-numeric: tabular-nums; }
@@ -184,13 +173,11 @@ import '../styles/v2/match.css';
   .mh-in :global(.lb-mid > b.lb-legs) { margin-top: -2px; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; }
   .mh-in :global(.lb-mid > b.lb-legs + *), .mh-in :global(.lb-mid > .lbl + .lbl) { margin-top: 6px; }
   .mh-in :global(.lb-mid > b) { font-size: clamp(56px, 5.5vw, 84px); line-height: .9; color: #fff; white-space: nowrap; }
-  .mh-in :global(.board .who) { padding: 0 0 14px; }
   .mh-in :global(.board .w0) { grid-area: w0; }
   .mh-in :global(.board .w1) { grid-area: w1; }
-  .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: clamp(26px, 3vw, 44px); }
   @media (max-width: 760px) {
     .mh-in :global(.board) { padding-bottom: 16px; }
-    .mh-in :global(.board .pic) { width: 120px; height: 132px; }
+    .mh-in :global(.board .pic) { width: min(120px, 100%); height: 132px; }
     .mh-in :global(.lb-s) { padding-top: 14px; gap: 4px; }
     .mh-in :global(.lb-s b) { font-size: 66px; }
     .mh-in :global(.lb-dart) { width: 26px; height: 19.5px; margin-top: -10px; left: -28px; }
@@ -202,8 +189,6 @@ import '../styles/v2/match.css';
     .mh-in :global(.lb-mid > b) { font-size: 36px; }
     .mh-in :global(.lb-mid > b.lb-legs) { font-size: 20px; }
     .mh-in :global(.lb-mid .lbl) { font-size: 11px; }
-    .mh-in :global(.board .who) { padding-bottom: 10px; }
-    .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: 22px; }
   }
   /* The leg in play */
   .mh-in :global(.curleg) { margin: 0 0 22px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stage-rule); border-radius: 18px; padding: 14px 18px 16px; }
@@ -357,32 +342,21 @@ import '../styles/v2/match.css';
     .lt :global(.wide-only) { display: none; }
     .lt :global(.narrow-only) { display: inline; }
   }
-  @media (max-width: 359px) {
-    .mh-in :global(.duel .who a), .mh-in :global(.duel .who > span), .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: 18px; }
-    .mh-in :global(.board .pic) { width: 96px; }
-    .mh-in :global(.lb-s b) { font-size: 52px; }
-  }
   @media (max-width: 760px) {
-    .mh-in { min-height: calc(410px + var(--s5)); }
-    /* The pictures and score share a row, and the names each get half the width. */
-    .mh-in :global(div.duel) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'w0 w1' 'sc sc'; column-gap: 0; row-gap: 8px; }
-    .mh-in :global(.duel .side) { display: contents; }
-    .mh-in :global(.duel .s0 .pic) { grid-area: sc; justify-self: start; }
-    .mh-in :global(.duel .s1 .pic) { grid-area: sc; justify-self: end; }
-    .mh-in :global(.s0 .who) { grid-area: w0; }
-    .mh-in :global(.s1 .who) { grid-area: w1; }
-    .mh-in :global(.who a), .mh-in :global(.who > span) { font-size: clamp(18px, 6vw, 22px); }
-    .mh-in :global(.duel .score) { grid-area: sc; align-self: center; justify-self: center; padding: 0 4px; }
-    .mh-in :global(.score b) { font-size: clamp(64px, 21vw, 110px); }
-    .mh-in :global(.score.wide b) { font-size: clamp(54px, 15vw, 90px); }
+    .mh-in { min-height: calc(410px + var(--s5)); --mh-surname: clamp(24px, 7.2vw, 38px); --mh-given: clamp(11px, 3vw, 15px); }
+    .mh-in :global(.duel) { row-gap: 4px; padding-bottom: 16px; }
+    .mh-in :global(.duel .score) { padding: 0 var(--s2); }
+    .mh-in :global(.score b) { font-size: clamp(56px, 18vw, 96px); }
+    .mh-in :global(.score.wide b) { font-size: clamp(46px, 13vw, 80px); }
     .mh-in :global(.score span) { font-size: 36px; }
     .mh-in :global(.sc-n) { gap: 6px; }
+    .mh-in :global(.sc-sub) { text-align: center; }
     .mh-in :global(.av) { font-size: 28px; padding: 5px 11px 6px; }
     .mh-in :global(.kpis) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; }
     .mh-in :global(.pic) { width: min(96px, 100%); height: 120px; }
-    .mh-in :global(.duel .pic) { width: min(96px, 27%); }
-    .mh-in :global(.who) { padding-bottom: 10px; }
+    .mh-in :global(.who) { min-block-size: 0; padding: 0 var(--s1) 10px; }
+    .mh-in :global(.who small) { font-size: clamp(12px, 3.2vw, 14px); }
     .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: min(72px, 100%); height: auto; aspect-ratio: 1; font-size: 26px; margin-bottom: 20px; }
     /* Phones: one line per stat — left value, label in the middle, right value (no bars) */
     .chart :global(.svgwrap) { max-width: 420px; margin-inline: auto; }
@@ -396,6 +370,9 @@ import '../styles/v2/match.css';
     .lt :global(.lg-n) { width: 52px; }
   }
   @media (max-width: 359px) {
+    .mh-in { --mh-surname: 22px; --mh-given: 11px; }
+    .mh-in :global(.board .pic) { width: min(96px, 100%); }
+    .mh-in :global(.lb-s b) { font-size: 52px; }
     .lt :global(th), .lt :global(td) { padding-inline: 4px; }
   }
   .mh-in :global(.share-ic) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 44px; height: 44px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .2s, color .2s; }
