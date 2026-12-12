@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T23:07:35.701Z",
+ "updatedAt": "2026-12-12T14:07:32.818Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -2294,12 +2294,33 @@
    "estimated": false
   },
   {
+   "id": "36712",
+   "name": "Scott Williams",
+   "slug": "scott-williams",
+   "pos": 51,
+   "live": 50,
+   "move": 1,
+   "money": 161750,
+   "plus": 25000,
+   "minus": 25000,
+   "expiring": [
+    {
+     "name": "2025 World Championship",
+     "amount": 25000,
+     "position": 17
+    }
+   ],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "32079",
    "name": "Callan Rydz",
    "slug": "callan-rydz",
    "pos": 42,
-   "live": 50,
-   "move": -8,
+   "live": 51,
+   "move": -9,
    "money": 160250,
    "plus": 15000,
    "minus": 50000,
@@ -2319,8 +2340,8 @@
    "name": "Mensur Suljovic",
    "slug": "mensur-suljovic",
    "pos": 53,
-   "live": 51,
-   "move": 2,
+   "live": 52,
+   "move": 1,
    "money": 159250,
    "plus": 15000,
    "minus": 7500,
@@ -2340,30 +2361,9 @@
    "name": "Madars Razma",
    "slug": "madars-razma",
    "pos": 49,
-   "live": 52,
-   "move": -3,
-   "money": 158750,
-   "plus": 15000,
-   "minus": 25000,
-   "expiring": [
-    {
-     "name": "2025 World Championship",
-     "amount": 25000,
-     "position": 17
-    }
-   ],
-   "round": "Last 128",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "36712",
-   "name": "Scott Williams",
-   "slug": "scott-williams",
-   "pos": 51,
    "live": 53,
-   "move": -2,
-   "money": 151750,
+   "move": -4,
+   "money": 158750,
    "plus": 15000,
    "minus": 25000,
    "expiring": [
@@ -3091,7 +3091,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
