@@ -276,13 +276,10 @@ const playCards = [
       )}
       <script is:inline type="application/json" id="tape-data" set:html={jsonForScript(tapes)}></script>
 
-      {feature && isOn && (
-        <div class="home-stage__act">
-          <span class="stage-tv" set:html={tvBadge(t.broadcaster)} />
-        </div>
-      )}
-
-      <div class="ft-fresh" id="ft-fresh" role="status" aria-live="polite" hidden={!isOn}></div>
+      <div class="home-stage__act">
+        <div class="ft-fresh" id="ft-fresh" role="status" aria-live="polite" hidden={!isOn}></div>
+        {feature && isOn && <span class="stage-tv" set:html={tvBadge(t.broadcaster)} />}
+      </div>
       <p class="visually-hidden" id="ft-status" aria-live="polite"></p>
     </section>
 

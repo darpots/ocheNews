@@ -41,7 +41,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--s2);
-  padding: var(--s5) var(--s5) 0;
+  padding: var(--s4) var(--s5) 0;
+}
+/* Freshness note and TV badge share one row; nothing to show, no row */
+.home-stage__act:not(:has(> :not([hidden]))) {
+  display: none;
 }
 .home-stage__sign {
   margin-left: auto;

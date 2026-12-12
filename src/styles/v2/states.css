@@ -315,7 +315,6 @@
   align-items: center;
   gap: var(--s2) var(--s3);
   min-height: 44px;
-  padding: var(--s2) var(--s5) var(--s3);
   color: var(--stage-mut);
   font-size: var(--t-xs);
 }
