@@ -775,17 +775,6 @@
   color: var(--stage-mut);
   font-size: var(--t-xs);
 }
-.home-stage .brk-tag {
-  display: inline-flex;
-  padding: 2px 8px;
-  border-radius: var(--r-sm);
-  background: var(--board-cream);
-  color: var(--board-black);
-  font-size: var(--t-xs);
-  font-weight: 700;
-  margin-top: var(--s1);
-}
-
 /* Player names (overlap bottom of cutout just like prototype Duel) */
 .home-stage .ft-who {
   grid-row: 2;
