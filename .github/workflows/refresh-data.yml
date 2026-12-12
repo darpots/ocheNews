@@ -44,6 +44,11 @@ jobs:
           cache: npm
       - if: steps.plan.outputs.any == 'true'
         run: npm ci
+      # A new UK day: stamp it so the commit below rebuilds the site even when no data changed.
+      - if: steps.plan.outputs.newday == 'true'
+        name: New day
+        run: |
+          printf '{ "day": "%s" }\n' '${{ steps.plan.outputs.today }}' > src/data/site-day.json
       - if: steps.plan.outputs.calendar == 'true'
         run: npm run data:calendar
       - if: steps.plan.outputs.tournament == 'true'

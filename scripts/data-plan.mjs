@@ -6,6 +6,9 @@
 //   - live race:    every hour while a ranking event is being played or is
 //                   waiting to enter the official list; otherwise dormant (the
 //                   three daily slots still look for a new event starting)
+//   - new day:      the first run after midnight UK writes src/data/site-day.json,
+//                   so the site rebuilds even on a quiet day: pages built with the
+//                   UK date ("Today", "in 3 days", an event's day) never go stale
 // The Order of Merit, form (Elo) and player profiles refresh once a day in the
 // players job. A run started with full=true refreshes everything (cron-job.org's
 // hourly dispatches don't set it, so they follow the plan).
@@ -29,12 +32,14 @@ const parts = Object.fromEntries(
 const today = `${parts.year}-${parts.month}-${parts.day}`;
 const hour = Number(parts.hour);
 
-export function plan({ today, hour, manual, calendar, tournament, liveRace }) {
+/** @param {{ today: string, hour: number, manual?: boolean, calendar?: any, tournament?: any, liveRace?: any, siteDay?: { day: string } | null }} o */
+export function plan({ today, hour, manual, calendar, tournament, liveRace, siteDay }) {
   const slot = manual || [6, 12, 18].includes(hour);
   const on = e => !!e && e.start <= today && e.end >= today;
   const eventDay = (calendar?.events || []).some(on) || on(tournament?.tournament);
   const racing = (liveRace?.pending || []).length > 0;
-  return { calendar: slot, tournament: slot || eventDay, liveRace: slot || eventDay || racing, eventDay, racing };
+  const newDay = siteDay?.day !== today;
+  return { calendar: slot, tournament: slot || eventDay, liveRace: slot || eventDay || racing, newDay, eventDay, racing };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -45,8 +50,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     calendar: read('src/data/calendar.json'),
     tournament: read('src/data/tournament.json'),
     liveRace: read('src/data/live-race.json'),
+    siteDay: read('src/data/site-day.json'),
   });
   console.error(`UK ${today} ${hour}:00 · event day: ${p.eventDay} · live race pending: ${p.racing}`);
-  const any = p.calendar || p.tournament || p.liveRace;
-  console.log([`calendar=${p.calendar}`, `tournament=${p.tournament}`, `liverace=${p.liveRace}`, `any=${any}`].join('\n'));
+  const any = p.calendar || p.tournament || p.liveRace || p.newDay;
+  console.log(
+    [`calendar=${p.calendar}`, `tournament=${p.tournament}`, `liverace=${p.liveRace}`, `newday=${p.newDay}`, `today=${today}`, `any=${any}`].join('\n'),
+  );
 }

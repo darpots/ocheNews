@@ -27,3 +27,10 @@ test('a manual run refreshes everything', () => {
   const p = plan({ ...base, today: '2026-12-02', hour: 3, manual: true });
   assert.equal(p.calendar && p.tournament && p.liveRace, true);
 });
+
+test('the first run of a new UK day rebuilds the site, even on a quiet day', () => {
+  const quiet = { ...base, today: '2026-12-02', hour: 0 };
+  assert.equal(plan({ ...quiet, siteDay: { day: '2026-12-01' } }).newDay, true);
+  assert.equal(plan({ ...quiet, siteDay: { day: '2026-12-02' } }).newDay, false);
+  assert.equal(plan({ ...quiet, siteDay: null }).newDay, true);
+});

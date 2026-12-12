@@ -16,10 +16,9 @@ import { imageDims, avifSrcset } from '../../lib/image-dims';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
-import ledger from '../../data/ranking-ledger.json';
 import { existsSync } from 'node:fs';
 import { ukDate, jsonForScript } from '../../lib/html.mjs';
-import { matchDays, matchRounds, renderRound, renderTabs, progress, hasDraw, renderPrize } from '../../lib/render-matches.mjs';
+import { matchDays, matchRounds, renderRound, renderTabs, progress, hasDraw } from '../../lib/render-matches.mjs';
 
 import { tournamentPaths } from '../../lib/tournament-paths';
 
@@ -67,23 +66,6 @@ const { days, def } = matchDays(t, buildDay);
 const { rounds, def: defRound } = matchRounds(t, buildDay);
 const prog = progress(t);
 const eventLive = t.start <= buildDay && t.end >= buildDay;
-// The winner's prize isn't in the PDC feed: take it from the Order of Merit ledger. Before the
-// final, show last year's winner's prize when last year's runner-up got the same as this year's.
-const winnerPrize = (() => {
-  const rows = Object.values((ledger as any).byPlayer).flatMap((pl: any) => pl.rows as any[]);
-  const paid = (id: string, pos: number) => rows.find(r => r[0] === id && r[3] === pos)?.[4] as number | undefined;
-  const now = paid(String(t.id), 1);
-  if (now) return { amount: now, note: '' };
-  const base = (n: string) => n.replace(/^\d{4}(\/\d{2,4})?\s+/, '');
-  const prev = Object.entries((ledger as any).events as Record<string, string>)
-    .filter(([id, n]) => id !== String(t.id) && base(n) === base(t.fullName || t.name))
-    .sort((a, b) => Number(b[0]) - Number(a[0]))[0];
-  const final = t.stages.find((s: any) => /^final$/i.test(s.name))?.prize;
-  if (!prev || !final || paid(prev[0], 2) !== final) return null;
-  const amount = paid(prev[0], 1);
-  return amount ? { amount, note: '(as last year: confirmed after the final)' } : null;
-})();
-const prizeHtml = renderPrize(t, winnerPrize);
 
 // Stories about this event: tagged with its id, or (older reports) carrying the
 // event's name as a tag and dated around it.
@@ -156,11 +138,10 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
 
   <div class="wrap tabs viewtabs" role="tablist" aria-label="Tournament sections">
     <button role="tab" data-view="schedule" aria-controls="tschedule" id="vt-schedule" aria-selected="true">Schedule</button>
-    <button role="tab" data-view="blog" aria-controls="tblog" id="vt-blog" aria-selected="false" tabindex="-1" hidden={!days.length}>{eventLive ? 'Live blog' : 'Day blog'}</button>
     <button role="tab" data-view="draw" aria-controls="tdraw" id="vt-draw" aria-selected="false" tabindex="-1" hidden={!hasDraw(t)}>Draw</button>
-    <button role="tab" data-view="prize" aria-controls="tprize" id="vt-prize" aria-selected="false" tabindex="-1" hidden={!prizeHtml}>Prize money</button>
-    <button role="tab" data-view="news" aria-controls="tnews" id="vt-news" aria-selected="false" tabindex="-1">News <span class="cnt">{news.length}</span></button>
     <button role="tab" data-view="stats" aria-controls="tstats" id="vt-stats" aria-selected="false" tabindex="-1">Stats</button>
+    <button role="tab" data-view="blog" aria-controls="tblog" id="vt-blog" aria-selected="false" tabindex="-1" hidden={!days.length}>{eventLive ? 'Live blog' : 'Day blog'}</button>
+    <button role="tab" data-view="news" aria-controls="tnews" id="vt-news" aria-selected="false" tabindex="-1">News <span class="cnt">{news.length}</span></button>
   </div>
 
   <section class="wrap tnews" id="tnews" role="tabpanel" aria-labelledby="vt-news" hidden>
@@ -177,7 +158,6 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     </div>
     <div class="dr-scroll" id="tdrawin" />
   </section>
-  <section class="wrap tprize" id="tprize" role="tabpanel" aria-labelledby="vt-prize" hidden set:html={prizeHtml} />
   <section class="wrap tblog" id="tblog" role="tabpanel" aria-labelledby="vt-blog" hidden />
   <section class="wrap tstats" id="tstats" role="tabpanel" aria-labelledby="vt-stats" hidden>
     <EventStats ev={ev} id={String(t.id)} />
@@ -340,17 +320,6 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .tdraw :global(.dr-col:last-child .dr-m) { box-shadow: 0 0 0 2px var(--gold); }
 
   /* ---------- Prize money ---------- */
-  .tprize { padding-block: var(--s5) var(--s7); }
-  .tprize > :global(*) { max-width: 600px; }
-  .tprize :global(.prize) { width: 100%; border-collapse: collapse; background: var(--bg-2); border: var(--hair) solid var(--rule); border-radius: var(--r-md); font-size: 15px; }
-  .tprize :global(th), .tprize :global(td) { padding: var(--s3) var(--s4); text-align: left; border-top: var(--hair) solid var(--rule); }
-  .tprize :global(th) { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mut); border-top: 0; }
-  .tprize :global(.n) { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
-  .tprize :global(td.n) { font-family: var(--poster); font-variation-settings: 'wdth' var(--wdth-num); font-size: var(--t-lg); }
-  .tprize :global(.prize-note) { font-size: 13px; margin-top: var(--s3); color: var(--mut); }
-  .tprize :global(.win td) { font-weight: 800; }
-  .tprize :global(.win .n) { color: var(--gold); }
-  .tprize :global(.win small) { display: block; font-size: 12px; font-weight: 600; color: var(--mut); }
 
   /* ---------- Schedule: the round timeline, then each session's matches ---------- */
   #tschedule { padding-bottom: var(--s7); }
