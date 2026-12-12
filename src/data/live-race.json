@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-12T16:07:28.212Z",
+ "updatedAt": "2026-12-12T17:07:36.715Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -1448,8 +1448,8 @@
    "pos": 11,
    "live": 8,
    "move": 3,
-   "money": 599250,
-   "plus": 15000,
+   "money": 609250,
+   "plus": 25000,
    "minus": 15000,
    "expiring": [
     {
@@ -1458,7 +1458,7 @@
      "position": 33
     }
    ],
-   "round": "Last 128",
+   "round": "Last 64",
    "alive": true,
    "estimated": false
   },
@@ -3764,7 +3764,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true,
+   "alive": false,
    "estimated": false
   },
   {
