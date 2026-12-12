@@ -235,8 +235,6 @@ function init() {
           if (rows) patch(tapeEl, tapeInner(f, rows));
           if (tapeEl.hidden !== !rows) tapeEl.hidden = !rows;
         }
-        const mc = document.getElementById('ft-mc') as HTMLAnchorElement | null;
-        if (mc && mc.getAttribute('href') !== `/match?id=${f.id}`) mc.href = `/match?id=${f.id}`;
       }
       // Keep results already shown at this TV delay through gaps in the live feed.
       if (delay === shownDelay) retainScheduleResults(t.stages, shownStages);
