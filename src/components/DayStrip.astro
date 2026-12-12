@@ -7,6 +7,7 @@ import data from '../data/tournament.json';
 import { ukDate } from '../lib/html.mjs';
 import { ukClock, shortDate, dateRange } from '../lib/format.mjs';
 import { tvBadge } from '../lib/pdc.mjs';
+import { hasDraw } from '../lib/render-matches.mjs';
 import Icon from './v2/Icon.astro';
 
 const t = data.tournament as any;
@@ -61,6 +62,15 @@ const days = [
   const nx = items.length ? null : next(x.d);
   return { ...x, items, nx, wait: nx ? dayDiff(x.d, nx.start) : 0 };
 });
+// A day with no darts shows the next event as a row like any other, so the strip always
+// leads to an event page: "No darts today · Thu 14–15 Jan · in 6 days · Manama".
+const nextLine = (x: (typeof days)[number]) => {
+  const e = x.nx;
+  const when = x.wait === 1 ? 'starts tomorrow' : `in ${x.wait} days`;
+  const place = e.city || e.venue;
+  const dates = e.start === e.end ? shortDate(e.start) : e.start.slice(0, 7) === e.end.slice(0, 7) ? `${Number(e.start.slice(8))}–${shortDate(e.end)}` : `${shortDate(e.start)} – ${shortDate(e.end)}`;
+  return [x.key === 'today' ? 'No darts today' : 'No darts tomorrow', `${weekday(e.start)} ${dates}`, when, place].filter(Boolean).join(' · ');
+};
 // Open on Today, unless today is empty and tomorrow has darts (the eve of an event): then Tomorrow.
 const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today';
 ---
@@ -89,11 +99,30 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
             </li>
           ))}
         </ul>
+      ) : x.nx && x.key !== 'yesterday' ? (
+        <ul>
+          <li>
+            <a class="ds-event" href={`/tournament/${x.nx.id}`}>
+              {x.nx.broadcaster && <span class="ds-tv" set:html={tvBadge(x.nx.broadcaster)} />}
+              <span class="ds-txt">
+                <b>{x.nx.name} <span class="ds-next">Next up</span></b>
+                <small>{nextLine(x)}</small>
+              </span>
+            </a>
+            <span class="ds-acts">
+              {String(x.nx.id) === String(t.id) && hasDraw(t) ? (
+                <a class="btn ds-evbtn" href={`/tournament/${x.nx.id}#draw`}><Icon name="bracket" size={18} />Draw</a>
+              ) : (
+                <a class="btn ds-evbtn" href={`/tournament/${x.nx.id}`}><Icon name="bracket" size={18} />Schedule</a>
+              )}
+            </span>
+          </li>
+        </ul>
       ) : (
         <p class="ds-empty">
           <b>{x.key === 'yesterday' ? 'No PDC darts yesterday.' : x.key === 'today' ? 'No PDC darts today.' : 'No PDC darts tomorrow.'}</b>
           {x.nx ? (
-            <span> Next up: <a href={`/tournament/${x.nx.id}`}>{x.nx.name}</a>, {dateRange(x.nx.start, x.nx.end)}{x.key !== 'yesterday' && <> ({x.wait === 1 ? 'the day after' : `in ${x.wait} days`})</>}. <a href="/calendar">Full calendar</a></span>
+            <span> Next up: <a href={`/tournament/${x.nx.id}`}>{x.nx.name}</a>, {dateRange(x.nx.start, x.nx.end)}. <a href="/calendar">Full calendar</a></span>
           ) : (
             <span> <a href="/calendar">See the calendar</a> for upcoming events.</span>
           )}
@@ -151,6 +180,7 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   .ds-txt { display: flex; flex-direction: column; min-width: 0; }
   .ds-txt b { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
   .ds-txt small { font-size: 13px; color: var(--mut); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds-next { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-sm); background: var(--bg-3); color: var(--fg-2); font-size: 12px; font-weight: 700; }
   .ds-empty { margin: 0; padding: 4px 8px; font-size: 14px; color: var(--mut); }
   .ds-empty b { color: var(--fg); }
   /* Links inside the sentence: a 44px-tall hit area without changing the line */

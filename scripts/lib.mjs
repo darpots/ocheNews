@@ -86,7 +86,8 @@ export const log = (...a) => console.log('[oche]', ...a);
  * { id, attributes }) where they disagree with the events' own match dates (see
  * trueDates in src/lib/pdc.mjs). Only events with fixtures that end within the last
  * 60 days or start within 120 are looked at; each one's match dates are kept in
- * src/data/event-dates.json and read again every 6 hours. Mutates and returns rows.
+ * src/data/event-dates.json and read again every 6 hours (each run, once 6 hours old, until
+ * they change). Mutates and returns rows.
  */
 export async function withTrueDates(rows) {
   const { API, trueDates, fixtureDates } = await import('../src/lib/pdc.mjs');
@@ -106,7 +107,13 @@ export async function withTrueDates(rows) {
         .filter(Boolean)
         .map(x => String(x).slice(0, 10))
         .sort();
-      cache[id] = { at: new Date().toISOString(), first: d[0] || null, last: d[d.length - 1] || null };
+      const first = d[0] || null,
+        last = d[d.length - 1] || null;
+      // Unchanged dates leave the entry (and its old time) alone, so the file isn't
+      // rewritten and the site isn't rebuilt just for a new timestamp. The price is
+      // a re-read of that event on the next run, which is a single small request.
+      if (cache[id]?.first === first && cache[id]?.last === last) return;
+      cache[id] = { at: new Date().toISOString(), first, last };
     } catch {
       /* keep the feed's dates this time */
     }
