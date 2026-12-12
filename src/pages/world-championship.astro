@@ -1,0 +1,11 @@
+---
+// The old Worlds hub address (live site before the redesign): send it to this
+// year's World Championship event page, or the calendar if none is listed.
+import calendar from '../data/calendar.json';
+import { ukDate } from '../lib/html.mjs';
+
+const today = ukDate();
+const wcs = (calendar.events as any[]).filter(e => /world championship/i.test(e.name) && !/women|youth|senior|cup/i.test(e.name));
+const wc = wcs.find(e => e.end >= today) || wcs[wcs.length - 1];
+return Astro.redirect(wc ? `/tournament/${wc.id}` : '/calendar');
+---
