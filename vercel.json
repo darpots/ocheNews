@@ -112,6 +112,7 @@
   "redirects": [
     { "source": "/q-school", "destination": "/races", "permanent": true },
     { "source": "/play", "destination": "/", "permanent": false },
+    { "source": "/tournament/:id/stats", "destination": "/tournament/:id#stats", "permanent": false },
     { "source": "/play/:path*", "destination": "/", "permanent": false },
     {
       "source": "/",

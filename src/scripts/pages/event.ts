@@ -430,7 +430,7 @@ function init() {
       history.replaceState(history.state, '', location.pathname + location.search + (b.dataset.view === 'schedule' ? '' : `#${b.dataset.view}`));
     }),
   );
-  if (['#news', '#draw', '#prize', '#blog'].includes(location.hash)) show(location.hash.slice(1));
+  if (['#news', '#draw', '#prize', '#blog', '#stats'].includes(location.hash)) show(location.hash.slice(1));
   if (visible === 'schedule') {
     if (days.length) {
       if (board.dataset.today !== today || board.dataset.round !== current) repaint();

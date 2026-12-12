@@ -1,0 +1,148 @@
+---
+import data from '../data/tournament.json';
+import race from '../data/live-race.json';
+import elo from '../data/elo.json';
+import { eventStats } from '../lib/event-stats.mjs';
+import { ukDate } from '../lib/html.mjs';
+import { playerLink } from '../lib/lists';
+import PlayerCell from './PlayerCell.astro';
+import '../styles/v2/stats.css';
+
+type Player = { id: string; name: string; country: string | null; ranking: number | null };
+type Row = {
+  player: Player;
+  value: number | null;
+  opponent?: Player | null;
+  fixtureId?: string;
+  round?: string;
+  score?: (number | null)[];
+  time?: string | null;
+  method?: string;
+  cs?: number;
+  ca?: number;
+  from?: number;
+  to?: number;
+};
+
+// The event page's Stats tab: headline numbers and leaderboards, in the main Stats page's design.
+// Current event: computed from tournament.json; past events: their saved archive.
+interface Props {
+  ev: any;
+  id: string;
+}
+const { ev, id } = Astro.props;
+const archives = import.meta.glob<ReturnType<typeof eventStats>>('../data/event-stats/*.json', { eager: true, import: 'default' });
+const archived = archives[`../data/event-stats/${id}.json`];
+const current = data.tournament.id === id;
+const summary = current ? eventStats(data.tournament, { race, elo, archived }) : archived;
+const tiles = summary && [
+  { label: 'Matches played', value: summary.headline.matches },
+  { label: 'Legs played', value: summary.headline.legs },
+  { label: summary.headline.partial180s ? 'Recorded 180s' : '180s thrown', value: summary.headline.total180s },
+  { label: summary.headline.partialAverage ? 'Average from available matches' : 'Tournament average', value: summary.headline.average?.toFixed(2) },
+];
+const sections: { title: string; rows: Row[]; digits?: number; suffix?: string; note?: string; empty?: string; direction?: 'up' | 'down' }[] = summary ? [
+  { title: 'Best match averages', rows: summary.averages, digits: 2 },
+  { title: 'Highest finishes', rows: summary.finishes },
+  { title: 'Checkout percentage', rows: summary.checkouts, digits: 1, suffix: '%', note: 'Event rates require 10 attempts. Best match rates appear where totals are unavailable.', empty: 'No checkout rates available yet.' },
+  { title: 'Most 180s in a match', rows: summary.most180s },
+  { title: 'Ranking gainers', rows: summary.ranking.gainers, direction: 'up' },
+  { title: 'Ranking losers', rows: summary.ranking.losers, direction: 'down' },
+  { title: 'Form gainers', rows: summary.form.gainers, direction: 'up' },
+  { title: 'Form losers', rows: summary.form.losers, direction: 'down' },
+  { title: 'Biggest upsets', rows: summary.upsets, suffix: ' places', empty: 'No upsets recorded.' },
+] : [];
+
+// Short second line under the player's name, as on the main stats page (flag · #rank · detail).
+function details(row: Row) {
+  if (row.from != null) return `#${row.from} → #${row.to}`;
+  if (row.method === 'event') return `${row.cs} from ${row.ca}`;
+  if (!row.fixtureId) return null;
+  const score = row.score?.every(n => n != null) ? row.score.join('–') : null;
+  return [row.opponent && `v ${surname(row.opponent.name)}`, score, row.round].filter(Boolean).join(' · ');
+}
+const surname = (n: string) => n.split(' ').slice(1).join(' ') || n;
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const boards = sections.filter(section => section.rows.length || section.empty);
+const live = current && ev.end >= ukDate();
+---
+
+  {summary && summary.headline.matches > 0 && tiles ? (
+    <>
+      <p class="note ev-dek">Who's best at what{live ? ' so far, updated through the event' : ''}, from every match with stats.</p>
+      <dl class="ev-nums">
+        {tiles.map(({ label, value }) => (
+          <div>
+            <dt>{label}</dt>
+            <dd class="num">{value ?? <span aria-label="Not available yet">–</span>}</dd>
+          </div>
+        ))}
+      </dl>
+
+
+      <div class="boards">
+        {boards.map(({ title, rows, digits = 0, suffix = '', note, empty, direction }, bi) => (
+          <section class="lb" id={slug(title)} aria-labelledby={`lb-${slug(title)}`}>
+            <h2 id={`lb-${slug(title)}`} class="sec-head">{title}</h2>
+            {rows.length ? (
+              <ol class="lb__list">
+                {rows.map((row, i) => {
+                  const matchUrl = row.fixtureId ? `/match?id=${encodeURIComponent(row.fixtureId)}` : null;
+                  const value = row.value == null ? 'Qualifier' : `${Math.abs(row.value).toFixed(digits)}${suffix}`;
+                  const sub = details(row);
+                  return (
+                    <li class:list={['row-link', { lb__top: i === 0, 'ev-lb--match': matchUrl }]}>
+                      <span class="lb__pos num">{i + 1}</span>
+                      <PlayerCell
+                        name={row.player.name}
+                        href={playerLink(row.player.id)}
+                        country={row.player.country}
+                        rank={row.from != null ? null : row.player.ranking}
+                        sub={sub}
+                        stretch={!matchUrl}
+                        eager={bi < 2 && i < 3}
+                      />
+                      {matchUrl ? (
+                        <a class:list={['row-link__target', 'ev-val', direction]} href={matchUrl} aria-label={`${value}, ${row.player.name}${sub ? ` ${sub}` : ''}: open the match`}>
+                          <strong class:list={['num', { 'ev-val--text': row.value == null }]}>{value}</strong>
+                        </a>
+                      ) : (
+                        <strong class:list={['num', 'ev-val', direction, { 'ev-val--text': row.value == null }]}>
+                          {direction && <span class="ev-arrow" aria-hidden="true">{direction === 'up' ? '▲' : '▼'}</span>}
+                          {value}
+                        </strong>
+                      )}
+                    </li>
+                  );
+                })}
+              </ol>
+            ) : (
+              <p class="note">{empty}</p>
+            )}
+            {note && rows.length > 0 && <p class="note">{note}</p>}
+          </section>
+        ))}
+      </div>
+    </>
+  ) : (
+    <p class="empty state-empty">{ev.end < ukDate() ? 'No stats saved for this event.' : 'Stats start with the first match.'}</p>
+  )}
+
+<style>
+  .ev-dek { margin: 0 0 var(--s3); }
+  /* The event's headline numbers: the poster numbers of the stats boards, without cards */
+  .ev-nums { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s5); margin: 0 0 var(--s6); padding: var(--s4) 0; border-block: var(--hair) solid var(--rule-2); }
+  .ev-nums > div { display: flex; flex-direction: column-reverse; gap: var(--s1); }
+  .ev-nums dt { color: var(--mut); font-size: var(--t-sm); }
+  .ev-nums dd { margin: 0; color: var(--board-cream); font: 850 clamp(36px, 4vw, 52px) / 0.9 var(--font-display); font-variation-settings: 'wdth' var(--wdth-poster); }
+  /* Rows with a match: the value opens it; the player's name still opens their profile */
+  .ev-lb--match .pcell__name { position: relative; z-index: 1; }
+  .ev-val { color: var(--fg); text-decoration: none; white-space: nowrap; }
+  .ev-val.up { color: var(--board-green); }
+  .ev-val.down { color: var(--board-red); }
+  .ev-val--text { font-size: var(--t-sm) !important; color: var(--mut); }
+  .ev-arrow { font-size: var(--t-xs); margin-right: 4px; vertical-align: 0.2em; }
+  @media (max-width: 720px) {
+    .ev-nums { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s4); }
+  }
+</style>
