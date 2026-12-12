@@ -51,3 +51,12 @@
     gap: var(--s6);
   }
 }
+
+/* Smaller line after the page title: "Stats  Last 12 months" */
+.h1-sub {
+  margin-left: 0.3em;
+  font-size: 0.42em;
+  font-variation-settings: 'wdth' var(--wdth-head);
+  color: var(--fg-2);
+  vertical-align: 0.12em;
+}
