@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-12T15:07:35.159Z",
+ "updatedAt": "2026-12-12T16:07:28.212Z",
  "officialSig": "0ea88beb5b43713f",
  "officialMoney": {
   "4": 519500,
@@ -2231,12 +2231,33 @@
    "estimated": false
   },
   {
+   "id": "32079",
+   "name": "Callan Rydz",
+   "slug": "callan-rydz",
+   "pos": 42,
+   "live": 47,
+   "move": -5,
+   "money": 170250,
+   "plus": 25000,
+   "minus": 50000,
+   "expiring": [
+    {
+     "name": "2025 World Championship",
+     "amount": 50000,
+     "position": 5
+    }
+   ],
+   "round": "Last 64",
+   "alive": true,
+   "estimated": false
+  },
+  {
    "id": "271",
    "name": "Ricky Evans",
    "slug": "ricky-evans",
    "pos": 46,
-   "live": 47,
-   "move": -1,
+   "live": 48,
+   "move": -2,
    "money": 167000,
    "plus": 15000,
    "minus": 25000,
@@ -2256,8 +2277,8 @@
    "name": "Raymond van Barneveld",
    "slug": "raymond-van-barneveld",
    "pos": 50,
-   "live": 48,
-   "move": 2,
+   "live": 49,
+   "move": 1,
    "money": 166500,
    "plus": 15000,
    "minus": 15000,
@@ -2277,8 +2298,8 @@
    "name": "Brendan Dolan",
    "slug": "brendan-dolan",
    "pos": 47,
-   "live": 49,
-   "move": -2,
+   "live": 50,
+   "move": -3,
    "money": 163250,
    "plus": 15000,
    "minus": 25000,
@@ -2298,8 +2319,8 @@
    "name": "Scott Williams",
    "slug": "scott-williams",
    "pos": 51,
-   "live": 50,
-   "move": 1,
+   "live": 51,
+   "move": 0,
    "money": 161750,
    "plus": 25000,
    "minus": 25000,
@@ -2311,27 +2332,6 @@
     }
    ],
    "round": "Last 64",
-   "alive": true,
-   "estimated": false
-  },
-  {
-   "id": "32079",
-   "name": "Callan Rydz",
-   "slug": "callan-rydz",
-   "pos": 42,
-   "live": 51,
-   "move": -9,
-   "money": 160250,
-   "plus": 15000,
-   "minus": 50000,
-   "expiring": [
-    {
-     "name": "2025 World Championship",
-     "amount": 50000,
-     "position": 5
-    }
-   ],
-   "round": "Last 128",
    "alive": true,
    "estimated": false
   },
@@ -3836,7 +3836,7 @@
    "minus": 0,
    "expiring": [],
    "round": "Last 128",
-   "alive": true
+   "alive": false
   },
   {
    "id": "72",
