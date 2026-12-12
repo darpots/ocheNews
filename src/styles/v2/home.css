@@ -89,15 +89,6 @@
 .home-sec-head .sec-head {
   margin: 0;
 }
-.home-credit {
-  grid-column: 1 / -1;
-  margin-top: 0;
-}
-.home-credit a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-}
 
 /* News cards: the lead story large, the rest in a column of pictures */
 .news-grid {
