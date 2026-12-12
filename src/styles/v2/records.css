@@ -1,4 +1,4 @@
-/* ---------- season records ---------- */
+/* ---------- all-time records: four boards, two by two on desktop ---------- */
 .rec {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -7,9 +7,6 @@
 }
 .rec__group {
   min-width: 0;
-}
-.rec__group--lead {
-  grid-row: span 2;
 }
 .rec__group > .sec-head {
   padding-bottom: var(--s2);
@@ -79,9 +76,6 @@
   .rec {
     grid-template-columns: minmax(0, 1fr);
     gap: var(--s6);
-  }
-  .rec__group--lead {
-    grid-row: auto;
   }
 }
 @media (max-width: 720px) {
