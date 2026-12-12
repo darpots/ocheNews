@@ -104,8 +104,8 @@ import '../styles/v2/match.css';
     .mh-in :global(.duel .pic) { height: 230px; }
   }
   /* Width follows the photo, so the player is never cropped at the sides */
-  .mh-in :global(.pic) { width: auto; min-width: 170px; max-width: 100%; height: 210px; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-  .mh-in :global(.pic .cut) { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
+  .mh-in :global(.pic) { width: auto; min-width: 170px; max-width: 100%; height: 210px; flex: none; display: flex; align-items: flex-start; justify-content: center; overflow: hidden; }
+  .mh-in :global(.pic .cut) { height: 100%; width: auto; max-width: none; }
   /* Full-length studio shots: head to waist, filling the frame */
   .mh-in :global(.pic:has(.studio)) { align-items: flex-start; }
   .mh-in :global(.pic .cut.studio) { height: 165%; }
@@ -146,7 +146,7 @@ import '../styles/v2/match.css';
 
   /* ---- In play: the scoreboard (name, photo, score left on one shared centre axis per side, sets/legs between) ---- */
   .mh-in :global(.board) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-areas: 'w0 . w1' 'p0 . p1' 'b0 m b1'; align-items: end; margin-top: 10px; padding-bottom: 24px; }
-  .mh-in :global(.board .pic) { width: 200px; height: 230px; }
+  .mh-in :global(.board .pic) { width: auto; max-width: 100%; height: 230px; }
   .mh-in :global(.board .p0) { grid-area: p0; justify-self: center; }
   .mh-in :global(.board .p1) { grid-area: p1; justify-self: center; }
   .mh-in :global(.lb-s) { position: relative; display: flex; flex-direction: column; align-items: center; justify-self: center; gap: 6px; padding-top: 16px; }
@@ -178,7 +178,7 @@ import '../styles/v2/match.css';
   .mh-in :global(.board .w1) { grid-area: w1; }
   @media (max-width: 760px) {
     .mh-in :global(.board) { padding-bottom: 16px; }
-    .mh-in :global(.board .pic) { width: min(120px, 100%); height: 132px; }
+    .mh-in :global(.board .pic) { width: auto; min-width: 0; max-width: 100%; height: 132px; }
     .mh-in :global(.lb-s) { padding-top: 14px; gap: 4px; }
     .mh-in :global(.lb-s b) { font-size: 66px; }
     .mh-in :global(.lb-dart) { width: 26px; height: 19.5px; margin-top: -10px; left: -28px; }
@@ -372,7 +372,7 @@ import '../styles/v2/match.css';
   }
   @media (max-width: 359px) {
     .mh-in { --mh-surname: 22px; --mh-given: 11px; }
-    .mh-in :global(.board .pic) { width: min(96px, 100%); }
+    .mh-in :global(.board .pic) { width: auto; min-width: 0; max-width: 100%; }
     .mh-in :global(.lb-s b) { font-size: 52px; }
     .lt :global(th), .lt :global(td) { padding-inline: 4px; }
   }
