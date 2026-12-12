@@ -200,38 +200,44 @@ const avg12 = (id?: string | null) => {
           </div>
         </header>
 
-        <h3 class="sub">On the bubble</h3>
-        <div class="bubble">
-          {bubble(r).map(p => (
-            <a class:list={['bc', p.group === 'out' ? 'out' : 'in']} href={playerLink(p.id) ?? undefined}>
-              <span class="avatar" style={`--size:56px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="56" height="56" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-              <span class="bn">{p.name}</span>
-              <span class="bs">{p.group === 'out' ? `${money(p.gap ?? 0)} short` : `In by ${money(p.gap ?? 0)}`}</span>
-              <span class="bp">#{p.seat}</span>
-            </a>
-          ))}
-        </div>
+        {r.rows.length > 0 ? (
+          <>
+            <h3 class="sub">On the bubble</h3>
+            <div class="bubble">
+              {bubble(r).map(p => (
+                <a class:list={['bc', p.group === 'out' ? 'out' : 'in']} href={playerLink(p.id) ?? undefined}>
+                  <span class="avatar" style={`--size:56px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="56" height="56" loading="lazy" decoding="async" /> : initials(p.name)}</span>
+                  <span class="bn">{p.name}</span>
+                  <span class="bs">{p.group === 'out' ? `${money(p.gap ?? 0)} short` : `In by ${money(p.gap ?? 0)}`}</span>
+                  <span class="bp">#{p.seat}</span>
+                </a>
+              ))}
+            </div>
 
-        <div class="table">
-          {r.rows.map((p, j) => (
-            <>
-              {(j === 0 || r.rows[j - 1].group !== p.group) && (
-                <div class:list={['gh', `g-${p.group}`]}>{p.group === 'out' ? `Chasing: outside the top ${r.size}` : groupLabel[p.group]}</div>
-              )}
-              <a class:list={['row', `g-${p.group}`]} href={playerLink(p.id) ?? undefined}>
-                <span class="seat poster-num">{p.seat}</span>
-                <span class="avatar" style={`--size:38px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="38" height="38" loading="lazy" decoding="async" /> : initials(p.name)}</span>
-                <span class="who">
-                  <b>{p.name}</b>
-                  <small>{p.country && <span set:html={flag(p.country)} />} {countryName(p.country)}</small>
-                </span>
-                <span class="avg">{avg12(p.id) && <><b>{avg12(p.id)}</b><small>12-month avg</small></>}</span>
-                <span class="via">{p.via}</span>
-                <span class="gap">{p.gap != null && (p.group === 'out' ? `−${money(p.gap)}` : `+${money(p.gap)}`)}</span>
-              </a>
-            </>
-          ))}
-        </div>
+            <div class="table">
+              {r.rows.map((p, j) => (
+                <>
+                  {(j === 0 || r.rows[j - 1].group !== p.group) && (
+                    <div class:list={['gh', `g-${p.group}`]}>{p.group === 'out' ? `Chasing: outside the top ${r.size}` : groupLabel[p.group]}</div>
+                  )}
+                  <a class:list={['row', `g-${p.group}`]} href={playerLink(p.id) ?? undefined}>
+                    <span class="seat poster-num">{p.seat}</span>
+                    <span class="avatar" style={`--size:38px;${av(p.name)}`}>{avatarSrc(p.name) ? <img src={avatarSrc(p.name)} alt="" width="38" height="38" loading="lazy" decoding="async" /> : initials(p.name)}</span>
+                    <span class="who">
+                      <b>{p.name}</b>
+                      <small>{p.country && <span set:html={flag(p.country)} />} {countryName(p.country)}</small>
+                    </span>
+                    <span class="avg">{avg12(p.id) && <><b>{avg12(p.id)}</b><small>12-month avg</small></>}</span>
+                    <span class="via">{p.via}</span>
+                    <span class="gap">{p.gap != null && (p.group === 'out' ? `−${money(p.gap)}` : `+${money(p.gap)}`)}</span>
+                  </a>
+                </>
+              ))}
+            </div>
+          </>
+        ) : (
+          <p class="empty state-empty">Standings for this race are not available yet. <a href="/rankings">See the Order of Merit</a>.</p>
+        )}
         <p class="foot">{r.key === 'matchplay' || r.key === 'grand-prix' ? 'The gap column is the ProTour money between a player and the line.' : 'The gap column is the prize money between a player and the line.'} The PDC's own rules decide ties and late withdrawals.</p>
       </div>
     ))}

@@ -1,5 +1,6 @@
 // Site search (⌘K / Ctrl+K): a dialog over /search.json (players, events, news).
 import { esc } from '../../lib/html.mjs';
+import { emptyHtml, errorHtml, setBusy, skelHtml } from './states';
 
 let index: any[] | null = null;
 let loading: Promise<void> | null = null;
@@ -44,17 +45,30 @@ function current(i: number | null) {
 }
 function render(v: string) {
   const ul = document.getElementById('sr')!;
-  document.getElementById('sq')!.setAttribute('aria-expanded', 'false');
+  const state = document.getElementById('sr-state');
+  const sq = document.getElementById('sq')!;
+  sq.setAttribute('aria-expanded', 'false');
   current(null);
+  const showState = (html: string, busy = false) => {
+    ul.innerHTML = '';
+    ul.hidden = true;
+    if (state) {
+      state.hidden = false;
+      setBusy(state, busy);
+      state.innerHTML = html;
+    }
+  };
   const terms = v.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (!index) {
-    ul.innerHTML = failed
-      ? '<li class="s-empty" role="none">Search isn\'t available offline. Check your connection and try again.</li>'
-      : '<li class="s-empty" role="none">Loading…</li>';
+    if (failed) {
+      showState(errorHtml('Could not load search. Check your connection and try again.', { retryAttr: 'data-search-retry' }), false);
+    } else {
+      showState(skelHtml('Loading search', 'rows', 3), true);
+    }
     return;
   }
   if (!terms.length) {
-    ul.innerHTML = '<li class="s-empty" role="none">Try a player (“Littler”), an event (“Matchplay”) or a city.</li>';
+    showState(emptyHtml('Type a player (“Littler”), an event (“Matchplay”) or a city to search.'));
     return;
   }
   const hits = index
@@ -63,18 +77,28 @@ function render(v: string) {
     .sort((a, b) => a.r - b.r)
     .map(({ x }) => x)
     .slice(0, 12);
-  ul.innerHTML = hits.length
-    ? hits
-        .map(
-          (x, i) =>
-            `<li role="option" id="sr-${i}" aria-selected="${i === 0}"><a tabindex="-1" href="${x.u}"><span class="s-k s-${x.t}">${kind[x.t]}</span><span class="s-t"><span class="s-n">${x.c ? `<img class="flag" src="/flags/${String(x.c).toLowerCase()}.svg" alt="" width="16" height="12"> ` : ''}${esc(x.n)}</span><span class="s-s">${esc(x.s)}</span></span></a></li>`,
-        )
-        .join('')
-    : `<li class="s-empty" role="none">Nothing found for “${esc(v.trim())}”. Check the spelling, try a surname, or browse <a href="/rankings">the rankings</a>, <a href="/calendar">the calendar</a> or <a href="/news">the news</a>.</li>`;
-  if (hits.length) {
-    document.getElementById('sq')!.setAttribute('aria-expanded', 'true');
-    current(0);
+  if (!hits.length) {
+    showState(
+      emptyHtml(
+        `No results for “${esc(v.trim())}”. Check the spelling, try a surname, or browse <a href="/rankings">rankings</a>, <a href="/calendar">calendar</a> or <a href="/news">news</a>.`,
+      ),
+    );
+    return;
   }
+  if (state) {
+    setBusy(state, false);
+    state.innerHTML = '';
+    state.hidden = true;
+  }
+  ul.hidden = false;
+  ul.innerHTML = hits
+    .map(
+      (x, i) =>
+        `<li role="option" id="sr-${i}" aria-selected="${i === 0}"><a tabindex="-1" href="${x.u}"><span class="s-k s-${x.t}">${kind[x.t]}</span><span class="s-t"><span class="s-n">${x.c ? `<img class="flag" src="/flags/${String(x.c).toLowerCase()}.svg" alt="" width="16" height="12"> ` : ''}${esc(x.n)}</span><span class="s-s">${esc(x.s)}</span></span></a></li>`,
+    )
+    .join('');
+  sq.setAttribute('aria-expanded', 'true');
+  current(0);
 }
 document.addEventListener('click', e => {
   const t = e.target as HTMLElement;
@@ -82,9 +106,15 @@ document.addEventListener('click', e => {
     e.preventDefault();
     openSearch();
   }
+  if (t.closest('[data-search-retry]')) {
+    loadIndex();
+    const q = document.getElementById('sq') as HTMLInputElement | null;
+    if (q) render(q.value);
+    return;
+  }
   const dlg = document.getElementById('search') as HTMLDialogElement;
   if (t === dlg || t.closest('[data-close-search]')) dlg.close();
-  if (t.closest('#sr a') || t.closest('.s-empty a')) dlg.close();
+  if (t.closest('#sr a, #sr-state a')) dlg.close();
 });
 document.addEventListener('keydown', e => {
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {

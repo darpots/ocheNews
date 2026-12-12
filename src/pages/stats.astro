@@ -56,41 +56,45 @@ const eloTop = ((eloData as any).players || []).slice(0, 10);
     </div>
   </header>
 
-  <div class="boards">
-    {boards.filter(b => b.rows.length).map(b => (
-      <section class="lb" id={b.key} aria-labelledby={`lb-${b.key}`}>
-        <h2 id={`lb-${b.key}`}>{b.title}</h2>
-        <ol class="lb__list">
-          {b.rows.map((r, i) => (
-            <li class:list={['row-link', { lb__top: i === 0 }]}>
-              <span class="lb__pos num">{i + 1}</span>
-              <a class="row-link__target" href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /> <span class="lb__rk num">#{r.rank}</span></a>
-              <strong class="num">{r.shown}</strong>
-            </li>
-          ))}
-        </ol>
-      </section>
-    ))}
-
-    {eloTop.length > 0 && (
-      <section class="lb" id="elo" aria-labelledby="lb-elo">
-        <h2 id="lb-elo">Form rating</h2>
-        <ol class="lb__list">
-          {eloTop.map((e: any, i: number) => {
-            const p = byId.get(String(e.id));
-            return (
+  {boards.some(b => b.rows.length) || eloTop.length > 0 ? (
+    <div class="boards">
+      {boards.filter(b => b.rows.length).map(b => (
+        <section class="lb" id={b.key} aria-labelledby={`lb-${b.key}`}>
+          <h2 id={`lb-${b.key}`}>{b.title}</h2>
+          <ol class="lb__list">
+            {b.rows.map((r, i) => (
               <li class:list={['row-link', { lb__top: i === 0 }]}>
                 <span class="lb__pos num">{i + 1}</span>
-                <a class="row-link__target" href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} />{rankOf.get(String(e.id)) && <span class="lb__rk num">#{rankOf.get(String(e.id))}</span>}</a>
-                <strong class="num">{Math.round(e.rating)}</strong>
+                <a class="row-link__target" href={playerHref(r.p.slug)}>{r.p.name} <Fragment set:html={flag(r.p.country)} /> <span class="lb__rk num">#{r.rank}</span></a>
+                <strong class="num">{r.shown}</strong>
               </li>
-            );
-          })}
-        </ol>
-        <p class="note">Oche News Elo over the last 12 months. <a href="/rankings#form">Full form guide</a></p>
-      </section>
-    )}
-  </div>
+            ))}
+          </ol>
+        </section>
+      ))}
+
+      {eloTop.length > 0 && (
+        <section class="lb" id="elo" aria-labelledby="lb-elo">
+          <h2 id="lb-elo">Form rating</h2>
+          <ol class="lb__list">
+            {eloTop.map((e: any, i: number) => {
+              const p = byId.get(String(e.id));
+              return (
+                <li class:list={['row-link', { lb__top: i === 0 }]}>
+                  <span class="lb__pos num">{i + 1}</span>
+                  <a class="row-link__target" href={p ? playerHref(p.slug) : `/rankings#form`}>{e.name} <Fragment set:html={flag(e.country)} />{rankOf.get(String(e.id)) && <span class="lb__rk num">#{rankOf.get(String(e.id))}</span>}</a>
+                  <strong class="num">{Math.round(e.rating)}</strong>
+                </li>
+              );
+            })}
+          </ol>
+          <p class="note">Oche News Elo over the last 12 months. <a href="/rankings#form">Full form guide</a></p>
+        </section>
+      )}
+    </div>
+  ) : (
+    <p class="empty state-empty">No season stats available yet. <a href="/rankings">See the Order of Merit</a>.</p>
+  )}
 
   <p class="note">Rate-based leaderboards require at least {MIN} matches with stats ({MIN_CO} checkout attempts for checkout %). Nine-darters are career totals from the PDC.</p>
 </Layout>

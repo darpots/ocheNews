@@ -47,7 +47,7 @@ const tags = [...counts]
   </header>
 
   {!lead ? (
-    <p class="empty">The newsdesk is warming up. New stories will appear here automatically within a few hours.</p>
+    <p class="empty state-empty">No stories published yet. <a href="/calendar">See the calendar</a> for upcoming events.</p>
   ) : (
     <>
       <div class="toolbar news-filter" role="group" aria-label="Filter stories">
@@ -57,6 +57,12 @@ const tags = [...counts]
       </div>
 
       <NewsFeed stories={[lead, ...rest]} />
+      <div class="empty state-empty" id="news-empty" hidden>
+        <p>No stories match this filter.</p>
+        <div class="state-empty__actions">
+          <button type="button" class="btn" id="news-reset">Show all stories</button>
+        </div>
+      </div>
       <p class="credit"><a href="/credits">Photo credits</a></p>
     </>
   )}
@@ -65,18 +71,26 @@ const tags = [...counts]
   <script>
     function init() {
       const chips = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+      const empty = document.getElementById('news-empty');
       chips.forEach(c =>
         c.addEventListener('click', () => {
           const tag = c.dataset.tag!;
           chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+          let shown = 0;
           document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
-            el.hidden = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
+            const hide = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
+            el.hidden = hide;
+            if (!hide) shown++;
           });
           document.querySelectorAll<HTMLElement>('.news-day').forEach(sec => {
             sec.hidden = !sec.querySelector('.story--row:not([hidden])');
           });
+          if (empty) empty.hidden = shown > 0;
         }),
       );
+      document.getElementById('news-reset')?.addEventListener('click', () => {
+        document.querySelector<HTMLButtonElement>('[data-tag=""]')?.click();
+      });
     }
     document.addEventListener('astro:page-load', init);
   </script>

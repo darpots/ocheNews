@@ -2,6 +2,7 @@
 import { followed, toggleFollow } from '../../lib/follow.mjs';
 import { API, normaliseTournament } from '../../lib/pdc.mjs';
 import { esc } from '../../lib/html.mjs';
+import { errorHtml, setBusy, skelHtml } from '../site/states';
 const sn = (n: string) => n.split(' ').slice(1).join(' ') || n;
 async function init() {
   const root = document.getElementById('my');
@@ -13,15 +14,21 @@ async function init() {
     const current = ++revision;
     const mine = followed();
     if (!mine.length) {
+      setBusy(root, false);
       if (!root.querySelector('.sugg')) root.innerHTML = suggestions;
       return;
     }
+    setBusy(root, true);
+    root.innerHTML = skelHtml('Loading followed players', 'player-cards', Math.min(mine.length, 6));
     const ids = new Set(mine.map((p: any) => p.id));
     let tour: any = null;
+    let tourFailed = false;
     try {
-      tour = normaliseTournament(await (await fetch(`${API.tournaments}${t.id}`)).json());
+      const res = await fetch(`${API.tournaments}${t.id}`);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      tour = normaliseTournament(await res.json());
     } catch {
-      /* offline */
+      tourFailed = true;
     }
     const fx = tour
       ? tour.stages
@@ -65,19 +72,30 @@ async function init() {
                   return `<li><a href="/match?id=${esc(f.id)}"><span>${esc(f.stage)} v ${esc(opp ? sn(opp.name) : 'TBC')}</span><b class="${res}">${esc(sc)}</b></a></li>`;
                 })
                 .join('')}</ul>`
-            : `<p class="muted small">Not in the ${esc(t.name)}.</p>`
+            : tourFailed
+              ? '<p class="muted small">Match schedule unavailable.</p>'
+              : `<p class="muted small">Not in the ${esc(t.name)}.</p>`
         }
         ${theirs.length ? `<ul class="nw">${theirs.map((n: any) => `<li><a href="/news/${esc(n.slug)}">${esc(n.headline)}</a></li>`).join('')}</ul>` : ''}
       </article>`;
     };
     if (current !== revision) return;
-    root.innerHTML = `<div class="cards">${mine.map((p: any, i: number) => card(p, profiles[i])).join('')}</div>`;
+    setBusy(root, false);
+    const err = tourFailed
+      ? `<div class="my-error">${errorHtml('Could not load tournament matches. Check your connection and try again.', { retryAttr: 'data-my-retry', inline: true })}</div>`
+      : '';
+    root.innerHTML = `${err}<div class="cards">${mine.map((p: any, i: number) => card(p, profiles[i])).join('')}</div>`;
   };
   root.onclick = e => {
-    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-add],[data-drop]');
+    const target = e.target as HTMLElement;
+    if (target.closest('[data-my-retry]')) {
+      void draw();
+      return;
+    }
+    const b = target.closest<HTMLButtonElement>('[data-add],[data-drop]');
     if (!b) return;
     toggleFollow(b.dataset.add || b.dataset.drop, b.dataset.name);
-    draw();
+    void draw();
   };
   draw();
 }

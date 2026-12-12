@@ -162,10 +162,6 @@ th.num {
   margin-top: var(--s3);
   max-width: 70ch;
 }
-.empty {
-  color: var(--mut);
-  padding: var(--s5) 0;
-}
 .credit {
   color: var(--mut);
   font-size: var(--t-xs);
@@ -1626,15 +1622,6 @@ kbd {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-#sr .s-empty {
-  padding: var(--s4);
-  color: var(--mut);
-  font-size: var(--t-sm);
-}
-#sr .s-empty a {
-  color: var(--fg);
-  font-weight: 600;
 }
 
 /* Menu dialog groups */

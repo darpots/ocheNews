@@ -244,10 +244,12 @@ const playCards = [
             <span class="ne-tv"><Fragment set:html={tvBadge(nextEvent.broadcaster)} /></span>
           </a>
         ) : (
-          <div class="v2-no-fixtures">
+          <div class="v2-no-fixtures empty state-empty">
             <h2>Oche News</h2>
-            <p>No matches scheduled today.</p>
-            <a class="btn btn--primary" href="/calendar">View the calendar</a>
+            <p>No matches today. <a href="/calendar">See the calendar</a> for the next event.</p>
+            <div class="state-empty__actions">
+              <a class="btn btn--primary" href="/calendar">See the calendar</a>
+            </div>
           </div>
         )}
       </div>
@@ -264,7 +266,7 @@ const playCards = [
         </div>
       )}
 
-      <p class="ft-fresh" id="ft-fresh" hidden></p>
+      <div class="ft-fresh" id="ft-fresh" role="status" aria-live="polite" hidden={!isOn}></div>
       <p class="visually-hidden" id="ft-status" aria-live="polite"></p>
     </section>
 
@@ -277,7 +279,7 @@ const playCards = [
         {order.length > 0 ? (
           <ol class="oop" id="oop" set:html={order.slice(0, 6).map((f: any) => oopRow(f, isOn && feature?.f?.id === f.id)).join('')} />
         ) : (
-          <p class="note">No matches scheduled today.</p>
+          <p class="empty state-empty">No matches today. <a href="/calendar">See the calendar</a> for the next event.</p>
         )}
         <p class="note">All times UK. # is the world ranking; Q is a qualifier.{order.length > 6 ? ` ${order.length - 6} more on the schedule.` : ''}</p>
       </section>

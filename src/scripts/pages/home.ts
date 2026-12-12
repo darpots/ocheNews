@@ -67,6 +67,7 @@ function init() {
     let base: any = null,
       feed: unknown,
       lastOk = 0,
+      fetchFailed = false,
       // A match was on when the page was built: until the first good refresh, that's what's showing.
       inPlayNow = box.dataset.mode === 'now',
       said = '';
@@ -93,17 +94,38 @@ function init() {
     const showFresh = () => {
       if (!fresh) return;
       if (!lastOk) {
-        const cold = inPlayNow && (!navigator.onLine || Date.now() - loadedAt > 30_000);
-        box.classList.toggle('stale', cold);
+        const cold = fetchFailed || (inPlayNow && (!navigator.onLine || Date.now() - loadedAt > 30_000));
+        box.classList.toggle('stale', cold && inPlayNow);
         if (!cold) return;
-        setText(fresh, `Couldn't reach live scores · showing ${clock(builtAt).slice(0, 5)}`);
+        patch(
+          fresh,
+          `<span>Could not reach live scores. Showing scores from ${clock(builtAt).slice(0, 5)}.</span><button type="button" class="btn" data-home-retry>Try again</button>`,
+        );
       } else {
-        const stale = !navigator.onLine || (inPlayNow && Date.now() - lastOk > 60_000);
+        const stale = fetchFailed || !navigator.onLine || (inPlayNow && Date.now() - lastOk > 60_000);
         box.classList.toggle('stale', stale);
-        setText(fresh, stale ? `Reconnecting… last update ${clock(lastOk)}` : `Updated ${clock(lastOk)}`);
+        patch(
+          fresh,
+          stale
+            ? `<span>Could not update live scores. Last update ${clock(lastOk)}.</span><button type="button" class="btn" data-home-retry>Try again</button>`
+            : `<span>Updated ${clock(lastOk)}</span>`,
+        );
       }
       if (fresh.hidden) fresh.hidden = false;
     };
+    const onRetryClick = (e: Event) => {
+      if (!(e.target as HTMLElement).closest('[data-home-retry]')) return;
+      fetchFailed = false;
+      void refresh()
+        .then(ok => {
+          fetchFailed = ok === false;
+        })
+        .catch(() => {
+          fetchFailed = true;
+        })
+        .finally(showFresh);
+    };
+    fresh?.addEventListener('click', onRetryClick);
     window.addEventListener('offline', showFresh);
     showFresh();
     staleTimer = window.setInterval(() => {
@@ -234,7 +256,17 @@ function init() {
       return !liveDown(lv);
     };
     const poll = pollLive(
-      () => refresh().finally(showFresh),
+      () =>
+        refresh()
+          .then(ok => {
+            fetchFailed = ok === false;
+            return ok;
+          })
+          .catch(err => {
+            fetchFailed = true;
+            throw err;
+          })
+          .finally(showFresh),
       () => (isPushing() ? PUSH_TICK : LIVE_TICK),
     );
     document.addEventListener(
@@ -243,6 +275,7 @@ function init() {
         poll.stop();
         unwatch(onPush);
         window.removeEventListener('offline', showFresh);
+        fresh?.removeEventListener('click', onRetryClick);
         clearInterval(staleTimer);
         clearTimeout(holdTimer);
         stopHolding();

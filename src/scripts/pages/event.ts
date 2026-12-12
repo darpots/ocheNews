@@ -18,6 +18,7 @@ import {
 } from '../../lib/render-matches.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
+import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
 
 let stopPolling: (() => void) | undefined;
 function init() {
@@ -147,15 +148,46 @@ function init() {
   };
   remember();
   const live = t.start <= today && t.end >= today;
+  const boardError = document.getElementById('board-error');
   document.getElementById('phase')!.textContent = live ? 'Tournament in progress' : t.end < today ? 'Completed' : 'Coming up';
   const empty = () =>
     t.draw?.matches?.length
-      ? `<div class="empty"><h3>The draw is out</h3><p>The order of play appears here as soon as the PDC publishes it. <a href="#draw" data-show-draw>See the full draw</a>.</p></div>`
+      ? emptyHtml('The order of play appears once the PDC publishes it. <a href="#draw" data-show-draw>See the full draw</a>.', {
+          heading: 'The draw is out',
+          box: true,
+        })
       : t.start > today
-        ? `<div class="empty"><h3>The draw isn't out yet</h3><p>The full schedule appears here as soon as the PDC publishes the draw and order of play.</p></div>`
-        : `<div class="empty"><h3>No matches published</h3><p>The PDC hasn't published fixtures for this event.</p></div>`;
+        ? emptyHtml('The full schedule appears once the PDC publishes the draw. <a href="/calendar">See the calendar</a> for other events.', {
+            heading: 'The draw is not out yet',
+            box: true,
+          })
+        : emptyHtml('The PDC has not published fixtures for this event. <a href="/calendar">See the calendar</a> for upcoming events.', {
+            heading: 'No matches published',
+            box: true,
+          });
+  const clearBoardError = () => {
+    if (!boardError) return;
+    boardError.hidden = true;
+    boardError.innerHTML = '';
+  };
+  const showBoardError = () => {
+    setBusy(board, false);
+    if (!days.length) {
+      patch(document.getElementById('days'), '');
+      board.innerHTML = errorHtml('Could not load the schedule. Check your connection and try again.', { retryAttr: 'data-event-retry' });
+      return;
+    }
+    if (boardError) {
+      boardError.innerHTML = errorHtml('Could not update live scores. Check your connection and try again.', {
+        retryAttr: 'data-event-retry',
+        inline: true,
+      });
+      boardError.hidden = false;
+    }
+  };
 
   const paint = (animate = false) => {
+    setBusy(board, false);
     if (!days.length) {
       patch(document.getElementById('days'), '');
       patch(board, empty());
@@ -278,9 +310,13 @@ function init() {
     if (!b) return;
     current = b.dataset.round!;
     remember();
-    paint();
+    const willFetch = live || (!document.hidden && (t.end >= today || !isComplete));
+    if (days.length || !willFetch) paint();
+    else setBusy(board, true);
   });
-  paint();
+  const willFetch = live || (!document.hidden && (t.end >= today || !isComplete));
+  if (days.length || !willFetch) paint();
+  else setBusy(board, true);
 
   // Live refresh straight from the PDC feed while the event is on.
   const refresh = async () => {
@@ -372,6 +408,29 @@ function init() {
     document.querySelector('.viewtabs')!.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 
+  const scheduleSection = document.getElementById('tschedule');
+  const retryFetch = () => {
+    clearBoardError();
+    if (!days.length) {
+      setBusy(board, true);
+      board.innerHTML = skelHtml('Loading schedule', 'cards', 3);
+    }
+    void refresh()
+      .then(async () => {
+        await liveTick(false);
+        repaintSchedule();
+        clearBoardError();
+      })
+      .catch(() => {
+        showBoardError();
+      });
+  };
+  scheduleSection?.addEventListener('click', e => {
+    if ((e.target as HTMLElement).closest('[data-event-retry]')) {
+      retryFetch();
+    }
+  });
+
   let scheduleAt = 0;
   let poll: ReturnType<typeof pollLive> | undefined;
   if (live) {
@@ -394,7 +453,10 @@ function init() {
           repaintSchedule();
           setText(document.getElementById('updated'), `· updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}`);
         }
-        return scheduleOk && scoresOk !== false;
+        const ok = scheduleOk && scoresOk !== false;
+        if (ok) clearBoardError();
+        else showBoardError();
+        return ok;
       },
       () => (isPushing() ? PUSH_TICK : LIVE_TICK),
     );
@@ -408,8 +470,11 @@ function init() {
       .then(async () => {
         await liveTick(false);
         repaintSchedule();
+        clearBoardError();
       })
-      .catch(() => {});
+      .catch(() => {
+        showBoardError();
+      });
   }
 }
 document.addEventListener('astro:page-load', init);

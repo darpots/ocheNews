@@ -91,7 +91,7 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
           {x.nx ? (
             <span> Next up: <a href={`/tournament/${x.nx.id}`}>{x.nx.name}</a>, {dateRange(x.nx.start, x.nx.end)}{x.key !== 'yesterday' && <> ({x.wait === 1 ? 'the day after' : `in ${x.wait} days`})</>}. <a href="/calendar">Full calendar</a></span>
           ) : (
-            <span> <a href="/calendar">See the calendar</a></span>
+            <span> <a href="/calendar">See the calendar</a> for upcoming events.</span>
           )}
         </p>
       )}

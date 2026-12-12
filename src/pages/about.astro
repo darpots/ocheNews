@@ -74,7 +74,7 @@ import { SITE } from '../lib/site.mjs';
           form.reset();
           status.textContent = 'Thanks, your message has been sent.';
         } catch {
-          status.textContent = 'Sorry, that didn’t send. Please try again in a minute.';
+          status.textContent = 'Could not send your message. Try again in a minute.';
         } finally { btn.disabled = false; }
       };
     }

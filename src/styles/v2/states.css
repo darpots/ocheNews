@@ -1,0 +1,345 @@
+/* Shared loading, empty and error states for Oche News V2 (dark-only).
+   Loading uses reserved-height .skel blocks with subtle shimmer (reduced-motion safe)
+   and aria-busy="true" on the live region. Errors state what failed and what to do,
+   paired with a .btn "Try again" control where retrying makes sense. Empty states
+   direct the visitor with plain copy and non-underlined links. */
+
+:root {
+  --skel-bg: var(--bg-2);
+  --skel-hi: rgb(255 255 255 / 0.06);
+}
+
+.on-stage,
+.stage {
+  --skel-bg: rgb(255 255 255 / 0.06);
+  --skel-hi: rgb(255 255 255 / 0.13);
+}
+
+.dialog {
+  --skel-bg: var(--bg-3);
+  --skel-hi: rgb(255 255 255 / 0.08);
+}
+
+/* ---------- loading skeletons ---------- */
+
+.skel {
+  display: block;
+  border-radius: var(--r-md);
+  background-color: var(--skel-bg);
+  background-image: linear-gradient(90deg, transparent 0%, var(--skel-hi) 50%, transparent 100%);
+  background-repeat: no-repeat;
+  background-size: 200% 100%;
+  animation: skel-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes skel-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skel {
+    animation: none;
+    background-image: none;
+  }
+}
+
+.skel-stack {
+  display: grid;
+  gap: var(--s3);
+}
+
+.skel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: var(--s4);
+}
+
+.skel--line {
+  height: 18px;
+  width: min(260px, 70%);
+  border-radius: var(--r-sm);
+}
+
+.skel--bar {
+  height: 68px;
+}
+
+.skel--row {
+  height: 52px;
+}
+
+.skel--card {
+  height: 112px;
+}
+
+.skel--player {
+  height: 220px;
+}
+
+/* Match centre reserved-height loading skeleton (matches hero and body heights to keep CLS at 0). */
+.skel-match {
+  min-block-size: 490px;
+  padding-bottom: var(--s5);
+}
+
+.skel-match__meta {
+  height: 18px;
+  width: min(240px, 60%);
+  margin: 0 auto;
+  border-radius: var(--r-sm);
+}
+
+.skel-match__board {
+  display: grid;
+  grid-template-columns: 1fr minmax(56px, 22%) 1fr;
+  align-items: center;
+  gap: var(--s4);
+  margin: var(--s5) auto 0;
+  max-width: 760px;
+}
+
+.skel-match__side {
+  height: 270px;
+}
+
+.skel-match__score {
+  height: 80px;
+}
+
+.skel-match__body {
+  display: grid;
+  gap: var(--s3);
+  padding-top: 22px;
+}
+
+.skel-match__body .skel {
+  height: 38px;
+}
+
+.skel-match__body .skel:first-child {
+  width: min(320px, 100%);
+}
+
+@media (max-width: 760px) {
+  .skel-match {
+    min-block-size: 410px;
+  }
+  .skel-match__side {
+    height: 170px;
+  }
+}
+
+/* ---------- shared empty states ---------- */
+
+.empty,
+.state-empty {
+  color: var(--mut);
+  font-size: var(--t-md);
+  line-height: 1.5;
+  padding: var(--s5) 0;
+  margin: 0;
+  text-align: left;
+}
+
+.empty h3,
+.state-empty h3 {
+  color: var(--fg);
+  font-size: var(--t-lg);
+  margin: 0 0 var(--s1);
+}
+
+.empty p,
+.state-empty p {
+  margin: 0;
+  color: var(--mut);
+  max-width: 60ch;
+}
+
+.empty a,
+.state-empty a,
+.state-error a {
+  color: var(--link);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.empty a:hover,
+.state-empty a:hover,
+.state-error a:hover {
+  color: var(--hover);
+  text-decoration: none;
+}
+
+.state-empty__actions,
+.state-error__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s4);
+}
+
+.state-empty--stage {
+  min-block-size: 490px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: var(--s3);
+  padding: var(--s6) var(--s4);
+  color: var(--stage-fg);
+}
+
+.state-empty--stage p {
+  color: var(--fg-2);
+  max-width: 44ch;
+  margin: 0;
+}
+
+.state-empty--stage .state-empty__actions {
+  justify-content: center;
+  margin-top: var(--s2);
+}
+
+@media (max-width: 760px) {
+  .state-empty--stage {
+    min-block-size: 410px;
+  }
+}
+
+.state-empty--box {
+  padding: var(--s5);
+  border: var(--hair) solid var(--rule);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+}
+
+/* ---------- shared error states ---------- */
+
+.state-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--s3);
+  padding: var(--s5);
+  border: var(--hair) solid var(--rule-2);
+  border-left: 3px solid var(--p1);
+  border-radius: var(--r-md);
+  background: var(--bg-2);
+  color: var(--fg-2);
+  font-size: var(--t-md);
+  line-height: 1.45;
+}
+
+.state-error p {
+  margin: 0;
+  max-width: 58ch;
+  color: var(--fg-2);
+}
+
+.state-error--inline {
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s2) var(--s4);
+  padding: var(--s2) var(--s4);
+  font-size: var(--t-sm);
+}
+
+.state-error--inline .btn {
+  min-height: 36px;
+  padding: 0 var(--s4);
+  font-size: var(--t-sm);
+}
+
+.state-error--stage {
+  min-block-size: 490px;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border: 0;
+  background: transparent;
+  padding: var(--s6) var(--s4);
+  color: var(--stage-fg);
+}
+
+.state-error--stage p {
+  color: var(--fg-2);
+  max-width: 44ch;
+}
+
+@media (max-width: 760px) {
+  .state-error--stage {
+    min-block-size: 410px;
+  }
+}
+
+.state-error[hidden],
+.state-empty[hidden],
+.search-state[hidden] {
+  display: none;
+}
+
+/* ---------- search dialog state container ---------- */
+
+.search-state {
+  padding: var(--s4);
+  min-height: 184px;
+}
+
+.search-state .state-empty {
+  padding: 0;
+  font-size: var(--t-sm);
+}
+
+.search-state .state-error {
+  padding: var(--s4);
+  font-size: var(--t-sm);
+}
+
+.search-state .skel--row {
+  height: 44px;
+}
+
+/* ---------- home live freshness row (reserved height to prevent CLS) ---------- */
+
+.home-stage .ft-fresh {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s2) var(--s3);
+  min-height: 44px;
+  padding: var(--s2) var(--s5) var(--s3);
+  color: var(--stage-mut);
+  font-size: var(--t-xs);
+}
+
+.home-stage .ft-fresh[hidden] {
+  display: none;
+}
+
+.home-stage .ft-fresh .btn {
+  min-height: 32px;
+  padding: 0 var(--s3);
+  font-size: var(--t-xs);
+}
+
+/* ---------- reserved heights while loading (zero CLS on state swap) ---------- */
+
+#board {
+  min-block-size: 360px;
+}
+
+.h2h-meet .h2h {
+  min-height: 290px;
+}
+
+.h2h-meet .note:empty {
+  display: none;
+}

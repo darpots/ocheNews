@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import '../styles/v2/tokens.css';
 import '../styles/v2/base.css';
+import '../styles/v2/states.css';
 import displayFont from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
 import Analytics from '@vercel/analytics/astro';
 import SpeedInsights from '@vercel/speed-insights/astro';
@@ -288,6 +289,7 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
         <button class="btn btn--ghost" type="button" data-close-search>Close</button>
       </div>
       <ul id="sr" role="listbox" aria-label="Search results"></ul>
+      <div id="sr-state" class="search-state" hidden></div>
     </dialog>
 
     <dialog id="tvs-pop" class="dialog tv-dialog" aria-labelledby="tvs-title">

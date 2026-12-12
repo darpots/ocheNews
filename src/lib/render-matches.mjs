@@ -95,7 +95,8 @@ export function renderDay(t, day, portraits, round = '') {
     .filter(s => !round || roundLabel(s.name) === round)
     .flatMap(s => s.fixtures.filter(f => f.date === day && !hide.has(f.id)).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
-  if (!all.length) return `<div class="empty"><h3>No matches on this day</h3><p>Pick another day above.</p></div>`;
+  if (!all.length)
+    return `<div class="empty state-empty state-empty--box"><h3>No matches on this day</h3><p>Pick another round above or <a href="/calendar">see the calendar</a>.</p></div>`;
   // Redrawn events: when each round still to be drawn will be ("Drawn after the Last 32").
   const notes = drawNotes(t);
   const blocks = [];
@@ -276,7 +277,7 @@ export function renderRound(t, rounds, key, portraits) {
   if (!r) return renderDay(t, '', portraits);
   const hide = unknownMatches(t);
   if (r.fixtures.every(f => hide.has(f.id)))
-    return `<div class="empty"><h3>${esc(key)}: ${esc(r.when)}</h3><p>The matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
+    return `<div class="empty state-empty state-empty--box"><h3>${esc(key)}: ${esc(r.when)}</h3><p>Matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
   if (r.dates.length === 1) return renderDay(t, r.dates[0], portraits, key);
   return r.dates.map(d => `<div class="dayblock"><h2 class="dayhead">${esc(longDate(d))}</h2>${renderDay(t, d, portraits, key)}</div>`).join('');
 }
@@ -297,7 +298,7 @@ export function renderBlog(t, day, stories = [], live = false) {
     .flatMap(s => s.fixtures.filter(f => f.date === day).map(f => ({ ...f, stage: s.name })))
     .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
   if (!all.length)
-    return `<div class="empty"><h3>Nothing to report on this day</h3><p>Pick a day with matches on the Schedule tab and the blog follows it.</p></div>`;
+    return `<div class="empty state-empty state-empty--box"><h3>No updates for this day</h3><p>Pick a day with matches on the Schedule tab to follow the blog.</p></div>`;
   const name = p => esc(p?.name || 'TBC');
   const n2 = v => (v == null ? null : Number(v).toFixed(2));
   const entry = f => {

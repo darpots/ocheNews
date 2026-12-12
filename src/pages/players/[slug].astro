@@ -218,7 +218,7 @@ const boardNums = BOARD.map((n, i) => {
             </tbody>
           </table>
         ) : (
-          <p class="empty">No recent matches recorded.</p>
+          <p class="empty state-empty">No recent matches recorded. <a href="/calendar">See the calendar</a> for upcoming events.</p>
         )}
       </section>
 
@@ -261,7 +261,7 @@ const boardNums = BOARD.map((n, i) => {
             </details>
           </>
         ) : (
-          <p class="empty">Not enough events with averages yet.</p>
+          <p class="empty state-empty">Not enough events with averages yet. <a href="/stats">See tour stats</a> for 12-month leaders.</p>
         )}
       </section>
     </div>

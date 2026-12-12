@@ -33,7 +33,10 @@ const news = (await getCollection('news'))
   <section aria-labelledby="fol-h">
     <h2 id="fol-h">Players you follow</h2>
     <div id="my">
-      <div class="empty"><h3>Follow a few players to start</h3><p>Tap to follow, or find anyone with search.</p></div>
+      <div class="empty state-empty">
+        <h3>No players followed yet</h3>
+        <p>Pick a player below or <a href="/rankings">browse the rankings</a>.</p>
+      </div>
       <div class="sugg">{players.slice(0, 16).map(p => (
         <button type="button" class="chip" data-add={p.id} data-name={p.name}>☆ {p.name}</button>
       ))}</div>
@@ -80,6 +83,7 @@ const news = (await getCollection('news'))
   /* Keep Settings below the initial viewport while the personalized cards load. */
   .follows { min-block-size: calc(100svh - 90px); }
   #my :global(.sugg) { display: flex; flex-wrap: wrap; gap: var(--s2); margin-top: var(--s4); }
+  #my :global(.my-error) { margin-bottom: var(--s4); }
   #my :global(.cards) { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--s4); }
   #my :global(.pc) { padding: var(--s4); display: flex; flex-direction: column; gap: var(--s3); border: var(--hair) solid var(--rule); border-radius: var(--r-md); background: var(--bg-2); }
   #my :global(.pc header) { display: flex; align-items: center; gap: var(--s3); }

@@ -14,6 +14,7 @@ import { compare, legend, runAvg, legTable, wireTip, wireLegs } from './charts';
 import { winChanceBox, headToHead, formTape } from './form';
 import { demoOn, demoFrame, DEMO_TICK } from './demo';
 import { completeTimeline, fixtureUrl, matchFormat, readTimeline, type TimelineDoc } from './timeline';
+import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
 
 type LiveStats = NonNullable<LiveMatch['stats']>[number];
 
@@ -75,10 +76,17 @@ async function load() {
   if (!mh) return;
   const loadingBody = document.getElementById('match-loading-body')!;
   if (!id) {
+    setBusy(mh, false);
     loadingBody.hidden = true;
-    patch(mh, '<div class="loading">No match selected. Open a match from a tournament page.</div>');
+    mh.innerHTML = emptyHtml(
+      'No match selected. Open a match from the <a href="/matches">current tournament</a> or <a href="/calendar">see the calendar</a>.',
+      {
+        stage: true,
+      },
+    );
     return;
   }
+  if (!currentFixture) setBusy(mh, true);
   clearTimeout(timer);
   const run = (activeLoad = Symbol());
   const isCurrent = () => activeLoad === run && !document.hidden && mh.isConnected;
@@ -266,13 +274,14 @@ async function load() {
     const isLive = /live|progress/i.test(a.status);
     const incompleteSets = completedSetPlay && (legs.some(l => l.winner == null) || new Set(legs.map(l => l.set)).size < setTotal);
     if (isResult && noLegs)
-      html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring. ' : ''}Leg-by-leg detail is currently unavailable.</p>`;
+      html += `<p class="inplay"><b>Result confirmed.</b> ${liveStats ? 'Stats are from PDC live scoring. ' : ''}Leg-by-leg detail is not available yet.</p>`;
     winChanceBox(f, !isResult);
     if (started && noLegs && !m?.stats && !sync?.holdKey)
-      html += `<p class="inplay"><span class="live-dot">On now</span> Scores will show here as soon as the game is in play.</p>`;
+      html += `<p class="inplay"><span class="live-dot">On now</span> Scores appear here once the first leg begins.</p>`;
     // Replace the skeleton outright so the browser never treats its blocks as moving score content.
     if (currentFixture) patch(mh, html);
     else mh.innerHTML = html;
+    setBusy(mh, false);
     loadingBody.hidden = true;
     staleNote.hidden = true;
     retryDelay = 8_000;
@@ -288,7 +297,7 @@ async function load() {
     };
     show(mb, !meta?.participant1Data && noLegs);
     const wait = document.getElementById('mb-wait')!;
-    setText(wait, isResult ? 'Match stats are currently unavailable.' : 'Match stats appear here after the first leg.');
+    setText(wait, isResult ? 'Match stats are not available for this match yet.' : 'Match stats appear here after the first leg.');
     show(wait, !mb.hidden);
     mb.querySelectorAll<HTMLElement>('.block:not(:first-child)').forEach(b => show(b, noLegs));
     if (t?.data) {
@@ -320,11 +329,12 @@ async function load() {
     if (!isCurrent()) return;
     ftCache.at = 0;
     clearTimeout(holdTimer);
+    setBusy(mh, false);
     loadingBody.hidden = true;
     if (currentFixture) {
       staleNote.hidden = false;
     } else {
-      patch(mh, '<div class="loading">This match could not be loaded.<button type="button" class="btn" id="match-retry">Retry</button></div>');
+      mh.innerHTML = errorHtml('Could not load this match. Check your connection and try again.', { retryId: 'match-retry', stage: true });
     }
     timer = window.setTimeout(load, retryDelay);
     retryDelay = Math.min(retryDelay * 2, 60_000);
@@ -337,8 +347,19 @@ wireShare();
 // Match tabs: remembered while the page is open (each poll keeps the choice).
 document.addEventListener('click', e => {
   const target = e.target as HTMLElement;
-  if (target.closest('#match-retry')) {
+  if (target.closest('#match-retry, #match-stale-retry')) {
+    const mh = document.getElementById('mh');
+    const loadingBody = document.getElementById('match-loading-body');
+    if (mh && !currentFixture) {
+      setBusy(mh, true);
+      mh.innerHTML = skelHtml('Loading match', 'match');
+      if (loadingBody) loadingBody.hidden = false;
+    }
     refresh();
+    return;
+  }
+  if (target.closest('[data-match-h2h-retry]')) {
+    if (currentFixture) void headToHead(currentFixture);
     return;
   }
   const b = target.closest<HTMLButtonElement>('#mtabs [data-mt]');

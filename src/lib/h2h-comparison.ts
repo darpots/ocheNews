@@ -55,9 +55,18 @@ export function renderComparison(a: ComparisonPlayer, b: ComparisonPlayer) {
             .join('')}
         </div>
       </section>
-      <section class="h2h-meet">
+      <section class="h2h-meet" id="h-meet" aria-busy="true">
         <h2>Every meeting</h2>
-        <p class="note" id="h-sum">Loading…</p>
-        <div class="h2h" id="h-list"></div>
+        <p class="note" id="h-sum"></p>
+        <div class="h2h" id="h-list">
+          <span class="visually-hidden" role="status">Loading head-to-head meetings</span>
+          <div class="skel-stack" aria-hidden="true">
+            <div class="skel skel--line"></div>
+            <div class="skel skel--bar"></div>
+            <div class="skel skel--row"></div>
+            <div class="skel skel--row"></div>
+            <div class="skel skel--row"></div>
+          </div>
+        </div>
       </section>`;
 }

@@ -67,9 +67,12 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
       </details>
     )}
     <CalendarMonths entries={ahead} eagerCount={2} />
-    <p class="empty" id="cal-empty" hidden>
-      No events match this filter.
-    </p>
+    <div class="empty state-empty" id="cal-empty" hidden>
+      <p>No events match this filter. Show all channels to see the full schedule.</p>
+      <div class="state-empty__actions">
+        <button type="button" class="btn" id="cal-reset">Show all events</button>
+      </div>
+    </div>
   </div>
 
   <p class="credit">
@@ -101,6 +104,13 @@ const channels = ['sky', 'itv', 'pdctv'].filter(c => events.some(e => e.broadcas
         apply();
       });
       majors?.addEventListener('change', apply);
+      document.getElementById('cal-reset')?.addEventListener('click', () => {
+        ch = 'all';
+        const allRadio = document.querySelector<HTMLInputElement>('[data-cal-filter] input[value="all"]');
+        if (allRadio) allRadio.checked = true;
+        if (majors) majors.checked = false;
+        apply();
+      });
     }
     document.addEventListener('astro:page-load', init);
   </script>

@@ -39,7 +39,8 @@ export function h2hSummary(games, word = 'previous meeting') {
 
 /** Wins either side of a split bar, then the last six meetings. names: [A, B] as shown. */
 export function renderH2H(games, names) {
-  if (!games.length) return `<p class="muted hh-none">${esc(names[0])} and ${esc(names[1])} haven't met in a PDC event.</p>`;
+  if (!games.length)
+    return `<p class="empty state-empty hh-none">${esc(names[0])} and ${esc(names[1])} haven't met in a PDC event. <a href="/h2h">Compare other players</a>.</p>`;
   const wins = [0, 1].map(k => games.filter(g => g.w === k).length),
     draws = games.length - wins[0] - wins[1];
   const pct = n => (n / games.length) * 100;

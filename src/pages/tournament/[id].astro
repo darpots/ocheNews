@@ -154,7 +154,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   <section class="wrap tnews" id="tnews" role="tabpanel" aria-labelledby="vt-news" hidden>
     {news.length ? (
       <NewsFeed stories={news} idBase="tn" eager={false} />
-    ) : <div class="empty"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them.</p></div>}
+    ) : <div class="empty state-empty state-empty--box"><h3>No stories yet</h3><p>Reports on this event appear here as the newsdesk publishes them. <a href="/news">Browse all news</a>.</p></div>}
   </section>
 
   <section class="wrap tdraw" id="tdraw" role="tabpanel" aria-labelledby="vt-draw" hidden>
@@ -169,8 +169,19 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   <section class="wrap tblog" id="tblog" role="tabpanel" aria-labelledby="vt-blog" hidden set:html={days.length ? renderBlog(t, def, blogNews, t.start <= buildDay && t.end >= buildDay) : ''} />
 
   <section class="wrap" id="tschedule" role="tabpanel" aria-labelledby="vt-schedule">
+    <div id="board-error" class="board-error" hidden></div>
     <div class="days" id="days" role="group" aria-label="Choose a round" set:html={rounds.length ? (rounds.length > 1 ? `<button class="day all" data-round="all" aria-pressed="false"><span>All rounds</span><b>Every match</b></button>` : '') + renderTabs(rounds, defRound) : ''} />
-    <div id="board" class="board" data-day={def} set:html={rounds.length ? renderRound(t, rounds, defRound, portraits) : '<div class="empty" id="loading"><span class="spinner"></span><h3>Loading the schedule…</h3></div>'} />
+    <div
+      id="board"
+      class="board"
+      data-day={def}
+      aria-busy={rounds.length ? undefined : 'true'}
+      set:html={
+        rounds.length
+          ? renderRound(t, rounds, defRound, portraits)
+          : '<span class="visually-hidden" role="status">Loading schedule</span><div class="skel-stack" id="loading" aria-hidden="true"><div class="skel skel--card"></div><div class="skel skel--card"></div><div class="skel skel--card"></div></div>'
+      }
+    />
   </section>
 
   <script is:inline type="application/json" id="t-data" set:html={jsonForScript({ t, portraits, blogNews })}></script>
@@ -341,8 +352,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .days :global(.day.on) { border-top-color: var(--board-red); }
   .days :global(.day.on span) { color: var(--name); }
   .board { margin-bottom: var(--s5); }
-  .board :global(.spinner) { display: inline-block; width: 26px; height: 26px; border-radius: 50%; border: 3px solid var(--rule); border-top-color: var(--board-red); animation: spin 0.8s linear infinite; margin-bottom: 10px; }
-  @keyframes spin { to { transform: rotate(360deg); } }
+  .board-error { margin-top: var(--s4); }
   .board :global(.session) { display: flex; align-items: baseline; gap: var(--s3); flex-wrap: wrap; margin: var(--s6) 0 var(--s2); padding-bottom: var(--s2); border-bottom: 2px solid var(--fg); font-size: var(--t-sm); }
   .board :global(.session b) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster); font-size: 28px; line-height: 1; text-transform: uppercase; }
   .board :global(.session span) { color: var(--mut); font-weight: 600; }

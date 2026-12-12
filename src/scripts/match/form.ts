@@ -7,6 +7,7 @@ import { patch } from '../../lib/morph.mjs';
 import { esc } from '../../lib/html.mjs';
 import type { Fixture, Participant } from '../../lib/pdc-types';
 import { COLOURS, surname } from './names';
+import { errorHtml, setBusy, skelHtml } from '../site/states';
 
 // Form ratings (player id → [rating, rank]), written into the page at build time.
 let ratings: Record<string, [number, number]> | null = null;
@@ -54,13 +55,20 @@ export async function headToHead(f: Fixture) {
     ids = [String(a.participant1?.participantID || ''), String(a.participant2?.participantID || '')];
   if (!ids[0] || !ids[1]) return;
   box.dataset.done = f.id;
+  box.hidden = false;
+  setBusy(box, true);
+  sub.textContent = '';
+  out.innerHTML = skelHtml('Loading head-to-head meetings', 'h2h', 3);
   try {
     const games = await fetchH2H(ids[0], ids[1], f.id);
+    setBusy(box, false);
     sub.textContent = h2hSummary(games);
     out.innerHTML = renderH2H(games, [surname(a.participant1), surname(a.participant2)]);
-    box.hidden = false;
   } catch {
-    /* head to head is optional */
+    box.dataset.done = '';
+    setBusy(box, false);
+    sub.textContent = '';
+    out.innerHTML = errorHtml('Could not load head-to-head meetings. Check your connection and try again.', { retryAttr: 'data-match-h2h-retry' });
   }
 }
 
@@ -71,6 +79,9 @@ export async function formTape(ps: Participant[]) {
   const box = document.getElementById('tape'),
     tp = document.getElementById('tp');
   if (!box || !tp) return;
+  box.hidden = false;
+  setBusy(box, true);
+  tp.innerHTML = skelHtml('Loading recent form', 'rows', 3);
   const prof: Profile[] = await Promise.all(
     ps.map(p =>
       fetch(`/data/players/${p?.participantID}.json`)
@@ -78,6 +89,7 @@ export async function formTape(ps: Participant[]) {
         .catch(() => null),
     ),
   );
+  setBusy(box, false);
   if (!prof.some(Boolean)) {
     box.hidden = true;
     return;

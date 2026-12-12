@@ -14,16 +14,28 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   <h1 class="visually-hidden" id="match-title">Match centre</h1>
   <p class="visually-hidden" id="match-score-status" aria-live="polite" aria-atomic="true"></p>
   <section class="mhead stage on-stage">
-    <div class="mh-in" id="mh">
-      <div class="match-skeleton">
-        <p role="status">Loading match…</p>
-        <div class="match-skeleton__board" aria-hidden="true"><i></i><i></i><i></i></div>
+    <div class="mh-in" id="mh" aria-busy="true">
+      <span class="visually-hidden" role="status">Loading match</span>
+      <div class="skel-match" aria-hidden="true">
+        <div class="skel skel-match__meta"></div>
+        <div class="skel-match__board">
+          <div class="skel skel-match__side"></div>
+          <div class="skel skel-match__score"></div>
+          <div class="skel skel-match__side"></div>
+        </div>
       </div>
     </div>
     <p class="tv-holding" id="mh-sync" hidden></p>
   </section>
-  <div class="match-skeleton__body" id="match-loading-body" aria-hidden="true"><i></i><i></i><i></i></div>
-  <p class="muted" id="match-stale" role="status" hidden>Showing the last available score. Reconnecting…</p>
+  <div class="skel-match__body" id="match-loading-body" aria-hidden="true">
+    <div class="skel"></div>
+    <div class="skel"></div>
+    <div class="skel"></div>
+  </div>
+  <div class="state-error state-error--inline match-stale" id="match-stale" role="alert" hidden>
+    <p>Could not update live scores. Showing the last available score.</p>
+    <button type="button" class="btn" id="match-stale-retry">Try again</button>
+  </div>
 
   <!-- Match stats are the default. Head to head and form load on demand. -->
   <div id="mtabbed">
@@ -31,7 +43,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     <button class="mt" role="tab" data-mt="stats" aria-selected="true">Match stats</button>
     <button class="mt" role="tab" data-mt="h2h" aria-selected="false">Head to head &amp; form</button>
   </div>
-  <p class="muted mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
+  <p class="empty state-empty mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
 
   <!-- Before and during a match: each player's chance of winning, from their Elo ratings -->
   <section class="h2h wchance" id="wc" hidden>
@@ -82,22 +94,9 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 <style>
   .mhead { margin-top: 0; color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
   .mh-in { padding: var(--s5) 0 0; min-height: 300px; }
-  .mh-in :global(.loading) { padding: 80px 0; text-align: center; color: rgba(255, 255, 255, .75); }
   /* Loading and short match states keep the footer below the first viewport. */
   .match-page { min-block-size: 100svh; }
-  .match-skeleton { min-block-size: 490px; padding-bottom: var(--s5); text-align: center; }
-  .match-skeleton p { margin: 0; }
-  .match-skeleton__board { display: grid; grid-template-columns: 1fr minmax(56px, 22%) 1fr; align-items: center; gap: var(--s4); margin: var(--s5) auto; max-width: 760px; }
-  .match-skeleton__board i { display: block; height: 270px; border-radius: var(--r-md); background: rgb(255 255 255 / .06); }
-  .match-skeleton__board i:nth-child(2) { height: 80px; }
-  .match-skeleton__body { padding-top: 22px; }
-  .match-skeleton__body i { display: block; height: 38px; margin-bottom: var(--s3); border-radius: var(--r-md); background: var(--bg-2); }
-  .match-skeleton__body i:first-child { width: min(320px, 100%); }
-  .mh-in :global(.loading .btn) { display: block; margin: var(--s4) auto 0; }
-  @media (max-width: 760px) {
-    .match-skeleton { min-block-size: 410px; }
-    .match-skeleton__board i { height: 170px; }
-  }
+  .match-stale { margin-top: var(--s4); }
   .mh-in :global(.back) { color: rgba(255, 255, 255, .75); text-decoration: none; font-weight: 600; font-size: 14px; }
   .mh-in :global(.back:hover) { color: #fff; }
   .mh-in :global(.stg) { margin: 10px 0 0; font-weight: 700; color: rgba(255, 255, 255, .8); }

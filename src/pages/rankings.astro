@@ -220,7 +220,12 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
         ))}
       </tbody>
     </table>
-    <p class="empty" data-rank-empty hidden>No players match. Clear the search or show more of the list.</p>
+    <div class="empty state-empty" data-rank-empty hidden>
+      <p>No players match this filter. Clear the search or show more of the list.</p>
+      <div class="state-empty__actions">
+        <button type="button" class="btn" data-rank-reset>Reset filters</button>
+      </div>
+    </div>
   </div>
   <p class="note">Average: darts-weighted three-dart average over the last 12 months. Sparkline: recent ranking trend. Form rating: Oche News Elo.</p>
 
@@ -329,6 +334,12 @@ const num = (v?: number | null) => (v != null && Number.isFinite(v) ? v.toFixed(
       filterInput?.addEventListener('input', apply);
       followsCb?.addEventListener('change', apply);
       eventCb?.addEventListener('change', apply);
+      document.querySelector<HTMLButtonElement>('[data-rank-reset]')?.addEventListener('click', () => {
+        if (filterInput) filterInput.value = '';
+        if (followsCb) followsCb.checked = false;
+        if (eventCb) eventCb.checked = false;
+        apply();
+      });
 
       table.querySelectorAll<HTMLButtonElement>('[data-sort]').forEach(btn => {
         btn.addEventListener('click', () => {

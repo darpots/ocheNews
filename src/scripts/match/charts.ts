@@ -13,7 +13,7 @@ type Row = [label: string, value1: number | null | undefined, value2: number | n
 /** Two-sided bars for each statistic: higher is better, the better side highlighted. */
 export function compare(t: TimelineAttributes) {
   const m = t.fixtureMeta;
-  if (!m?.participant1Data) return '<p class="muted">Stats appear once the match starts.</p>';
+  if (!m?.participant1Data) return '<p class="empty state-empty">Match stats appear once the match starts.</p>';
   const a: PlayerStats = m.participant1Data,
     b: PlayerStats = m.participant2Data || {};
   const bands = scoreBands(t.legs);
@@ -55,7 +55,7 @@ export function legend(names: string[]) {
 
 /** Running three-dart average after each leg: one line per player, with a crosshair tooltip. */
 export function runAvg(legs: LegSummary[], names: string[]) {
-  if (!legs.length) return '<p class="muted">No legs completed yet.</p>';
+  if (!legs.length) return '<p class="empty state-empty">Average chart appears after the first completed leg.</p>';
   const pts = [0, 1].map(i => {
     let p = 0,
       d = 0;
