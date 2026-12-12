@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-11T22:07:22.008Z",
+ "updatedAt": "2026-12-12T01:07:28.278Z",
  "tournament": {
   "winner": null,
   "id": "10873",
@@ -52,24 +52,19 @@
       "stats": [
        {
         "avg": 102.1,
-        "f9": null,
+        "f9": 107.25,
         "t80": 6,
-        "t140": 7,
-        "t100": 12,
         "co": 64.29,
         "hi": 89
        },
        {
         "avg": 91.75,
-        "f9": null,
+        "f9": 93.36,
         "t80": 3,
-        "t140": 6,
-        "t100": 17,
         "co": 30,
         "hi": 72
        }
-      ],
-      "statsLive": true
+      ]
      },
      {
       "id": "518514",
@@ -99,24 +94,19 @@
       "stats": [
        {
         "avg": 96.96,
-        "f9": null,
+        "f9": 104.71,
         "t80": 2,
-        "t140": 8,
-        "t100": 24,
         "co": 41.67,
         "hi": 144
        },
        {
         "avg": 91.54,
-        "f9": null,
+        "f9": 102.29,
         "t80": 1,
-        "t140": 9,
-        "t100": 24,
         "co": 23.81,
         "hi": 96
        }
-      ],
-      "statsLive": true
+      ]
      },
      {
       "id": "518573",
@@ -146,30 +136,25 @@
       "stats": [
        {
         "avg": 97.73,
-        "f9": null,
+        "f9": 103.67,
         "t80": 7,
-        "t140": 11,
-        "t100": 27,
         "co": 78.57,
         "hi": 155
        },
        {
         "avg": 93.94,
-        "f9": null,
+        "f9": 103.63,
         "t80": 8,
-        "t140": 14,
-        "t100": 14,
         "co": 28.57,
         "hi": 96
        }
-      ],
-      "statsLive": true
+      ]
      },
      {
       "id": "518523",
       "date": "2026-12-11",
-      "time": "22:20",
-      "status": "upcoming",
+      "time": "22:04",
+      "status": "result",
       "p1": {
        "id": "31031",
        "name": "Jeffrey De Graaf",
@@ -186,10 +171,26 @@
        "country": "CZ",
        "ranking": null
       },
-      "s1": 0,
+      "s1": 3,
       "s2": 0,
-      "winner": null,
-      "order": null
+      "winner": "31031",
+      "order": null,
+      "stats": [
+       {
+        "avg": 94.98,
+        "f9": 98.13,
+        "t80": 1,
+        "co": 69.23,
+        "hi": 138
+       },
+       {
+        "avg": 86.31,
+        "f9": 92.51,
+        "t80": 5,
+        "co": 36.36,
+        "hi": 56
+       }
+      ]
      },
      {
       "id": "518513",
@@ -2106,9 +2107,16 @@
       "time": "12:30",
       "status": "upcoming",
       "p1": null,
-      "p2": null,
+      "p2": {
+       "id": "31031",
+       "name": "Jeffrey De Graaf",
+       "last": "De Graaf",
+       "nick": null,
+       "country": "SE",
+       "ranking": 40
+      },
       "s1": null,
-      "s2": null,
+      "s2": 0,
       "winner": null,
       "order": null
      },

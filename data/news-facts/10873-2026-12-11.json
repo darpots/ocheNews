@@ -1,0 +1,114 @@
+{
+ "event": "World Championship",
+ "date": "2026-12-11",
+ "kind": "results",
+ "matches": [
+  {
+   "fixture": "518523",
+   "stage": "Last 128",
+   "time": "10:04pm GMT",
+   "winner": "Jeffrey De Graaf",
+   "loser": "David Fidler",
+   "score": "3-0",
+   "averages": {
+    "Jeffrey De Graaf": 94.98,
+    "David Fidler": 86.31
+   },
+   "t80s": {
+    "Jeffrey De Graaf": 1,
+    "David Fidler": 5
+   },
+   "bestCheckout": 138,
+   "worldRanks": {
+    "Jeffrey De Graaf": 40,
+    "David Fidler": null
+   },
+   "flags": [
+    "whitewash"
+   ]
+  },
+  {
+   "fixture": "518512",
+   "stage": "Last 128",
+   "time": "9:18pm GMT",
+   "winner": "Luke Littler",
+   "loser": "Christian Kist",
+   "score": "3-0",
+   "averages": {
+    "Luke Littler": 102.1,
+    "Christian Kist": 91.75
+   },
+   "t80s": {
+    "Luke Littler": 6,
+    "Christian Kist": 3
+   },
+   "bestCheckout": 89,
+   "worldRanks": {
+    "Luke Littler": 1,
+    "Christian Kist": 81
+   },
+   "flags": [
+    "whitewash"
+   ]
+  },
+  {
+   "fixture": "518573",
+   "stage": "Last 128",
+   "time": "8:10pm GMT",
+   "winner": "Max Hopp",
+   "loser": "Greg Ritchie",
+   "score": "3-2",
+   "averages": {
+    "Max Hopp": 97.73,
+    "Greg Ritchie": 93.94
+   },
+   "t80s": {
+    "Max Hopp": 7,
+    "Greg Ritchie": 8
+   },
+   "bestCheckout": 155,
+   "worldRanks": {
+    "Max Hopp": 63,
+    "Greg Ritchie": 100
+   },
+   "flags": [
+    "went to a deciding leg"
+   ]
+  },
+  {
+   "fixture": "518514",
+   "stage": "Last 128",
+   "time": "7:19pm GMT",
+   "winner": "Joe Cullen",
+   "loser": "Tommy Morris",
+   "score": "3-1",
+   "averages": {
+    "Joe Cullen": 96.96,
+    "Tommy Morris": 91.54
+   },
+   "t80s": {
+    "Joe Cullen": 2,
+    "Tommy Morris": 1
+   },
+   "bestCheckout": 144,
+   "worldRanks": {
+    "Joe Cullen": 32,
+    "Tommy Morris": 69
+   },
+   "flags": []
+  }
+ ],
+ "leaders": {
+  "highestAverage": {
+   "n": "Luke Littler",
+   "v": 102.1
+  },
+  "most180s": {
+   "n": "Greg Ritchie",
+   "v": 8
+  },
+  "total180s": 33,
+  "bestCheckout": 155,
+  "hundredPlusAverages": 1
+ }
+}
