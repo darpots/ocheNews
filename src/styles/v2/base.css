@@ -1647,37 +1647,6 @@ kbd {
   color: var(--fg);
 }
 
-/* TV dialog preset buttons (production tv-sync.ts uses [data-tvs] buttons) */
-.tv-presets {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 0;
-  margin: var(--s3) 0;
-}
-.tv-presets button {
-  height: 44px;
-  padding: 0;
-  border: var(--hair) solid var(--rule-2);
-  margin-left: -1px;
-  background: var(--bg-2);
-  color: var(--fg-2);
-  font-size: var(--t-sm);
-  font-weight: 600;
-}
-.tv-presets button:first-child {
-  border-radius: var(--r-md) 0 0 var(--r-md);
-  margin-left: 0;
-}
-.tv-presets button:last-child {
-  border-radius: 0 var(--r-md) var(--r-md) 0;
-}
-.tv-presets button[aria-pressed='true'] {
-  background: var(--spot);
-  color: var(--on-spot);
-  border-color: var(--spot);
-  position: relative;
-  z-index: 1;
-}
 .tv-dialog__head {
   display: flex;
   align-items: center;

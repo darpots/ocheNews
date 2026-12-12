@@ -13,7 +13,6 @@ function label() {
   const s = Math.round(ms / 1000);
   paintTvButton(ms);
   if (now) now.textContent = s ? `${s}s behind live` : 'Off';
-  pop?.querySelectorAll<HTMLButtonElement>('[data-tvs]').forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.tvs) === s)));
 }
 
 /** Called each time the dialog opens. */
@@ -35,10 +34,8 @@ onDelayTick((d: number) => {
 
 pop?.addEventListener('click', e => {
   const t = e.target as HTMLElement;
-  const v = t.closest<HTMLElement>('[data-tvs]'),
-    st = t.closest<HTMLElement>('[data-tvs-step]');
-  if (v) setDelay(Number(v.dataset.tvs) * 1000);
-  else if (st) setDelay(Math.max(0, getDelay() + Number(st.dataset.tvsStep) * 1000));
+  const st = t.closest<HTMLElement>('[data-tvs-step]');
+  if (st) setDelay(Math.max(0, getDelay() + Number(st.dataset.tvsStep) * 1000));
   else if (t.closest('#tvs-sync') && tip) {
     const ms = syncToTv();
     tip.textContent =

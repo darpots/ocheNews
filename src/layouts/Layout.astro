@@ -299,12 +299,6 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
         </div>
         <p class="note" id="tvs-tip" role="status">Tap it the moment you see a leg won on TV.</p>
       </div>
-      <p class="lbl">Or pick a delay</p>
-      <div class="tv-presets" role="group" aria-label="Delay presets">
-        {[0, 5, 10, 20, 30, 45, 60].map(s => (
-          <button type="button" data-tvs={s}>{s ? `${s}s` : 'Off'}</button>
-        ))}
-      </div>
       <form method="dialog" class="dialog__actions"><button class="btn btn--primary" value="ok">Done</button></form>
     </dialog>
 
