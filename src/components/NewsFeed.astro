@@ -358,10 +358,15 @@ const hasRail = Astro.slots.has('rail');
     }
     .nl-story--compact .nl-title {
       font-size: 1.0625rem;
-      margin-bottom: 0;
     }
+    /* Two lines of the standfirst, as on the rest of the list */
     .nl-story--compact .nl-dek {
-      display: none;
+      display: -webkit-box;
+      -webkit-box-orient: vertical;
+      -webkit-line-clamp: 2;
+      line-clamp: 2;
+      overflow: hidden;
+      font-size: var(--t-sm);
     }
     .nl-story--compact .nl-ph--fallback span {
       font-size: 1.375rem;
