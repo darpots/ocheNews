@@ -1,9 +1,9 @@
 {
  "headline": {
-  "matches": 7,
+  "matches": 8,
   "legs": null,
-  "total180s": 53,
-  "average": 92.76642857142856,
+  "total180s": 67,
+  "average": 92.95812499999998,
   "partial180s": false,
   "partialAverage": false
  },
@@ -281,6 +281,28 @@
   },
   {
    "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "opponent": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "round": "Last 128",
+   "score": [
+    3,
+    2
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 144
+  },
+  {
+   "player": {
     "id": "31031",
     "name": "Jeffrey De Graaf",
     "country": "SE",
@@ -322,6 +344,28 @@
    "fixtureId": "518525",
    "time": "14:32",
    "value": 132
+  },
+  {
+   "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "opponent": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "round": "Last 128",
+   "score": [
+    2,
+    3
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 102
   },
   {
    "player": {
@@ -388,50 +432,6 @@
    "fixtureId": "518522",
    "time": "13:35",
    "value": 96
-  },
-  {
-   "player": {
-    "id": "49046",
-    "name": "Kaya Baysal",
-    "country": "TR",
-    "ranking": null
-   },
-   "opponent": {
-    "id": "32079",
-    "name": "Callan Rydz",
-    "country": "GB-ENG",
-    "ranking": 42
-   },
-   "round": "Last 128",
-   "score": [
-    0,
-    3
-   ],
-   "fixtureId": "518525",
-   "time": "14:32",
-   "value": 90
-  },
-  {
-   "player": {
-    "id": "40676",
-    "name": "Luke Littler",
-    "country": "GB-ENG",
-    "ranking": 1
-   },
-   "opponent": {
-    "id": "11109",
-    "name": "Christian Kist",
-    "country": "NL",
-    "ranking": 81
-   },
-   "round": "Last 128",
-   "score": [
-    3,
-    0
-   ],
-   "fixtureId": "518512",
-   "time": "21:18",
-   "value": 89
   }
  ],
  "averages": [
@@ -500,6 +500,28 @@
    "fixtureId": "518514",
    "time": "19:19",
    "value": 96.96
+  },
+  {
+   "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "opponent": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "round": "Last 128",
+   "score": [
+    3,
+    2
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 95.55
   },
   {
    "player": {
@@ -591,6 +613,28 @@
   },
   {
    "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "opponent": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "round": "Last 128",
+   "score": [
+    2,
+    3
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 93.05
+  },
+  {
+   "player": {
     "id": "49046",
     "name": "Kaya Baysal",
     "country": "TR",
@@ -610,50 +654,6 @@
    "fixtureId": "518525",
    "time": "14:32",
    "value": 92.91
-  },
-  {
-   "player": {
-    "id": "11109",
-    "name": "Christian Kist",
-    "country": "NL",
-    "ranking": 81
-   },
-   "opponent": {
-    "id": "40676",
-    "name": "Luke Littler",
-    "country": "GB-ENG",
-    "ranking": 1
-   },
-   "round": "Last 128",
-   "score": [
-    0,
-    3
-   ],
-   "fixtureId": "518512",
-   "time": "21:18",
-   "value": 91.75
-  },
-  {
-   "player": {
-    "id": "38498",
-    "name": "Tommy Morris",
-    "country": "GB-ENG",
-    "ranking": 69
-   },
-   "opponent": {
-    "id": "81",
-    "name": "Joe Cullen",
-    "country": "GB-ENG",
-    "ranking": 32
-   },
-   "round": "Last 128",
-   "score": [
-    1,
-    3
-   ],
-   "fixtureId": "518514",
-   "time": "19:19",
-   "value": 91.54
   }
  ],
  "checkouts": [
@@ -664,21 +664,10 @@
     "country": "DE",
     "ranking": 63
    },
-   "opponent": {
-    "id": "32087",
-    "name": "Greg Ritchie",
-    "country": "GB-SCT",
-    "ranking": 100
-   },
-   "round": "Last 128",
-   "score": [
-    3,
-    2
-   ],
-   "fixtureId": "518573",
-   "time": "20:10",
-   "value": 78.57,
-   "method": "match"
+   "value": 78.57142857142857,
+   "cs": 11,
+   "ca": 14,
+   "method": "event"
   },
   {
    "player": {
@@ -687,21 +676,10 @@
     "country": "SE",
     "ranking": 40
    },
-   "opponent": {
-    "id": "39689",
-    "name": "David Fidler",
-    "country": "CZ",
-    "ranking": null
-   },
-   "round": "Last 128",
-   "score": [
-    3,
-    0
-   ],
-   "fixtureId": "518523",
-   "time": "22:04",
-   "value": 69.23,
-   "method": "match"
+   "value": 69.23076923076923,
+   "cs": 9,
+   "ca": 13,
+   "method": "event"
   },
   {
    "player": {
@@ -710,20 +688,55 @@
     "country": "GB-ENG",
     "ranking": 1
    },
-   "opponent": {
-    "id": "11109",
-    "name": "Christian Kist",
+   "value": 64.28571428571429,
+   "cs": 9,
+   "ca": 14,
+   "method": "event"
+  },
+  {
+   "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
     "country": "NL",
-    "ranking": 81
+    "ranking": 11
+   },
+   "opponent": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
    },
    "round": "Last 128",
    "score": [
     3,
-    0
+    2
    ],
-   "fixtureId": "518512",
-   "time": "21:18",
-   "value": 64.29,
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 57.89,
+   "method": "match"
+  },
+  {
+   "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "opponent": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "round": "Last 128",
+   "score": [
+    2,
+    3
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 57.14,
    "method": "match"
   },
   {
@@ -802,21 +815,10 @@
     "country": "GB-ENG",
     "ranking": 32
    },
-   "opponent": {
-    "id": "38498",
-    "name": "Tommy Morris",
-    "country": "GB-ENG",
-    "ranking": 69
-   },
-   "round": "Last 128",
-   "score": [
-    3,
-    1
-   ],
-   "fixtureId": "518514",
-   "time": "19:19",
-   "value": 41.67,
-   "method": "match"
+   "value": 41.666666666666664,
+   "cs": 10,
+   "ca": 24,
+   "method": "event"
   },
   {
    "player": {
@@ -840,55 +842,31 @@
    "time": "13:35",
    "value": 39.13,
    "method": "match"
-  },
-  {
-   "player": {
-    "id": "39689",
-    "name": "David Fidler",
-    "country": "CZ",
-    "ranking": null
-   },
-   "opponent": {
-    "id": "31031",
-    "name": "Jeffrey De Graaf",
-    "country": "SE",
-    "ranking": 40
-   },
-   "round": "Last 128",
-   "score": [
-    0,
-    3
-   ],
-   "fixtureId": "518523",
-   "time": "22:04",
-   "value": 36.36,
-   "method": "match"
-  },
-  {
-   "player": {
-    "id": "668",
-    "name": "Jeffrey De Zwaan",
-    "country": "NL",
-    "ranking": 101
-   },
-   "opponent": {
-    "id": "36712",
-    "name": "Scott Williams",
-    "country": "GB-ENG",
-    "ranking": 51
-   },
-   "round": "Last 128",
-   "score": [
-    0,
-    3
-   ],
-   "fixtureId": "518515",
-   "time": "12:49",
-   "value": 33.33,
-   "method": "match"
   }
  ],
  "most180s": [
+  {
+   "player": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "opponent": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "round": "Last 128",
+   "score": [
+    2,
+    3
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 9
+  },
   {
    "player": {
     "id": "32087",
@@ -1001,6 +979,28 @@
   },
   {
    "player": {
+    "id": "32956",
+    "name": "Wessel Nijman",
+    "country": "NL",
+    "ranking": 11
+   },
+   "opponent": {
+    "id": "35892",
+    "name": "Jamai van den Herik",
+    "country": "NL",
+    "ranking": 223
+   },
+   "round": "Last 128",
+   "score": [
+    3,
+    2
+   ],
+   "fixtureId": "518572",
+   "time": "15:25",
+   "value": 5
+  },
+  {
+   "player": {
     "id": "32079",
     "name": "Callan Rydz",
     "country": "GB-ENG",
@@ -1064,50 +1064,6 @@
    "fixtureId": "518515",
    "time": "12:49",
    "value": 4
-  },
-  {
-   "player": {
-    "id": "11109",
-    "name": "Christian Kist",
-    "country": "NL",
-    "ranking": 81
-   },
-   "opponent": {
-    "id": "40676",
-    "name": "Luke Littler",
-    "country": "GB-ENG",
-    "ranking": 1
-   },
-   "round": "Last 128",
-   "score": [
-    0,
-    3
-   ],
-   "fixtureId": "518512",
-   "time": "21:18",
-   "value": 3
-  },
-  {
-   "player": {
-    "id": "81",
-    "name": "Joe Cullen",
-    "country": "GB-ENG",
-    "ranking": 32
-   },
-   "opponent": {
-    "id": "38498",
-    "name": "Tommy Morris",
-    "country": "GB-ENG",
-    "ranking": 69
-   },
-   "round": "Last 128",
-   "score": [
-    3,
-    1
-   ],
-   "fixtureId": "518514",
-   "time": "19:19",
-   "value": 2
   }
  ],
  "upsets": [
