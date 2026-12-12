@@ -69,7 +69,7 @@ const robots = !isProd
 
 const t = current.tournament;
 // The main sections, one word each, in the owner's order: the same on the desktop menu and the
-// phone tab bar. The current event is first in the Menu; "Live" is a status pill, never a section.
+// phone tab bar. The current event is first in the footer's events list; "Live" is a status pill, never a section.
 const nav = [
   { key: 'home', label: 'Home', href: '/', icon: 'home' },
   { key: 'news', label: 'News', href: '/news', icon: 'news' },
@@ -78,7 +78,7 @@ const nav = [
   { key: 'stats', label: 'Stats', href: '/stats', icon: 'avg' },
 ];
 const navActive = active === 'live' ? 'matches' : active;
-// The phone tab bar has the same sections as the main menu, then Menu for everything else.
+// The phone tab bar has the same sections as the main menu; everything else is in the footer.
 const tabs = nav;
 const groups = [
   {
@@ -205,46 +205,8 @@ const fullTitle = title.startsWith(SITE.name) ? title : `${title} | ${SITE.name}
           <Icon name={tab.icon} /><span>{tab.label}</span>
         </a>
       ))}
-      <button type="button" data-v2-dialog="v2-menu" aria-haspopup="dialog" aria-controls="v2-menu">
-        <Icon name="menu" /><span>Menu</span>
-      </button>
     </nav>
 
-    <dialog id="v2-menu" class="dialog menu-dialog" aria-labelledby="v2-menu-title">
-      <div class="tv-dialog__head">
-        <h2 id="v2-menu-title">Menu</h2>
-        <form method="dialog"><button class="btn btn--ghost" aria-label="Close menu">Close</button></form>
-      </div>
-      <div class="menu-group">
-        <h3>Sections</h3>
-        <ul class="menu-list">
-          {groups[0].links.map(link => (
-            <li>
-              <a href={link.href} aria-current={'key' in link && link.key === active ? 'page' : undefined}>
-                {'icon' in link && link.icon && <Icon name={link.icon} />}{link.label}
-              </a>
-            </li>
-          ))}
-        </ul>
-      </div>
-      {groups.slice(1).map(group => (
-        <div class="menu-group">
-          <h3>{group.label}</h3>
-          <ul class="menu-list">
-            {group.links.map(link => (
-              <li><a href={link.href}>{link.label}</a></li>
-            ))}
-          </ul>
-        </div>
-      ))}
-      <div class="menu-group awake-set" hidden>
-        <h3>Keep screen on</h3>
-        <div class="awake-row" role="group" aria-label="Keep screen on">
-          <button class="btn btn--sm" type="button" data-awake-set="on">On</button>
-          <button class="btn btn--sm" type="button" data-awake-set="off">Off</button>
-        </div>
-      </div>
-    </dialog>
 
     <dialog id="search" class="dialog search-dialog" aria-label="Search">
       <div class="search-form" role="search">

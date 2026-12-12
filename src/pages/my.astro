@@ -52,6 +52,14 @@ const news = (await getCollection('news'))
         <p class="settings__hint">Hold live scores back to match your TV or stream.</p>
         <button class="btn" type="button" id="my-tv-open">TV sync</button>
       </div>
+      <div class="awake-set" hidden>
+        <h3 class="sec-label">Keep screen on</h3>
+        <p class="settings__hint">Stops your phone's screen going dark while you follow a match.</p>
+        <div class="awake-row" role="group" aria-label="Keep screen on">
+          <button class="btn btn--sm" type="button" data-awake-set="on">On</button>
+          <button class="btn btn--sm" type="button" data-awake-set="off">Off</button>
+        </div>
+      </div>
       <div>
         <h3 class="sec-label">Start again</h3>
         <button class="btn" type="button" id="my-clear">Clear follows on this device</button>
