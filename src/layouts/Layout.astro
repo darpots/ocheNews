@@ -15,7 +15,7 @@ import { jsonForScript } from '../lib/html.mjs';
 interface Props {
   title: string;
   description?: string;
-  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'play' | 'my' | 'live';
+  active?: 'home' | 'calendar' | 'matches' | 'news' | 'rankings' | 'stats' | 'my' | 'live';
   /** Share image path (1200×630), defaults to the site card. */
   image?: string;
   /** 'article' for news stories. */
@@ -85,7 +85,6 @@ const nav = [
   { key: 'calendar', label: 'Calendar', href: '/calendar', icon: 'calendar' },
   { key: 'rankings', label: 'Rankings', href: '/rankings', icon: 'rank' },
   { key: 'stats', label: 'Stats', href: '/stats', icon: 'rank' },
-  { key: 'play', label: 'Play', href: '/play', icon: 'play' },
 ];
 const navActive = active === 'live' ? 'matches' : active;
 const tabs = [
@@ -105,13 +104,6 @@ const groups = [
       { label: 'Qualification races', href: '/races' },
       { label: 'Records', href: '/records' },
       { label: 'Head to head', href: '/h2h' },
-    ],
-  },
-  {
-    label: 'Fan tools',
-    links: [
-      { label: 'Game predictor', href: '/play#predictor' },
-      { label: 'Guess the player', href: '/play#guess' },
     ],
   },
   {

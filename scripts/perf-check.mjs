@@ -25,7 +25,6 @@ const PAGES = [
   '/races',
   '/calendar',
   '/stats',
-  '/play',
   '/h2h',
   `/tournament/${t.id}`,
   // Player pages: a licensed-and-PDC player and a long PDC studio shot (the hero picture is the LCP).

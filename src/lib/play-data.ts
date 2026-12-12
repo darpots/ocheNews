@@ -1,4 +1,4 @@
-// Build-time data for the interactive pages (/play, /h2h, /my, /world-championship):
+// Build-time data for the interactive pages (/h2h, /my, /world-championship):
 // a compact list of ranked players with the numbers the games and tools need.
 import rankings from '../data/rankings.json';
 import { loadProfile } from './players';

@@ -169,35 +169,6 @@ const newsKick = (s: any) => {
   const k = kindLabel(s);
   return k !== 'News' ? k : (s.tags || []).find((tg: string) => !(s.players || []).includes(tg)) || 'News';
 };
-
-const openToday = isOn ? md.todays.filter(f => f.status !== 'result' && f.p1 && f.p2).length : firstDay.length;
-const callWhen = isOn ? 'today' : `on ${firstLabel.toLowerCase()}`;
-const playCards = [
-  {
-    key: 'predictor',
-    href: '/play#predictor',
-    title: isOn ? "Call tonight's winners" : 'Predict the winners',
-    text: 'Pick who wins and the score before they throw. Your picks stay on this device.',
-    num: openToday ? String(openToday) : '',
-    unit: openToday ? `match${openToday === 1 ? '' : 'es'} to call ${callWhen}` : 'Picks open when the draw is out',
-  },
-  {
-    key: 'guess',
-    href: '/play#guess',
-    title: 'Guess the player',
-    text: 'A new mystery player every day. Six clues, six guesses.',
-    num: '6',
-    unit: "clues to today's player",
-  },
-  {
-    key: 'h2h',
-    href: '/h2h',
-    title: 'Head to head',
-    text: 'Put any two PDC players side by side: averages, form and every meeting.',
-    num: String(rankings.players.length),
-    unit: 'ranked players to compare',
-  },
-];
 ---
 <Layout
   title="Oche News: PDC darts news, live scores and results"
@@ -463,63 +434,12 @@ const playCards = [
       </section>
     )}
 
-    <section class="home-play" aria-labelledby="play-h" data-play data-tid={t.id}>
-      <div class="home-sec-head">
-        <h2 id="play-h" class="sec-head">Games and tools</h2>
-        <a class="more" href="/play">All games</a>
-      </div>
-      <div class="play-cards">
-        {playCards.map(c => (
-          <a class="play-card" href={c.href} data-card={c.key}>
-            <span class="play-card__stat" data-live data-open={c.key === 'predictor' ? openToday : undefined} data-when={c.key === 'predictor' ? callWhen : undefined}>
-              <strong class="num" data-num hidden={!c.num}>{c.num}</strong>
-              <span data-unit>{c.unit}</span>
-            </span>
-            <span class="play-card__title">{c.title}</span>
-            <span class="play-card__text">{c.text}</span>
-          </a>
-        ))}
-      </div>
-    </section>
 
     <p class="credit home-credit"><a href="/credits">Photo credits</a></p>
   </div>
 
   <script>
     import { ukDate } from '../lib/html.mjs';
-    function playState() {
-      const box = document.querySelector<HTMLElement>('[data-play]');
-      if (!box) return;
-      const set = (k: string, num: string | number, unit: string) => {
-        const card = box.querySelector(`[data-card="${k}"]`);
-        const n = card?.querySelector<HTMLElement>('[data-num]'),
-          u = card?.querySelector('[data-unit]');
-        if (!n || !u) return;
-        n.textContent = String(num);
-        n.hidden = num === '';
-        u.textContent = unit;
-      };
-      const read = (k: string) => {
-        try {
-          return JSON.parse(localStorage.getItem(k) || 'null');
-        } catch {
-          return null;
-        }
-      };
-      const picks = read('oche:picks') || {};
-      const mine = Object.values(picks).filter((x: any) => x.t === box.dataset.tid).length;
-      const pl = box.querySelector<HTMLElement>('[data-card="predictor"] [data-live]');
-      const open = Number(pl?.dataset.open || 0);
-      if (mine && open) set('predictor', mine, `pick${mine === 1 ? '' : 's'} in · ${open} to call ${pl?.dataset.when || 'today'}`);
-      else if (mine) set('predictor', mine, `pick${mine === 1 ? '' : 's'} made this event`);
-      const day = ukDate();
-      const g = read('oche:guess');
-      if (g && g.day === day && g.won) set('guess', g.tries.length, `guess${g.tries.length === 1 ? '' : 'es'} today · streak ${g.streak}`);
-      else if (g && g.day === day && g.tries?.length >= 6) set('guess', 0, 'guesses left · back tomorrow');
-      else if (g && g.day === day && g.tries?.length) set('guess', 6 - g.tries.length, 'guesses left today');
-      else if (g?.streak) set('guess', g.streak, 'day streak to keep going');
-    }
-    document.addEventListener('astro:page-load', playState);
 
     function yourPlayers() {
       const box = document.getElementById('mine') as HTMLAnchorElement | null;

@@ -27,7 +27,6 @@ export const GET: APIRoute = async ({ site }) => {
     { loc: u('/stats'), lastmod: rankDay },
     { loc: u('/records') },
     { loc: u('/h2h') },
-    { loc: u('/play') },
     { loc: u('/about') },
     { loc: u('/privacy') },
     { loc: u('/credits') },

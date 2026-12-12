@@ -618,13 +618,10 @@
 
 /* Home-page bridge overrides. Keep these after the home section above.
    Styles the live feature tile (#feature-in), countdown hero (.ne), DayStrip,
-   results strip, Live Order of Merit and Games & tools in the exact V2 grammar. */
+   results strip and Live Order of Merit in the exact V2 grammar. */
 
-.home-strip,
-.home-play {
-  grid-column: 1 / -1;
-}
 .home-strip {
+  grid-column: 1 / -1;
   grid-row: 3;
   display: grid;
   gap: var(--s4);
@@ -638,15 +635,11 @@
 .home-next {
   grid-row: 6;
 }
-.home-play {
-  grid-row: 7;
-}
 @media (max-width: 1100px) {
   .home-strip,
   .home-news,
   .home-rank,
-  .home-next,
-  .home-play {
+  .home-next {
     grid-row: auto;
   }
   /* Phones and tablets: what's on and which channel comes straight after the hero, then spotlight and order of play. */
@@ -671,11 +664,8 @@
   .home-next {
     order: 6;
   }
-  .home-play {
-    order: 7;
-  }
   .home-credit {
-    order: 8;
+    order: 7;
   }
 }
 .rank-live-note {
@@ -1124,54 +1114,6 @@
   margin-left: auto;
   color: var(--mut);
 }
-.play-cards {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--s4);
-}
-.play-card {
-  display: grid;
-  align-content: start;
-  gap: var(--s2);
-  padding: var(--s4);
-  border-radius: var(--r-md);
-  border: var(--hair) solid var(--rule);
-  background: var(--bg-2);
-  text-decoration: none;
-  color: var(--fg);
-  transition: border-color var(--dur) var(--ease-out);
-}
-.play-card:hover {
-  border-color: var(--rule-2);
-}
-.play-card__stat {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  color: var(--mut);
-  font-size: var(--t-xs);
-}
-.play-card__stat strong {
-  /* Production's stat-led tiles: the number is the headline */
-  font: 850 clamp(48px, 4.4vw, 64px) / 0.85 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  color: var(--spot);
-}
-.play-card__title {
-  font: 700 var(--t-lg) / 1.15 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-head);
-}
-.play-card__text {
-  color: var(--fg-2);
-  font-size: var(--t-sm);
-}
-
-@media (max-width: 1100px) {
-  .play-cards {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 720px) {
   .home-stage .ft-top {
     padding: 0 var(--s3) var(--s2);
@@ -1240,9 +1182,6 @@
   .home-stage .ft-score,
   .home-stage .ft-legs {
     font-size: 44px;
-  }
-  .play-cards {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 

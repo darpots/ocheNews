@@ -111,8 +111,8 @@
   ],
   "redirects": [
     { "source": "/q-school", "destination": "/races", "permanent": true },
-    { "source": "/play/predictor", "destination": "/play#predictor", "permanent": true },
-    { "source": "/play/guess", "destination": "/play#guess", "permanent": true },
+    { "source": "/play", "destination": "/", "permanent": false },
+    { "source": "/play/:path*", "destination": "/", "permanent": false },
     {
       "source": "/",
       "has": [
