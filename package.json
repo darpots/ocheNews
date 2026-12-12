@@ -10,7 +10,7 @@
     "data:tournament": "node scripts/refresh-tournament.mjs",
     "data:players": "node scripts/refresh-players.mjs",
     "data:lists": "node scripts/refresh-lists.mjs",
-    "data:fast": "node scripts/refresh-calendar.mjs && node scripts/refresh-rankings.mjs && node scripts/refresh-tournament.mjs && (node scripts/refresh-ranking-ledger.mjs || echo 'ranking ledger failed: the live race uses the PDC feed') && node scripts/refresh-live-race.mjs && (node scripts/refresh-elo.mjs || echo 'elo ratings failed: keeping the last ones')",
+    "data:fast": "node scripts/refresh-calendar.mjs && node scripts/refresh-rankings.mjs && node scripts/refresh-tournament.mjs && (node scripts/refresh-ranking-ledger.mjs || echo 'ranking ledger failed: the live race uses the PDC feed') && node scripts/refresh-live-race.mjs && (node scripts/refresh-elo.mjs || echo 'elo ratings failed: keeping the last ones') && (node scripts/refresh-event-stats.mjs || echo 'event stats failed: keeping the archive')",
     "data:elo": "node scripts/refresh-elo.mjs",
     "data:ledger": "node scripts/refresh-ranking-ledger.mjs",
     "news": "node scripts/news/run.mjs",
@@ -33,7 +33,8 @@
     "site-check": "node scripts/site-check.mjs",
     "perf-check": "node scripts/perf-check.mjs",
     "vercel-build": "npm run verify:deploy && astro build",
-    "verify:deploy": "npm test && npm run check && npm run check:js && npm run lint"
+    "verify:deploy": "npm test && npm run check && npm run check:js && npm run lint",
+    "data:event-stats": "node scripts/refresh-event-stats.mjs"
   },
   "type": "module",
   "dependencies": {

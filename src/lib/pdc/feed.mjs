@@ -304,11 +304,28 @@ export function slimStats(payload) {
           t80: d.score180 ?? 0,
           co: d.checkoutPercentage != null ? Number(d.checkoutPercentage) : null,
           hi: d.highestCheckout ?? null,
+          t40: d.score140plus ?? null,
+          t00: d.score100plus ?? null,
+          cs: d.checkouts ?? null,
+          ca: d.checkoutAttempts ?? null,
         }
       : null;
   const a = one(m?.participant1Data),
     b = one(m?.participant2Data);
   return a || b ? [a, b] : null;
+}
+
+/**
+ * Total legs from the per-set scores, or null when the feed omits them.
+ * @param {any} payload
+ * @param {number | null} [expectedSets]
+ */
+export function timelineLegs(payload, expectedSets = null) {
+  const sets = payload?.data?.attributes?.summary?.setScores;
+  if (!Array.isArray(sets) || !sets.length || (expectedSets != null && sets.length !== expectedSets)) return null;
+  const keys = ['participant1Legs', 'participant2Legs'];
+  if (!sets.every(set => keys.every(key => Number.isInteger(set?.[key]) && set[key] >= 0))) return null;
+  return keys.map(key => sets.reduce((total, set) => total + set[key], 0));
 }
 
 /**

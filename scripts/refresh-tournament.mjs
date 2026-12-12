@@ -1,6 +1,6 @@
 // Builds src/data/tournament.json: the PDC tournament in progress (or the most
 // recent / next one). The Matches page also refreshes this live in the browser.
-import { API, broadcasterFor, normaliseTournament, publishedDraw, fixtureStatsUrl, slimStats, liveMatches } from '../src/lib/pdc.mjs';
+import { API, broadcasterFor, normaliseTournament, publishedDraw, fixtureStatsUrl, slimStats, timelineLegs, liveMatches } from '../src/lib/pdc.mjs';
 import { get, getAll, readJson, writeJsonIfChanged, pool, today, withTrueDates, log } from './lib.mjs';
 
 const OUT = new URL('../src/data/tournament.json', import.meta.url).pathname;
@@ -44,23 +44,34 @@ const prevStats = new Map(
   ((await readJson(OUT, null))?.tournament?.stages || [])
     .flatMap(s => s.fixtures)
     .filter(f => f.stats && !f.statsLive)
-    .map(f => [f.id, f.stats]),
+    .map(f => [f.id, f]),
 );
-const need = tournament.stages.flatMap(s => s.fixtures).filter(f => f.status !== 'upcoming');
-await pool(need, 6, async f => {
-  if (f.status === 'result' && prevStats.has(f.id)) {
-    f.stats = prevStats.get(f.id);
-    return;
+const need = tournament.stages.flatMap(stage => stage.fixtures.filter(f => f.status !== 'upcoming').map(f => ({ f, sets: stage.sets })));
+await pool(need, 6, async ({ f, sets }) => {
+  const scoresKnown = f.s1 != null && f.s2 != null;
+  if (!sets && scoresKnown) Object.assign(f, { legs: [Number(f.s1), Number(f.s2)] });
+
+  const cached = f.status === 'result' ? prevStats.get(f.id) : null;
+  if (cached) {
+    if (sets && 'legs' in cached) Object.assign(f, { legs: cached.legs });
+    f.stats = cached.stats;
+    if ((!sets || 'legs' in cached) && f.stats.every(s => !s || ['t40', 't00', 'cs', 'ca'].every(key => key in s))) return;
   }
   try {
-    const s = slimStats(await get(fixtureStatsUrl(f.id)));
-    if (s) f.stats = s;
+    const payload = await get(fixtureStatsUrl(f.id));
+    const stats = slimStats(payload);
+    // Null fields record that the timeline was checked even if it omitted the new figures.
+    if (stats || cached) {
+      f.stats = [0, 1].map(i => stats?.[i] ?? (cached?.stats[i] ? { t40: null, t00: null, cs: null, ca: null, ...cached.stats[i] } : null));
+    }
+    if (sets) Object.assign(f, { legs: timelineLegs(payload, f.status === 'result' && scoresKnown ? Number(f.s1) + Number(f.s2) : null) });
   } catch {
     /* stats are optional */
   }
 });
+const played = need.map(({ f }) => f);
 // Until the PDC publishes them (often the next day), use the figures from its live scoring.
-const gaps = need.filter(f => !f.stats);
+const gaps = played.filter(f => !f.stats);
 if (gaps.length) {
   try {
     const live = await liveMatches(
@@ -78,7 +89,7 @@ if (gaps.length) {
     log(`live stats unavailable: ${e.message}`);
   }
 }
-log(`stats: ${need.filter(f => f.stats && !f.statsLive).length} official, ${need.filter(f => f.statsLive).length} live, of ${need.length} matches`);
+log(`stats: ${played.filter(f => f.stats && !f.statsLive).length} official, ${played.filter(f => f.statsLive).length} live, of ${need.length} matches`);
 
 const next = list.filter(a => inScope(a) && a.startDate > tournament.end).sort((x, y) => x.startDate.localeCompare(y.startDate))[0];
 

@@ -53,6 +53,7 @@ jobs:
         run: npm run data:elo || echo 'form ratings failed, keeping the last ones'
       - run: npm run data:players
       - run: npm run data:live-race
+      - run: npm run data:event-stats || echo 'event stats failed, keeping the archive'
       - run: npm run data:images
       # Unit tests: a failure stops the commit below and opens an issue.
       - run: npm test

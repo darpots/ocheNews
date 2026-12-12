@@ -20,16 +20,10 @@ import { existsSync } from 'node:fs';
 import { ukDate, jsonForScript } from '../../lib/html.mjs';
 import { matchDays, matchRounds, renderRound, renderTabs, progress, hasDraw, renderPrize } from '../../lib/render-matches.mjs';
 
+import { tournamentPaths } from '../../lib/tournament-paths';
+
 export function getStaticPaths() {
-  const seen = new Set<string>();
-  const list: { params: { id: string }; props: { ev: any } }[] = [];
-  const cur = data.tournament as any;
-  for (const e of [cur, ...(calendar.events as any[])]) {
-    if (!e || seen.has(e.id)) continue;
-    seen.add(e.id);
-    list.push({ params: { id: e.id }, props: { ev: e } });
-  }
-  return list;
+  return tournamentPaths();
 }
 
 const { ev } = Astro.props as { ev: any };
@@ -132,6 +126,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
         <span class="live-dot" id="liveflag" hidden={!eventLive}>Live updates</span>
       </div>
       <div class="bactions">
+        <a class="calbtn" href={`/tournament/${t.id}/stats`}>Stats</a>
         {t.winner && champHref && (
           <a class="champ" id="champ" href={champHref}>
             <span class="avatar" style={`--size:36px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="36" height="36" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>
