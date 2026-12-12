@@ -101,10 +101,11 @@ import '../styles/v2/match.css';
   .mh-in :global(.duel .s1 .who) { grid-area: w1; }
   .mh-in :global(.duel .score) { grid-area: sc; align-self: center; justify-self: center; padding: 0 24px; }
   @media (min-width: 761px) {
-    .mh-in :global(.duel .pic) { width: 200px; height: 230px; }
+    .mh-in :global(.duel .pic) { height: 230px; }
   }
-  .mh-in :global(.pic) { width: 170px; height: 210px; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
-  .mh-in :global(.pic .cut) { height: 100%; width: auto; max-width: none; }
+  /* Width follows the photo, so the player is never cropped at the sides */
+  .mh-in :global(.pic) { width: auto; min-width: 170px; max-width: 100%; height: 210px; flex: none; display: flex; align-items: flex-end; justify-content: center; overflow: hidden; }
+  .mh-in :global(.pic .cut) { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: bottom; }
   /* Full-length studio shots: head to waist, filling the frame */
   .mh-in :global(.pic:has(.studio)) { align-items: flex-start; }
   .mh-in :global(.pic .cut.studio) { height: 165%; }

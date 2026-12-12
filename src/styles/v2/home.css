@@ -861,7 +861,16 @@
   color: var(--board-cream);
 }
 .home-stage .ft-id .nf {
+  /* First name as on the match centre: small tracked caps above the surname */
   display: block;
+  margin-bottom: 0.2em;
+  font-size: max(11px, 0.32em);
+  font-weight: 700;
+  font-variation-settings: 'wdth' var(--wdth-head);
+  letter-spacing: 0.08em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  opacity: 0.82;
 }
 .home-stage .ft-who.l .ft-id b {
   border-left: 3px solid var(--p1-fill);
@@ -1169,10 +1178,7 @@
     font-size: clamp(1.35rem, 6.2vw, 1.85rem);
   }
   .home-stage .ft-who .ft-id .nf {
-    display: block;
-    font-size: 0.72em;
-    font-weight: 600;
-    color: var(--stage-mut);
+    font-size: max(11px, 0.4em);
   }
   .home-stage .ft-id small {
     justify-content: center;
