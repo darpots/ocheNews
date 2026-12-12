@@ -1,0 +1,385 @@
+{
+ "event": "World Championship",
+ "date": "2026-12-12",
+ "kind": "preview",
+ "matches": [
+  {
+   "fixture": "518522",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "1:45pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Cameron Menzies",
+     "worldRank": 25,
+     "last12Months": {
+      "average": 92.8,
+      "won": 62,
+      "played": 113,
+      "titles": 2
+     },
+     "last5": [
+      "L 5-6 v Martin Schindler",
+      "W 6-3 v Mensur Suljovic",
+      "L 5-10 v Kevin Doets",
+      "W 5-2 v Stephen Bunting",
+      "W 5-4 v Raymond Smith"
+     ],
+     "previousBestAtEvent": "Last 64 (2023)"
+    },
+    {
+     "name": "Jack Drayton",
+     "worldRank": null,
+     "last12Months": null,
+     "last5": [],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Cameron Menzies": 0,
+     "Jack Drayton": 0
+    }
+   }
+  },
+  {
+   "fixture": "518521",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "10:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Gabriel Clemens",
+     "worldRank": 43,
+     "last12Months": {
+      "average": 91.44,
+      "won": 48,
+      "played": 88,
+      "titles": 1
+     },
+     "last5": [
+      "L 9-10 v Martin Schindler",
+      "W 6-3 v Henry Coates",
+      "W 6-4 v Dave Chisnall",
+      "L 7-10 v Nathan Aspinall",
+      "W 5-3 v Rusty-Jake Rodriguez"
+     ],
+     "previousBestAtEvent": "Last 32 (2025)"
+    },
+    {
+     "name": "Mal Cuming",
+     "worldRank": null,
+     "last12Months": null,
+     "last5": [],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Gabriel Clemens": 0,
+     "Mal Cuming": 0
+    }
+   }
+  },
+  {
+   "fixture": "518515",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "12:50pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Scott Williams",
+     "worldRank": 51,
+     "last12Months": {
+      "average": 91.61,
+      "won": 31,
+      "played": 68,
+      "titles": 0
+     },
+     "last5": [
+      "L 2-6 v Danny Noppert",
+      "L 3-6 v Carl Sneyd",
+      "W 6-4 v Ross Smith",
+      "L 2-6 v Tyler Thorpe",
+      "L 3-7 v Tommy Morris"
+     ],
+     "previousBestAtEvent": "Semi-Final (2023)"
+    },
+    {
+     "name": "Jeffrey De Zwaan",
+     "worldRank": 101,
+     "last12Months": {
+      "average": 90.1,
+      "won": 24,
+      "played": 62,
+      "titles": 0
+     },
+     "last5": [
+      "L 5-6 v Archie Self",
+      "W 6-3 v Henry Coates",
+      "L 1-6 v Niels Zonneveld",
+      "W 6-1 v Jurjen van der Velde",
+      "W 6-5 v Oskar Lukasiak"
+     ],
+     "previousBestAtEvent": "Last 96 (2024)"
+    }
+   ],
+   "headToHead": {
+    "meetings": 3,
+    "wins": {
+     "Scott Williams": 2,
+     "Jeffrey De Zwaan": 1
+    }
+   }
+  },
+  {
+   "fixture": "518525",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "2:45pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Callan Rydz",
+     "worldRank": 42,
+     "last12Months": {
+      "average": 93.06,
+      "won": 43,
+      "played": 85,
+      "titles": 0
+     },
+     "last5": [
+      "L 3-6 v Tommy Morris",
+      "L 5-6 v Richard Veenstra",
+      "L 2-6 v Gary Anderson",
+      "W 6-4 v Ryan Searle",
+      "W 6-3 v Darryl Pilgrim"
+     ],
+     "previousBestAtEvent": "Quarter-Final (2024)"
+    },
+    {
+     "name": "Kaya Baysal",
+     "worldRank": null,
+     "last12Months": null,
+     "last5": [],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Callan Rydz": 0,
+     "Kaya Baysal": 0
+    }
+   }
+  },
+  {
+   "fixture": "518572",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "3:45pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Wessel Nijman",
+     "worldRank": 11,
+     "last12Months": {
+      "average": 97.36,
+      "won": 138,
+      "played": 187,
+      "titles": 8
+     },
+     "last5": [
+      "L 3-6 v Henry Coates",
+      "L 3-5 v Niko Springer",
+      "W 5-1 v Adam Sevada",
+      "L 3-6 v Tommy Morris",
+      "W 6-3 v Nick Kenny"
+     ],
+     "previousBestAtEvent": "Last 64 (2025)"
+    },
+    {
+     "name": "Jamai van den Herik",
+     "worldRank": 223,
+     "last12Months": {
+      "average": 87.12,
+      "won": 1,
+      "played": 3,
+      "titles": 0
+     },
+     "last5": [
+      "L 1-6 v Dominik Gruellich",
+      "W 6-3 v Graham Hall",
+      "L 1-3 v Madars Razma"
+     ],
+     "previousBestAtEvent": "Last 128 (2025)"
+    }
+   ],
+   "headToHead": {
+    "meetings": 2,
+    "wins": {
+     "Wessel Nijman": 1,
+     "Jamai van den Herik": 1
+    }
+   }
+  },
+  {
+   "fixture": "518513",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "7:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Maik Kuivenhoven",
+     "worldRank": 61,
+     "last12Months": {
+      "average": 90.87,
+      "won": 52,
+      "played": 96,
+      "titles": 0
+     },
+     "last5": [
+      "L 7-10 v Kevin Doets",
+      "W 6-4 v Dirk van Duijvenbode",
+      "W 6-4 v Daryl Gurney",
+      "W 5-4 v Karel Sedlacek",
+      "L 1-5 v Nathan Aspinall"
+     ],
+     "previousBestAtEvent": "first appearance on record"
+    },
+    {
+     "name": "Adam Sevada",
+     "worldRank": 158,
+     "last12Months": {
+      "average": 83.52,
+      "won": 1,
+      "played": 5,
+      "titles": 0
+     },
+     "last5": [
+      "L 1-5 v Niko Springer",
+      "L 1-5 v Wessel Nijman",
+      "L 3-6 v James Wade",
+      "L 0-3 v Charlie Manby",
+      "W 3-1 v Matt Campbell"
+     ],
+     "previousBestAtEvent": "Last 64 (2025)"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Maik Kuivenhoven": 0,
+     "Adam Sevada": 0
+    }
+   }
+  },
+  {
+   "fixture": "518554",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "8:45pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "Niels Zonneveld",
+     "worldRank": 26,
+     "last12Months": {
+      "average": 94.7,
+      "won": 81,
+      "played": 136,
+      "titles": 1
+     },
+     "last5": [
+      "L 7-10 v Martin Schindler",
+      "W 10-6 v Beau Greaves",
+      "W 6-3 v Michael Smith",
+      "W 6-4 v Niko Springer",
+      "W 5-4 v Luke Littler"
+     ],
+     "previousBestAtEvent": "Last 32 (2025)"
+    },
+    {
+     "name": "Gary Mawson",
+     "worldRank": null,
+     "last12Months": null,
+     "last5": [],
+     "previousBestAtEvent": "first appearance on record"
+    }
+   ],
+   "headToHead": {
+    "meetings": 0,
+    "wins": {
+     "Niels Zonneveld": 0,
+     "Gary Mawson": 0
+    }
+   }
+  },
+  {
+   "fixture": "518520",
+   "stage": "Last 128",
+   "format": "First to 3 sets",
+   "time": "9:15pm GMT",
+   "winnerGuaranteed": null,
+   "losersTake": "£15,000",
+   "players": [
+    {
+     "name": "James Wade",
+     "worldRank": 8,
+     "last12Months": {
+      "average": 95.19,
+      "won": 79,
+      "played": 122,
+      "titles": 3
+     },
+     "last5": [
+      "L 4-6 v Justin Hood",
+      "L 8-10 v Michael van Gerwen",
+      "W 5-0 v Ricky Evans",
+      "W 5-1 v Cam Crabtree",
+      "L 2-6 v Kim Huybrechts"
+     ],
+     "previousBestAtEvent": "Last 64 (2025)"
+    },
+    {
+     "name": "Beau Greaves",
+     "worldRank": 73,
+     "last12Months": {
+      "average": 94.16,
+      "won": 63,
+      "played": 102,
+      "titles": 1
+     },
+     "last5": [
+      "L 6-10 v Niels Zonneveld",
+      "W 6-4 v Rob Owen",
+      "W 6-3 v Christian Kist",
+      "W 5-3 v Niels Zonneveld",
+      "L 2-5 v Luke Littler"
+     ],
+     "previousBestAtEvent": "Last 128 (2025)"
+    }
+   ],
+   "headToHead": {
+    "meetings": 1,
+    "wins": {
+     "James Wade": 1,
+     "Beau Greaves": 0
+    }
+   }
+  }
+ ]
+}
