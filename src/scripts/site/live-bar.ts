@@ -92,7 +92,8 @@ export function startLiveBar() {
         const n = `${todays.length} match${todays.length === 1 ? '' : 'es'}`;
         const head = on ? `Match ${Math.min(done + 1, todays.length)} of ${todays.length} on now` : done ? `${done} of ${n} played` : '';
         document.querySelectorAll<HTMLElement>(`[data-ds-line="${id}"]`).forEach(el => {
-          const text = head ? `${head}${el.dataset.rest}` : '';
+          const over = !on && done === todays.length && el.dataset.after;
+          const text = over ? el.dataset.after! : head ? `${head}${el.dataset.rest}` : '';
           if (text && el.textContent !== text) el.textContent = text;
         });
       }

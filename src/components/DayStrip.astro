@@ -1,11 +1,11 @@
 ---
-// Yesterday / Today / Tomorrow on the homepage: what's on each day at a glance,
-// and a clear "no darts today" with what's next when nothing is on.
+// What's on today, first on the homepage: today's event (live, its progress, or when it
+// plays next once today's matches are done), or the next event when nothing is on.
 // Built hourly with the rest of the site, so "today" is the UK date of the build.
 import calendar from '../data/calendar.json';
 import data from '../data/tournament.json';
 import { ukDate } from '../lib/html.mjs';
-import { ukClock, shortDate, dateRange } from '../lib/format.mjs';
+import { ukClock, shortDate } from '../lib/format.mjs';
 import { tvBadge } from '../lib/pdc.mjs';
 import { hasDraw } from '../lib/render-matches.mjs';
 import Icon from './v2/Icon.astro';
@@ -17,7 +17,16 @@ const dayDiff = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse
 const fixtures = (t.stages || []).flatMap((s: any) => s.fixtures.map((f: any) => ({ ...f, stage: s.name })));
 const weekday = (d: string) => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { weekday: 'short', timeZone: 'UTC' });
 
-type Item = { id: string; name: string; href: string; tv: string | null; line: string; live?: boolean; rest?: string };
+type Item = { id: string; name: string; href: string; tv: string | null; line: string; live?: boolean; rest?: string; after?: string };
+// Once the day's matches are all played: when the event plays next ("Play over · Tomorrow from 12:45").
+function playOver(d: string) {
+  const later = fixtures.filter((f: any) => f.date > d).sort((a: any, b: any) => (a.date + (a.time || '')).localeCompare(b.date + (b.time || '')));
+  const n = later[0];
+  if (!n) return 'Play over';
+  const first = later.filter((f: any) => f.date === n.date).map((f: any) => f.time).filter(Boolean).sort()[0];
+  const when = n.date === shift(d, 1) ? 'Tomorrow' : `Next play ${weekday(n.date)} ${shortDate(n.date)}`;
+  return `Play over · ${when}${first ? ` from ${ukClock(first)}` : ''}`;
+}
 function itemsFor(d: string): Item[] {
   return (calendar.events as any[])
     .filter(e => e.start <= d && e.end >= d)
@@ -30,6 +39,7 @@ function itemsFor(d: string): Item[] {
       let line = dayOf;
       let live = false;
       let rest = '';
+      let after = '';
       if (mine && !mine.length) line = 'Rest day: no matches';
       else if (mine) {
         const done = mine.filter((f: any) => f.status === 'result').length;
@@ -42,135 +52,77 @@ function itemsFor(d: string): Item[] {
         else {
           live = mine.some((f: any) => f.status === 'live');
           rest = `${rounds ? ` · ${rounds}` : ''} · ${dayOf}`;
-          line = done
+          after = playOver(d);
+          line = done === mine.length && !live
+            ? after
+            : done
             ? `${done} of ${matches} played${rounds ? ` · ${rounds}` : ''} · ${dayOf}`
             : `${first ? `From ${ukClock(first)} · ` : ''}${matches}${rounds ? ` · ${rounds}` : ''} · ${dayOf}`;
         }
       }
       if (d === e.end && e.winner && d <= today) line += ` · Won by ${e.winner.name}`;
-      return { id: String(e.id), name: e.name, href: mine && mine.length ? `${href}?day=${d}` : href, tv: e.broadcaster || null, line, live, rest };
+      return { id: String(e.id), name: e.name, href: mine && mine.length ? `${href}?day=${d}` : href, tv: e.broadcaster || null, line, live, rest, after };
     });
 }
 
-const next = (d: string) => (calendar.events as any[]).filter(e => e.start > d).sort((a, b) => a.start.localeCompare(b.start))[0];
-const days = [
-  { key: 'yesterday', label: 'Yesterday', d: shift(today, -1) },
-  { key: 'today', label: 'Today', d: today },
-  { key: 'tomorrow', label: 'Tomorrow', d: shift(today, 1) },
-].map(x => {
-  const items = itemsFor(x.d);
-  const nx = items.length ? null : next(x.d);
-  return { ...x, items, nx, wait: nx ? dayDiff(x.d, nx.start) : 0 };
-});
+const next = (calendar.events as any[]).filter(e => e.start > today).sort((a, b) => a.start.localeCompare(b.start))[0];
+const items = itemsFor(today);
+const nx = items.length ? null : next;
+const wait = nx ? dayDiff(today, nx.start) : 0;
 // A day with no darts shows the next event as a row like any other, so the strip always
 // leads to an event page: "No darts today · Thu 14–15 Jan · in 6 days · Manama".
-const nextLine = (x: (typeof days)[number]) => {
-  const e = x.nx;
-  const when = x.wait === 1 ? 'starts tomorrow' : `in ${x.wait} days`;
+const nextLine = () => {
+  const e = nx;
+  const when = wait === 1 ? 'starts tomorrow' : `in ${wait} days`;
   const place = e.city || e.venue;
   const dates = e.start === e.end ? shortDate(e.start) : e.start.slice(0, 7) === e.end.slice(0, 7) ? `${Number(e.start.slice(8))}–${shortDate(e.end)}` : `${shortDate(e.start)} – ${shortDate(e.end)}`;
-  return [x.key === 'today' ? 'No darts today' : 'No darts tomorrow', `${weekday(e.start)} ${dates}`, when, place].filter(Boolean).join(' · ');
+  return ['No darts today', `${weekday(e.start)} ${dates}`, when, place].filter(Boolean).join(' · ');
 };
-// Open on Today, unless today is empty and tomorrow has darts (the eve of an event): then Tomorrow.
-const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today';
 ---
-<section class="daystrip" aria-label="What's on" data-daystrip>
-  <div class="ds-tabs" role="tablist" aria-label="Pick a day" data-own-keys>
-    {days.map(x => (
-      <button type="button" role="tab" id={`ds-tab-${x.key}`} aria-controls={`ds-${x.key}`} aria-selected={x.key === open ? 'true' : 'false'} tabindex={x.key === open ? 0 : -1} data-ds={x.key}>
-        <b>{x.label}</b><small>{weekday(x.d)} {shortDate(x.d)}</small>
-      </button>
-    ))}
-  </div>
-  {days.map(x => (
-    <div class="ds-panel" role="tabpanel" id={`ds-${x.key}`} aria-labelledby={`ds-tab-${x.key}`} hidden={x.key !== open}>
-      {x.items.length ? (
-        <ul>
-          {x.items.map(i => (
-            <li>
-              <a class="ds-event" href={i.href}>
-                {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
-                <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small data-ds-line={x.key === 'today' && i.rest ? i.id : undefined} data-rest={x.key === 'today' && i.rest ? i.rest : undefined}>{i.line}</small></span>
-              </a>
-              <span class="ds-acts">
-                <a class="btn ds-evbtn" href={i.href}><Icon name="bracket" size={18} />Schedule &amp; results</a>
-                {x.key === 'today' && <a class="btn btn--primary ds-centre" data-ds-centre={i.id} hidden>Match centre</a>}
-              </span>
-            </li>
-          ))}
-        </ul>
-      ) : x.nx && x.key !== 'yesterday' ? (
-        <ul>
-          <li>
-            <a class="ds-event" href={`/tournament/${x.nx.id}`}>
-              {x.nx.broadcaster && <span class="ds-tv" set:html={tvBadge(x.nx.broadcaster)} />}
-              <span class="ds-txt">
-                <b>{x.nx.name} <span class="ds-next">Next up</span></b>
-                <small>{nextLine(x)}</small>
-              </span>
-            </a>
-            <span class="ds-acts">
-              {String(x.nx.id) === String(t.id) && hasDraw(t) ? (
-                <a class="btn ds-evbtn" href={`/tournament/${x.nx.id}#draw`}><Icon name="bracket" size={18} />Draw</a>
-              ) : (
-                <a class="btn ds-evbtn" href={`/tournament/${x.nx.id}`}><Icon name="bracket" size={18} />Schedule</a>
-              )}
-            </span>
-          </li>
-        </ul>
-      ) : (
-        <p class="ds-empty">
-          <b>{x.key === 'yesterday' ? 'No PDC darts yesterday.' : x.key === 'today' ? 'No PDC darts today.' : 'No PDC darts tomorrow.'}</b>
-          {x.nx ? (
-            <span> Next up: <a href={`/tournament/${x.nx.id}`}>{x.nx.name}</a>, {dateRange(x.nx.start, x.nx.end)}. <a href="/calendar">Full calendar</a></span>
+<section class="daystrip" aria-label="What's on today" data-daystrip>
+  {items.length ? (
+    <ul>
+      {items.map(i => (
+        <li>
+          <a class="ds-event" href={i.href}>
+            {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
+            <span class="ds-txt"><b>{i.name} <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span></b><small data-ds-line={i.rest ? i.id : undefined} data-rest={i.rest || undefined} data-after={i.after || undefined}>{i.line}</small></span>
+          </a>
+          <span class="ds-acts">
+            <a class="btn ds-evbtn" href={i.href}><Icon name="bracket" size={18} />Schedule &amp; results</a>
+            <a class="btn btn--primary ds-centre" data-ds-centre={i.id} hidden>Match centre</a>
+          </span>
+        </li>
+      ))}
+    </ul>
+  ) : nx ? (
+    <ul>
+      <li>
+        <a class="ds-event" href={`/tournament/${nx.id}`}>
+          {nx.broadcaster && <span class="ds-tv" set:html={tvBadge(nx.broadcaster)} />}
+          <span class="ds-txt">
+            <b>{nx.name} <span class="ds-next">Next up</span></b>
+            <small>{nextLine()}</small>
+          </span>
+        </a>
+        <span class="ds-acts">
+          {String(nx.id) === String(t.id) && hasDraw(t) ? (
+            <a class="btn ds-evbtn" href={`/tournament/${nx.id}#draw`}><Icon name="bracket" size={18} />Draw</a>
           ) : (
-            <span> <a href="/calendar">See the calendar</a> for upcoming events.</span>
+            <a class="btn ds-evbtn" href={`/tournament/${nx.id}`}><Icon name="bracket" size={18} />Schedule</a>
           )}
-        </p>
-      )}
-    </div>
-  ))}
+        </span>
+      </li>
+    </ul>
+  ) : (
+    <p class="ds-empty"><b>No PDC darts today.</b> <a href="/calendar">See the calendar</a> for upcoming events.</p>
+  )}
 </section>
 
-<script>
-  function wireStrip() {
-    const root = document.querySelector<HTMLElement>('[data-daystrip]');
-    if (!root || root.dataset.wired) return;
-    root.dataset.wired = '1';
-    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-ds]')];
-    const pick = (b: HTMLButtonElement, focus = false) => {
-      tabs.forEach(x => {
-        const on = x === b;
-        x.setAttribute('aria-selected', String(on));
-        x.tabIndex = on ? 0 : -1;
-        document.getElementById(`ds-${x.dataset.ds}`)!.hidden = !on;
-      });
-      if (focus) b.focus();
-    };
-    tabs.forEach((b, i) => {
-      b.addEventListener('click', () => pick(b));
-      b.addEventListener('keydown', e => {
-        const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
-        const next = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : k ? (i + k + tabs.length) % tabs.length : null;
-        if (next === null) return;
-        e.preventDefault();
-        pick(tabs[next], true);
-      });
-    });
-  }
-  document.addEventListener('astro:page-load', wireStrip);
-</script>
-
 <style>
-  .daystrip { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px 18px; margin-bottom: 16px; padding: 10px; border: 1px solid var(--rule); border-radius: 18px; background: var(--bg-2); }
-  .ds-tabs { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--bg-3); }
-  .ds-tabs button { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-height: 44px; padding: 6px 12px; border: 0; border-radius: 10px; background: none; color: var(--mut); font: inherit; cursor: pointer; transition: background .2s, color .2s; }
-  .ds-tabs button b { font-size: 14px; }
-  .ds-tabs button small { font-size: 11px; font-weight: 600; }
-  .ds-tabs button[aria-selected='true'] { background: var(--bg-2); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
-  .ds-panel { min-width: 0; }
-  .ds-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .ds-panel li { display: flex; align-items: center; gap: var(--s2); }
+  .daystrip { margin-bottom: 16px; padding: 10px; border: 1px solid var(--rule); border-radius: 18px; background: var(--bg-2); }
+  .daystrip ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .daystrip li { display: flex; align-items: center; gap: var(--s2); }
   .ds-event { display: flex; flex: 1; align-items: center; min-width: 0; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background .2s; }
   .ds-event:hover { background: var(--bg-3); }
   /* Every event: a Schedule & results button (the event page), with Match centre beside it while a match is on */
@@ -186,13 +138,15 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   /* Links inside the sentence: a 44px-tall hit area without changing the line */
   .ds-empty a { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 700; color: var(--fg); }
   @media (max-width: 900px) {
-    .daystrip { grid-template-columns: 1fr; }
-    .ds-tabs button { flex: 1; align-items: center; }
     /* Phones: the day's line wraps rather than losing its end */
     .ds-txt small { white-space: normal; }
   }
-  @media (width < 480px) {
-    .ds-panel li { flex-direction: column; align-items: stretch; }
-    .ds-acts { align-self: flex-end; }
+  @media (max-width: 760px) {
+    .daystrip li { flex-direction: column; align-items: stretch; }
+    .ds-acts { justify-content: flex-end; }
+  }
+  @media (width < 420px) {
+    /* Small phones: the two buttons share the width */
+    .ds-acts > :global(.btn) { flex: 1; justify-content: center; }
   }
 </style>
