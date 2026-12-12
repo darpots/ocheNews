@@ -1412,7 +1412,6 @@
   padding-inline: var(--s2);
   border-radius: var(--r-sm);
   background: linear-gradient(90deg, color-mix(in srgb, var(--live) 16%, transparent), color-mix(in srgb, var(--live) 4%, transparent));
-  box-shadow: inset 3px 0 var(--p1);
 }
 .oop__live {
   color: var(--live);
