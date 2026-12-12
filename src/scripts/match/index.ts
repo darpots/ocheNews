@@ -3,16 +3,14 @@
 import { onBreak, withSchedule, liveScore, liveLegs } from '../../lib/pdc.mjs';
 import { liveFor, watchLive, unwatch, isPushing, isLiveNow, pushedLegFor, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { scoreHtml } from '../../lib/format.mjs';
-import { watchWins, watch180, flashWin, heldThrow } from '../../lib/leg-flash.mjs';
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
-import { esc, ukDate } from '../../lib/html.mjs';
+import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, PlayerStats } from '../../lib/pdc-types';
-import { fullName, surname, wireShare } from './names';
+import { backHref, fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
-import { compare, legend, runAvg, legTable, wireTip, wireLegs } from './charts';
-import { winChanceBox, headToHead, formTape } from './form';
-import { demoOn, demoFrame, DEMO_TICK } from './demo';
+import { compare, legend, updateAverageChart, legTable, wireTip, wireLegs } from './charts';
+import { winChanceBox } from './win-chance';
 import { completeTimeline, fixtureUrl, matchFormat, readTimeline, type TimelineDoc } from './timeline';
 import { emptyHtml, errorHtml, setBusy, skelHtml } from '../site/states';
 
@@ -23,6 +21,7 @@ let retryDelay = 8_000;
 let activeLoad: symbol | undefined;
 let currentFixture: Fixture | undefined;
 let formPlayers = '';
+let legFlash: typeof import('../../lib/leg-flash.mjs') | undefined;
 
 let holdTimer: number | undefined; // ends the hold on the throw after a 180
 // Finished legs from the live data, kept between polls (per match).
@@ -55,7 +54,7 @@ function refresh() {
   void load();
 }
 
-function loadForm() {
+async function loadForm() {
   const tabbed = document.getElementById('mtabbed');
   if (document.hidden || tabbed?.dataset.tab !== 'h2h' || !currentFixture) return;
   const { participant1, participant2 } = currentFixture.attributes;
@@ -63,19 +62,22 @@ function loadForm() {
   const pair = `${participant1.participantID}:${participant2.participantID}`;
   if (formPlayers === pair) return;
   formPlayers = pair;
+  const fixture = currentFixture;
+  const { formTape, headToHead } = await import('./form');
+  if (!tabbed.isConnected || formPlayers !== pair) return;
   void formTape([participant1, participant2]);
-  void headToHead(currentFixture);
+  void headToHead(fixture);
 }
 
 async function load() {
   if (document.hidden || activeLoad) return;
-  // The demo (preview site only): made-up matches played on a loop, in place of the PDC's data.
-  const demo = demoOn() ? demoFrame() : null;
-  const id = demo ? demo.id : new URLSearchParams(location.search).get('id');
+  const params = new URLSearchParams(location.search);
+  const demoRequested = params.get('demo') === 'match' && !/^(www\.)?ochenews\.com$/.test(location.hostname);
+  const fixtureId = params.get('id');
   const mh = document.getElementById('mh');
   if (!mh) return;
   const loadingBody = document.getElementById('match-loading-body')!;
-  if (!id) {
+  if (!fixtureId && !demoRequested) {
     setBusy(mh, false);
     loadingBody.hidden = true;
     mh.innerHTML = emptyHtml(
@@ -92,44 +94,73 @@ async function load() {
   const isCurrent = () => activeLoad === run && !document.hidden && mh.isConnected;
   const staleNote = document.getElementById('match-stale')!;
   try {
+    const demoModule = demoRequested ? await import('./demo') : null;
+    const demo = demoModule?.demoFrame();
+    const id = demo?.id ?? fixtureId!;
     const reuse = (isPushing() || getDelay() > 0) && ftCache.id === id && Date.now() - ftCache.at < (isPushing() ? PUSH_TICK : LIVE_TICK);
-    const fetchMatch = async (): Promise<[{ data: Fixture }, TimelineDoc]> => {
-      const fixture = fetch(fixtureUrl(id), { cache: 'no-store' }).then(async response => {
-        if (!response.ok) throw new Error(`Fixture request failed (${response.status})`);
-        return (await response.json()) as { data: Fixture };
-      });
-      const completed = fixture.then(
-        fd => /result/i.test(fd.data.attributes.status),
-        () => false,
-      );
-      return Promise.all([fixture, readTimeline(id, undefined, completed)]);
-    };
-    const loaded: [{ data: Fixture }, TimelineDoc] = demo
-      ? [demo.fd, demo.t]
+    const fixture = demo
+      ? Promise.resolve(demo.fd)
       : reuse
-        ? [structuredClone(ftCache.f!), structuredClone(ftCache.t)]
-        : await fetchMatch();
+        ? Promise.resolve(structuredClone(ftCache.f!))
+        : fetch(fixtureUrl(id), { cache: 'no-store' }).then(async response => {
+            if (!response.ok) throw new Error(`Fixture request failed (${response.status})`);
+            return (await response.json()) as { data: Fixture };
+          });
+    const completed = fixture.then(
+      fd => /result/i.test(fd.data.attributes.status),
+      () => false,
+    );
+    // Attach the rejection handler immediately while the fixture is still in flight.
+    const timeline =
+      demo || reuse
+        ? Promise.resolve({ doc: demo ? demo.t : structuredClone(ftCache.t) })
+        : readTimeline(id, undefined, completed).then(
+            doc => ({ doc }),
+            error => ({ error: error as unknown }),
+          );
+    const fd = await fixture;
     if (!isCurrent()) return;
-    const fd = loaded[0];
-    let t = loaded[1];
-    if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
     const f = fd.data,
       a = f.attributes;
-    // An announced order of play, while the PDC's feed still has a placeholder time.
-    const at = withSchedule(a.tournament?.tournamentID ?? a.tournamentID, { fixtureID: a.fixtureID ?? f.id, startDate: a.startDate, startTime: a.startTime });
+    const tid = a.tournament?.tournamentID ?? a.tournamentID;
+    const at = withSchedule(tid, { fixtureID: a.fixtureID ?? f.id, startDate: a.startDate, startTime: a.startTime });
     a.startDate = at.startDate;
     a.startTime = at.startTime;
 
-    // PDC's live data fills the score and stats until the official feed has them.
-    const tid = a.tournament?.tournamentID;
-    const recorded: LiveMatch | null = demo ? demo.m : tid ? ((await liveFor(String(tid), [String(id)])).get(String(id)) ?? null) : null;
+    const wasLive = !!legFlash || isLiveNow(id);
+    const liveFixture = /live|progress/i.test(a.status);
+    const delayingLive = !demo && getDelay() > 0 && (liveFixture || wasLive);
+    const title = `${fullName(a.participant1)} v ${fullName(a.participant2)}`;
+    setText(document.getElementById('match-title'), title);
+    document.title = `${title} | Oche News`;
+    const back = tid ? backHref(tid, a.startDate) : '/matches';
+    const event = (a.tournament?.name || 'Tournament').replace(/^\d{4}\s+/, '');
+    patch(document.getElementById('match-back'), `<a href="${esc(back)}">← ${esc(event)}</a>`);
+
+    if (!currentFixture) {
+      // The first score comes from the fixture. Preserve TV delay before revealing live scores.
+      const initial = delayingLive ? { ...f, attributes: { ...a, status: 'Upcoming' } } : f;
+      mh.innerHTML = header(initial);
+      setBusy(mh, false);
+      currentFixture = initial;
+    }
+
+    // Only consult Firestore for live scoring, including an active TV-delayed finish.
+    const live =
+      !demo && tid && (liveFixture || (wasLive && (delayingLive || !/result/i.test(a.status))))
+        ? liveFor(String(tid), [id]).then(async matches => ({
+            recorded: matches.get(id) ?? null,
+            sync: delayingLive ? await syncedMatch(String(tid), id) : null,
+          }))
+        : Promise.resolve({ recorded: demo?.m ?? null, sync: null });
+    const [loadedTimeline, { recorded, sync }] = await Promise.all([timeline, live]);
     if (!isCurrent()) return;
-    // A historical, confirmed result can go straight to the official timeline.
-    // Include the previous UK date for matches that ran past midnight.
-    const yesterday = ukDate(new Date(Date.now() - 86_400_000));
-    const sync = !demo && tid && (a.startDate >= yesterday || !/result/i.test(a.status)) ? await syncedMatch(String(tid), id) : null;
-    if (!isCurrent()) return;
+    if ('error' in loadedTimeline) throw loadedTimeline.error;
+    let t = loadedTimeline.doc;
+    if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
     const m: LiveMatch | null = sync ? (sync.match ?? null) : recorded;
+    if (demo?.m?.status === 'live' || liveFixture || m?.status === 'live') legFlash ??= await import('../../lib/leg-flash.mjs');
+    if (!isCurrent()) return;
     const { stage, setPlay } = matchFormat(a, t?.data.attributes);
     if (sync?.legs) {
       t = ensureTimeline(t);
@@ -215,17 +246,15 @@ async function load() {
     }
     // "Leg · name" flash when a leg or set is won; "Match · name" for the winning leg
     // (also when that leg arrives with the result, so the page saw it live first).
-    if (m?.status === 'live' || m?.status === 'result') {
+    const isResult = /result/i.test(a.status);
+    if (legFlash && (m?.status === 'live' || m?.status === 'result' || isResult)) {
       const fmt = { sets: setPlay, bestOf: setPlay ? stage.numberOfSets : stage.numberOfLegsPerSet, twoClear: stage.twoClearLegsToWin };
       const score = [a.participant1Score ?? 0, a.participant2Score ?? 0];
-      watchWins(id, setPlay ? m.legs || [0, 0] : score, setPlay ? m.sets || score : null, names, '#mh .lb-mid > b:not(.lb-legs), #mh .score', {
+      legFlash.watchWins(id, setPlay ? m?.legs || [0, 0] : score, setPlay ? m?.sets || score : null, names, '#mh .lb-mid > b:not(.lb-legs), #mh .score', {
         fmt,
-        over: m.status === 'result',
+        over: isResult || m?.status === 'result',
       });
     }
-    const title = `${fullName(a.participant1)} v ${fullName(a.participant2)}`;
-    setText(document.getElementById('match-title'), title);
-    document.title = `${title} · Oche News`;
     const status = document.getElementById('match-score-status')!;
     const score = `${a.participant1Score ?? 0}:${a.participant2Score ?? 0}`;
     if (status.dataset.score && status.dataset.score !== score) {
@@ -246,9 +275,9 @@ async function load() {
       const first = prevLeg?.visits?.slice().sort((x, y) => x.order - y.order)[0];
       if (first) playing.throwing = first.isParticipant1 ? 1 : 0;
     }
-    if (playing) watch180(id, playing.setNumber ?? 1, playing.legNumber, playing.visits, names, ['#mh .lb-s.s0', '#mh .lb-s.s1']);
+    if (playing) legFlash?.watch180(id, playing.setNumber ?? 1, playing.legNumber, playing.visits, names, ['#mh .lb-s.s0', '#mh .lb-s.s1']);
     // A 180 sticker on screen: keep the throw on that player, and move it on once the sticker has gone.
-    const hold = playing ? heldThrow(id, playing.dartsIn) : null;
+    const hold = playing ? legFlash?.heldThrow(id, playing.dartsIn) : null;
     clearTimeout(holdTimer);
     if (hold) holdTimer = window.setTimeout(load, hold.left + 50);
     // No darts for a while since the last leg ended: a break (PDC's data has no flag for it).
@@ -262,15 +291,15 @@ async function load() {
       const won = legs.filter(l => l.winner != null).map(l => ({ l, s: l.winner ? l.b : l.a }));
       const best = won.filter(x => x.s.checkout).sort((x, y) => (y.s.checkout ?? 0) - (x.s.checkout ?? 0))[0];
       const fast = won.slice().sort((x, y) => x.s.darts - y.s.darts)[0];
-      const kpi = (v: string, label: string, hi = false) => `<div><b class="poster-num${hi ? ' hi' : ''}">${v}</b><span class="lbl">${label}</span></div>`;
+      const kpi = (v: string, label: string, hi = false, player = '') =>
+        `<div><b class="poster-num${hi ? ' hi' : ''}">${v}</b><span class="lbl">${label}${player ? `<span class="kpi-player">${esc(player)}</span>` : ''}</span></div>`;
       const t80 = [meta.participant1Data.score180 ?? 0, meta.participant2Data?.score180 ?? 0];
       const breaks = [0, 1].map(k => won.filter(x => x.l.winner === k && x.l.starter !== k).length);
-      html += `<div class="kpis">${kpi(scoreHtml(t80[0], t80[1]), '180s', t80[0] + t80[1] > 0)}${kpi(scoreHtml(breaks[0], breaks[1]), 'Breaks of throw')}${best ? kpi(String(best.s.checkout), `Best checkout · ${esc(names[best.l.winner!])}`) : ''}${fast ? kpi(String(fast.s.darts), `Shortest leg · ${esc(names[fast.l.winner!])}`) : ''}</div>`;
+      html += `<div class="kpis">${kpi(scoreHtml(t80[0], t80[1]), '180s', t80[0] + t80[1] > 0)}${kpi(scoreHtml(breaks[0], breaks[1]), 'Breaks of throw')}${best ? kpi(String(best.s.checkout), 'Best checkout', false, names[best.l.winner!]) : ''}${fast ? kpi(String(fast.s.darts), 'Shortest leg', false, names[fast.l.winner!]) : ''}</div>`;
     }
     const ukNow = new Date(new Date().toLocaleString('en-US', { timeZone: 'Europe/London' }));
     const started = !/result|live|progress/i.test(a.status) && new Date(`${a.startDate}T${(a.startTime || '23:59').slice(0, 5)}:00`) <= ukNow;
     const noLegs = !allLegs.length;
-    const isResult = /result/i.test(a.status);
     const isLive = /live|progress/i.test(a.status);
     const incompleteSets = completedSetPlay && (legs.some(l => l.winner == null) || new Set(legs.map(l => l.set)).size < setTotal);
     if (isResult && noLegs)
@@ -278,9 +307,7 @@ async function load() {
     winChanceBox(f, !isResult);
     if (started && noLegs && !m?.stats && !sync?.holdKey)
       html += `<p class="inplay"><span class="live-dot">On now</span> Scores appear here once the first leg begins.</p>`;
-    // Replace the skeleton outright so the browser never treats its blocks as moving score content.
-    if (currentFixture) patch(mh, html);
-    else mh.innerHTML = html;
+    patch(mh, html);
     setBusy(mh, false);
     loadingBody.hidden = true;
     staleNote.hidden = true;
@@ -291,7 +318,10 @@ async function load() {
     const mb = document.getElementById('mb')!;
     const tabbed = document.getElementById('mtabbed')!;
     document.getElementById('mtabs')!.hidden = false;
-    if (!tabbed.dataset.tab) tabbed.dataset.tab = 'stats';
+    if (!tabbed.dataset.tab) {
+      tabbed.dataset.tab = 'stats';
+      document.getElementById('match-panel-stats')!.hidden = false;
+    }
     const show = (el: HTMLElement, hide: boolean) => {
       if (el.hidden !== hide) el.hidden = hide;
     };
@@ -301,23 +331,20 @@ async function load() {
     show(wait, !mb.hidden);
     mb.querySelectorAll<HTMLElement>('.block:not(:first-child)').forEach(b => show(b, noLegs));
     if (t?.data) {
-      patch(document.getElementById('cmp'), compare(t.data.attributes));
+      patch(document.getElementById('cmp'), compare(t.data.attributes, names));
       patch(document.getElementById('lg1'), legend(names));
-      patch(
-        document.getElementById('runavg'),
-        runAvg(
-          legs.filter(l => l.winner != null),
-          names,
-        ),
+      updateAverageChart(
+        legs.filter(l => l.winner != null),
+        names,
       );
       patch(document.getElementById('lt'), legTable(legs, names, setPlay, stage, [a.participant1Score ?? 0, a.participant2Score ?? 0]));
       wireTip();
       wireLegs();
     }
     currentFixture = f;
-    loadForm();
-    if (demo) {
-      timer = window.setTimeout(load, DEMO_TICK);
+    void loadForm();
+    if (demoModule) {
+      timer = window.setTimeout(load, demoModule.DEMO_TICK);
       return;
     }
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
@@ -359,14 +386,21 @@ document.addEventListener('click', e => {
     return;
   }
   if (target.closest('[data-match-h2h-retry]')) {
-    if (currentFixture) void headToHead(currentFixture);
+    if (currentFixture) {
+      const fixture = currentFixture;
+      void import('./form').then(({ headToHead }) => headToHead(fixture));
+    }
     return;
   }
   const b = target.closest<HTMLButtonElement>('#mtabs [data-mt]');
   if (!b) return;
   document.getElementById('mtabbed')!.dataset.tab = b.dataset.mt!;
-  document.querySelectorAll('#mtabs [data-mt]').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-  loadForm();
+  document.querySelectorAll('#mtabs [data-mt]').forEach(tab => {
+    const selected = tab === b;
+    tab.setAttribute('aria-selected', String(selected));
+    document.getElementById(tab.getAttribute('aria-controls')!)!.hidden = !selected;
+  });
+  void loadForm();
 });
 const onPush = () => {
   // While reconnecting, let the retry timer control the request rate.
@@ -381,6 +415,7 @@ document.addEventListener('astro:before-swap', pause);
 document.addEventListener('astro:page-load', () => {
   currentFixture = undefined;
   formPlayers = '';
+  legFlash = undefined;
   holdKey = null;
   retryDelay = 8_000;
   refresh();
@@ -389,9 +424,12 @@ document.addEventListener('astro:page-load', () => {
 document.addEventListener('astro:page-load', () => {
   if (new URLSearchParams(location.search).get('demo') !== 'leg' || !document.getElementById('mh')) return;
   let n = 0;
-  const tick = () => {
+  const tick = async () => {
     const who = [...document.querySelectorAll('#mh .who a, #mh .who > span')].map(e => (e.textContent || '').trim().split(' ').slice(1).join(' '));
-    if (!document.hidden && who.length === 2) flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b:not(.lb-legs), #mh .score');
+    if (!document.hidden && who.length === 2) {
+      const { flashWin } = await import('../../lib/leg-flash.mjs');
+      flashWin(who[n % 2], n === 4 ? 'Match' : n === 3 ? 'Set' : 'Leg', '#mh .lb-mid > b:not(.lb-legs), #mh .score');
+    }
     if (++n < 5 && document.getElementById('mh')) setTimeout(tick, 4000);
   };
   setTimeout(tick, 1500);

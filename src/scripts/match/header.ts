@@ -7,7 +7,7 @@ import { cutoutImg, avatarSrc, pairPrefer } from '../../lib/images.mjs';
 import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, Participant, TimelineAttributes, Visit } from '../../lib/pdc-types';
 import { matchFormat } from './timeline';
-import { backHref, fullName, nameHtml, shareIcon } from './names';
+import { fullName, nameHtml, shareIcon } from './names';
 
 /** One player's side of a finished or running leg. */
 export interface LegSide {
@@ -81,11 +81,9 @@ export function header(
   };
   const who = (p: Participant) => {
     const href = p?.participantSlug ? `/players/${p.participantSlug}` : null;
-    return `${href ? `<a href="${href}">${nameHtml(p)}</a>` : `<span>${nameHtml(p)}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : ''}</small>`;
+    return `${href ? `<a href="${href}">${nameHtml(p)}</a>` : `<span>${nameHtml(p)}</span>`}<small>${flag(p?.countryCode)} ${p?.ranking ? `#${p.ranking}` : 'Unranked'}</small>`;
   };
   const tour = a.tournament;
-  const eventName = (tour?.name || 'Tournament').replace(/^\d{4}\s+/, '');
-  const back = `<a class="back" href="${backHref(tour?.tournamentID, a.startDate)}">← ${esc(eventName)}</a>`;
   const stage = `${esc(ts.stage?.name || '')}${fmt ? ` · ${esc(fmt)}` : ''}`;
 
   // In play: a scoreboard. Pictures, each player's score left (the hero number) with the
@@ -118,7 +116,6 @@ export function header(
     };
     const mid = `<div class="lb-mid"><span class="lbl">${sets ? 'Sets' : 'Legs'}</span><b class="poster-num">${scoreHtml(a.participant1Score, a.participant2Score)}</b>${sets && live?.legs ? `<span class="lbl">Legs</span><b class="poster-num lb-legs">${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}${brk ? '<span class="brk-tag">Break</span>' : ''}</div>`;
     return `
-    ${back}
     <p class="stg">${stage} · Leg ${leg.legNumber} · <span class="live-dot">Live</span></p>
     <div class="board${brk ? ' brk' : ''}">
       <div class="pic p0">${pic(ps[0])}</div><div class="pic p1">${pic(ps[1])}</div>
@@ -146,7 +143,6 @@ export function header(
     : '';
   const score = status === 'Upcoming' ? '<b class="vs">v</b>' : `<div class="sc-n"><b>${s1}</b><span>–</span><b>${s2}</b></div>${setLine}`;
   return `
-    ${back}
     <p class="stg">${stage}${state}</p>
     <div class="duel">${side(0)}
       <div class="score${Math.max(s1, s2) >= 10 ? ' wide' : ''}">${score}</div>

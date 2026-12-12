@@ -13,6 +13,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   <div class="match-page">
   <h1 class="visually-hidden" id="match-title">Match centre</h1>
   <p class="visually-hidden" id="match-score-status" aria-live="polite" aria-atomic="true"></p>
+  <div class="match-back" id="match-back"></div>
   <section class="mhead stage on-stage">
     <div class="mh-in" id="mh" aria-busy="true">
       <span class="visually-hidden" role="status">Loading match</span>
@@ -33,55 +34,57 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     <div class="skel"></div>
   </div>
   <div class="state-error state-error--inline match-stale" id="match-stale" role="alert" hidden>
-    <p>Could not update live scores. Showing the last available score.</p>
+    <p>Could not refresh match details. Showing the last available score.</p>
     <button type="button" class="btn" id="match-stale-retry">Try again</button>
   </div>
 
   <!-- Match stats are the default. Head to head and form load on demand. -->
   <div id="mtabbed">
-  <div class="mtabs" id="mtabs" role="tablist" aria-label="Match sections" hidden>
-    <button class="mt" role="tab" data-mt="stats" aria-selected="true">Match stats</button>
-    <button class="mt" role="tab" data-mt="h2h" aria-selected="false">Head to head &amp; form</button>
+  <div class="tabs" id="mtabs" role="tablist" aria-label="Match sections" hidden>
+    <button type="button" role="tab" id="match-tab-stats" aria-controls="match-panel-stats" data-mt="stats" aria-selected="true">Match stats</button>
+    <button type="button" role="tab" id="match-tab-h2h" aria-controls="match-panel-h2h" data-mt="h2h" tabindex="-1" aria-selected="false">Head to head &amp; form</button>
   </div>
-  <p class="empty state-empty mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
-
   <!-- Before and during a match: each player's chance of winning, from their Elo ratings -->
   <section class="h2h wchance" id="wc" hidden>
-    <h2>Match odds</h2>
+    <h2 class="sec-head">Win chance</h2>
     <p class="sub" id="wc-sub"></p>
     <div id="wc-box"></div>
   </section>
   <script is:inline type="application/json" id="elo-r" set:html={jsonForScript(eloRatings)}></script>
 
-  <section class="h2h" id="h2h" hidden>
-    <h2>Head to head</h2>
-    <p class="sub" id="hh-sub"></p>
-    <div id="hh"></div>
-  </section>
-
-  <section class="tape" id="tape" hidden>
-    <h2>Form</h2>
-    <p class="sub">How the two players have gone in PDC main-tour events over the last 12 months.</p>
-    <div class="cmp" id="tp"></div>
-  </section>
-
+  <div id="match-panel-stats" role="tabpanel" aria-labelledby="match-tab-stats" tabindex="0" hidden>
+  <p class="state-empty mb-wait" id="mb-wait" hidden>Match stats appear here after the first leg.</p>
   <div class="mbody" id="mb" hidden>
     <section class="block">
-      <h2>Match stats</h2>
       <div class="cmp" id="cmp"></div>
     </section>
 
     <section class="block">
-      <div class="bh"><h2>Average through the match</h2><div class="legend" id="lg1"></div></div>
+      <div class="bh"><h2 class="sec-head">Average through the match</h2><div class="legend" id="lg1"></div></div>
       <p class="sub">Each player's running three-dart average after every leg (legs along the bottom).</p>
       <div class="chart" id="runavg"></div>
     </section>
 
     <section class="block">
-      <h2>Leg table</h2>
+      <h2 class="sec-head">Leg table</h2>
       <p class="muted lt-hint">Tap a leg number to see every throw in that leg.</p>
       <div class="tablewrap"><table class="lt" id="lt"></table></div>
     </section>
+  </div>
+  </div>
+  <div id="match-panel-h2h" role="tabpanel" aria-labelledby="match-tab-h2h" tabindex="0" hidden>
+  <section class="h2h" id="h2h" hidden>
+    <h2 class="sec-head">Head to head</h2>
+    <p class="sub" id="hh-sub"></p>
+    <div id="hh"></div>
+  </section>
+
+  <section class="tape" id="tape" hidden>
+    <h2 class="sec-head">Form</h2>
+    <p class="sub">How the two players have gone in PDC main-tour events over the last 12 months.</p>
+    <div class="cmp" id="tp"></div>
+  </section>
+
   </div>
   </div>
   </div>
@@ -93,14 +96,12 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
 
 <style>
   .mhead { margin-top: 0; color: var(--stage-fg); background: var(--stage); border: var(--hair) solid var(--stage-rule); padding: 0 var(--s5); }
-  .mh-in { padding: var(--s5) 0 0; min-height: 300px; }
+  .mh-in { padding: var(--s5) 0 0; min-height: calc(490px + var(--s5)); }
   /* Loading and short match states keep the footer below the first viewport. */
   .match-page { min-block-size: 100svh; }
   .match-stale { margin-top: var(--s4); }
-  .mh-in :global(.back) { color: rgba(255, 255, 255, .75); text-decoration: none; font-weight: 600; font-size: 14px; }
-  .mh-in :global(.back:hover) { color: #fff; }
   .mh-in :global(.stg) { margin: 10px 0 0; font-weight: 700; color: rgba(255, 255, 255, .8); }
-  .mh-in :global(.duel) { display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 16px; margin-top: 8px; }
+  .mh-in :global(.duel) { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: end; gap: 16px; margin-top: 8px; padding-inline: 0; }
   .mh-in :global(.side) { display: flex; align-items: flex-end; gap: 16px; min-width: 0; }
   .mh-in :global(.s1) { flex-direction: row-reverse; text-align: right; }
   /* Each player is one centred column — picture, score, then name, flag and ranking —
@@ -113,12 +114,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.duel .s1 .who) { grid-area: w1; }
   .mh-in :global(.duel .s0 .who), .mh-in :global(.duel .s1 .who) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
   .mh-in :global(.duel .s0 .av), .mh-in :global(.duel .s1 .av) { align-self: center; align-items: center; }
-  .mh-in :global(div.board) { grid-template-areas: 'w0 . . w1' 'p0 . . p1' 'b0 m m b1'; }
   .mh-in :global(.board .who.w0), .mh-in :global(.board .who.w1) { align-items: center; text-align: center; padding-left: 8px; padding-right: 8px; }
   .mh-in :global(.board .who.w0 .av), .mh-in :global(.board .who.w1 .av) { align-self: center; align-items: center; }
   /* Tablet and desktop: the live scoreboard's proportions before and after a match too */
   @media (min-width: 761px) {
-    .mh-in :global(.duel) { grid-template-columns: 1fr auto auto 1fr; column-gap: 0; row-gap: 0; align-items: end; padding-bottom: 24px; }
+    .mh-in :global(.duel) { grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); column-gap: 0; row-gap: 0; align-items: end; padding-bottom: 24px; }
     .mh-in :global(.duel .side) { display: contents; }
     .mh-in :global(.duel .pic) { width: 200px; height: 230px; }
     .mh-in :global(.duel .score) { grid-area: sc; align-self: center; padding: 0 24px; }
@@ -134,19 +134,19 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.s0 .pic:has(.studio)) { -webkit-mask-image: linear-gradient(to right, #000 70%, transparent); mask-image: linear-gradient(to right, #000 70%, transparent); }
   .mh-in :global(.s1 .pic:has(.studio)) { -webkit-mask-image: linear-gradient(to left, #000 70%, transparent); mask-image: linear-gradient(to left, #000 70%, transparent); }
   .mh-in :global(.pic .por) { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; margin-bottom: 30px; }
-  .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--volt); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px rgba(200, 255, 46, .35); }
-  .mh-in :global(.who) { display: flex; flex-direction: column; gap: 4px; padding-bottom: 26px; min-width: 0; }
-  .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); color: var(--name); text-decoration: none; line-height: .92; }
+  .mh-in :global(.pic .ini) { width: 110px; height: 110px; border-radius: 50%; display: grid; place-items: center; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='40' r='17' fill='%232a2e3a'/%3E%3Cpath d='M12 104C12 75 29 62 50 62S88 75 88 104Z' fill='%232a2e3a'/%3E%3C/svg%3E") center / 100% 100% no-repeat, radial-gradient(circle at 50% 30%, #1d2029, #0b0c10 75%); color: var(--spot); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 36px; margin-bottom: 30px; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--spot) 35%, transparent); }
+  .mh-in :global(.who) { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-block-size: 104px; padding-bottom: 14px; min-width: 0; }
+  .mh-in :global(.who a), .mh-in :global(.who > span) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); text-transform: uppercase; font-size: clamp(30px, 4vw, 60px); color: var(--name); line-height: 1; text-align: center; overflow-wrap: anywhere; }
   /* Names are board cream. Only once there's a winner does the other name dim */
-  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { opacity: .6; }
-  .mh-in :global(.who a:hover) { text-decoration: underline; }
+  .mh-in :global(.duel:has(.side.won) .side:not(.won) .who a) { color: var(--fg-2); }
   /* Phones: first name, then surname, on two lines */
   @media (max-width: 640px) { .mh-in :global(.who .nf), .mh-in :global(.who .nl) { display: block; } }
-  .mh-in :global(.who small) { color: rgba(255, 255, 255, .75); font-size: 19.5px; }
+  .mh-in :global(.who a) { display: block; align-content: center; min-height: 24px; }
+  .mh-in :global(.who small) { color: rgba(255, 255, 255, .75); font-size: clamp(14px, 4vw, 19.5px); white-space: nowrap; }
   /* Averages: in the header's own style (dark panel like the leg in play, poster numerals, small caps label), player colour as the edge */
-  .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
+  .mh-in :global(.av) { display: inline-flex; flex-direction: column; gap: 2px; align-self: flex-start; margin-top: 8px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stage-rule); color: #fff; border-radius: 12px; padding: 7px 14px 8px; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: .95; font-variant-numeric: tabular-nums; }
   .mh-in :global(.s1 .av) { align-self: flex-end; align-items: flex-end; }
-  .mh-in :global(.av i) { font-style: normal; font-family: var(--body); font-size: 10px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--on-ink-2); line-height: 1.2; }
+  .mh-in :global(.av i) { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--fg-2); line-height: 1.2; }
   .mh-in :global(.s0 .av) { box-shadow: inset 3px 0 0 var(--p1); }
   .mh-in :global(.s1 .av) { box-shadow: inset -3px 0 0 var(--p2); }
   /* Live scoreboard: the same average boxes under the names */
@@ -155,7 +155,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.score) { display: flex; flex-direction: column; align-items: center; padding-bottom: 40px; font-family: var(--display); }
   .mh-in :global(.sc-n) { display: flex; align-items: center; gap: 10px; }
   /* Set play: "Sets · Set 3, legs 2–1" under the sets score */
-  .mh-in :global(.sc-sub) { margin: 8px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--on-ink-2); }
+  .mh-in :global(.sc-sub) { margin: 8px 0 0; font-size: 13px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--fg-2); }
   .mh-in :global(.sc-sub b) { font-size: 26px; letter-spacing: 0; color: #fff; margin-left: 4px; }
   .mh-in :global(.score b) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(110px, 16vw, 260px); line-height: .86; color: #fff; font-variant-numeric: tabular-nums; }
   .mh-in :global(.score b.vs) { color: #fff; }
@@ -165,7 +165,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.score small) { display: none; }
 
   /* ---- In play: the scoreboard (pictures, score left with average, legs between, names) ---- */
-  .mh-in :global(.board) { display: grid; grid-template-columns: 1fr auto auto 1fr; grid-template-areas: 'p0 . . p1' 'b0 m m b1' 'w0 w0 w1 w1'; align-items: end; margin-top: 10px; padding-bottom: 24px; }
+  .mh-in :global(.board) { display: grid; grid-template-columns: minmax(0, 1fr) auto auto minmax(0, 1fr); grid-template-areas: 'w0 w0 w1 w1' 'p0 . . p1' 'b0 m m b1'; align-items: end; margin-top: 10px; padding-bottom: 24px; }
   .mh-in :global(.board .pic) { width: 200px; height: 230px; }
   .mh-in :global(.board .p0) { grid-area: p0; justify-self: center; }
   .mh-in :global(.board .p1) { grid-area: p1; justify-self: center; }
@@ -180,22 +180,22 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.lb-s.s1 .lb-dart) { left: auto; right: -46px; transform: scaleX(-1); }
   /* Darts thrown this visit: a dot appears under the score as each dart lands; they go when the next player throws */
   .mh-in :global(.lb-pips) { display: flex; gap: 6px; height: 10px; margin-top: 6px; }
-  .mh-in :global(.lb-pips i) { width: 10px; height: 10px; border-radius: 50%; background: var(--volt); opacity: 0; transform: scale(.3); transition: opacity .15s, transform .25s cubic-bezier(.2, .8, .2, 1); }
+  .mh-in :global(.lb-pips i) { width: 10px; height: 10px; border-radius: 50%; background: var(--spot); opacity: 0; transform: scale(.3); transition: opacity .15s, transform .25s cubic-bezier(.2, .8, .2, 1); }
   .mh-in :global(.lb-pips i.hit) { opacity: 1; transform: none; }
   /* The visit score (the last visit, or this visit so far): a white card with black poster
      numerals on the top edge of the player's score, where the 180 sticker lands, but still */
-  .mh-in :global(.lb-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: 1.1; letter-spacing: 0; color: var(--ink); background: #fff; padding: 0 10px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .mh-in :global(.lb-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: 1.1; letter-spacing: 0; color: var(--board-black); background: #fff; padding: 0 10px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   .mh-in :global(.board.brk .lb-vt) { display: none; }
   .mh-in :global(.lb-s .cl-180) { top: -18px; right: -10px; }
   .mh-in :global(.lb-mid) { grid-area: m; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 18px 0; }
-  .mh-in :global(.lb-mid .lbl) { color: var(--on-ink-2); white-space: nowrap; }
+  .mh-in :global(.lb-mid .lbl) { color: var(--fg-2); white-space: nowrap; }
   /* Set play: the legs in the set, under their own label, centred like the sets */
   .mh-in :global(.lb-mid > b.lb-legs) { margin-top: -2px; font-size: clamp(26px, 2.4vw, 34px); line-height: 1; }
   .mh-in :global(.lb-mid > b.lb-legs + *), .mh-in :global(.lb-mid > .lbl + .lbl) { margin-top: 6px; }
   .mh-in :global(.lb-mid > b) { font-size: clamp(56px, 5.5vw, 84px); line-height: .9; color: #fff; white-space: nowrap; }
   .mh-in :global(.board .who) { padding: 0 0 14px; }
   .mh-in :global(.board .w0) { grid-area: w0; }
-  .mh-in :global(.board .w1) { grid-area: w1; align-items: flex-end; text-align: right; }
+  .mh-in :global(.board .w1) { grid-area: w1; }
   .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: clamp(26px, 3vw, 44px); }
   @media (max-width: 760px) {
     .mh-in :global(.board) { padding-bottom: 16px; }
@@ -210,43 +210,43 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.lb-mid) { padding: 14px 6px 0; }
     .mh-in :global(.lb-mid > b) { font-size: 36px; }
     .mh-in :global(.lb-mid > b.lb-legs) { font-size: 20px; }
-    .mh-in :global(.lb-mid .lbl) { font-size: 9px; }
+    .mh-in :global(.lb-mid .lbl) { font-size: 11px; }
     .mh-in :global(.board .who) { padding-bottom: 10px; }
     .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: 22px; }
   }
   /* The leg in play */
-  .mh-in :global(.curleg) { margin: 0 0 22px; background: rgba(255, 255, 255, .06); border: 1px solid var(--ink-2); border-radius: 18px; padding: 14px 18px 16px; }
-  .mh-in :global(.cl-h) { color: var(--on-ink-2); display: block; margin-bottom: 10px; }
+  .mh-in :global(.curleg) { margin: 0 0 22px; background: rgba(255, 255, 255, .06); border: 1px solid var(--stage-rule); border-radius: 18px; padding: 14px 18px 16px; }
+  .mh-in :global(.cl-h) { color: var(--fg-2); display: block; margin-bottom: 10px; }
   .mh-in :global(.cl-row) { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
   .mh-in :global(.cl-side) { position: relative; display: grid; grid-template-columns: auto 1fr; grid-template-areas: 'name name' 'left v' 'left n' 'co co'; column-gap: 16px; align-items: center; }
   .mh-in :global(.cl-side.c1) { grid-template-columns: 1fr auto; grid-template-areas: 'name name' 'v left' 'n left' 'co co'; text-align: right; }
   .mh-in :global(.cl-co) { grid-area: co; justify-self: start; margin-top: 8px; font-size: 13px; font-weight: 800; letter-spacing: .03em; color: #fff; border: 1px dashed rgba(255, 255, 255, .3); border-radius: 8px; padding: 3px 9px; }
   .mh-in :global(.c1 .cl-co) { justify-self: end; }
-  .mh-in :global(.cl-co::before) { content: 'Checkout '; color: var(--on-ink-2); font-weight: 700; }
-  .mh-in :global(.cl-180) { position: absolute; top: -8px; right: 0; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 30px; color: var(--ink); background: var(--volt); padding: 0 10px; border-radius: 10px; transform: rotate(-6deg); animation: pop .6s var(--spring) both; }
+  .mh-in :global(.cl-co::before) { content: 'Checkout '; color: var(--fg-2); font-weight: 700; }
+  .mh-in :global(.cl-180) { position: absolute; top: -8px; right: 0; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 30px; color: var(--board-black); background: var(--spot); padding: 0 10px; border-radius: 10px; transform: rotate(-6deg); animation: pop .6s var(--ease-out) both; }
   .mh-in :global(.c1 .cl-180) { right: auto; left: 0; transform: rotate(6deg); }
   @keyframes pop { from { transform: scale(.3) rotate(-20deg); opacity: 0; } }
   .mh-in :global(.cl-name) { grid-area: name; font-weight: 800; font-size: 14px; color: rgba(255, 255, 255, .85); margin-bottom: 2px; }
-  .mh-in :global(.cl-oche) { color: var(--volt); margin-right: 6px; font-size: 11px; vertical-align: 2px; }
+  .mh-in :global(.cl-oche) { color: var(--spot); margin-right: 6px; font-size: 11px; vertical-align: 2px; }
   .mh-in :global(.c1 .cl-oche) { margin: 0 0 0 6px; float: right; }
   .mh-in :global(.cl-side b) { grid-area: left; font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: clamp(54px, 7vw, 84px); line-height: .95; color: #fff; font-variant-numeric: tabular-nums; }
-  .mh-in :global(.cl-side.on b) { color: var(--volt); }
+  .mh-in :global(.cl-side.on b) { color: var(--spot); }
   .mh-in :global(.cl-v) { grid-area: v; display: flex; flex-wrap: wrap; gap: 5px; }
   .mh-in :global(.c1 .cl-v) { justify-content: flex-end; }
   .mh-in :global(.cl-v i) { font-style: normal; font-weight: 800; font-size: 13px; min-width: 38px; text-align: center; padding: 3px 8px; border-radius: 8px; background: rgba(255, 255, 255, .1); color: rgba(255, 255, 255, .85); font-variant-numeric: tabular-nums; }
-  .mh-in :global(.cl-v i.big) { background: rgba(200, 255, 46, .18); color: var(--volt); }
+  .mh-in :global(.cl-v i.big) { background: color-mix(in srgb, var(--spot) 18%, transparent); color: var(--spot); }
   .mh-in :global(.cl-v i.bust) { background: rgba(232, 54, 45, .25); color: #ff8a80; }
   .mh-in :global(.cl-v i.last) { outline: 1px solid rgba(255, 255, 255, .35); }
-  .mh-in :global(.cl-v em) { font-style: normal; font-size: 13px; color: var(--on-ink-2); }
-  .mh-in :global(.cl-name small) { font-size: 12px; font-weight: 600; color: var(--on-ink-2); margin-left: 4px; white-space: nowrap; }
+  .mh-in :global(.cl-v em) { font-style: normal; font-size: 13px; color: var(--fg-2); }
+  .mh-in :global(.cl-name small) { font-size: 12px; font-weight: 600; color: var(--fg-2); margin-left: 4px; white-space: nowrap; }
   .mh-in :global(.cl-co) { white-space: nowrap; }
   /* A leg just won: the winner's 0 and checkout in volt, until the next leg's first dart */
-  .mh-in :global(.cl-won) { color: var(--volt); }
-  .mh-in :global(.curleg.done) { border-color: rgba(200, 255, 46, .45); }
-  .mh-in :global(.cl-side.won b) { color: var(--volt); }
-  .mh-in :global(.cl-co.won) { color: var(--ink); background: var(--volt); border: 0; }
+  .mh-in :global(.cl-won) { color: var(--spot); }
+  .mh-in :global(.curleg.done) { border-color: color-mix(in srgb, var(--spot) 45%, transparent); }
+  .mh-in :global(.cl-side.won b) { color: var(--spot); }
+  .mh-in :global(.cl-co.won) { color: var(--board-black); background: var(--spot); border: 0; }
   .mh-in :global(.cl-co.won::before) { content: none; }
-  .mh-in :global(.curleg.done .cl-side:not(.won) b) { color: var(--on-ink-2); }
+  .mh-in :global(.curleg.done .cl-side:not(.won) b) { color: var(--fg-2); }
   @media (max-width: 640px) {
     .mh-in :global(.curleg) { padding: 12px 14px 14px; margin-bottom: 16px; }
     .mh-in :global(.cl-h) { margin-bottom: 6px; }
@@ -264,91 +264,89 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.inplay a) { color: #fff; font-weight: 700; }
   .mh-in :global(.inplay .live-dot) { color: #ff8a98; margin-right: 6px; }
   .tape, .h2h { margin-top: 28px; }
-  /* Match tabs */
-  .mtabs { display: flex; gap: 6px; margin-top: 22px; border-bottom: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
-  .mt { border: 0; background: none; padding: 12px 16px; font-weight: 800; font-size: 15px; color: var(--muted); cursor: pointer; position: relative; white-space: nowrap; }
-  .mt::after { content: ''; position: absolute; left: 10px; right: 10px; bottom: -1px; height: 3px; border-radius: 3px; background: var(--red); transform: scaleX(0); transition: transform .35s var(--spring); }
-  .mt[aria-selected='true'] { color: var(--fg); }
-  .mt[aria-selected='true']::after { transform: scaleX(1); }
-  #mtabbed[data-tab='stats'] #h2h, #mtabbed[data-tab='stats'] .tape { display: none; }
   .wchance :global(.hh-sum) { border-radius: var(--tile); }
-  .wchance :global(.wc-elo) { font-size: 12px; font-weight: 600; color: var(--muted); font-variant-numeric: tabular-nums; }
-  #mtabbed[data-tab='h2h'] .mbody, #mtabbed[data-tab='h2h'] .mb-wait { display: none; }
-  #mtabbed[data-tab] .mbody { margin-top: 22px; }
+  .wchance :global(.wc-elo) { font-size: 12px; font-weight: 600; color: var(--mut); font-variant-numeric: tabular-nums; }
   .mb-wait { margin-top: 22px; }
 
-  .mh-in :global(.kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--ink-2); }
+  .mh-in :global(.kpis) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--stage-rule); }
   /* Centred in each cell, under the centred players above */
   .mh-in :global(.kpis > div) { padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
-  .mh-in :global(.kpis > div + div) { border-left: 1px solid var(--ink-2); }
+  .mh-in :global(.kpis > div + div) { border-left: 1px solid var(--stage-rule); }
   .mh-in :global(.kpis b) { font-size: clamp(34px, 4vw, 54px); }
-  .mh-in :global(.kpis .lbl) { color: var(--on-ink-2); }
-  .mbody { margin-top: 28px; }
+  .mh-in :global(.kpis .lbl) { color: var(--fg-2); }
+  #mtabs { margin-top: 22px; }
+  .match-back { min-height: 44px; }
+  .match-back :global(a) { display: inline-flex; align-items: center; min-height: 44px; color: var(--fg-2); font-size: 14px; font-weight: 700; }
+  .match-back :global(a:hover), .mh-in :global(.who a:hover) { color: var(--hover); }
+  .mh-in :global(.kpi-player) { display: block; text-transform: none; letter-spacing: normal; }
+  .mbody { margin-top: 22px; }
   .block + .block { margin-top: 36px; }
-  h2 { font-size: 40px; margin-bottom: 8px; }
-  .sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+  .sub { margin: 0 0 14px; color: var(--mut); font-size: 14px; }
   .bh { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
   .legend { display: flex; gap: 16px; font-size: 13px; font-weight: 700; }
   .legend :global(span) { display: inline-flex; align-items: center; gap: 6px; }
   .legend :global(i), .lt :global(.dot) { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 
-  .cmp { background: var(--card); border-radius: var(--tile); padding: 10px 24px; }
-  .cmp :global(.cr) { display: grid; grid-template-columns: 130px 1fr 150px 1fr 130px; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+  .cmp { background: var(--bg-2); border-radius: var(--tile); padding: 10px 24px; }
+  .cmp :global(.cr) { display: grid; grid-template-columns: 130px 1fr 150px 1fr 130px; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--rule); font-variant-numeric: tabular-nums; }
+  .cmp :global(.cmp-players) { display: flex; justify-content: space-between; gap: var(--s3); padding: var(--s2) 0; }
+  .cmp :global(.cmp-players span:last-child) { text-align: right; }
+  .match-page :global(a) { text-decoration: none; }
   .cmp :global(.cr:first-child) { border-top: 0; }
-  .cmp :global(.v) { font-weight: 700; color: var(--muted); }
+  .cmp :global(.v) { font-weight: 700; color: var(--mut); }
   .cmp :global(.v.l) { text-align: right; }
   .cmp :global(.v.hi) { color: var(--fg); font-weight: 800; }
   .cmp :global(.lab) { text-align: center; font-size: 13px; font-weight: 700; color: var(--fg-2); }
   .cmp :global(.bars) { height: 8px; display: flex; justify-content: flex-end; }
   .cmp :global(.bars.r) { justify-content: flex-start; }
-  .cmp :global(.bars i) { height: 100%; border-radius: 4px; transition: width .6s var(--ease); }
+  .cmp :global(.bars i) { height: 100%; border-radius: 4px; transition: width .6s var(--ease-out); }
   .cmp :global(.b0) { background: var(--p1-fill); }
   .cmp :global(.b1) { background: var(--p2-fill); }
 
-  .chart { background: var(--card); border-radius: var(--tile); padding: 18px; }
+  .chart { background: var(--bg-2); border-radius: var(--tile); padding: 18px; }
   .chart :global(.svgwrap) { position: relative; touch-action: pan-y; } /* a sideways finger drag moves the tooltip; up and down still scrolls */
   .chart :global(svg) { width: 100%; height: auto; display: block; }
-  :global(.gl) { stroke: var(--line); stroke-width: 1; }
-  :global(.ax) { fill: var(--muted); font-size: 11px; font-family: var(--body); }
-  .chart :global(.xh) { stroke: var(--ink-2); stroke-width: 1; stroke-dasharray: 3 3; }
-  .chart :global(.tip) { position: absolute; top: 8px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; white-space: nowrap; }
+  :global(.gl) { stroke: var(--rule); stroke-width: 1; }
+  :global(.ax) { fill: var(--mut); font-size: 12px; font-family: var(--body); }
+  .chart :global(.xh) { stroke: var(--stage-rule); stroke-width: 1; stroke-dasharray: 3 3; }
+  .chart :global(.tip) { position: absolute; top: 8px; transform: translateX(-50%); background: var(--board-black); color: #fff; border-radius: 10px; padding: 8px 10px; font-size: 12px; display: flex; flex-direction: column; gap: 3px; pointer-events: none; white-space: nowrap; }
   .chart :global(.tip span) { display: inline-flex; align-items: center; gap: 6px; font-variant-numeric: tabular-nums; }
   .chart :global(.tip i) { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
 
 
-  .tablewrap { overflow-x: auto; background: var(--card); border-radius: var(--tile); }
+  .tablewrap { overflow-x: auto; background: var(--bg-2); border-radius: var(--tile); }
   .lt { width: 100%; border-collapse: collapse; font-size: 14px; font-variant-numeric: tabular-nums; }
-  .lt :global(th) { text-align: left; font-size: 12px; color: var(--muted); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--line); white-space: nowrap; }
-  .lt :global(td) { padding: 9px 14px; border-top: 1px solid var(--line); white-space: nowrap; }
+  .lt :global(th) { text-align: left; font-size: 12px; color: var(--mut); font-weight: 700; padding: 10px 14px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .lt :global(td) { padding: 9px 14px; border-top: 1px solid var(--rule); white-space: nowrap; }
   .lt :global(.n) { text-align: right; }
   .lt :global(.dot) { margin-right: 8px; vertical-align: -1px; }
-  .lt :global(.brk) { font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); background: var(--volt); border-radius: 6px; padding: 2px 6px; margin-left: 8px; vertical-align: 1px; }
-  .lt :global(.lg-n) { width: 64px; color: var(--muted); font-weight: 700; }
+  .lt :global(.brk) { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--board-black); background: var(--spot); border-radius: 6px; padding: 2px 6px; margin-left: 8px; vertical-align: 1px; }
+  .lt :global(.lg-n) { width: 64px; color: var(--mut); font-weight: 700; }
   .lt-hint { margin: -6px 0 12px; font-size: 14px; }
   .lt :global(tr.lg-row) { cursor: pointer; }
-  .lt :global(tr.lg-row:hover td) { background: var(--paper-2); }
+  .lt :global(tr.lg-row:hover td) { background: var(--bg-3); }
   /* The leg number is a visible button (number + arrow in a pill), so it reads as something to open */
-  .lt :global(.lg-tog) { display: inline-flex; align-items: center; gap: 5px; min-height: 32px; padding: 0 8px 0 10px; border: 1px solid var(--line); border-radius: 999px; background: var(--paper-2); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; transition: border-color .2s, background .2s; }
-  .lt :global(tr.lg-row:hover .lg-tog), .lt :global(.lg-tog[aria-expanded='true']) { border-color: var(--volt-text); }
-  .lt :global(.lg-tog svg) { width: 12px; height: 12px; color: var(--volt-text); }
+  .lt :global(.lg-tog) { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; min-width: 44px; justify-content: center; padding: 0 8px 0 10px; border: 1px solid var(--rule); border-radius: 999px; background: var(--bg-3); color: var(--fg); font: inherit; font-weight: 800; cursor: pointer; transition: border-color .2s, background .2s; }
+  .lt :global(tr.lg-row:hover .lg-tog), .lt :global(.lg-tog[aria-expanded='true']) { border-color: var(--spot); }
+  .lt :global(.lg-tog svg) { width: 12px; height: 12px; color: var(--spot); }
   .lt :global(.lg-tog svg) { transition: rotate .2s; }
   .lt :global(.lg-tog[aria-expanded='true'] svg) { rotate: 180deg; }
-  .lt :global(tr.lg-more td) { border-top: 0; padding-top: 2px; padding-bottom: 12px; white-space: normal; background: var(--paper-2); }
-  .lt :global(tr.lg-row.shown td) { background: var(--paper-2); }
+  .lt :global(tr.lg-more td) { border-top: 0; padding-top: 2px; padding-bottom: 12px; white-space: normal; background: var(--bg-3); }
+  .lt :global(tr.lg-row.shown td) { background: var(--bg-3); }
   .lt :global(.th-line) { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 10px; align-items: start; padding: 6px 0; }
   .lt :global(.th-who) { display: flex; flex-direction: column; font-weight: 700; }
   .lt :global(.th-who .dot) { display: none; }
-  .lt :global(.th-who small) { font-size: 12px; color: var(--muted); font-weight: 600; }
+  .lt :global(.th-who small) { font-size: 12px; color: var(--mut); font-weight: 600; }
   .lt :global(.th-v) { display: flex; flex-wrap: wrap; gap: 5px; }
-  .lt :global(.v) { min-width: 38px; padding: 3px 6px; border-radius: 7px; background: var(--card); border: 1px solid var(--line); text-align: center; font-weight: 700; font-size: 13px; }
-  .lt :global(.v.big) { border-color: var(--volt-text); }
-  .lt :global(.v.max) { background: var(--volt); color: #0b0c10; border-color: var(--volt); }
-  .lt :global(.v.out) { background: var(--out, var(--green)); color: #fff; border-color: var(--out, var(--green)); }
-  .lt :global(.v.bust) { color: var(--red-text); border-style: dashed; }
+  .lt :global(.v) { min-width: 38px; padding: 3px 6px; border-radius: 7px; background: var(--bg-2); border: 1px solid var(--rule); text-align: center; font-weight: 700; font-size: 13px; }
+  .lt :global(.v.big) { border-color: var(--spot); }
+  .lt :global(.v.max) { background: var(--spot); color: #0b0c10; border-color: var(--spot); }
+  .lt :global(.v.out) { background: var(--out, var(--p2)); color: var(--board-black); border-color: var(--out, var(--p2)); }
+  .lt :global(.v.bust) { color: var(--p1); border-style: dashed; }
   .lt :global(.lg-w) { font-weight: 700; }
   .lt :global(.sc) { font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 18px; }
-  .lt :global(tr.open td) { color: var(--muted); }
-  .lt :global(.ip) { font-weight: 700; color: var(--red-text); }
+  .lt :global(tr.open td) { color: var(--mut); }
+  .lt :global(.ip) { font-weight: 700; color: var(--p1); }
 
   .lt :global(.narrow-only) { display: none; }
   @media (max-width: 640px) {
@@ -361,7 +359,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .lt :global(.lg-tog) { padding: 0 6px 0 8px; gap: 3px; }
     .lt :global(.lg-w) { white-space: normal; }
     .lt :global(.dot) { margin-right: 5px; width: 8px; height: 8px; }
-    .lt :global(.brk) { display: inline-block; font-size: 9px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
+    .lt :global(.brk) { display: inline-block; font-size: 11px; padding: 1px 4px; margin-left: 4px; letter-spacing: .04em; }
     .lt :global(.sc) { font-size: 16px; }
     .lt :global(.th-line) { grid-template-columns: 1fr; gap: 4px; }
     /* Seven visits to a row on a phone */
@@ -370,16 +368,22 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .lt :global(.wide-only) { display: none; }
     .lt :global(.narrow-only) { display: inline; }
   }
+  @media (max-width: 359px) {
+    .mh-in :global(.duel .who a), .mh-in :global(.duel .who > span), .mh-in :global(.board .who a), .mh-in :global(.board .who > span) { font-size: 18px; }
+    .mh-in :global(.board .pic) { width: 96px; }
+    .mh-in :global(.lb-s b) { font-size: 52px; }
+  }
   @media (max-width: 760px) {
-    /* Pictures either side of the score, names and averages underneath: long names never run into the score */
-    .mh-in :global(.duel) { grid-template-columns: 1fr auto auto 1fr; grid-template-areas: 'p0 sc sc p1' 'w0 w0 w1 w1'; column-gap: 0; row-gap: 8px; }
+    .mh-in { min-height: calc(410px + var(--s5)); }
+    /* The pictures and score share a row, and the names each get half the width. */
+    .mh-in :global(div.duel) { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: 'w0 w1' 'sc sc'; column-gap: 0; row-gap: 8px; }
     .mh-in :global(.duel .side) { display: contents; }
-    .mh-in :global(.s0 .pic) { grid-area: p0; justify-self: start; }
-    .mh-in :global(.s1 .pic) { grid-area: p1; justify-self: end; }
-    .mh-in :global(.s0 .who) { grid-area: w0; padding-right: 8px; }
-    .mh-in :global(.s1 .who) { grid-area: w1; padding-left: 8px; align-items: flex-end; text-align: right; }
-    .mh-in :global(.who a), .mh-in :global(.who > span) { font-size: 22px; overflow-wrap: break-word; }
-    .mh-in :global(.duel .score) { grid-area: sc; align-self: center; padding: 0 4px; }
+    .mh-in :global(.duel .s0 .pic) { grid-area: sc; justify-self: start; }
+    .mh-in :global(.duel .s1 .pic) { grid-area: sc; justify-self: end; }
+    .mh-in :global(.s0 .who) { grid-area: w0; }
+    .mh-in :global(.s1 .who) { grid-area: w1; }
+    .mh-in :global(.who a), .mh-in :global(.who > span) { font-size: clamp(18px, 6vw, 22px); }
+    .mh-in :global(.duel .score) { grid-area: sc; align-self: center; justify-self: center; padding: 0 4px; }
     .mh-in :global(.score b) { font-size: clamp(64px, 21vw, 110px); }
     .mh-in :global(.score.wide b) { font-size: clamp(54px, 15vw, 90px); }
     .mh-in :global(.score span) { font-size: 36px; }
@@ -387,11 +391,13 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.av) { font-size: 28px; padding: 5px 11px 6px; }
     .mh-in :global(.kpis) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .mh-in :global(.kpis > div:nth-child(3)) { border-left: 0; }
-    .mh-in :global(.pic) { width: 96px; height: 120px; }
+    .mh-in :global(.pic) { width: min(96px, 100%); height: 120px; }
+    .mh-in :global(.duel .pic) { width: min(96px, 27%); }
     .mh-in :global(.who) { padding-bottom: 10px; }
-    .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: 72px; height: 72px; font-size: 26px; margin-bottom: 20px; }
+    .mh-in :global(.pic .por), .mh-in :global(.pic .ini) { width: min(72px, 100%); height: auto; aspect-ratio: 1; font-size: 26px; margin-bottom: 20px; }
     /* Phones: one line per stat — left value, label in the middle, right value (no bars) */
-    .cmp :global(.cr) { grid-template-columns: minmax(64px, auto) minmax(0, 1fr) minmax(64px, auto); column-gap: 10px; }
+    .chart :global(.svgwrap) { max-width: 420px; margin-inline: auto; }
+    .cmp :global(.cr) { column-gap: 10px; }
     .cmp :global(.bars) { display: none; }
     .cmp :global(.lab) { font-size: 12px; line-height: 1.25; }
     /* Each value centred in its own column */
@@ -399,8 +405,11 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .cmp :global(.v.l), .cmp :global(.v.r) { text-align: center; }
     .lt :global(th), .lt :global(td) { padding-left: 10px; padding-right: 10px; }
     .lt :global(.lg-n) { width: 52px; }
-              }
-  .mh-in :global(.share-ic) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 30px; height: 30px; margin: -6px 0 -4px 6px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .2s, color .2s; }
-  .mh-in :global(.share-ic:hover), .mh-in :global(.share-ic:focus-visible) { background: rgba(255, 255, 255, .12); color: var(--volt); }
-  .mh-in :global(.share-ic.copied) { color: var(--volt); }
+  }
+  @media (max-width: 359px) {
+    .lt :global(th), .lt :global(td) { padding-inline: 4px; }
+  }
+  .mh-in :global(.share-ic) { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 44px; height: 44px; margin: 0 0 0 4px; padding: 0; border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer; transition: background .2s, color .2s; }
+  .mh-in :global(.share-ic:hover), .mh-in :global(.share-ic:focus-visible) { background: rgba(255, 255, 255, .12); color: var(--spot); }
+  .mh-in :global(.share-ic.copied) { color: var(--spot); }
 </style>

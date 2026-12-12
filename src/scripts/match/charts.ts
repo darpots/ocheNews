@@ -1,5 +1,6 @@
 // Match centre stats: the side-by-side comparison, the running-average chart (with
 // its tooltip) and the leg-by-leg table.
+import { patch } from '../../lib/morph.mjs';
 import { scoreHtml } from '../../lib/format.mjs';
 import { scoreBands, BANDS, visitStats } from '../../lib/score-bands.mjs';
 import { esc, jsonForScript } from '../../lib/html.mjs';
@@ -11,7 +12,11 @@ import { scoreLegs } from './scoring.mjs';
 type Row = [label: string, value1: number | null | undefined, value2: number | null | undefined, show: (v: number) => string];
 
 /** Two-sided bars for each statistic: higher is better, the better side highlighted. */
-export function compare(t: TimelineAttributes) {
+export function comparisonPlayers(names: string[]) {
+  return `<div class="cmp-players sec-label"><span>${esc(names[0] || 'Player one')}</span><span>${esc(names[1] || 'Player two')}</span></div>`;
+}
+
+export function compare(t: TimelineAttributes, names: string[]) {
   const m = t.fixtureMeta;
   if (!m?.participant1Data) return '<p class="empty state-empty">Match stats appear once the match starts.</p>';
   const a: PlayerStats = m.participant1Data,
@@ -34,27 +39,44 @@ export function compare(t: TimelineAttributes) {
     ['Checkout %', a.checkoutPercentage, b.checkoutPercentage, v => `${Number(v).toFixed(1)}%`],
     ['Highest checkout', a.highestCheckout || vs.hiCheckout[0], b.highestCheckout || vs.hiCheckout[1], v => String(v || '–')],
   ];
-  return rows
-    .filter(([, x, y]) => x != null || y != null)
-    .map(([label, x, y, show]) => {
-      const X = Number(x) || 0,
-        Y = Number(y) || 0,
-        max = Math.max(X, Y, 1);
-      return `<div class="cr"><span class="v l${X > Y ? ' hi' : ''}">${show(X)}</span>
+  return (
+    comparisonPlayers(names) +
+    rows
+      .filter(([, x, y]) => x != null || y != null)
+      .map(([label, x, y, show]) => {
+        const X = Number(x) || 0,
+          Y = Number(y) || 0,
+          max = Math.max(X, Y, 1);
+        return `<div class="cr"><span class="v l${X > Y ? ' hi' : ''}">${show(X)}</span>
       <div class="bars"><i class="b0" style="width:${(X / max) * 100}%"></i></div>
       <span class="lab">${label}</span>
       <div class="bars r"><i class="b1" style="width:${(Y / max) * 100}%"></i></div>
       <span class="v r${Y > X ? ' hi' : ''}">${show(Y)}</span></div>`;
-    })
-    .join('');
+      })
+      .join('')
+  );
 }
 
 export function legend(names: string[]) {
   return names.map((n, i) => `<span><i style="background:${COLOURS[i]}"></i>${esc(n)}</span>`).join('');
 }
 
+const narrowChart = window.matchMedia('(max-width: 760px)');
+
+export function updateAverageChart(legs: LegSummary[], names: string[]) {
+  const chart = document.getElementById('runavg');
+  if (!chart) return;
+  const draw = () => patch(chart, runAvg(legs, names, narrowChart.matches));
+  chartAverageDraw = draw;
+  draw();
+}
+
+let chartAverageDraw: (() => void) | undefined;
+narrowChart.addEventListener('change', () => chartAverageDraw?.());
+document.addEventListener('astro:before-swap', () => (chartAverageDraw = undefined));
+
 /** Running three-dart average after each leg: one line per player, with a crosshair tooltip. */
-export function runAvg(legs: LegSummary[], names: string[]) {
+function runAvg(legs: LegSummary[], names: string[], narrow: boolean) {
   if (!legs.length) return '<p class="empty state-empty">Average chart appears after the first completed leg.</p>';
   const pts = [0, 1].map(i => {
     let p = 0,
@@ -69,8 +91,8 @@ export function runAvg(legs: LegSummary[], names: string[]) {
   const all = pts.flat().filter((v): v is number => v != null);
   const lo = Math.floor((Math.min(...all) - 3) / 5) * 5,
     hi = Math.ceil((Math.max(...all) + 3) / 5) * 5;
-  const W = 720,
-    H = 240,
+  const W = narrow ? 260 : 720,
+    H = narrow ? 150 : 240,
     L = 40,
     R = 16,
     T = 12,
@@ -85,9 +107,12 @@ export function runAvg(legs: LegSummary[], names: string[]) {
         `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${Math.round(v)}</text>`,
     )
     .join('');
+  const tickCount = narrow ? 8 : 14;
   const xl = legs
     .map((_, i) =>
-      legs.length <= 14 || i % Math.ceil(legs.length / 14) === 0 ? `<text x="${x(i)}" y="${H - 8}" class="ax" text-anchor="middle">${i + 1}</text>` : '',
+      legs.length <= tickCount || i % Math.ceil(legs.length / tickCount) === 0
+        ? `<text x="${x(i)}" y="${H - 8}" class="ax" text-anchor="middle">${i + 1}</text>`
+        : '',
     )
     .join('');
   const lines = pts
