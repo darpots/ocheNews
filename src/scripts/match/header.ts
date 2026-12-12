@@ -1,7 +1,7 @@
 // Match centre header: the result or preview (pictures, names, score) and, while a
 // leg is in play, the scoreboard (each player's score left, whose throw it is).
 import { flag, formatLabel } from '../../lib/pdc.mjs';
-import { ukTime, scoreHtml } from '../../lib/format.mjs';
+import { ukClock, ukTime, scoreHtml } from '../../lib/format.mjs';
 import { startDart, dartPips, lastVisitDarts, cardLeft, visitCard } from '../../lib/throw-marks.mjs';
 import { cutoutImg, avatarSrc, pairPrefer } from '../../lib/images.mjs';
 import { esc } from '../../lib/html.mjs';
@@ -141,7 +141,13 @@ export function header(
   const setLine = sets
     ? `<p class="sc-sub">Sets${status === 'Live' && live?.legs ? ` · Set ${live.set || 1}, legs <b>${scoreHtml(live.legs[0], live.legs[1])}</b>` : ''}</p>`
     : '';
-  const score = status === 'Upcoming' ? '<b class="vs">v</b>' : `<div class="sc-n"><b>${s1}</b><span>–</span><b>${s2}</b></div>${setLine}`;
+  const clock = ukClock(a.startTime, true)?.toUpperCase();
+  const score =
+    status === 'Upcoming'
+      ? clock
+        ? `<div class="sc-time poster-num">${esc(clock)}</div><p class="sc-time-sub">UK start time</p>`
+        : '<b class="vs">v</b>'
+      : `<div class="sc-n"><b>${s1}</b><span>–</span><b>${s2}</b></div>${setLine}`;
   return `
     <p class="stg">${stage}${state}</p>
     <div class="duel">${side(0)}

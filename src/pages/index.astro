@@ -10,7 +10,7 @@ import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
 import { imageDims, avifSrcset } from '../lib/image-dims';
 import { snapshotTime, newsDate, dateRange, money, ukClock, ukZone } from '../lib/format.mjs';
-import { matchday, featureTile, oopRow, tapeInner } from '../lib/feature.mjs';
+import { matchday, featureTile, oopList, tapeInner } from '../lib/feature.mjs';
 import { compareStart } from '../lib/schedule.mjs';
 import { isStale, kindLabel } from '../lib/news';
 import { ukDate, jsonForScript } from '../lib/html.mjs';
@@ -62,7 +62,7 @@ const upcoming = calendar.events.filter(e => e.start > today);
 const nextEvent = upcoming[0];
 const sideEvent = feature ? nextEvent : upcoming[1] || null;
 
-const allFixtures = ((t.stages || []) as any[]).flatMap(s => s.fixtures.map((f: any) => ({ ...f, stage: s.name }))).filter((f: any) => f.p1 && f.p2);
+const allFixtures = ((t.stages || []) as any[]).flatMap(s => s.fixtures.map((f: any) => ({ ...f, stage: s.name, fmt: f.fmt ?? { sets: !!s.sets } }))).filter((f: any) => f.p1 && f.p2);
 const firstDay =
   !feature && nextEvent && String(nextEvent.id) === String(t.id)
     ? allFixtures.filter((f: any) => f.date === nextEvent.start).sort(compareStart)
@@ -128,6 +128,7 @@ const spotList = rankings.players.flatMap(p => {
 const spotDay = isOn ? md.todays.filter(f => f.status !== 'result') : firstDay;
 const spotPlaying = spotList.filter(p => spotDay.some((f: any) => f.id !== feature?.f.id && (String(f.p1?.id) === p.id || String(f.p2?.id) === p.id)));
 const order = isOn ? md.todays : firstDay;
+const oopUnit = order.some((f: any) => f.fmt?.sets) ? 'sets' : 'legs';
 const orderDate = isOn ? today : nextEvent?.start;
 const orderResults = isOn
   ? t.stages.map((s: any) => ({ ...s, fixtures: s.fixtures.filter((f: any) => f.date === today && f.status === 'result') })).filter((s: any) => s.fixtures.length)
@@ -287,10 +288,10 @@ const playCards = [
           <h2 id="oop-h" class="sec-head">Order of play</h2>
           <a class="more" href={`/tournament/${t.id}${orderDate ? `?day=${orderDate}` : ''}`}>Schedule</a>
         </div>
-        <ol class="oop" id="oop" hidden={!order.length} set:html={order.map((f: any) => oopRow(f, isOn && feature?.f?.id === f.id)).join('')} />
+        <ol class="oop" id="oop" hidden={!order.length} set:html={oopList(order, isOn ? feature?.f?.id : '')} />
         <p id="oop-empty" class="empty state-empty" hidden={!!order.length}>No matches today. <a href="/calendar">See the calendar</a> for the next event.</p>
         {isOn && <script is:inline type="application/json" id="oop-results" set:html={jsonForScript(orderResults)}></script>}
-        <p class="note">All times UK. # is the world ranking; Q is a qualifier.</p>
+        <p class="note" id="oop-note">Times UK. Scores in {oopUnit}. # world ranking, Q qualifier.</p>
       </section>
 
       {spotPick && (

@@ -15,7 +15,7 @@ import {
   PUSH_TICK,
 } from '../../lib/live-client.mjs';
 import { idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
-import { matchday, featureTile, oopRow, tapeInner } from '../../lib/feature.mjs';
+import { matchday, featureTile, oopList, tapeInner } from '../../lib/feature.mjs';
 import { retainScheduleResults } from '../../lib/schedule.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
@@ -244,9 +244,11 @@ function init() {
       shownDelay = delay;
       const order = matchday(t, today(), ukHHMM()).todays;
       const leadId = pick ? String((pick[0] as any).id) : '';
-      draw(oop, order.map(f => oopRow(f, String(f.id) === leadId)).join(''));
+      draw(oop, oopList(order, leadId));
       oop.hidden = !order.length;
       oopEmpty.hidden = !!order.length;
+      const oopNote = document.getElementById('oop-note');
+      if (oopNote && order.length) setText(oopNote, `Times UK. Scores in ${order.some(f => f.fmt?.sets) ? 'sets' : 'legs'}. # world ranking, Q qualifier.`);
       markFollowed(oop);
       // Only a good refresh if the live scores came back too, not just the schedule.
       if (!liveDown(lv)) lastOk = Date.now();

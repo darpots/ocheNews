@@ -148,19 +148,46 @@ export function tapeInner(f, rows) {
 }
 
 /**
- * One order-of-play row: time, then "Name flag #rank v Name flag #rank". In play the time
- * becomes a Live marker and the score takes the "v"'s place; a finished match shows its
- * result there, winner bold. lead: the match the big tile is showing.
+ * One order-of-play row (two-line scoreboard): time (or Live) in the left column, then two
+ * player lines (full name, flag, ranking, and score at the far right edge when live or finished).
+ * lead: the match the big tile is showing.
  */
 export function oopRow(f, lead = false) {
   const live = f.status === 'live';
   const done = f.status === 'result';
   const winner = resultWinner(f);
-  const p = (x, won) =>
-    `<span class="oop__p${winner ? (won ? ' w' : ' l') : ''}"><span class="oop__n">${esc(surnameOf(x))}</span> ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
-  const unit = done && f.s1 != null && f.s2 != null ? `<small>${f.fmt?.sets ? 'Sets' : 'Legs'}</small>` : '';
-  const mid = live || done ? `<span class="oop__sc num">${done && !unit ? 'FT' : scoreHtml(f.s1, f.s2)}${unit}</span>` : '<span class="oop__v">v</span>';
-  const when = live ? '<span class="oop__live">Live</span>' : `<time class="num" datetime="${esc(f.time || '')}">${f.time ? ukClock(f.time) : 'TBC'}</time>`;
+  const scored = live || (done && f.s1 != null && f.s2 != null);
+  const line = (x, won, sc) => {
+    const score = scored ? `<span class="oop__sc poster-num">${esc(String(sc ?? 0))}</span>` : '';
+    return `<span class="oop__p${winner ? (won ? ' w' : ' l') : ''}"><span class="oop__n">${esc(x?.name || '')}</span>${flag(x?.country)}<span class="oop__rk num">${x?.ranking ? `#${x.ranking}` : 'Q'}</span>${score}</span>`;
+  };
+  const clock = f.time ? ukClock(f.time, true) : null;
+  const when = live
+    ? '<span class="oop__live">Live</span>'
+    : `<time class="num" datetime="${esc(f.time || '')}">${clock ? esc(clock.toUpperCase()) : 'TBC'}</time>`;
   const cls = ['row-link', live && 'is-live', done && 'is-done', lead && 'is-lead'].filter(Boolean).join(' ');
-  return `<li class="${cls}" data-id="${esc(f.id)}">${when}<a class="oop__pair row-link__target" href="/match?id=${esc(f.id)}" data-players="${esc(`${f.p1.id} ${f.p2.id}`)}">${p(f.p1, winner === f.p1.id)} ${mid} ${p(f.p2, winner === f.p2.id)}</a></li>`;
+  return `<li class="${cls}" data-id="${esc(f.id)}">${when}<a class="oop__pair row-link__target" href="/match?id=${esc(f.id)}" data-players="${esc(`${f.p1.id} ${f.p2.id}`)}">${line(f.p1, winner === f.p1.id, f.s1)}${line(f.p2, winner === f.p2.id, f.s2)}</a></li>`;
+}
+
+const isEvening = f => {
+  if (!f.time) return false;
+  const h = Number(String(f.time).split(':')[0]);
+  return Number.isFinite(h) && h >= 17;
+};
+
+/** Order-of-play rows, grouped into Afternoon and Evening at 17:00 UK when both sessions have matches. */
+export function oopList(fixtures, leadId = '') {
+  const lead = leadId ? String(leadId) : '';
+  const afternoon = [];
+  const evening = [];
+  for (const f of fixtures) (isEvening(f) ? evening : afternoon).push(f);
+  if (afternoon.length && evening.length) {
+    return [
+      '<li class="oop__grp">Afternoon</li>',
+      ...afternoon.map(f => oopRow(f, lead !== '' && String(f.id) === lead)),
+      '<li class="oop__grp">Evening</li>',
+      ...evening.map(f => oopRow(f, lead !== '' && String(f.id) === lead)),
+    ].join('');
+  }
+  return fixtures.map(f => oopRow(f, lead !== '' && String(f.id) === lead)).join('');
 }

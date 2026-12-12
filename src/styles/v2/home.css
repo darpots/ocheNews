@@ -48,37 +48,39 @@
 }
 .oop li {
   display: grid;
-  grid-template-columns: 4.6em minmax(0, 1fr);
-  gap: var(--s3);
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 10px;
   align-items: center;
-  padding: 11px 0;
+  padding: 9px 0;
   border-bottom: var(--hair) solid var(--rule);
   font-size: 15px;
 }
+.oop li.oop__grp {
+  display: block;
+  font-size: var(--t-xs);
+  font-weight: 700;
+  color: var(--fg-2);
+  padding: var(--s3) 0 var(--s1);
+  border-bottom: var(--hair) solid var(--rule);
+}
+.oop li.oop__grp:first-child {
+  padding-top: var(--s1);
+}
 .oop time {
   color: var(--mut);
+  font-size: var(--t-xs);
   font-weight: 600;
-}
-.oop .is-lead time,
-.oop .is-lead .oop__pair {
-  color: var(--fg);
-  font-weight: 700;
 }
 .oop .is-lead time {
   color: var(--p1);
+  font-weight: 700;
 }
-.oop__pair {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  flex-wrap: wrap;
-}
-.oop__v {
-  color: var(--mut);
+.oop .is-lead .oop__n {
+  font-weight: 700;
 }
 .oop__rk {
   color: var(--mut);
-  font-size: var(--t-xs);
+  font-size: 12px;
   font-weight: 500;
 }
 .more {
@@ -664,16 +666,6 @@
 .side-block__head .sec-head {
   margin: 0;
   font-size: 24px;
-}
-.oop a.oop__pair {
-  color: var(--fg);
-  text-decoration: none;
-  font-weight: 600;
-}
-.oop a.oop__pair.fav .oop__p:last-child::after {
-  content: '★';
-  color: var(--spot);
-  font-size: var(--t-xs);
 }
 .spot__cut.studio {
   object-fit: cover;
@@ -1346,121 +1338,85 @@
   }
 }
 
-/* Order of play: live matches marked and scored, finished ones show the result.
-   Three columns, so every score or "v" sits on one centre line: the first player
-   right-aligned to it, the second left-aligned from it. */
+/* Order of play: two-line scoreboard rows. Time or Live in the left column; two player lines
+   on the right (full name, flag, ranking, and score at the far right edge). */
 .oop a.oop__pair {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 2.6em minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
+  gap: 2px;
+  min-width: 0;
+  color: var(--name);
+  text-decoration: none;
+}
+.oop a.oop__pair:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+  border-radius: var(--r-sm);
 }
 .oop__p {
-  display: inline-flex;
+  display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
-  white-space: nowrap;
-  color: var(--name);
-}
-.oop__p:first-child {
-  justify-self: end;
-}
-/* A long surname gives way (ellipsis) so the flag and ranking always fit the column. */
-.oop__p {
-  max-width: 100%;
+  line-height: 1.45;
 }
 .oop__p > * {
-  flex-shrink: 0;
+  flex: none;
 }
-.oop__p > .oop__n {
-  flex-shrink: 1;
+.oop__n {
+  flex: 0 1 auto;
   min-width: 0;
+  white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  font-weight: 600;
+  color: var(--name);
 }
-/* Phones: the ranking drops to a small second line, so the surname gets the column. */
-@media (max-width: 480px) {
-  .oop__p {
-    display: grid;
-    grid-template-columns: minmax(0, auto) auto;
-    column-gap: 6px;
-    row-gap: 1px;
-    align-items: center;
-    justify-content: start;
-  }
-  .oop__p:first-child {
-    justify-items: end;
-    justify-content: end;
-  }
-  .oop__p > .oop__rk {
-    grid-column: 1 / -1;
-    line-height: 1.1;
-  }
+.oop .oop__p.w .oop__n {
+  font-weight: 800;
 }
-.oop__pair > .oop__v,
-.oop__pair > .oop__sc {
-  justify-self: center;
-  white-space: nowrap;
-}
-.oop .oop__p.l {
+.oop .oop__p.l .oop__n {
   color: var(--mut);
   font-weight: 500;
 }
-.oop .oop__p.w {
-  font-weight: 800;
-}
 .oop__sc {
-  color: var(--fg);
-  font-weight: 800;
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  font-weight: 850;
+  font-size: var(--t-lg);
+  line-height: 1;
+  min-width: 1em;
+  text-align: right;
+  color: var(--board-cream);
   font-variant-numeric: tabular-nums;
 }
-.oop__sc small {
-  display: block;
+.oop .oop__p.l .oop__sc {
   color: var(--mut);
+}
+.oop .row-link:hover .oop__n,
+.oop .row-link:has(.row-link__target:focus-visible) .oop__n {
+  color: var(--hover);
+}
+.oop a.oop__pair.fav .oop__p:last-child::after {
+  content: '★';
+  color: var(--spot);
   font-size: var(--t-xs);
-  text-align: center;
+  margin-left: 2px;
 }
 .oop .is-done time {
   color: var(--mut);
 }
 .oop li.is-live {
-  margin-left: calc(-1 * var(--s2));
-  padding-left: var(--s2);
+  margin-inline: calc(-1 * var(--s2));
+  padding-inline: var(--s2);
   border-radius: var(--r-sm);
-  background: linear-gradient(90deg, rgb(255 90 78 / 0.16), rgb(255 90 78 / 0.04));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--live) 16%, transparent), color-mix(in srgb, var(--live) 4%, transparent));
   box-shadow: inset 3px 0 var(--p1);
 }
-.oop .is-live .oop__sc {
-  color: var(--fg);
-}
 .oop__live {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  justify-self: start;
-  height: 22px;
-  padding: 0 8px;
-  border-radius: var(--r-sm);
-  background: var(--p1-solid);
-  color: #fff;
-  font-size: 11px;
+  color: var(--live);
+  font-size: var(--t-xs);
   font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-.oop__live::before {
-  content: '';
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #fff;
-  animation: dslive 1.6s infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .oop__live::before {
-    animation: none;
-  }
 }
 
 /* While a match is live the tale of the tape steps aside: the match centre has the live stats */
