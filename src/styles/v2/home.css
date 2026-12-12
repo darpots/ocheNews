@@ -664,9 +664,6 @@
   .home-next {
     order: 6;
   }
-  .home-credit {
-    order: 7;
-  }
 }
 .rank-live-note {
   margin: calc(var(--s2) * -1) 0 var(--s4);
