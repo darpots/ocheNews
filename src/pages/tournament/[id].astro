@@ -126,7 +126,6 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
         <span class="live-dot" id="liveflag" hidden={!eventLive}>Live updates</span>
       </div>
       <div class="bactions">
-        <a class="calbtn" href={`/tournament/${t.id}/stats`}>Stats</a>
         {t.winner && champHref && (
           <a class="champ" id="champ" href={champHref}>
             <span class="avatar" style={`--size:36px;${av(t.winner.name)}`}>{champPic ? <img src={champPic} alt="" width="36" height="36" loading="lazy" decoding="async" /> : initials(t.winner.name)}</span>
@@ -154,12 +153,15 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     </div>
   </section>
 
-  <div class="wrap tabs viewtabs" role="tablist" aria-label="Tournament sections">
-    <button role="tab" data-view="schedule" aria-controls="tschedule" id="vt-schedule" aria-selected="true">Schedule</button>
-    <button role="tab" data-view="blog" aria-controls="tblog" id="vt-blog" aria-selected="false" tabindex="-1" hidden={!days.length}>{eventLive ? 'Live blog' : 'Day blog'}</button>
-    <button role="tab" data-view="draw" aria-controls="tdraw" id="vt-draw" aria-selected="false" tabindex="-1" hidden={!hasDraw(t)}>Draw</button>
-    <button role="tab" data-view="prize" aria-controls="tprize" id="vt-prize" aria-selected="false" tabindex="-1" hidden={!prizeHtml}>Prize money</button>
-    <button role="tab" data-view="news" aria-controls="tnews" id="vt-news" aria-selected="false" tabindex="-1">News <span class="cnt">{news.length}</span></button>
+  <div class="wrap tabs viewtabs">
+    <div class="viewtabs__list" role="tablist" aria-label="Tournament sections">
+      <button role="tab" data-view="schedule" aria-controls="tschedule" id="vt-schedule" aria-selected="true">Schedule</button>
+      <button role="tab" data-view="blog" aria-controls="tblog" id="vt-blog" aria-selected="false" tabindex="-1" hidden={!days.length}>{eventLive ? 'Live blog' : 'Day blog'}</button>
+      <button role="tab" data-view="draw" aria-controls="tdraw" id="vt-draw" aria-selected="false" tabindex="-1" hidden={!hasDraw(t)}>Draw</button>
+      <button role="tab" data-view="prize" aria-controls="tprize" id="vt-prize" aria-selected="false" tabindex="-1" hidden={!prizeHtml}>Prize money</button>
+      <button role="tab" data-view="news" aria-controls="tnews" id="vt-news" aria-selected="false" tabindex="-1">News <span class="cnt">{news.length}</span></button>
+    </div>
+    <a class="viewtabs__link" href={`/tournament/${t.id}/stats`}>Stats</a>
   </div>
 
   <section class="wrap tnews" id="tnews" role="tabpanel" aria-labelledby="vt-news" hidden>
@@ -264,6 +266,12 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
 
   /* ---------- Section tabs ---------- */
   .viewtabs { margin-top: var(--s4); scroll-margin-top: 80px; }
+  .viewtabs__list { display: flex; }
+  /* Stats is its own page: a link at the end of the tab row, styled like a tab */
+  .viewtabs__link { display: inline-flex; align-items: center; min-height: 48px; padding: var(--s3) var(--s4); color: var(--mut); font-size: 0.9375rem; font-weight: 800; white-space: nowrap; text-decoration: none; }
+  .viewtabs__link:hover { color: var(--fg); }
+  .viewtabs__link:focus-visible { outline: 2px solid var(--spot); outline-offset: -3px; }
+  @media (max-width: 600px) { .viewtabs__link { padding: var(--s3); font-size: var(--t-sm); } }
   .cnt { font-size: 12px; background: var(--bg-3); border-radius: var(--r-sm); padding: 1px 7px; color: var(--fg-2); font-variant-numeric: tabular-nums; }
 
   /* ---------- News: the same feed as /news (NewsFeed) ---------- */
