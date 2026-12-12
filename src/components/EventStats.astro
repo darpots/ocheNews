@@ -23,6 +23,7 @@ type Row = {
   from?: number;
   to?: number;
   matches?: number;
+  beatenBy?: boolean;
 };
 
 // The event page's Stats tab: headline numbers and leaderboards, in the main Stats page's design.
@@ -42,19 +43,19 @@ const tiles = summary && [
   { label: summary.headline.partial180s ? 'Recorded 180s' : '180s thrown', value: summary.headline.total180s },
   { label: summary.headline.partialAverage ? 'Average from available matches' : 'Tournament average', value: summary.headline.average?.toFixed(2) },
 ];
+const knockedOut = (row: Row): Row => ({ ...row, player: row.opponent ?? row.player, opponent: row.player, score: row.score ? [row.score[1], row.score[0]] : row.score, beatenBy: true });
 const sections: { title: string; rows: Row[]; digits?: number; suffix?: string; note?: string; empty?: string; direction?: 'up' | 'down' }[] = summary ? [
-  // Scoring, then finishing, then results, then who moved: gainers sit beside losers.
+  // Scoring, then finishing, then results and Order of Merit movement (gainers beside losers).
   { title: 'Best event average', rows: summary.eventAverages ?? [], digits: 2, note: summary.eventAverageMin > 1 ? `Across all their matches, for players with at least ${summary.eventAverageMin}.` : 'Across all their matches.' },
-  { title: 'Best match averages', rows: summary.averages, digits: 2 },
-  { title: 'Most 180s', rows: summary.total180sByPlayer ?? [] },
+  { title: 'Best match average', rows: summary.averages, digits: 2 },
+  { title: 'Most event 180s', rows: summary.total180sByPlayer ?? [] },
   { title: 'Most 180s in a match', rows: summary.most180s },
   { title: 'Highest finishes', rows: summary.finishes },
   { title: 'Checkout percentage', rows: summary.checkouts, digits: 1, suffix: '%', note: 'Event rates require 10 attempts. Best match rates appear where totals are unavailable.', empty: 'No checkout rates available yet.' },
-  { title: 'Biggest upsets', rows: summary.upsets, suffix: ' places', empty: 'No upsets recorded.' },
-  { title: 'Ranking gainers', rows: summary.ranking.gainers, direction: 'up' },
-  { title: 'Ranking losers', rows: summary.ranking.losers, direction: 'down' },
-  { title: 'Form gainers', rows: summary.form.gainers, direction: 'up' },
-  { title: 'Form losers', rows: summary.form.losers, direction: 'down' },
+  // Upsets lead with the player knocked out; the line under says who beat them.
+  { title: 'Biggest upsets', rows: summary.upsets.map(knockedOut), suffix: ' places', empty: 'No upsets recorded.' },
+  { title: 'Order of Merit gainers', rows: summary.ranking.gainers, direction: 'up' },
+  { title: 'Order of Merit losers', rows: summary.ranking.losers, direction: 'down' },
 ] : [];
 
 // Short second line under the player's name, as on the main stats page (flag · #rank · detail).
@@ -63,6 +64,10 @@ function details(row: Row) {
   if (row.method === 'event') return `${row.cs} from ${row.ca}`;
   if (row.matches != null) return `${row.matches} match${row.matches === 1 ? '' : 'es'}`;
   if (!row.fixtureId) return null;
+  if (row.beatenBy) {
+    const by = row.opponent ? `lost to ${surname(row.opponent.name)} (${row.opponent.ranking ? `#${row.opponent.ranking}` : 'Q'})` : null;
+    return [by, row.score?.every(n => n != null) ? row.score.join('–') : null].filter(Boolean).join(' · ');
+  }
   const score = row.score?.every(n => n != null) ? row.score.join('–') : null;
   return [row.opponent && `v ${surname(row.opponent.name)}`, score, row.round].filter(Boolean).join(' · ');
 }
@@ -93,7 +98,7 @@ const live = current && ev.end >= ukDate();
               <ol class="lb__list">
                 {rows.map((row, i) => {
                   const matchUrl = row.fixtureId ? `/match?id=${encodeURIComponent(row.fixtureId)}` : null;
-                  const value = row.value == null ? 'Qualifier' : `${Math.abs(row.value).toFixed(digits)}${suffix}`;
+                  const value = row.value == null ? 'Qualifier win' : `${Math.abs(row.value).toFixed(digits)}${suffix}`;
                   const sub = details(row);
                   return (
                     <li class:list={['row-link', { lb__top: i === 0, 'ev-lb--match': matchUrl }]}>
