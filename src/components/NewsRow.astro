@@ -1,0 +1,84 @@
+---
+import { chooseCover } from '../lib/covers';
+import { imageDims } from '../lib/image-dims';
+
+interface Props {
+  story: any;
+  when: string;
+  kind: string;
+  typeClass: string;
+  tags: string;
+  expires?: number;
+  fallbackWord: string;
+  compact?: boolean;
+}
+
+const { story: s, when, kind, typeClass, tags, expires, fallbackWord, compact = false } = Astro.props;
+
+const shots = chooseCover(s);
+const isFallback = !shots.length || Boolean(shots[0].fallback);
+const isCut = !isFallback && Boolean(shots[0].cut);
+const isSplit = !isFallback && shots.length > 1;
+const sizes = compact
+  ? isSplit
+    ? '(max-width: 720px) 60px, 76px'
+    : '(max-width: 720px) 120px, 152px'
+  : isSplit
+    ? '(max-width: 720px) 60px, 100px'
+    : '(max-width: 720px) 120px, 200px';
+---
+
+<li
+  class:list={['story', 'row-link', 'nl-story', compact ? 'nl-story--compact' : 'story--row']}
+  data-tags={tags}
+  data-expires={expires}
+>
+  {isFallback ? (
+    <div class="nl-ph nl-ph--fallback" aria-hidden="true">
+      <span>{fallbackWord}</span>
+      <small>{kind}</small>
+    </div>
+  ) : isCut ? (
+    <div class:list={['nl-ph', 'nl-ph--cut', { 'nl-ph--split': isSplit }]} aria-hidden="true">
+      {shots.map(shot => (
+        <img
+          src={shot.src}
+          srcset={shot.srcset}
+          sizes={sizes}
+          width={shot.w || 400}
+          height={shot.h || 600}
+          alt=""
+          loading="lazy"
+          decoding="async"
+        />
+      ))}
+    </div>
+  ) : (
+    <div class:list={['nl-ph', { 'nl-ph--split': isSplit }]} aria-hidden="true">
+      {shots.map(shot => {
+        const src1200 = shot.src.replace('.jpg', '-1200.webp');
+        const dims = imageDims(src1200);
+        return (
+          <img
+            src={src1200}
+            srcset={`${shot.src.replace('.jpg', '-600.webp')} 600w, ${src1200} 1200w`}
+            sizes={sizes}
+            width={dims.width}
+            height={dims.height}
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        );
+      })}
+    </div>
+  )}
+  <div class="nl-copy">
+    <div class="nl-meta">
+      <span class:list={['nl-type', typeClass]}>{kind}</span>
+      <time class="nl-when" datetime={s.date}>{when}</time>
+    </div>
+    <h3 class="nl-title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+    {s.standfirst && <p class="nl-dek">{s.standfirst}</p>}
+  </div>
+</li>

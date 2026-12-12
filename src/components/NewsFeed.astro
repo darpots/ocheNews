@@ -3,8 +3,7 @@
 // picture, four more beside it under a "Top stories" heading, then everything older grouped
 // into Today, This week, and Earlier with an optional right-hand rail.
 import NewsArt from './NewsArt.astro';
-import { chooseCover } from '../lib/covers';
-import { imageDims } from '../lib/image-dims';
+import NewsRow from './NewsRow.astro';
 import { newsDate, shortDate, ukClock, ukHHMM, weekday } from '../lib/format.mjs';
 import { ukDate } from '../lib/html.mjs';
 import { expiresAt, sectionOf, kindLabel } from '../lib/news';
@@ -28,15 +27,21 @@ const todayNoon = Date.parse(`${todayStr}T12:00:00Z`);
 const diffDaysOf = (iso: string) => Math.round((todayNoon - Date.parse(`${ukDate(iso)}T12:00:00Z`)) / 864e5);
 
 type GroupKey = 'today' | 'week' | 'earlier';
+const bucketOf = (iso: string): GroupKey => {
+  const diff = diffDaysOf(iso);
+  if (diff <= 0) return 'today';
+  if (diff <= 7) return 'week';
+  return 'earlier';
+};
 const groupBuckets: { key: GroupKey; label: string; items: any[] }[] = [
   { key: 'today', label: 'Today', items: [] },
   { key: 'week', label: 'This week', items: [] },
   { key: 'earlier', label: 'Earlier', items: [] },
 ];
 for (const s of older) {
-  const diff = diffDaysOf(s.date);
-  if (diff <= 0) groupBuckets[0].items.push(s);
-  else if (diff <= 7) groupBuckets[1].items.push(s);
+  const key = bucketOf(s.date);
+  if (key === 'today') groupBuckets[0].items.push(s);
+  else if (key === 'week') groupBuckets[1].items.push(s);
   else groupBuckets[2].items.push(s);
 }
 const groups = groupBuckets.filter(g => g.items.length > 0);
@@ -147,21 +152,19 @@ const hasRail = Astro.slots.has('rail');
 
       {second.length > 0 && (
         <div class="news-top__side">
-          <h2 class="sec-label news-top__h">Top stories</h2>
-          <ol class="news-top__list">
+          <h2 class="nl-group">Top stories</h2>
+          <ol class="nl-list">
             {second.map(s => (
-              <li class="story row-link story--thumb" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-                <div class="cover" aria-hidden="true">
-                  <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 140px" />
-                </div>
-                <div class="story__copy">
-                  <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-                  <p class="story__meta">
-                    <span>{kindOf(s)}</span>
-                    <time datetime={s.date}>{newsDate(s.date)}</time>
-                  </p>
-                </div>
-              </li>
+              <NewsRow
+                story={s}
+                when={whenOf(s.date, bucketOf(s.date))}
+                kind={kindOf(s)}
+                typeClass={typeClassOf(s)}
+                tags={tagsOf(s)}
+                expires={expiresAt(s) ?? undefined}
+                fallbackWord={fallbackWord(s)}
+                compact
+              />
             ))}
           </ol>
         </div>
@@ -175,64 +178,17 @@ const hasRail = Astro.slots.has('rail');
             <section class="news-day nl-group-sec" aria-labelledby={`${idBase}-${group.key}`}>
               <h2 id={`${idBase}-${group.key}`} class="nl-group">{group.label}</h2>
               <ul class="nl-list">
-                {group.items.map(s => {
-                  const shots = chooseCover(s);
-                  const isFallback = !shots.length || Boolean(shots[0].fallback);
-                  const isCut = !isFallback && Boolean(shots[0].cut);
-                  const isSplit = !isFallback && shots.length > 1;
-                  return (
-                    <li class="story row-link story--row nl-story" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-                      {isFallback ? (
-                        <div class="nl-ph nl-ph--fallback" aria-hidden="true">
-                          <span>{fallbackWord(s)}</span>
-                          <small>{kindOf(s)}</small>
-                        </div>
-                      ) : isCut ? (
-                        <div class:list={['nl-ph', 'nl-ph--cut', { 'nl-ph--split': isSplit }]} aria-hidden="true">
-                          {shots.map(shot => (
-                            <img
-                              src={shot.src}
-                              srcset={shot.srcset}
-                              sizes={isSplit ? '(max-width: 640px) 60px, 100px' : '(max-width: 640px) 120px, 200px'}
-                              width={shot.w || 400}
-                              height={shot.h || 600}
-                              alt=""
-                              loading="lazy"
-                              decoding="async"
-                            />
-                          ))}
-                        </div>
-                      ) : (
-                        <div class:list={['nl-ph', { 'nl-ph--split': isSplit }]} aria-hidden="true">
-                          {shots.map(shot => {
-                            const src1200 = shot.src.replace('.jpg', '-1200.webp');
-                            const dims = imageDims(src1200);
-                            return (
-                              <img
-                                src={src1200}
-                                srcset={`${shot.src.replace('.jpg', '-600.webp')} 600w, ${src1200} 1200w`}
-                                sizes={isSplit ? '(max-width: 640px) 60px, 100px' : '(max-width: 640px) 120px, 200px'}
-                                width={dims.width}
-                                height={dims.height}
-                                alt=""
-                                loading="lazy"
-                                decoding="async"
-                              />
-                            );
-                          })}
-                        </div>
-                      )}
-                      <div class="nl-copy">
-                        <div class="nl-meta">
-                          <span class:list={['nl-type', typeClassOf(s)]}>{kindOf(s)}</span>
-                          <time class="nl-when" datetime={s.date}>{whenOf(s.date, group.key)}</time>
-                        </div>
-                        <h3 class="nl-title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-                        <p class="nl-dek">{s.standfirst}</p>
-                      </div>
-                    </li>
-                  );
-                })}
+                {group.items.map(s => (
+                  <NewsRow
+                    story={s}
+                    when={whenOf(s.date, group.key)}
+                    kind={kindOf(s)}
+                    typeClass={typeClassOf(s)}
+                    tags={tagsOf(s)}
+                    expires={expiresAt(s) ?? undefined}
+                    fallbackWord={fallbackWord(s)}
+                  />
+                ))}
               </ul>
             </section>
           ))}
@@ -247,29 +203,8 @@ const hasRail = Astro.slots.has('rail');
   .news-top__side {
     min-width: 0;
   }
-  .news-top__h {
-    margin-bottom: var(--s3);
-  }
-  .story--thumb {
-    display: grid;
-    grid-template-columns: 140px minmax(0, 1fr);
-    grid-template-areas: 'pic copy';
-    column-gap: var(--s4);
-    align-items: start;
-  }
-  .story--thumb > .cover {
-    grid-area: pic;
-    grid-row: auto;
-  }
-  .story__copy {
-    grid-area: copy;
-    min-width: 0;
-  }
-  .story--thumb .story__title {
-    margin-top: 0;
-  }
 
-  /* ---------- Redesigned story list below top block ---------- */
+  /* ---------- Redesigned story list ---------- */
   .nl-grid {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -415,16 +350,34 @@ const hasRail = Astro.slots.has('rail');
     max-width: 62ch;
   }
 
-  @media (max-width: 960px) {
-    .story--thumb {
-      grid-template-columns: 112px minmax(0, 1fr);
-      column-gap: var(--s3);
+  @media (min-width: 961px) {
+    .nl-story--compact {
+      grid-template-columns: 152px minmax(0, 1fr);
+      gap: var(--s3);
+      padding: var(--s3) 0;
     }
+    .nl-story--compact .nl-title {
+      font-size: 1.0625rem;
+      margin-bottom: 0;
+    }
+    .nl-story--compact .nl-dek {
+      display: none;
+    }
+    .nl-story--compact .nl-ph--fallback span {
+      font-size: 1.375rem;
+    }
+    .nl-story--compact .nl-ph--fallback small {
+      bottom: 6px;
+      left: 8px;
+      font-size: 0.625rem;
+    }
+  }
+  @media (max-width: 960px) {
     .nl-grid--rail {
       grid-template-columns: minmax(0, 1fr);
     }
   }
-  @media (max-width: 640px) {
+  @media (max-width: 720px) {
     .nl-story {
       grid-template-columns: 120px minmax(0, 1fr);
       gap: var(--s3);
