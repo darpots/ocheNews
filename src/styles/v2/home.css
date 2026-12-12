@@ -1192,13 +1192,13 @@
   top: 0;
   left: 50%;
   transform: translate(-50%, -78%) rotate(-4deg);
-  padding: 0 9px;
+  padding: 0 var(--visit-card-padding);
   border-radius: var(--r-md);
   background: var(--board-cream);
   color: var(--board-black);
   font-family: var(--font-display);
   font-style: normal;
-  font-size: 30px;
+  font-size: var(--visit-card-size);
   font-weight: 850;
   font-variation-settings: 'wdth' var(--wdth-poster, 66);
   line-height: 1.1;
@@ -1212,12 +1212,6 @@
 }
 .home-stage .brk .ft-vt {
   display: none;
-}
-@media (max-width: 640px) {
-  .home-stage .ft-vt {
-    font-size: 22px;
-    padding: 0 7px;
-  }
 }
 
 /* The dart marking who started the leg sits on the centre side of the score left, out of

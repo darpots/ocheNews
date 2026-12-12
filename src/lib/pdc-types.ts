@@ -55,7 +55,7 @@ export interface Leg {
   /** Live legs only: 0 or 1 for the player throwing, the darts thrown this visit and its running total. */
   throwing?: number | null;
   dartsIn?: number;
-  running?: number;
+  running?: number | null;
   lastAt?: number;
 }
 

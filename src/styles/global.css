@@ -671,33 +671,48 @@ h3 {
   overflow: hidden;
   max-width: 100%;
 } /* sized to fit in leg-flash.mjs */
-/* 180: the original small sticker size ('180!' only), with the same zoom and wobble, on top */
+/* The flash is appended to the body, so it and the visit card share the stage's dimensions here. */
+body {
+  --visit-card-size: 34px;
+  --visit-card-padding: 10px;
+}
+body:has(.home-stage) {
+  --visit-card-size: 30px;
+  --visit-card-padding: 9px;
+}
+@media (max-width: 760px) {
+  body {
+    --visit-card-size: 24px;
+    --visit-card-padding: 8px;
+  }
+}
+@media (max-width: 640px) {
+  body:has(.home-stage) {
+    --visit-card-size: 22px;
+    --visit-card-padding: 7px;
+  }
+}
 .leg-flash.t180 {
-  padding: 0 10px;
+  padding: 0 calc(var(--visit-card-padding) * 1.5);
+  background: var(--hover);
+  color: var(--board-black);
   border-radius: 10px;
   box-shadow:
     0 8px 24px rgba(0, 0, 0, 0.45),
     0 0 0 3px rgba(11, 12, 16, 0.9);
+  animation-duration: 2.4s; /* FLASH_180_MS in src/lib/leg-flash.mjs */
 }
 .leg-flash.t180 span {
   display: none;
 }
-.leg-flash.t180 {
-  animation-duration: 2.4s;
-} /* FLASH_180_MS in src/lib/leg-flash.mjs */
 @media (prefers-reduced-motion: reduce) {
   .leg-flash.t180 {
     animation-duration: 2.4s !important;
   }
 }
 .leg-flash.t180 b {
-  font-size: 34px;
+  font-size: calc(var(--visit-card-size) * 1.5);
   line-height: 1.1;
-}
-@media (max-width: 640px) {
-  .leg-flash.t180 b {
-    font-size: 28px;
-  }
 }
 @keyframes leg-flash {
   0% {

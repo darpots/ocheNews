@@ -184,7 +184,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
   .mh-in :global(.lb-pips i.hit) { opacity: 1; transform: none; }
   /* The visit score (the last visit, or this visit so far): a white card with black poster
      numerals on the top edge of the player's score, where the 180 sticker lands, but still */
-  .mh-in :global(.lb-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: 34px; line-height: 1.1; letter-spacing: 0; color: var(--board-black); background: #fff; padding: 0 10px; border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
+  .mh-in :global(.lb-vt) { position: absolute; z-index: 2; top: 0; left: 50%; transform: translate(-50%, -72%) rotate(-4deg); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-poster, 66); font-size: var(--visit-card-size); line-height: 1.1; letter-spacing: 0; color: var(--board-black); background: #fff; padding: 0 var(--visit-card-padding); border-radius: 10px; box-shadow: 0 8px 24px rgba(0, 0, 0, .45), 0 0 0 3px rgba(11, 12, 16, .9); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: none; }
   .mh-in :global(.board.brk .lb-vt) { display: none; }
   .mh-in :global(.lb-s .cl-180) { top: -18px; right: -10px; }
   .mh-in :global(.lb-mid) { grid-area: m; align-self: center; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 16px 18px 0; }
@@ -206,7 +206,7 @@ const eloRatings = Object.fromEntries((eloData as any).players.map((p: any) => [
     .mh-in :global(.lb-s.s1 .lb-dart) { right: -28px; }
     .mh-in :global(.lb-pips) { gap: 5px; height: 8px; }
     .mh-in :global(.lb-pips i) { width: 8px; height: 8px; }
-    .mh-in :global(.lb-vt) { font-size: 24px; padding: 0 8px; border-radius: 8px; }
+    .mh-in :global(.lb-vt) { border-radius: 8px; }
     .mh-in :global(.lb-mid) { padding: 14px 6px 0; }
     .mh-in :global(.lb-mid > b) { font-size: 36px; }
     .mh-in :global(.lb-mid > b.lb-legs) { font-size: 20px; }

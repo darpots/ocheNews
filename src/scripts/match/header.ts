@@ -1,8 +1,8 @@
 // Match centre header: the result or preview (pictures, names, score) and, while a
 // leg is in play, the scoreboard (each player's score left, whose throw it is).
-import { flag, formatLabel, visitShown } from '../../lib/pdc.mjs';
+import { flag, formatLabel } from '../../lib/pdc.mjs';
 import { ukTime, scoreHtml } from '../../lib/format.mjs';
-import { startDart, dartPips, lastVisitDarts, cardLeft } from '../../lib/throw-marks.mjs';
+import { startDart, dartPips, lastVisitDarts, cardLeft, visitCard } from '../../lib/throw-marks.mjs';
 import { cutoutImg, avatarSrc, pairPrefer } from '../../lib/images.mjs';
 import { esc } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, Participant, TimelineAttributes, Visit } from '../../lib/pdc-types';
@@ -100,7 +100,7 @@ export function header(
     const starter = v.length ? (v[0].isParticipant1 ? 0 : 1) : (leg.throwing ?? null);
     // The visit being thrown (running total) or the player's last visit, on a card that goes after three seconds.
     const card = (k: number) => {
-      const x = won != null ? null : visitShown({ ...leg, throwing: thr, holdK: hold }, k);
+      const x = won != null ? null : visitCard({ ...leg, throwing: thr, holdK: hold }, k);
       if (!x) return '';
       const key = `${ps[k]?.participantID}.${leg.setNumber ?? 1}.${leg.legNumber}.${v.length}.${x.live ? 'r' : 'v'}.${x.n}`;
       if (!cardLeft(`mh${k}`, key, `#mh .lb-s.s${k} .lb-vt`)) return '';

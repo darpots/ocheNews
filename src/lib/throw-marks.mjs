@@ -2,6 +2,13 @@
 // a small dart by the player who started the leg, and three pips under the
 // thrower's score for the darts still in hand this visit (each one empties as it lands).
 import { DART } from './dart.mjs';
+import { visitShown } from './pdc/live.mjs';
+
+/** Score for the standard visit card. A maximum has its own animated card. */
+export function visitCard(leg, k) {
+  const visit = visitShown(leg, k);
+  return visit?.n === 180 ? null : visit;
+}
 
 /**
  * A small dart flying in at the score (mirrored for the right-hand player in CSS): the site's

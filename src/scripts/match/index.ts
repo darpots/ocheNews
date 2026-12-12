@@ -1,11 +1,12 @@
 // Match centre (/match?id=…): loads the fixture and its timeline from the PDC, fills in
 // live scores and legs from PDC's live layer, and redraws only what changed.
-import { onBreak, withSchedule, liveScore, liveLegs } from '../../lib/pdc.mjs';
+import { onBreak, withSchedule, liveScore, liveLeg, liveLegs } from '../../lib/pdc.mjs';
 import { liveFor, watchLive, unwatch, isPushing, isLiveNow, pushedLegFor, syncedMatch, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
+import { idlePollDelay } from '../../lib/live-poll.mjs';
 import { scoreHtml } from '../../lib/format.mjs';
 import { getDelay, holdingLabel, onDelayTick } from '../../lib/tv-delay.mjs';
 import { patch, setText } from '../../lib/morph.mjs';
-import { esc } from '../../lib/html.mjs';
+import { esc, ukDate } from '../../lib/html.mjs';
 import type { Fixture, Leg, LiveMatch, PlayerStats } from '../../lib/pdc-types';
 import { backHref, fullName, surname, wireShare } from './names';
 import { header, legData } from './header';
@@ -129,7 +130,10 @@ async function load() {
 
     const wasLive = !!legFlash || isLiveNow(id);
     const liveFixture = /live|progress/i.test(a.status);
-    const delayingLive = !demo && getDelay() > 0 && (liveFixture || wasLive);
+    const fixtureResult = /result/i.test(a.status);
+    const delay = !demo && getDelay() > 0;
+    const delayingLive = delay && (liveFixture || wasLive);
+    const inLiveWindow = !fixtureResult && idlePollDelay([{ date: a.startDate, time: a.startTime }]) === 0;
     const title = `${fullName(a.participant1)} v ${fullName(a.participant2)}`;
     setText(document.getElementById('match-title'), title);
     document.title = `${title} | Oche News`;
@@ -145,20 +149,20 @@ async function load() {
       currentFixture = initial;
     }
 
-    // Only consult Firestore for live scoring, including an active TV-delayed finish.
+    // The fixture can still say Upcoming after play has started. Check Firestore in the same scoring window as home.
     const live =
-      !demo && tid && (liveFixture || (wasLive && (delayingLive || !/result/i.test(a.status))))
+      !demo && tid && (liveFixture || inLiveWindow || (wasLive && (delay || !fixtureResult)))
         ? liveFor(String(tid), [id]).then(async matches => ({
             recorded: matches.get(id) ?? null,
-            sync: delayingLive ? await syncedMatch(String(tid), id) : null,
+            sync: delay ? await syncedMatch(String(tid), id) : null,
           }))
         : Promise.resolve({ recorded: demo?.m ?? null, sync: null });
     const [loadedTimeline, { recorded, sync }] = await Promise.all([timeline, live]);
     if (!isCurrent()) return;
-    if ('error' in loadedTimeline) throw loadedTimeline.error;
-    let t = loadedTimeline.doc;
-    if (!reuse && !demo) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
     const m: LiveMatch | null = sync ? (sync.match ?? null) : recorded;
+    if ('error' in loadedTimeline && !sync && (!m || m.status === 'upcoming')) throw loadedTimeline.error;
+    let t = 'doc' in loadedTimeline ? loadedTimeline.doc : null;
+    if (!reuse && !demo && 'doc' in loadedTimeline) ftCache = { id, at: Date.now(), f: structuredClone(fd), t: structuredClone(t) };
     if (demo?.m?.status === 'live' || liveFixture || m?.status === 'live') legFlash ??= await import('../../lib/leg-flash.mjs');
     if (!isCurrent()) return;
     const { stage, setPlay } = matchFormat(a, t?.data.attributes);
@@ -182,6 +186,7 @@ async function load() {
       t = await completeTimeline(id, t, a);
       if (!isCurrent()) return;
     }
+    let current: Leg | null = !demo && !sync && m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
     let liveStats = false;
     if (!demo && m && m.status !== 'upcoming') {
       // Every visit of every leg so far, when the official timeline doesn't have them yet.
@@ -191,12 +196,8 @@ async function load() {
       if (!sync?.legs && (!official.length || stale || missingSet)) {
         if (!legCache.has(id)) legCache.set(id, new Map());
         // With push running, only finished legs are fetched (once); the leg in play comes from push below.
-        const lg: Leg[] = await liveLegs(
-          String(tid),
-          String(id),
-          pushedLegFor(id, m.set || 1, m.leg) ? { ...m, leg: m.leg - 1, status: 'result' } : m,
-          legCache.get(id),
-        ).catch(() => []);
+        const lg: Leg[] = await liveLegs(String(tid), String(id), current ? { ...m, leg: m.leg - 1, status: 'result' } : m, legCache.get(id)).catch(() => []);
+        if (m.status === 'live') current ??= lg.find(l => l.setNumber === (m.set || 1) && l.legNumber === m.leg) ?? null;
         if (lg.length) {
           t = ensureTimeline(t);
           if (completedSetPlay) {
@@ -225,14 +226,14 @@ async function load() {
         liveStats = true;
       }
     }
-    // The leg in play straight from pushed data when it's flowing (every dart, no extra fetch).
-    const pushed: Leg | null = !demo && !sync && m?.status === 'live' ? pushedLegFor(id, m.set || 1, m.leg) : null;
-    if (pushed) {
+    // Prefer the live leg to the official timeline, which can lag behind the current visit.
+    if (!current && !demo && !sync && m?.status === 'live' && m.leg) current = await liveLeg(String(tid), id, m.set || 1, m.leg).catch(() => null);
+    if (current) {
       t = ensureTimeline(t);
       const legs = t.data.attributes.legs || (t.data.attributes.legs = []);
-      const i = legs.findIndex(l => (l.setNumber ?? 1) === pushed.setNumber && l.legNumber === pushed.legNumber);
-      if (i >= 0) legs[i] = pushed;
-      else legs.push(pushed);
+      const i = legs.findIndex(l => (l.setNumber ?? 1) === current.setNumber && l.legNumber === current.legNumber);
+      if (i >= 0) legs[i] = current;
+      else legs.push(current);
     }
 
     if (!isCurrent()) return;
@@ -350,7 +351,7 @@ async function load() {
     // Live: PDC pushes each change (load runs again at once); the timer is only a safety check.
     if ((isLive || holdKey || isLiveNow(id)) && tid) watchLive(String(tid), [String(id)], onPush);
     if (isLive) timer = window.setTimeout(load, isPushing() ? PUSH_TICK : LIVE_TICK);
-    else if (!isResult && a.startDate <= new Date().toISOString().slice(0, 10)) timer = window.setTimeout(load, 15_000);
+    else if (!isResult && a.startDate <= ukDate()) timer = window.setTimeout(load, 15_000);
     else if (isResult && (noLegs || incompleteSets)) timer = window.setTimeout(load, 120_000);
   } catch {
     if (!isCurrent()) return;

@@ -4,9 +4,9 @@
 // Size order while a match is live: the match score (sets in set play) is the
 // biggest thing, each player's score left in the leg comes second, and the
 // averages are small and labelled. Set play also shows the legs in the set.
-import { flag, formatLabel, surnameOf, onBreak, visitShown } from './pdc.mjs';
+import { flag, formatLabel, surnameOf, onBreak } from './pdc.mjs';
 import { ukClock, scoreHtml } from './format.mjs';
-import { startDart, dartPips, lastVisitDarts, cardLeft } from './throw-marks.mjs';
+import { startDart, dartPips, lastVisitDarts, cardLeft, visitCard } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 import { esc } from './html.mjs';
 
@@ -62,7 +62,7 @@ function legParts(l, k, s) {
   const first = (l.visits || []).slice().sort((a, b) => a.order - b.order)[0];
   const starter = first ? (first.isParticipant1 ? 0 : 1) : l.throwing;
   // Under the dot: the visit being thrown (running total) or this player's last visit.
-  const x0 = l.held ? null : visitShown(l, k);
+  const x0 = l.held ? null : visitCard(l, k);
   // The card goes after three seconds; the next visit (or dart) brings it back.
   const x =
     x0 && cardLeft(`ft${k}`, `${l.set}.${l.leg}.${(l.visits || []).length}.${x0.live ? 'r' : 'v'}.${x0.n}`, `#feature .ft-big.${k ? 'r' : 'l'} .ft-vt`)
