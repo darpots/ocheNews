@@ -69,12 +69,21 @@ export function startLiveBar() {
           })),
       );
       if (!displaysLive) return !liveDown(lv);
-      const inPlay = live.filter((f: any) => /live|progress/i.test(f.status)).map((f: any) => String(f.fixtureID));
+      const inPlay = live.filter(f => f.fixtureID && /live|progress/i.test(f.status)).map(f => String(f.fixtureID));
       if (inPlay.length) void watchLive(id, inPlay, onPush);
       const showingLive = live.length > 0;
       document.querySelectorAll<HTMLElement>(`[data-ds-live="${id}"]`).forEach(pill => {
         if (pill.hidden === showingLive) pill.hidden = !showingLive;
       });
+      const centre = document.querySelector<HTMLAnchorElement>(`[data-ds-centre="${id}"]`);
+      if (centre) {
+        const matchId = inPlay[0] ?? pending.find(f => f.fixtureID)?.fixtureID;
+        if (matchId) {
+          const href = `/match?id=${encodeURIComponent(matchId)}`;
+          if (centre.getAttribute('href') !== href) centre.href = href;
+        }
+        centre.hidden = !matchId;
+      }
       // And its line ("3 of 4 played"), which the build fixed: count today's matches from the feed.
       const todays = fx.filter((f: any) => f.startDate === d);
       if (todays.length) {

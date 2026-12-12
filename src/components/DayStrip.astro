@@ -77,11 +77,12 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
         <ul>
           {x.items.map(i => (
             <li>
-              <a href={i.href}>
+              <a class="ds-event" href={i.href}>
                 {i.tv && <span class="ds-tv" set:html={tvBadge(i.tv)} />}
                 <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small data-ds-line={x.key === 'today' && i.rest ? i.id : undefined} data-rest={x.key === 'today' && i.rest ? i.rest : undefined}>{i.line}</small></span>
                 <span class="ds-go" aria-hidden="true">→</span>
               </a>
+              {x.key === 'today' && <a class="btn ds-centre" data-ds-centre={i.id} hidden>Match centre</a>}
             </li>
           ))}
         </ul>
@@ -137,9 +138,10 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   .ds-tabs button[aria-selected='true'] { background: var(--bg-2); color: var(--fg); box-shadow: 0 1px 4px rgba(0, 0, 0, .18); }
   .ds-panel { min-width: 0; }
   .ds-panel ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-  .ds-panel a { color: inherit; }
-  .ds-panel li a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 10px; text-decoration: none; transition: background .2s; }
-  .ds-panel li a:hover { background: var(--bg-3); }
+  .ds-panel li { display: flex; align-items: center; gap: var(--s2); }
+  .ds-event { display: flex; flex: 1; align-items: center; min-width: 0; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background .2s; }
+  .ds-event:hover { background: var(--bg-3); }
+  .ds-panel li:has(.ds-centre:not([hidden])) .ds-go { display: none; }
   .ds-tv { flex: none; display: inline-flex; }
   .ds-txt { display: flex; flex-direction: column; min-width: 0; }
   .ds-txt b { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
@@ -154,5 +156,9 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
     .ds-tabs button { flex: 1; align-items: center; }
     /* Phones: the day's line wraps rather than losing its end */
     .ds-txt small { white-space: normal; }
+  }
+  @media (width < 480px) {
+    .ds-panel li:has(.ds-centre:not([hidden])) { flex-direction: column; align-items: stretch; }
+    .ds-centre { align-self: flex-end; }
   }
 </style>
