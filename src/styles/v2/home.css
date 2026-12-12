@@ -2,12 +2,19 @@
 .home {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: auto 1fr;
   gap: var(--s6) var(--s7);
 }
 .home-stage {
   grid-column: 1;
-  grid-row: 1 / span 2;
+  grid-row: 1;
+  align-self: start;
   padding: var(--s5) 0 var(--s5);
+}
+.home-spot {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: start;
 }
 .home-stage__ctx {
   padding: 0 var(--s5);
@@ -164,15 +171,16 @@
   text-underline-offset: 0.15em;
 }
 
-/* Player spotlight: two-column layout so headline text never overlaps a light photo background */
+/* Player spotlight: wide two-column stage card under the feature so text never overlaps the cut-out */
 .spot {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(110px, 42%);
-  gap: var(--s3);
-  min-height: 300px;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 38%);
+  gap: var(--s4);
+  min-height: 280px;
   padding: 0;
   overflow: hidden;
+  border: var(--hair) solid var(--stage-rule);
   background: var(--bg);
   color: var(--fg);
   text-decoration: none;
@@ -180,21 +188,94 @@
 .spot__body {
   position: relative;
   z-index: 1;
-  display: grid;
-  align-content: space-between;
-  gap: var(--s3);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--s4);
   min-width: 0;
-  padding: var(--s5) 0 var(--s5) var(--s5);
+  padding: var(--s5) 0 var(--s5) var(--s6);
+}
+.spot__head {
+  display: grid;
+  gap: var(--s2);
+  min-width: 0;
 }
 .spot__ctx {
   color: var(--mut);
   font-size: var(--t-sm);
 }
 .spot__name {
-  font: 800 clamp(1.75rem, 2.8vw, 2.75rem)/0.92 var(--font-display);
+  display: block;
+  container-type: inline-size;
+  min-width: 0;
+  font: 850 clamp(2.25rem, 1.5rem + 2.5vw, 3.5rem) / 0.92 var(--font-display);
   font-variation-settings: 'wdth' var(--wdth-poster);
-  overflow-wrap: break-word;
-  hyphens: auto;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  color: var(--name);
+}
+.spot__name .nl {
+  display: block;
+  font-size: min(1em, calc(100cqi / var(--surname-width)));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.spot__foot {
+  display: grid;
+  gap: var(--s3);
+}
+.spot__stat {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--s2) var(--s4);
+}
+.spot__stat strong {
+  font: 850 clamp(3.75rem, 2.25rem + 4.3vw, 5.75rem) / 0.82 var(--font-display);
+  font-variation-settings: 'wdth' var(--wdth-poster);
+  color: var(--spot);
+}
+.spot__meta {
+  display: grid;
+  gap: 2px;
+  padding-bottom: 4px;
+  color: var(--fg-2);
+  font-size: var(--t-xs);
+  line-height: 1.35;
+}
+.spot__form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+.spot__form-label {
+  color: var(--mut);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.spot__chips {
+  display: inline-flex;
+  gap: var(--s1);
+}
+.spot__chip {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--r-sm);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  line-height: 1;
+}
+.spot__chip--w {
+  background: color-mix(in oklab, var(--p2-fill) 25%, var(--bg));
+  color: var(--p2);
+}
+.spot__chip--l {
+  background: var(--bg-3);
+  color: var(--mut);
 }
 .spot__media {
   position: relative;
@@ -202,55 +283,51 @@
   align-self: stretch;
   overflow: hidden;
 }
-.spot__media::after {
-  content: '';
+.spot__cut {
   position: absolute;
   inset: 0;
-  pointer-events: none;
-  background: linear-gradient(to right, var(--bg) 0%, transparent 28%);
-}
-.spot__cut {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: 100% 100%;
+  mask-image: linear-gradient(to right, transparent 0%, black 18%);
   filter: drop-shadow(0 10px 24px rgb(0 0 0 / 0.5));
 }
 .spot::before {
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(70% 70% at 85% 100%, color-mix(in oklab, var(--board-green) 45%, transparent), transparent 70%);
+  background: radial-gradient(65% 85% at 85% 100%, color-mix(in oklab, var(--board-green) 45%, transparent), transparent 70%);
 }
-.spot__stat {
-  display: grid;
-  gap: var(--s1);
-}
-.spot__stat strong {
-  font: 800 clamp(2.5rem, 4vw, 3.75rem)/0.85 var(--font-display);
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  color: var(--spot);
-}
-.spot__stat span {
-  color: var(--fg-2);
-  font-size: var(--t-xs);
-}
-.spot:hover .spot__name {
+.spot:hover .spot__name,
+.spot:focus-visible .spot__name {
   text-decoration: underline;
   text-decoration-thickness: 3px;
+  text-underline-offset: 0.08em;
 }
-@media (max-width: 480px) {
+.spot:focus-visible {
+  outline: 2px solid var(--spot);
+  outline-offset: 2px;
+}
+@media (max-width: 720px) {
   .spot {
-    grid-template-columns: minmax(0, 1.25fr) minmax(100px, 0.75fr);
+    grid-template-columns: minmax(0, 1fr) minmax(116px, 34%);
     gap: var(--s2);
-    min-height: 240px;
+    min-height: 220px;
   }
   .spot__body {
+    gap: var(--s3);
     padding: var(--s4) 0 var(--s4) var(--s4);
   }
   .spot__name {
-    font-size: clamp(1.5rem, 6.5vw, 2.125rem);
+    font-size: clamp(1.75rem, 7vw, 2.5rem);
+  }
+  .spot__stat strong {
+    font-size: clamp(3rem, 11vw, 4rem);
+  }
+  .spot__meta {
+    padding-bottom: 2px;
   }
 }
 
@@ -480,8 +557,10 @@
 @media (max-width: 1100px) {
   .home {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
   }
   .home-stage,
+  .home-spot,
   .home-side {
     grid-column: 1;
     grid-row: auto;
@@ -493,9 +572,6 @@
   }
   .ev-cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .home-side {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   }
 }
 @media (max-width: 720px) {
@@ -568,13 +644,6 @@
     margin: var(--s4) 0 0;
   }
 }
-.spot__name {
-  font-weight: 850;
-  font-variation-settings: 'wdth' var(--wdth-poster);
-  text-transform: uppercase;
-  letter-spacing: 0;
-  line-height: 0.9;
-}
 .mini-rank a,
 .podium__name {
   color: var(--name);
@@ -607,33 +676,39 @@
 }
 @media (max-width: 1100px) {
   .home-strip,
+  .home-news,
+  .home-rank,
+  .home-next,
   .home-play {
     grid-row: auto;
   }
-  /* Phones and tablets: what's on and which channel comes straight after the hero, then the order of play. */
+  /* Phones and tablets: what's on and which channel comes straight after the hero, then spotlight and order of play. */
   .home-stage {
     order: 0;
   }
   .home-strip {
     order: 1;
   }
-  .home-side {
+  .home-spot {
     order: 2;
   }
-  .home-news {
+  .home-side {
     order: 3;
   }
-  .home-rank {
+  .home-news {
     order: 4;
   }
-  .home-next {
+  .home-rank {
     order: 5;
   }
-  .home-play {
+  .home-next {
     order: 6;
   }
-  .home-credit {
+  .home-play {
     order: 7;
+  }
+  .home-credit {
+    order: 8;
   }
 }
 .rank-live-note {

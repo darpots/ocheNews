@@ -13,7 +13,7 @@ import { snapshotTime, newsDate, dateRange, money, ukClock, ukZone } from '../li
 import { matchday, featureTile, oopList, tapeInner } from '../lib/feature.mjs';
 import { compareStart } from '../lib/schedule.mjs';
 import { isStale, kindLabel } from '../lib/news';
-import { ukDate, jsonForScript } from '../lib/html.mjs';
+import { ukDate, jsonForScript, posterSurname } from '../lib/html.mjs';
 import NewsArt from '../components/NewsArt.astro';
 import DayStrip from '../components/DayStrip.astro';
 import { loadProfile } from '../lib/players';
@@ -121,9 +121,14 @@ const top = liveOn
 const spotList = rankings.players.flatMap(p => {
   const c = cutout(p.name),
     prof = c && loadProfile(p.id);
-  return c && prof?.season?.stats
-    ? [{ id: String(p.id), slug: prof.slug, name: prof.name, last: surnameOf({ name: prof.name }), pos: p.pos, avg: prof.season.stats.avg.toFixed(2), src: c.src, srcset: c.srcset, w: c.w, h: c.h }]
+  if (!c || !prof?.season?.stats) return [];
+  const form = Array.isArray(prof.form)
+    ? prof.form
+        .slice(0, 5)
+        .reverse()
+        .map((m: any) => Boolean(m.won))
     : [];
+  return [{ id: String(p.id), slug: prof.slug, name: prof.name, last: surnameOf({ name: prof.name }), pos: p.pos, avg: prof.season.stats.avg.toFixed(2), form, src: c.src, srcset: c.srcset, w: c.w, h: c.h }];
 });
 const spotDay = isOn ? md.todays.filter(f => f.status !== 'result') : firstDay;
 const spotPlaying = spotList.filter(p => spotDay.some((f: any) => f.id !== feature?.f.id && (String(f.p1?.id) === p.id || String(f.p2?.id) === p.id)));
@@ -158,7 +163,7 @@ const mineData = allFixtures
 
 const spotFix = spotPick ? (spotDay as any[]).find(f => String(f.p1?.id) === spotPick.id || String(f.p2?.id) === spotPick.id) : null;
 const spotOpp = spotFix ? surnameOf(String(spotFix.p1.id) === spotPick!.id ? spotFix.p2 : spotFix.p1) : '';
-const spotWhen = spotFix ? [isOn ? 'Tonight' : firstLabel, spotFix.time ? ukClock(spotFix.time) : '', `v ${spotOpp}`].filter(Boolean) : ['Player spotlight'];
+const spotWhen = spotFix ? [isOn ? 'Tonight' : firstLabel, spotFix.time ? ukClock(spotFix.time)?.toUpperCase() : '', `v ${spotOpp}`].filter(Boolean) : ['Player spotlight'];
 const newsKick = (s: any) => {
   const k = kindLabel(s);
   return k !== 'News' ? k : (s.tags || []).find((tg: string) => !(s.players || []).includes(tg)) || 'News';
@@ -282,6 +287,51 @@ const playCards = [
       <p class="visually-hidden" id="ft-status" aria-live="polite"></p>
     </section>
 
+    {spotPick && (
+      <div class="home-spot">
+        <a class="spot stage on-stage" id="spot" href={`/players/${spotPick.slug}`}>
+          <span class="spot__body">
+            <span class="spot__head">
+              <span class="spot__ctx">{spotWhen.join(', ')}</span>
+              <span class="spot__name" set:html={posterSurname(spotPick.last)} />
+            </span>
+            <span class="spot__foot">
+              <span class="spot__stat">
+                <strong class="num">{spotPick.avg}</strong>
+                <span class="spot__meta">
+                  <span>Average, last 12 months</span>
+                  <span>World #{spotPick.pos}</span>
+                </span>
+              </span>
+              {spotPick.form.length > 0 && (
+                <span class="spot__form" aria-label={`Last ${spotPick.form.length}: ${spotPick.form.map((w: boolean) => (w ? 'Win' : 'Loss')).join(', ')}`}>
+                  <span class="spot__form-label">Last {spotPick.form.length}</span>
+                  <span class="spot__chips" aria-hidden="true">
+                    {spotPick.form.map((won: boolean) => (
+                      <span class:list={['spot__chip', won ? 'spot__chip--w' : 'spot__chip--l']}>{won ? 'W' : 'L'}</span>
+                    ))}
+                  </span>
+                </span>
+              )}
+            </span>
+          </span>
+          <span class="spot__media" aria-hidden="true">
+            <img
+              class:list={['spot__cut', { studio: spotPick.src.includes('-pdc-') }]}
+              src={spotPick.src}
+              srcset={spotPick.srcset}
+              sizes="(max-width: 720px) 220px, 320px"
+              alt=""
+              width={spotPick.w}
+              height={spotPick.h}
+              loading="eager"
+              decoding="async"
+            />
+          </span>
+        </a>
+      </div>
+    )}
+
     <aside class="home-side">
       <section class="side-block" aria-labelledby="oop-h">
         <div class="side-block__head">
@@ -293,32 +343,6 @@ const playCards = [
         {isOn && <script is:inline type="application/json" id="oop-results" set:html={jsonForScript(orderResults)}></script>}
         <p class="note" id="oop-note">Times UK. Scores in {oopUnit}. # world ranking, Q qualifier.</p>
       </section>
-
-      {spotPick && (
-        <a class="spot stage on-stage" id="spot" href={`/players/${spotPick.slug}`}>
-          <span class="spot__body">
-            <span class="spot__ctx">{spotWhen.join(', ')}</span>
-            <span class="spot__name">{spotPick.last}</span>
-            <span class="spot__stat">
-              <strong class="num">{spotPick.avg}</strong>
-              <span>Average, last 12 months.<br />World #{spotPick.pos}</span>
-            </span>
-          </span>
-          <span class="spot__media" aria-hidden="true">
-            <img
-              class:list={['spot__cut', { studio: spotPick.src.includes('-pdc-') }]}
-              src={spotPick.src}
-              srcset={spotPick.srcset}
-              sizes="(max-width: 480px) 160px, 220px"
-              alt=""
-              width={spotPick.w}
-              height={spotPick.h}
-              loading="eager"
-              decoding="async"
-            />
-          </span>
-        </a>
-      )}
     </aside>
 
     <div class="home-strip">
