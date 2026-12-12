@@ -182,6 +182,11 @@ export const kind = (e: Ev) => e.broadcaster;
 export const builtOn = ukDate();
 export const isPast = (e: Ev) => e.end < builtOn;
 export const isLive = (e: Ev) => e.start <= builtOn && e.end >= builtOn;
+export function liveProgress(e: Ev) {
+  const day = days({ start: e.start, end: builtOn });
+  const round = e.id === current.tournament.id ? current.tournament.stages.find(stage => stage.fixtures.some(fixture => fixture.date === builtOn))?.name : '';
+  return { day, round };
+}
 
 // The calendar opens on the previous, current and next tournaments: scrolled to the
 // month of the latest event to have finished, with the two years before above it.

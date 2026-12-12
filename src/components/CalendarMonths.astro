@@ -1,6 +1,6 @@
 ---
-import { bgFor, days, eventLocation, isLive, type Ev } from '../lib/calendar-cards';
-import { dateRange, dayNum, monthLong, monthShort } from '../lib/format.mjs';
+import { bgFor, days, eventLocation, isLive, liveProgress, type Ev } from '../lib/calendar-cards';
+import { dateRange, dayNum, monthLong, monthShort, shortDate, weekday } from '../lib/format.mjs';
 import { avatarSrc, cutout } from '../lib/images.mjs';
 import { imageDims, avifSrcset } from '../lib/image-dims';
 import { flag, tvBadge } from '../lib/pdc.mjs';
@@ -41,9 +41,19 @@ let cardIndex = 0;
         const artDims = imageDims(artSrc, { width: 600, height: 400 });
         const artAvif = avifSrcset(artSrc);
         const location = eventLocation(event);
+        const Card = live ? 'div' : 'a';
+        const Main = live ? 'div' : 'span';
+        const href = `/tournament/${event.id}`;
+        const name = [event.name, event.tag].filter(Boolean).join(' ');
+        const progress = live ? liveProgress(event) : null;
         return (
           <li class="cal__ev" data-ch={event.broadcaster ?? 'none'} data-major={event.major ? '1' : '0'}>
-            <a class:list={['ev', 'on-stage', { 'ev--live': live, 'ev--portrait': portrait }]} href={`/tournament/${event.id}`}>
+            <Card
+              class:list={['ev', 'on-stage', { 'ev--live row-link': live, 'ev--portrait': portrait }]}
+              href={live ? undefined : href}
+              data-live-event={live ? event.id : undefined}
+              data-live-start={live ? event.start : undefined}
+            >
               <picture class="bg-pic">
                 {artAvif && <source type="image/avif" srcset={artAvif} />}
                 <img
@@ -86,42 +96,75 @@ let cardIndex = 0;
                   </>
                 )}
               </span>
-              <span class="ev-main">
+              <Main class="ev-main">
                 <span class="ev-top">
                   {event.broadcaster ? <Fragment set:html={tvBadge(event.broadcaster)} /> : <span class="ev-tv">TBC</span>}
                   {event.major && <span class="ev-major">Major</span>}
                   {duration > 1 && <span class="ev-length">{duration}-day event</span>}
                 </span>
-                <h3 class="ev-name">{[event.name, event.tag].filter(Boolean).join(' ')}</h3>
+                <h3 class="ev-name">
+                  {live ? (
+                    <a class="row-link__target" href={href}>{name}{' '}<span class="ev-live">On now</span></a>
+                  ) : name}
+                </h3>
                 <span class="sr-only">{dateRange(event.start, event.end)}</span>
                 {location && <span class="ev-venue">{location}</span>}
-                {(live || winner) && (
-                  <span class="ev-foot">
-                    {live && (
-                      <span class="state-pill" data-state="live">
-                        On now
+                {progress && (
+                  <span class="ev-days">
+                    <span class="ev-days__bar" aria-hidden="true">
+                      {Array.from({ length: duration }, (_, day) => (
+                        <span class:list={{ 'is-done': day + 1 < progress.day, 'is-today': day + 1 === progress.day }} />
+                      ))}
+                    </span>
+                    <span class="ev-days__labels">
+                      <span>
+                        <b data-live-day>Day {progress.day} of {duration}</b><span data-live-round>{progress.round && ` · ${progress.round}`}</span>
                       </span>
-                    )}
-                    {winner && (
-                      <span class="ev-winner">
-                        <span class="ev-winner__label">Winner</span>
-                        <span class="ev-winner__name">
-                          {winner.name}
-                          {rankedWinner?.country && <> <Fragment set:html={flag(rankedWinner.country)} /></>}
-                          {rankedWinner?.pos && <> <span class="ev-winner__rank">#{rankedWinner.pos}</span></>}
-                        </span>
-                      </span>
-                    )}
+                      <span>Final {weekday(event.end)} {shortDate(event.end)}</span>
+                    </span>
                   </span>
                 )}
-              </span>
-            </a>
+                {winner && (
+                  <span class="ev-foot">
+                    <span class="ev-winner">
+                      <span class="ev-winner__label">Winner</span>
+                      <span class="ev-winner__name">
+                        {winner.name}
+                        {rankedWinner?.country && <> <Fragment set:html={flag(rankedWinner.country)} /></>}
+                        {rankedWinner?.pos && <> <span class="ev-winner__rank">#{rankedWinner.pos}</span></>}
+                      </span>
+                    </span>
+                  </span>
+                )}
+              </Main>
+              {live && (
+                <div class="ev-now" data-live-panel hidden>
+                  <div class="ev-now__top"><span data-match-number></span><b data-match-status></b></div>
+                  <div class="ev-now__duel">
+                    {[1, 2].map(() => (
+                      <div class="ev-now__player" data-match-player>
+                        <b></b>
+                      </div>
+                    ))}
+                    <div class="ev-now__score" data-match-score hidden><b></b><small></small></div>
+                  </div>
+                  <a class="btn ev-now__centre row-link__control" data-match-centre>Match centre</a>
+                  <div class="ev-now__next" data-match-next hidden></div>
+                </div>
+              )}
+            </Card>
           </li>
         );
       })}
     </ol>
   </section>
 ))}
+
+<script>
+  import { startCalendarLive } from '../scripts/pages/calendar-live';
+
+  document.addEventListener('astro:page-load', startCalendarLive);
+</script>
 
 <style>
   .cal__month {
@@ -158,9 +201,6 @@ let cardIndex = 0;
   .ev:hover,
   .ev:focus-visible {
     border-color: var(--spot);
-  }
-  .ev--live {
-    border-color: var(--p1);
   }
   .ev > .bg-pic {
     position: absolute;
@@ -325,9 +365,6 @@ let cardIndex = 0;
   .ev-foot {
     margin-top: var(--s1);
   }
-  .ev-foot .state-pill {
-    background: var(--bg-2);
-  }
   .ev-winner {
     display: inline-block;
     max-width: 100%;
@@ -352,6 +389,189 @@ let cardIndex = 0;
   .ev-winner__rank {
     color: var(--mut);
     white-space: nowrap;
+  }
+  .ev--live {
+    min-height: 260px;
+    grid-template-rows: 1fr;
+    border-color: var(--p1);
+  }
+  .ev--live .bg-pic {
+    left: 30%;
+  }
+  .ev--live::before {
+    background: linear-gradient(90deg, var(--bg-2) 33%, color-mix(in srgb, var(--bg-2) 85%, transparent) 53%, transparent);
+  }
+  .ev--live .ev-main {
+    grid-row: 1;
+    align-self: stretch;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s2);
+  }
+  .ev--live .ev-top {
+    color: var(--mut);
+    font-weight: 500;
+    margin-bottom: 0;
+  }
+  .ev--live .ev-major {
+    padding: 0;
+    background: none;
+    color: inherit;
+  }
+  .ev--live .ev-name {
+    font-size: clamp(1.5rem, 4.3vw, 3.375rem);
+    line-height: 0.95;
+  }
+  .ev--live .row-link__target {
+    color: inherit;
+  }
+  .ev-live {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s2);
+    margin-inline-start: var(--s2);
+    vertical-align: middle;
+    color: var(--live);
+    font: 800 var(--t-sm) / 1 var(--font-ui);
+    font-variation-settings: normal;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .ev-live::before {
+    content: '';
+    width: var(--s2);
+    height: var(--s2);
+    border-radius: 50%;
+    background: var(--live);
+    box-shadow: 0 0 0 var(--s1) color-mix(in srgb, var(--live) 22%, transparent);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ev-live::before {
+      animation: ev-live-pulse 2s ease-out infinite;
+    }
+  }
+  @keyframes ev-live-pulse {
+    from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--live) 45%, transparent); }
+    to { box-shadow: 0 0 0 6px transparent; }
+  }
+  .ev-days {
+    margin-top: auto;
+    padding-top: var(--s3);
+  }
+  .ev-days__bar {
+    display: flex;
+    gap: 3px;
+  }
+  .ev-days__bar > span {
+    flex: 1;
+    height: 6px;
+    border-radius: 2px;
+    background: var(--rule-2);
+  }
+  .ev-days__bar .is-done { background: var(--board-cream); }
+  .ev-days__bar .is-today { background: var(--live); }
+  .ev-days__labels,
+  .ev-now__top {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0 var(--s2);
+    font-size: var(--t-xs);
+    color: var(--mut);
+  }
+  .ev-days__labels {
+    margin-top: var(--s1);
+    text-shadow: 0 1px 3px var(--bg);
+  }
+  .ev-days__labels b { color: var(--fg); }
+  .ev-now {
+    grid-column: 3;
+    grid-row: 1;
+    align-self: start;
+    display: grid;
+    gap: var(--s2);
+    padding: var(--s3);
+    border: var(--hair) solid var(--rule-2);
+    border-radius: var(--r-md);
+    background: color-mix(in srgb, var(--bg) 90%, transparent);
+    backdrop-filter: blur(var(--s1));
+  }
+  .ev--live:has(.ev-now:not([hidden])) {
+    grid-template-columns: 72px minmax(0, 1fr) minmax(230px, 28%);
+  }
+  .ev-now[data-playing] .ev-now__top b { color: var(--live); }
+  .ev-now__duel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: end;
+    gap: var(--s1);
+    text-align: center;
+  }
+  .ev-now__player {
+    color: var(--board-cream);
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-size: var(--t-lg);
+    line-height: 1;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+  }
+  .ev-now__player :global(img) {
+    width: 80px;
+    height: 80px;
+    margin-inline: auto;
+    object-fit: cover;
+    object-position: center top;
+  }
+  .ev-now__player + .ev-now__player { grid-column: 3; }
+  .ev-now__score {
+    grid-column: 2;
+    grid-row: 1;
+    line-height: 1;
+  }
+  .ev-now__score b {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-size: var(--t-2xl);
+    font-weight: 850;
+  }
+  .ev-now__score small {
+    display: block;
+    color: var(--mut);
+  }
+  .ev-now__centre {
+    justify-content: center;
+    background: var(--board-cream);
+    color: var(--board-black);
+    font-weight: 800;
+  }
+  .ev-now__centre:hover {
+    background: color-mix(in srgb, var(--board-cream) 88%, var(--board-black));
+  }
+  .ev-now__centre:focus-visible,
+  .ev--live:has(.row-link__target:focus-visible) {
+    outline: 2px solid var(--board-cream);
+    outline-offset: 2px;
+  }
+  .ev-now__next {
+    padding-top: var(--s2);
+    border-top: var(--hair) solid var(--rule);
+    font-size: var(--t-xs);
+    color: var(--fg-2);
+  }
+  @media (max-width: 719.98px) {
+    .ev--live::before {
+      background: linear-gradient(90deg, var(--bg-2) 33%, color-mix(in srgb, var(--bg-2) 88%, transparent) 72%, color-mix(in srgb, var(--bg-2) 45%, transparent));
+    }
+    .ev--live:has(.ev-now:not([hidden])) {
+      grid-template-columns: 72px minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      row-gap: var(--s4);
+    }
+    .ev-now {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
   }
   /* With a winner's picture, the winner box sits centred over the foot of the picture. */
   .ev--portrait .ev-winner {
