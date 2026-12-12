@@ -1,14 +1,17 @@
 ---
 // The one news layout, used on /news and on an event's News tab: a lead story with a big
-// picture, four more beside it under a "Top stories" heading, then everything older by day
-// with a consistent left-thumbnail row layout and category label on every story.
+// picture, four more beside it under a "Top stories" heading, then everything older grouped
+// into Today, This week, and Earlier with an optional right-hand rail.
 import NewsArt from './NewsArt.astro';
-import { newsDate } from '../lib/format.mjs';
+import { chooseCover } from '../lib/covers';
+import { imageDims } from '../lib/image-dims';
+import { newsDate, shortDate, ukClock, ukHHMM, weekday } from '../lib/format.mjs';
+import { ukDate } from '../lib/html.mjs';
 import { expiresAt, sectionOf, kindLabel } from '../lib/news';
 
 interface Props {
   stories: any[];
-  /** id prefix for the day headings, so two feeds on one page never clash */
+  /** id prefix for the group headings, so two feeds on one page never clash */
   idBase?: string;
   /** load the lead picture straight away (off when the feed starts hidden, as in a tab) */
   eager?: boolean;
@@ -19,16 +22,112 @@ const lead = stories.find(s => s.kind !== 'preview') || stories[0];
 const rest = stories.filter(s => s !== lead);
 const second = rest.slice(0, 4);
 const older = rest.slice(4).sort((a, b) => b.date.localeCompare(a.date));
-const byDay = new Map<string, any[]>();
+
+const todayStr = ukDate();
+const todayNoon = Date.parse(`${todayStr}T12:00:00Z`);
+const diffDaysOf = (iso: string) => Math.round((todayNoon - Date.parse(`${ukDate(iso)}T12:00:00Z`)) / 864e5);
+
+type GroupKey = 'today' | 'week' | 'earlier';
+const groupBuckets: { key: GroupKey; label: string; items: any[] }[] = [
+  { key: 'today', label: 'Today', items: [] },
+  { key: 'week', label: 'This week', items: [] },
+  { key: 'earlier', label: 'Earlier', items: [] },
+];
 for (const s of older) {
-  const d = s.date.slice(0, 10);
-  byDay.set(d, [...(byDay.get(d) ?? []), s]);
+  const diff = diffDaysOf(s.date);
+  if (diff <= 0) groupBuckets[0].items.push(s);
+  else if (diff <= 7) groupBuckets[1].items.push(s);
+  else groupBuckets[2].items.push(s);
 }
-const dayHeading = (d: string) =>
-  new Date(`${d}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' });
+const groups = groupBuckets.filter(g => g.items.length > 0);
+
+const whenOf = (iso: string, key: GroupKey): string => {
+  if (key === 'today') {
+    const clock = ukClock(ukHHMM(Date.parse(iso)), true);
+    return clock ? clock.toUpperCase() : 'Today';
+  }
+  const day = ukDate(iso);
+  if (key === 'week') return diffDaysOf(iso) === 1 ? 'Yesterday' : weekday(day);
+  return shortDate(day);
+};
+
 const tagsOf = (s: any) => [sectionOf(s), ...s.tags, ...s.players.slice(0, 2)].join('|');
 // Always show the category label on every story for consistency.
 const kindOf = (s: any) => (s.kind === 'recap' ? 'Round-up' : kindLabel(s));
+
+const typeClassOf = (s: any): string => {
+  const sec = sectionOf(s);
+  if (sec === 'Results') return 'nl-type--report';
+  if (sec === 'Interviews') return 'nl-type--interview';
+  if (sec === 'News') return 'nl-type--news';
+  return 'nl-type--other';
+};
+
+const SKIP_WORDS = new Set([
+  'The',
+  'A',
+  'An',
+  'In',
+  'On',
+  'At',
+  'For',
+  'To',
+  'Of',
+  'By',
+  'And',
+  'Or',
+  'But',
+  'How',
+  'Why',
+  'When',
+  'Where',
+  'What',
+  'Who',
+  'After',
+  'Before',
+  'With',
+  'From',
+  'New',
+  'All',
+  'More',
+  'No',
+  'Not',
+  'One',
+  'Two',
+  'Three',
+  'Four',
+  'Five',
+  'Six',
+  'Ten',
+  'Darts',
+  'Morning',
+  'Watch',
+  'Live',
+  'Full',
+  'Final',
+  'First',
+  'Last',
+  'Next',
+  'Top',
+]);
+
+const surnameOf = (name: string) => name.trim().split(/\s+/).slice(1).join(' ') || name.trim();
+
+function fallbackWord(s: any): string {
+  const players: string[] = Array.isArray(s.players) ? s.players : [];
+  if (players.length) {
+    const inHead = players.find(p => new RegExp(`\\b${surnameOf(p).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i').test(s.headline || ''));
+    return surnameOf(inHead || players[0]);
+  }
+  const words = String(s.headline || '')
+    .replace(/[‘’'"“”:,!?()]/g, ' ')
+    .split(/\s+/)
+    .filter(Boolean);
+  const proper = words.find(w => /^[A-Z][A-Za-z0-9'-]{1,}$/.test(w) && !SKIP_WORDS.has(w));
+  return proper || 'Oche';
+}
+
+const hasRail = Astro.slots.has('rail');
 ---
 
 {lead && (
@@ -69,31 +168,76 @@ const kindOf = (s: any) => (s.kind === 'recap' ? 'Round-up' : kindLabel(s));
       )}
     </section>
 
-    {byDay.size > 0 && (
-      <div class="news-days">
-        {[...byDay].map(([d, list]) => (
-          <section class="news-day" aria-labelledby={`${idBase}-${d}`}>
-            <h2 id={`${idBase}-${d}`} class="sec-head news-day__h">{dayHeading(d)}</h2>
-            <ul>
-              {list.map(s => (
-                <li class="story row-link story--row" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
-                  <div class="story__pic" aria-hidden="true">
-                    <div class="cover">
-                      <NewsArt story={s} class="v2-news-art" sizes="(max-width: 960px) 112px, 180px" />
-                    </div>
-                  </div>
-                  <div class="story__copy">
-                    <h3 class="story__title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
-                    <p class="story__dek">{s.standfirst}</p>
-                    <p class="story__meta">
-                      <span>{kindOf(s)}</span>
-                    </p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
+    {(groups.length > 0 || hasRail) && (
+      <div class:list={['nl-grid', { 'nl-grid--rail': hasRail }]}>
+        <div class="nl-main">
+          {groups.map(group => (
+            <section class="news-day nl-group-sec" aria-labelledby={`${idBase}-${group.key}`}>
+              <h2 id={`${idBase}-${group.key}`} class="nl-group">{group.label}</h2>
+              <ul class="nl-list">
+                {group.items.map(s => {
+                  const shots = chooseCover(s);
+                  const isFallback = !shots.length || Boolean(shots[0].fallback);
+                  const isCut = !isFallback && Boolean(shots[0].cut);
+                  const isSplit = !isFallback && shots.length > 1;
+                  return (
+                    <li class="story row-link story--row nl-story" data-tags={tagsOf(s)} data-expires={expiresAt(s) ?? undefined}>
+                      {isFallback ? (
+                        <div class="nl-ph nl-ph--fallback" aria-hidden="true">
+                          <span>{fallbackWord(s)}</span>
+                          <small>{kindOf(s)}</small>
+                        </div>
+                      ) : isCut ? (
+                        <div class:list={['nl-ph', 'nl-ph--cut', { 'nl-ph--split': isSplit }]} aria-hidden="true">
+                          {shots.map(shot => (
+                            <img
+                              src={shot.src}
+                              srcset={shot.srcset}
+                              sizes={isSplit ? '(max-width: 640px) 60px, 100px' : '(max-width: 640px) 120px, 200px'}
+                              width={shot.w || 400}
+                              height={shot.h || 600}
+                              alt=""
+                              loading="lazy"
+                              decoding="async"
+                            />
+                          ))}
+                        </div>
+                      ) : (
+                        <div class:list={['nl-ph', { 'nl-ph--split': isSplit }]} aria-hidden="true">
+                          {shots.map(shot => {
+                            const src1200 = shot.src.replace('.jpg', '-1200.webp');
+                            const dims = imageDims(src1200);
+                            return (
+                              <img
+                                src={src1200}
+                                srcset={`${shot.src.replace('.jpg', '-600.webp')} 600w, ${src1200} 1200w`}
+                                sizes={isSplit ? '(max-width: 640px) 60px, 100px' : '(max-width: 640px) 120px, 200px'}
+                                width={dims.width}
+                                height={dims.height}
+                                alt=""
+                                loading="lazy"
+                                decoding="async"
+                              />
+                            );
+                          })}
+                        </div>
+                      )}
+                      <div class="nl-copy">
+                        <div class="nl-meta">
+                          <span class:list={['nl-type', typeClassOf(s)]}>{kindOf(s)}</span>
+                          <time class="nl-when" datetime={s.date}>{whenOf(s.date, group.key)}</time>
+                        </div>
+                        <h3 class="nl-title"><a class="row-link__target" href={`/news/${s.slug}`}>{s.headline}</a></h3>
+                        <p class="nl-dek">{s.standfirst}</p>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          ))}
+        </div>
+        {hasRail && <slot name="rail" />}
       </div>
     )}
   </>
@@ -106,27 +250,14 @@ const kindOf = (s: any) => (s.kind === 'recap' ? 'Round-up' : kindLabel(s));
   .news-top__h {
     margin-bottom: var(--s3);
   }
-  .news-day__h {
-    padding-bottom: var(--s2);
-    border-bottom: var(--hair) solid var(--rule-2);
-    color: var(--fg);
-  }
-  /* Consistent thumbnail-left row layout across Top stories and daily archive */
-  .story--thumb,
-  .story--row {
+  .story--thumb {
     display: grid;
     grid-template-columns: 140px minmax(0, 1fr);
     grid-template-areas: 'pic copy';
     column-gap: var(--s4);
     align-items: start;
   }
-  .story--row {
-    grid-template-columns: 180px minmax(0, 1fr);
-    padding: var(--s4) 0;
-    border-bottom: var(--hair) solid var(--rule);
-  }
-  .story--thumb > .cover,
-  .story--row > .story__pic {
+  .story--thumb > .cover {
     grid-area: pic;
     grid-row: auto;
   }
@@ -134,22 +265,183 @@ const kindOf = (s: any) => (s.kind === 'recap' ? 'Round-up' : kindLabel(s));
     grid-area: copy;
     min-width: 0;
   }
-  .story--thumb .story__title,
-  .story--row .story__title {
+  .story--thumb .story__title {
     margin-top: 0;
   }
-  .story--row .story__dek {
-    display: block;
-    margin-top: var(--s1);
+
+  /* ---------- Redesigned story list below top block ---------- */
+  .nl-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--s6);
+    margin-top: var(--s6);
+    align-items: start;
   }
+  .nl-grid--rail {
+    grid-template-columns: minmax(0, 1fr) 280px;
+  }
+  .nl-main {
+    min-width: 0;
+  }
+  .nl-group-sec + .nl-group-sec {
+    margin-top: var(--s5);
+  }
+  .nl-group {
+    font-family: var(--font-ui);
+    font-variation-settings: 'wdth' 100;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--fg);
+    margin: 0 0 var(--s2);
+    padding-bottom: var(--s2);
+    border-bottom: var(--hair) solid var(--rule);
+  }
+  .nl-story {
+    display: grid;
+    grid-template-columns: 200px minmax(0, 1fr);
+    gap: 18px;
+    padding: 14px 0;
+    border-bottom: var(--hair) solid var(--rule);
+    align-items: start;
+  }
+  .nl-ph {
+    aspect-ratio: 16 / 10;
+    border-radius: var(--r-md);
+    overflow: hidden;
+    background: radial-gradient(120% 90% at 50% 100%, var(--bg-3), var(--bg-2));
+    position: relative;
+  }
+  .nl-ph img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    display: block;
+  }
+  .nl-ph--split {
+    display: flex;
+    gap: 2px;
+  }
+  .nl-ph--split img {
+    flex: 1;
+    min-width: 0;
+  }
+  .nl-ph--cut {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .nl-ph--cut img {
+    object-fit: contain;
+    object-position: bottom;
+  }
+  .nl-ph--fallback {
+    display: grid;
+    place-items: center;
+    background: linear-gradient(135deg, var(--bg-3), var(--bg-2));
+    padding: var(--s2) var(--s3);
+  }
+  .nl-ph--fallback span {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-weight: 850;
+    font-size: 1.875rem;
+    line-height: 1;
+    color: var(--board-cream);
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    text-align: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nl-ph--fallback small {
+    position: absolute;
+    bottom: 8px;
+    left: 10px;
+    font-size: 0.6875rem;
+    color: var(--mut);
+    line-height: 1.2;
+  }
+  .nl-copy {
+    min-width: 0;
+  }
+  .nl-meta {
+    display: flex;
+    gap: 10px;
+    align-items: baseline;
+    font-size: var(--t-xs);
+    margin-bottom: var(--s1);
+  }
+  .nl-type {
+    font-weight: 700;
+  }
+  .nl-type--report {
+    color: var(--p2);
+  }
+  .nl-type--interview {
+    color: var(--hover);
+  }
+  .nl-type--news {
+    color: var(--board-cream);
+  }
+  .nl-type--other {
+    color: var(--fg-2);
+  }
+  .nl-when {
+    color: var(--mut);
+    font-variant-numeric: tabular-nums;
+  }
+  .nl-title {
+    margin: 0 0 var(--s1);
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-head);
+    font-size: 1.3125rem;
+    line-height: 1.15;
+    font-weight: 750;
+    letter-spacing: -0.01em;
+  }
+  .nl-title a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .nl-dek {
+    margin: 0;
+    color: var(--fg-2);
+    font-size: 0.9375rem;
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+
   @media (max-width: 960px) {
-    .story--thumb,
-    .story--row {
+    .story--thumb {
       grid-template-columns: 112px minmax(0, 1fr);
       column-gap: var(--s3);
     }
-    .story--row .story__dek {
-      display: none;
+    .nl-grid--rail {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .nl-story {
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--s3);
+    }
+    .nl-ph--fallback span {
+      font-size: 1.25rem;
+    }
+    .nl-ph--fallback small {
+      bottom: 6px;
+      left: 8px;
+      font-size: 0.625rem;
+    }
+    .nl-title {
+      font-size: 1.125rem;
+    }
+    .nl-dek {
+      font-size: var(--t-sm);
     }
   }
 </style>

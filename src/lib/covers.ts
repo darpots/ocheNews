@@ -27,6 +27,7 @@ export interface CoverImage {
   tone?: string;
   w?: number;
   h?: number;
+  fallback?: boolean;
 }
 
 // Dark, rich panel tones (bright lime washed out the players).
@@ -87,7 +88,7 @@ const GENERIC = [
 function topical(seed: string, tags: string[]): CoverImage {
   const t = tags.join(' ');
   const pool = (POOLS.find(([re]) => re.test(t))?.[1] || GENERIC).filter(k => LIB[k]);
-  return libImage(pool[hash(seed) % pool.length]);
+  return { ...libImage(pool[hash(seed) % pool.length]), fallback: true };
 }
 
 export function chooseCover(story: { slug: string; headline: string; tags: string[]; players: string[]; image?: string; kind?: string }): CoverImage[] {

@@ -5,6 +5,7 @@ import NewsFeed from '../../components/NewsFeed.astro';
 import { isStale, EXPIRE_SCRIPT, sectionOf, SECTIONS } from '../../lib/news';
 import calendar from '../../data/calendar.json';
 import rankings from '../../data/rankings.json';
+import tournamentData from '../../data/tournament.json';
 
 const cutoff = Date.now() - 31 * 864e5;
 const stories = (await getCollection('news'))
@@ -42,6 +43,37 @@ const topicTags = [
     .filter(t => !sections.includes(t as any))
     .slice(0, 8),
 ];
+
+type Fixture = {
+  id: string;
+  date?: string;
+  time?: string;
+  status?: string;
+  winner?: string;
+  s1?: number;
+  s2?: number;
+  p1?: { id: string; name: string; last?: string };
+  p2?: { id: string; name: string; last?: string };
+};
+const surnameOf = (p: { name: string; last?: string }) => p.last || p.name.split(' ').slice(1).join(' ') || p.name;
+const allFixtures: Fixture[] = ((tournamentData.tournament as any)?.stages || []).flatMap((st: any) => st.fixtures || []);
+const latestResults = allFixtures
+  .filter(f => f.status === 'result' && f.p1 && f.p2 && f.winner != null)
+  .sort((a, b) => `${b.date || ''} ${b.time || ''}`.localeCompare(`${a.date || ''} ${a.time || ''}`))
+  .slice(0, 6)
+  .map(f => {
+    const p1Won = String(f.winner) === String(f.p1!.id);
+    const w = p1Won ? f.p1! : f.p2!;
+    const l = p1Won ? f.p2! : f.p1!;
+    return {
+      id: f.id,
+      winner: surnameOf(w),
+      loser: surnameOf(l),
+      winScore: p1Won ? (f.s1 ?? 0) : (f.s2 ?? 0),
+      loseScore: p1Won ? (f.s2 ?? 0) : (f.s1 ?? 0),
+    };
+  });
+const railTopics = topicTags.length > 0 ? topicTags : sections;
 ---
 <Layout
   title="PDC darts news, results and interviews"
@@ -77,7 +109,43 @@ const topicTags = [
         )}
       </div>
 
-      <NewsFeed stories={[lead, ...rest]} />
+      <NewsFeed stories={[lead, ...rest]}>
+        {(latestResults.length > 0 || railTopics.length > 0) && (
+          <aside slot="rail" class="nl-rail" aria-label="Latest results and topics">
+            {latestResults.length > 0 && (
+              <section class="nl-rail__sec" aria-labelledby="nl-results-h">
+                <h2 id="nl-results-h">Latest results</h2>
+                <div class="nl-rail__results">
+                  {latestResults.map(r => (
+                    <a class="nl-res" href={`/match?id=${r.id}`}>
+                      <span class="nl-res__w">{r.winner}</span>
+                      <b class="nl-res__score num">{r.winScore}–{r.loseScore}</b>
+                      <span class="nl-res__l">{r.loser}</span>
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+            {railTopics.length > 0 && (
+              <section class="nl-rail__sec" aria-labelledby="nl-topics-h">
+                <h2 id="nl-topics-h">Topics</h2>
+                <div class="nl-rail__topics">
+                  {railTopics.map(t => (
+                    <a
+                      class="nl-topic"
+                      href={`#topic-${t.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`}
+                      data-tag={t}
+                      data-topic-chip
+                    >
+                      {t}
+                    </a>
+                  ))}
+                </div>
+              </section>
+            )}
+          </aside>
+        )}
+      </NewsFeed>
       <div class="empty state-empty" id="news-empty" hidden>
         <p>No stories match this filter.</p>
         <div class="state-empty__actions">
@@ -91,33 +159,45 @@ const topicTags = [
   <script is:inline set:html={EXPIRE_SCRIPT} />
   <script>
     function init() {
-      const chips = document.querySelectorAll<HTMLButtonElement>('[data-tag]');
+      const chips = document.querySelectorAll<HTMLElement>('[data-tag]');
       const empty = document.getElementById('news-empty');
       const topics = document.querySelector<HTMLDetailsElement>('[data-news-topics]');
       const topicLabel = document.querySelector<HTMLElement>('[data-topic-label]');
       const topicSummary = topics?.querySelector<HTMLElement>('summary');
+      const applyFilter = (tag: string, isTopic: boolean) => {
+        chips.forEach(x => {
+          const active = x.dataset.tag === tag;
+          if (x.tagName === 'A') {
+            if (active) x.setAttribute('aria-current', 'true');
+            else x.removeAttribute('aria-current');
+          } else {
+            x.setAttribute('aria-pressed', String(active));
+          }
+        });
+        if (topicLabel) topicLabel.textContent = isTopic ? `Topics: ${tag}` : 'Topics';
+        if (topicSummary) topicSummary.classList.toggle('is-active', isTopic);
+        if (isTopic && topics) topics.open = false;
+        let shown = 0;
+        document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
+          const hide = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
+          el.hidden = hide;
+          if (!hide) shown++;
+        });
+        document.querySelectorAll<HTMLElement>('.news-day').forEach(sec => {
+          sec.hidden = !sec.querySelector('.story--row:not([hidden])');
+        });
+        if (empty) empty.hidden = shown > 0;
+      };
       chips.forEach(c =>
-        c.addEventListener('click', () => {
+        c.addEventListener('click', e => {
+          if (c.tagName === 'A') e.preventDefault();
           const tag = c.dataset.tag!;
           const isTopic = c.hasAttribute('data-topic-chip');
-          chips.forEach(x => x.setAttribute('aria-pressed', String(x === c)));
-          if (topicLabel) topicLabel.textContent = isTopic ? `Topics: ${tag}` : 'Topics';
-          if (topicSummary) topicSummary.classList.toggle('is-active', isTopic);
-          if (isTopic && topics) topics.open = false;
-          let shown = 0;
-          document.querySelectorAll<HTMLElement>('[data-tags]').forEach(el => {
-            const hide = (!!tag && !el.dataset.tags!.split('|').includes(tag)) || Number(el.dataset.expires || Infinity) <= Date.now();
-            el.hidden = hide;
-            if (!hide) shown++;
-          });
-          document.querySelectorAll<HTMLElement>('.news-day').forEach(sec => {
-            sec.hidden = !sec.querySelector('.story--row:not([hidden])');
-          });
-          if (empty) empty.hidden = shown > 0;
+          applyFilter(tag, isTopic);
         }),
       );
       document.getElementById('news-reset')?.addEventListener('click', () => {
-        document.querySelector<HTMLButtonElement>('[data-tag=""]')?.click();
+        applyFilter('', false);
       });
       const onKey = (e: KeyboardEvent) => {
         if (e.key === 'Escape' && topics?.open) topics.open = false;
@@ -213,6 +293,89 @@ const topicTags = [
     display: inline-flex;
     align-items: center;
     min-height: 28px;
+  }
+  .nl-rail {
+    min-width: 0;
+  }
+  @media (min-width: 961px) {
+    .nl-rail {
+      position: sticky;
+      top: 84px;
+    }
+  }
+  .nl-rail__sec + .nl-rail__sec {
+    margin-top: var(--s5);
+  }
+  .nl-rail h2 {
+    font-family: var(--font-ui);
+    font-variation-settings: 'wdth' 100;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: 0;
+    color: var(--fg);
+    margin: 0 0 var(--s2);
+  }
+  .nl-res {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    gap: var(--s2);
+    align-items: center;
+    font-size: var(--t-sm);
+    padding: 9px 0;
+    border-bottom: var(--hair) solid var(--rule);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .nl-res__w {
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nl-res__score {
+    font-family: var(--font-display);
+    font-variation-settings: 'wdth' var(--wdth-poster);
+    font-size: 1.25rem;
+    font-weight: 850;
+    line-height: 1;
+    color: var(--board-cream);
+  }
+  .nl-res__l {
+    color: var(--mut);
+    text-align: right;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .nl-rail__topics {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: var(--s2);
+  }
+  .nl-topic {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    font-size: var(--t-xs);
+    padding: 4px 10px;
+    border: var(--hair) solid var(--rule-2);
+    border-radius: var(--r-sm);
+    color: var(--fg-2);
+    text-decoration: none;
+    transition:
+      border-color var(--dur) var(--ease-out),
+      background var(--dur) var(--ease-out),
+      color var(--dur) var(--ease-out);
+  }
+  .nl-topic:hover {
+    border-color: var(--hover);
+  }
+  .nl-topic[aria-current='true'] {
+    background: var(--spot);
+    color: var(--on-spot) !important;
+    border-color: var(--spot);
   }
   .cover :global(.v2-news-art) {
     width: 100%;
