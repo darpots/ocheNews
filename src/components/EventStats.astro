@@ -22,6 +22,7 @@ type Row = {
   ca?: number;
   from?: number;
   to?: number;
+  matches?: number;
 };
 
 // The event page's Stats tab: headline numbers and leaderboards, in the main Stats page's design.
@@ -42,21 +43,25 @@ const tiles = summary && [
   { label: summary.headline.partialAverage ? 'Average from available matches' : 'Tournament average', value: summary.headline.average?.toFixed(2) },
 ];
 const sections: { title: string; rows: Row[]; digits?: number; suffix?: string; note?: string; empty?: string; direction?: 'up' | 'down' }[] = summary ? [
+  // Scoring, then finishing, then results, then who moved: gainers sit beside losers.
+  { title: 'Best event average', rows: summary.eventAverages ?? [], digits: 2, note: summary.eventAverageMin > 1 ? `Across all their matches, for players with at least ${summary.eventAverageMin}.` : 'Across all their matches.' },
   { title: 'Best match averages', rows: summary.averages, digits: 2 },
+  { title: 'Most 180s', rows: summary.total180sByPlayer ?? [] },
+  { title: 'Most 180s in a match', rows: summary.most180s },
   { title: 'Highest finishes', rows: summary.finishes },
   { title: 'Checkout percentage', rows: summary.checkouts, digits: 1, suffix: '%', note: 'Event rates require 10 attempts. Best match rates appear where totals are unavailable.', empty: 'No checkout rates available yet.' },
-  { title: 'Most 180s in a match', rows: summary.most180s },
+  { title: 'Biggest upsets', rows: summary.upsets, suffix: ' places', empty: 'No upsets recorded.' },
   { title: 'Ranking gainers', rows: summary.ranking.gainers, direction: 'up' },
   { title: 'Ranking losers', rows: summary.ranking.losers, direction: 'down' },
   { title: 'Form gainers', rows: summary.form.gainers, direction: 'up' },
   { title: 'Form losers', rows: summary.form.losers, direction: 'down' },
-  { title: 'Biggest upsets', rows: summary.upsets, suffix: ' places', empty: 'No upsets recorded.' },
 ] : [];
 
 // Short second line under the player's name, as on the main stats page (flag · #rank · detail).
 function details(row: Row) {
   if (row.from != null) return `#${row.from} → #${row.to}`;
   if (row.method === 'event') return `${row.cs} from ${row.ca}`;
+  if (row.matches != null) return `${row.matches} match${row.matches === 1 ? '' : 'es'}`;
   if (!row.fixtureId) return null;
   const score = row.score?.every(n => n != null) ? row.score.join('–') : null;
   return [row.opponent && `v ${surname(row.opponent.name)}`, score, row.round].filter(Boolean).join(' · ');

@@ -7,6 +7,211 @@
   "partial180s": false,
   "partialAverage": false
  },
+ "eventAverages": [
+  {
+   "player": {
+    "id": "40676",
+    "name": "Luke Littler",
+    "country": "GB-ENG",
+    "ranking": 1
+   },
+   "value": 102.1,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "585",
+    "name": "Max Hopp",
+    "country": "DE",
+    "ranking": 63
+   },
+   "value": 97.73,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "81",
+    "name": "Joe Cullen",
+    "country": "GB-ENG",
+    "ranking": 32
+   },
+   "value": 96.96,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "31031",
+    "name": "Jeffrey De Graaf",
+    "country": "SE",
+    "ranking": 40
+   },
+   "value": 94.98,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "32087",
+    "name": "Greg Ritchie",
+    "country": "GB-SCT",
+    "ranking": 100
+   },
+   "value": 93.94,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "36712",
+    "name": "Scott Williams",
+    "country": "GB-ENG",
+    "ranking": 51
+   },
+   "value": 93.59,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "32079",
+    "name": "Callan Rydz",
+    "country": "GB-ENG",
+    "ranking": 42
+   },
+   "value": 93.24,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "49046",
+    "name": "Kaya Baysal",
+    "country": "TR",
+    "ranking": null
+   },
+   "value": 92.91,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "11109",
+    "name": "Christian Kist",
+    "country": "NL",
+    "ranking": 81
+   },
+   "value": 91.75,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "38498",
+    "name": "Tommy Morris",
+    "country": "GB-ENG",
+    "ranking": 69
+   },
+   "value": 91.54,
+   "matches": 1
+  }
+ ],
+ "eventAverageMin": 1,
+ "total180sByPlayer": [
+  {
+   "player": {
+    "id": "32087",
+    "name": "Greg Ritchie",
+    "country": "GB-SCT",
+    "ranking": 100
+   },
+   "value": 8,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "585",
+    "name": "Max Hopp",
+    "country": "DE",
+    "ranking": 63
+   },
+   "value": 7,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "40676",
+    "name": "Luke Littler",
+    "country": "GB-ENG",
+    "ranking": 1
+   },
+   "value": 6,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "39689",
+    "name": "David Fidler",
+    "country": "CZ",
+    "ranking": null
+   },
+   "value": 5,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "2040",
+    "name": "Cameron Menzies",
+    "country": "GB-SCT",
+    "ranking": 25
+   },
+   "value": 5,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "32079",
+    "name": "Callan Rydz",
+    "country": "GB-ENG",
+    "ranking": 42
+   },
+   "value": 4,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "45904",
+    "name": "Jack Drayton",
+    "country": "GB-ENG",
+    "ranking": null
+   },
+   "value": 4,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "36712",
+    "name": "Scott Williams",
+    "country": "GB-ENG",
+    "ranking": 51
+   },
+   "value": 4,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "11109",
+    "name": "Christian Kist",
+    "country": "NL",
+    "ranking": 81
+   },
+   "value": 3,
+   "matches": 1
+  },
+  {
+   "player": {
+    "id": "81",
+    "name": "Joe Cullen",
+    "country": "GB-ENG",
+    "ranking": 32
+   },
+   "value": 2,
+   "matches": 1
+  }
+ ],
  "finishes": [
   {
    "player": {

@@ -120,3 +120,31 @@ test('extracts timeline fields while preserving unknowns and rejecting incomplet
   assert.equal(timelineLegs(payload, 3), null);
   assert.equal(timelineLegs({}), null);
 });
+
+test('event totals: 180s and averages per player across all their matches', () => {
+  const summary = eventStats(
+    event(
+      round([
+        match('a', favourite, contender, { stats: [stats(100, 6, 100, 50), stats(90, 2, 80, 20)] }),
+        match('b', contender, qualifier, { stats: [stats(96, 5, 60, 40), stats(80, 0, 40, 10)] }),
+      ]),
+    ),
+  );
+  // Nobody has two matches in ten players' worth, so every player with an average counts.
+  assert.equal(summary.eventAverageMin, 1);
+  assert.deepEqual(
+    summary.eventAverages.map(row => [row.player.id, row.value, row.matches]),
+    [
+      [favourite.id, 100, 1],
+      [contender.id, 93, 2],
+      [qualifier.id, 80, 1],
+    ],
+  );
+  assert.deepEqual(
+    summary.total180sByPlayer.map(row => [row.player.id, row.value, row.matches]),
+    [
+      [contender.id, 7, 2],
+      [favourite.id, 6, 1],
+    ],
+  );
+});

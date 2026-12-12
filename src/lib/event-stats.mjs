@@ -31,6 +31,8 @@ export function eventStats(tournament, { race = null, elo = null, archived = nul
   const averages = [];
   const maximums = [];
   const upsets = [];
+  // Per player across the event: 180s and match averages.
+  const perPlayer = new Map();
   let matches = 0;
   /** @type {number | null} */
   let legs = 0;
@@ -75,11 +77,19 @@ export function eventStats(tournament, { race = null, elo = null, archived = nul
         const avg = number(statsForPlayer?.avg);
         const hi = number(statsForPlayer?.hi);
         const t80 = number(statsForPlayer?.t80);
-        if (avg != null && avg > 0) averages.push({ ...match, value: avg });
+        const totals = perPlayer.get(player.id) ?? { player, t80: 0, t80Matches: 0, avgSum: 0, avgMatches: 0 };
+        perPlayer.set(player.id, totals);
+        if (avg != null && avg > 0) {
+          averages.push({ ...match, value: avg });
+          totals.avgSum += avg;
+          totals.avgMatches++;
+        }
         if (hi != null && hi > 0) finishes.push({ ...match, value: hi });
         if (t80 != null) {
           total180s += t80;
           counts180++;
+          totals.t80 += t80;
+          totals.t80Matches++;
           if (t80 > 0) maximums.push({ ...match, value: t80 });
         }
 
@@ -103,6 +113,21 @@ export function eventStats(tournament, { race = null, elo = null, archived = nul
     if (!complete) return best ? [best] : [];
     return ca >= 10 ? [{ player, value: (100 * cs) / ca, cs, ca, method: 'event' }] : [];
   });
+
+  // Best event average: players with two or more matches once at least ten have them (early in a
+  // knockout everyone has one), else every player; minMatches tells the page which.
+  const totalsList = [...perPlayer.values()];
+  const minMatches = totalsList.filter(t => t.avgMatches >= 2).length >= 10 ? 2 : 1;
+  const eventAverages = totalsList
+    .filter(t => t.avgMatches >= minMatches)
+    .map(t => ({ player: t.player, value: t.avgSum / t.avgMatches, matches: t.avgMatches }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 10);
+  const total180sByPlayer = totalsList
+    .filter(t => t.t80 > 0)
+    .map(t => ({ player: t.player, value: t.t80, matches: t.t80Matches }))
+    .sort((a, b) => b.value - a.value || a.matches - b.matches)
+    .slice(0, 10);
 
   const ranking =
     race?.event?.id != null && String(race.event.id) === String(tournament.id)
@@ -132,6 +157,9 @@ export function eventStats(tournament, { race = null, elo = null, archived = nul
       partial180s: counts180 > 0 && counts180 < matches * 2,
       partialAverage: averages.length > 0 && averages.length < matches * 2,
     },
+    eventAverages,
+    eventAverageMin: minMatches,
+    total180sByPlayer,
     finishes: top(finishes),
     averages: top(averages),
     checkouts: top(checkoutRows),
