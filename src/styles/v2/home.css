@@ -1386,6 +1386,7 @@
   font-size: var(--t-lg);
   line-height: 1;
   min-width: 1em;
+  padding-right: 4px;
   text-align: right;
   color: var(--board-cream);
   font-variant-numeric: tabular-nums;
