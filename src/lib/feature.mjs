@@ -9,6 +9,7 @@ import { ukClock, scoreHtml } from './format.mjs';
 import { startDart, dartPips, lastVisitDarts, cardLeft, visitCard } from './throw-marks.mjs';
 import { avatarSrc, cutoutImg, pairPrefer } from './images.mjs';
 import { esc } from './html.mjs';
+import { compareStart, resultWinner } from './schedule.mjs';
 
 const initials = n =>
   n
@@ -25,7 +26,7 @@ export function matchday(t, today, nowHHMM) {
   const all = t.stages
     .flatMap(s => s.fixtures.map(f => ({ ...f, stage: s.name, fmt: { sets: s.sets, bestOf: s.bestOf, twoClear: s.twoClear } })))
     .filter(f => f.p1 && f.p2);
-  const todays = all.filter(f => f.date === today).sort((a, b) => (a.time || '99').localeCompare(b.time || '99'));
+  const todays = all.filter(f => f.date === today).sort(compareStart);
   const pending = todays.filter(f => f.status !== 'result');
   const started = pending.filter(f => f.status === 'live' || (f.time && f.time <= nowHHMM));
   const now = started[started.length - 1] || null;
@@ -154,10 +155,12 @@ export function tapeInner(f, rows) {
 export function oopRow(f, lead = false) {
   const live = f.status === 'live';
   const done = f.status === 'result';
+  const winner = resultWinner(f);
   const p = (x, won) =>
-    `<span class="oop__p${done ? (won ? ' w' : ' l') : ''}"><span class="oop__n">${esc(surnameOf(x))}</span> ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
-  const mid = live || done ? `<span class="oop__sc num">${scoreHtml(f.s1 ?? 0, f.s2 ?? 0)}</span>` : '<span class="oop__v">v</span>';
+    `<span class="oop__p${winner ? (won ? ' w' : ' l') : ''}"><span class="oop__n">${esc(surnameOf(x))}</span> ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
+  const unit = done && f.s1 != null && f.s2 != null ? `<small>${f.fmt?.sets ? 'Sets' : 'Legs'}</small>` : '';
+  const mid = live || done ? `<span class="oop__sc num">${done && !unit ? 'FT' : scoreHtml(f.s1, f.s2)}${unit}</span>` : '<span class="oop__v">v</span>';
   const when = live ? '<span class="oop__live">Live</span>' : `<time class="num" datetime="${esc(f.time || '')}">${f.time ? ukClock(f.time) : 'TBC'}</time>`;
   const cls = ['row-link', live && 'is-live', done && 'is-done', lead && 'is-lead'].filter(Boolean).join(' ');
-  return `<li class="${cls}">${when}<a class="oop__pair row-link__target" href="/match?id=${esc(f.id)}" data-players="${esc(`${f.p1.id} ${f.p2.id}`)}">${p(f.p1, f.winner === f.p1.id)} ${mid} ${p(f.p2, f.winner === f.p2.id)}</a></li>`;
+  return `<li class="${cls}" data-id="${esc(f.id)}">${when}<a class="oop__pair row-link__target" href="/match?id=${esc(f.id)}" data-players="${esc(`${f.p1.id} ${f.p2.id}`)}">${p(f.p1, winner === f.p1.id)} ${mid} ${p(f.p2, winner === f.p2.id)}</a></li>`;
 }

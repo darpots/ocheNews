@@ -3,9 +3,10 @@
 // always produce identical markup.
 import { flag, tvBadge, surnameOf, formatLabel, onBreak } from './pdc.mjs';
 import { avatarSrc } from './images.mjs';
-import { avatarColours, initials, longDate, shortDate, weekday, ukClock, money } from './format.mjs';
+import { avatarColours, initials, longDate, shortDate, ukClock, money } from './format.mjs';
 import { koRounds, bracketColumns, isRedrawn, drawNotes, projectSlots } from './redraw.mjs';
 import { esc } from './html.mjs';
+import { compareStart, resultWinner } from './schedule.mjs';
 
 export function avatar(p, _unused, size = 44) {
   const pic = p && avatarSrc(p.name);
@@ -31,10 +32,11 @@ function side(p, score, won, decided, portraits, align, scored, live, lbl, st, b
 }
 
 export function fixtureRow(f, portraits) {
-  const decided = f.status === 'result' && !!f.winner;
-  const w1 = decided && f.p1 && f.winner === f.p1.id;
-  const w2 = decided && f.p2 && f.winner === f.p2.id;
-  const scored = f.s1 !== null && f.s2 !== null && (f.status !== 'upcoming' || f.s1 + f.s2 > 0);
+  const winner = resultWinner(f);
+  const decided = !!winner;
+  const w1 = decided && winner === f.p1?.id;
+  const w2 = decided && winner === f.p2?.id;
+  const scored = f.s1 != null && f.s2 != null && (f.status !== 'upcoming' || f.s1 + f.s2 > 0);
   const st = f.stats || null;
   const best = st && st[0] && st[1] ? (st[0].avg > st[1].avg ? 1 : st[1].avg > st[0].avg ? 2 : 0) : 0;
   const live = f.status === 'live';
@@ -92,7 +94,7 @@ export function renderDay(t, day, portraits, round = '', slots = projectSlots(t)
   const all = t.stages
     .filter(s => !round || roundLabel(s.name) === round)
     .flatMap(s => s.fixtures.filter(f => f.date === day && !hide.has(f.id)).map(f => ({ ...f, stage: s.name, sets: s.sets, fmt: s, proj: slots.get(f.id) })))
-    .sort((a, b) => (a.time || '99').localeCompare(b.time || '99') || (a.order ?? 0) - (b.order ?? 0) || a.id.localeCompare(b.id));
+    .sort((a, b) => compareStart(a, b) || a.id.localeCompare(b.id));
   if (!all.length)
     return `<div class="empty state-empty state-empty--box"><h3>No matches on this day</h3><p>Pick another round above or <a href="/calendar">see the calendar</a>.</p></div>`;
   // Redrawn events: when each round still to be drawn will be ("Drawn after the Last 32").
@@ -271,36 +273,19 @@ export function renderTabs(rounds, active) {
 }
 
 /** Match days for the selected round, or every published round. */
-export function renderRound(t, rounds, key, portraits, today = '', expanded = new Set(), focusDay = today) {
+export function renderRound(t, rounds, key, portraits) {
   const r = rounds.find(x => x.key === key);
   const fixtures = r ? r.fixtures : t.stages.flatMap(s => s.fixtures);
   const hide = unknownMatches(t);
-  const byDate = new Map();
-  for (const f of fixtures) {
-    if (!hide.has(f.id)) {
-      if (!byDate.has(f.date)) byDate.set(f.date, []);
-      byDate.get(f.date).push(f);
-    }
-  }
-  if (!byDate.size && r)
+  const dates = [...new Set(fixtures.filter(f => !hide.has(f.id)).map(f => f.date))].sort();
+  if (!dates.length && r)
     return `<div class="empty state-empty state-empty--box"><h2>${esc(key)}: ${esc(r.when)}</h2><p>Matches appear here once the players are known and the PDC sets the order of play.</p></div>`;
-  const dates = [...byDate.keys()].sort();
-  const live = today && t.start <= today && today <= t.end;
-  // Keep the requested day first and prior results within reach.
-  const order = live && byDate.has(focusDay) ? [focusDay, ...dates.filter(d => d < focusDay).reverse(), ...dates.filter(d => d > focusDay)] : dates;
   const slots = projectSlots(t);
-  return order
+  return dates
     .map(day => {
-      const matches = byDate.get(day);
-      const collapsible = live && day < today && day !== focusDay && matches.every(f => f.status === 'result');
-      const open = expanded.has(day);
-      const body = !collapsible || open ? renderDay(t, day, portraits, r?.key, slots, hide) : '';
+      const body = renderDay(t, day, portraits, r?.key, slots, hide);
       if (!day) return body;
-      return `<div class="dayblock" id="day-${esc(day)}">${
-        collapsible
-          ? `<h2 class="dayhead"><button type="button" class="btn" data-results="${esc(day)}" aria-expanded="${open}" aria-controls="results-${esc(day)}">${weekday(day)} ${shortDate(day)} · ${matches.length} result${matches.length === 1 ? '' : 's'}</button></h2><div id="results-${esc(day)}"${open ? '' : ' hidden'}>${body}</div>`
-          : `<h2 class="dayhead sec-label">${esc(longDate(day))}</h2>${body}`
-      }</div>`;
+      return `<div class="dayblock" id="day-${esc(day)}"><h2 class="dayhead sec-label">${esc(longDate(day))}</h2>${body}</div>`;
     })
     .join('');
 }

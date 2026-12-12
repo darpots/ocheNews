@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { featureTile, matchday } from '../src/lib/feature.mjs';
+import { featureTile, matchday, oopRow } from '../src/lib/feature.mjs';
 
 const fx = (id, time, status) => ({ id, date: '2026-12-15', time, status, p1: { name: `A${id}` }, p2: { name: `B${id}` } });
 const event = fixtures => ({ stages: [{ name: 'Round 1', sets: true, bestOf: 5, fixtures }] });
@@ -10,6 +10,19 @@ test('the match on now is the latest one started; the next is the first not star
   assert.equal(md.now?.id, '2');
   assert.equal(md.next?.id, '3');
   assert.equal(md.results[0].id, '1');
+  assert.deepEqual(
+    md.todays.map(f => f.id),
+    ['1', '2', '3'],
+  );
+});
+
+test('a finished home schedule row links to the match and shows the winner and final set score', () => {
+  const fixture = { ...fx('1', '19:00', 'result'), p1: { id: 'a', name: 'Ann Arrow' }, p2: { id: 'b', name: 'Bob Board' }, s1: 3, s2: 0 };
+  const { todays } = matchday(event([fixture]), '2026-12-15', '20:00');
+  const html = oopRow(todays[0]);
+  assert.match(html, /href="\/match\?id=1"/);
+  assert.match(html, /class="oop__p w"><span class="oop__n">Arrow/);
+  assert.match(html, /3<i class="sdash">–<\/i>0<small>Sets<\/small>/);
 });
 
 test('before the session starts, nothing is on now and the first match is next', () => {

@@ -16,6 +16,7 @@ import {
 } from '../../lib/live-client.mjs';
 import { idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
 import { matchday, featureTile, oopRow, tapeInner } from '../../lib/feature.mjs';
+import { retainScheduleResults } from '../../lib/schedule.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { watchWins, watch180, heldThrow } from '../../lib/leg-flash.mjs';
 import { ukDate } from '../../lib/html.mjs';
@@ -65,6 +66,11 @@ function init() {
   // While the event is on: the schedule is re-read every 30 seconds and the
   // live score and averages every few seconds; tiles redraw only on change.
   if (box.dataset.on) {
+    const initialResults = JSON.parse(document.getElementById('oop-results')?.textContent || '[]');
+    const oop = document.getElementById('oop')!;
+    const oopEmpty = document.getElementById('oop-empty')!;
+    let shownStages: ReturnType<typeof normaliseTournament>['stages'] = [];
+    let shownDelay = getDelay();
     let base: any = null,
       feed: unknown,
       lastOk = 0,
@@ -133,7 +139,9 @@ function init() {
     const refresh = async () => {
       const fresh = await fetchTournament(box.dataset.id!);
       if (fresh !== feed) {
-        base = normaliseTournament(fresh);
+        const next = normaliseTournament(fresh);
+        retainScheduleResults(next.stages, base?.stages ?? initialResults);
+        base = next;
         feed = fresh;
       }
       const idle = idleDelay() > 0;
@@ -146,8 +154,9 @@ function init() {
             .map((f: any) => f.id);
       const lv = await liveFor(box.dataset.id!, ids);
       const t = structuredClone(base);
+      const delay = getDelay();
       const synced = new Map<string, NonNullable<Awaited<ReturnType<typeof syncedMatch>>>>();
-      if (!idle && getDelay()) {
+      if (!idle && delay) {
         const scheduled = matchday(t, today(), ukHHMM());
         // Check the latest result too: the schedule can mark a match finished
         // before the winning dart reaches the viewer's TV.
@@ -229,19 +238,16 @@ function init() {
         const mc = document.getElementById('ft-mc') as HTMLAnchorElement | null;
         if (mc && mc.getAttribute('href') !== `/match?id=${f.id}`) mc.href = `/match?id=${f.id}`;
       }
-      // Order of play: live matches marked with their score, finished ones with the result.
-      const oop = document.getElementById('oop');
-      if (oop) {
-        const leadId = pick ? String((pick[0] as any).id) : '';
-        draw(
-          oop,
-          md.todays
-            .slice(0, 6)
-            .map((f: any) => oopRow(f, String(f.id) === leadId))
-            .join(''),
-        );
-        markFollowed(oop);
-      }
+      // Keep results already shown at this TV delay through gaps in the live feed.
+      if (delay === shownDelay) retainScheduleResults(t.stages, shownStages);
+      shownStages = t.stages;
+      shownDelay = delay;
+      const order = matchday(t, today(), ukHHMM()).todays;
+      const leadId = pick ? String((pick[0] as any).id) : '';
+      draw(oop, order.map(f => oopRow(f, String(f.id) === leadId)).join(''));
+      oop.hidden = !order.length;
+      oopEmpty.hidden = !!order.length;
+      markFollowed(oop);
       // Only a good refresh if the live scores came back too, not just the schedule.
       if (!liveDown(lv)) lastOk = Date.now();
       inPlayNow = !!md.now;

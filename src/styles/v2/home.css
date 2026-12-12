@@ -1346,6 +1346,12 @@
   font-weight: 800;
   font-variant-numeric: tabular-nums;
 }
+.oop__sc small {
+  display: block;
+  color: var(--mut);
+  font-size: var(--t-xs);
+  text-align: center;
+}
 .oop .is-done time {
   color: var(--mut);
 }

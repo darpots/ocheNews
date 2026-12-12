@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { fixtureRow, matchDays, matchRounds, progress, renderTabs, renderRound } from '../src/lib/render-matches.mjs';
+import { retainScheduleResults } from '../src/lib/schedule.mjs';
 
 const p = (id, name) => ({ id, name, country: 'EN', ranking: 5 });
 const fx = (over = {}) => ({
@@ -66,16 +67,47 @@ test('the round strip marks the chosen round as pressed and shows its dates', ()
   assert.match(html, /data-round="Final" aria-pressed="false"/);
 });
 
-test('during an event the schedule opens on today and previous results are loaded on expansion', () => {
+test('the schedule shows played days and orders a mixed day by start time', () => {
   const today = '2026-12-12';
   const friday = '2026-12-11';
-  const t = { ...event([friday, today]), start: friday, end: today };
+  const { stages } = event([friday, today]);
+  const t = { stages: [{ ...stages[0], sets: true }], start: friday, end: today };
+  t.stages[0].fixtures.push(
+    fx({ id: '3', date: today, time: '19:00', status: 'live', winner: null }),
+    fx({ id: '2', date: today, time: '13:00', winner: null }),
+  );
   const { rounds, def } = matchRounds(t, today);
-  const html = renderRound(t, rounds, def, {}, today);
-  assert.ok(html.indexOf('day-2026-12-12') < html.indexOf('day-2026-12-11'));
-  assert.match(html, /aria-expanded="false" aria-controls="results-2026-12-11">Fri 11 Dec · 1 result/);
-  assert.doesNotMatch(html, /data-id="0"/);
-  const opened = renderRound(t, rounds, def, {}, today, new Set([friday]));
-  assert.match(opened, /aria-expanded="true"/);
-  assert.match(opened, /data-id="0"/);
+  const html = renderRound(t, rounds, def, {});
+  assert.deepEqual(
+    [...html.matchAll(/data-id="(\d+)"/g)].map(match => match[1]),
+    ['0', '2', '3', '1'],
+  );
+  assert.match(html, /class="lgs w" title="Sets"><i>Sets<\/i>3/);
+  assert.match(html, /href="\/match\?id=2"/);
+});
+
+test('a partial feed keeps omitted and downgraded results while accepting official updates', () => {
+  const previous = [
+    { name: 'Round 1', fixtures: [fx({ id: '1' }), fx({ id: '2' }), fx({ id: '3' })] },
+    { name: 'Round 2', fixtures: [fx({ id: '4', status: 'upcoming' })] },
+  ];
+  const fresh = [
+    {
+      name: 'Round 1',
+      fixtures: [fx({ id: '1', date: '2026-12-12', status: 'upcoming', s1: null, s2: null, winner: null }), fx({ id: '3', s2: 2 })],
+    },
+  ];
+  retainScheduleResults(fresh, previous);
+  assert.deepEqual(
+    fresh.map(stage => stage.name),
+    ['Round 1'],
+  );
+  assert.deepEqual(
+    fresh[0].fixtures.map(f => [f.id, f.date, f.status, f.s1, f.s2, f.winner]),
+    [
+      ['1', '2026-12-11', 'result', 3, 1, 'a'],
+      ['3', '2026-12-11', 'result', 3, 2, 'a'],
+      ['2', '2026-12-11', 'result', 3, 1, 'a'],
+    ],
+  );
 });

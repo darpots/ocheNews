@@ -184,7 +184,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
       aria-busy={rounds.length ? undefined : 'true'}
       set:html={
         rounds.length
-          ? renderRound(t, rounds, defRound, portraits, buildDay)
+          ? renderRound(t, rounds, defRound, portraits)
           : '<span class="visually-hidden" role="status">Loading schedule</span><div class="skel-stack" id="loading" aria-hidden="true"><div class="skel skel--card"></div><div class="skel skel--card"></div><div class="skel skel--card"></div></div>'
       }
     />
@@ -394,6 +394,7 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
   .board :global(.pl.won .nm b) { color: var(--name); }
   .board :global(.fx:has(.fx-link:hover) .pl .nm b) { color: var(--hover); }
   .board :global(.pl.lost .nm b) { color: var(--fg-2); }
+  .board :global(.fx.result .pl.lost .nm b) { color: var(--mut); }
   .board :global(.pl.tbc .nm b) { color: var(--mut); }
   .board :global(.avg) { margin-left: auto; flex: none; display: inline-flex; flex-direction: column; align-items: center; line-height: 1; padding: 6px 9px; border-radius: var(--r-sm); background: var(--bg-3); font-family: var(--poster); font-weight: 850; font-variation-settings: 'wdth' var(--wdth-num); font-size: 22px; font-variant-numeric: tabular-nums; color: var(--fg-2); }
   .board :global(.pl.r .avg) { margin-left: 0; margin-right: auto; }

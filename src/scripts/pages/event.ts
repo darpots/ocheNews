@@ -4,6 +4,7 @@ import { patch, patchElement, setText } from '../../lib/morph.mjs';
 import { fetchTournament, liveFor, liveDown, isLiveNow, watchLive, unwatch, isPushing, currentLeg, LIVE_TICK, PUSH_TICK } from '../../lib/live-client.mjs';
 import { fetchLive, idlePollDelay, pollLive } from '../../lib/live-poll.mjs';
 import { matchDays, matchRounds, roundFor, renderRound, renderTabs, progress, fixtureRow, hasDraw, renderDraw, renderBlog } from '../../lib/render-matches.mjs';
+import { retainScheduleResults } from '../../lib/schedule.mjs';
 import { updateAge } from '../../lib/format.mjs';
 import { markFollowed } from '../../lib/follow.mjs';
 import { ukDate } from '../../lib/html.mjs';
@@ -29,10 +30,10 @@ function init() {
   let frame = 0;
   let animatePending = false;
   let buttonMarkup = '';
-  const expanded = new Set<string>();
   let lastUpdated = 0;
   const isComplete = initial.stages.length > 0 && initial.stages.every((s: any) => s.fixtures.every((f: any) => f.status === 'result'));
   let t = initial;
+  const fixtures = () => t.stages.flatMap((s: any) => s.fixtures);
   // Averages and 180s come from each match's timeline; finished matches are fetched once.
   const statsCache = new Map<string, any>(
     initial.stages
@@ -53,6 +54,14 @@ function init() {
     if (loading || visible !== 'schedule' || document.hidden || !navigator.onLine) return;
     loading = true;
     try {
+      const showStats = (id: string, stage: string, sets: boolean, stats: any, statsLive: boolean) => {
+        // A schedule refresh may have replaced the fixture while stats were loading.
+        const f = fixtures().find((match: any) => match.id === id);
+        if (!f || (statsLive && f.stats && !f.statsLive)) return;
+        Object.assign(f, { stats, statsLive });
+        const li = board!.querySelector<HTMLElement>(`.fx[data-id="${id}"]`);
+        if (li && visible === 'schedule') patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
+      };
       const shown = new Set([...board!.querySelectorAll<HTMLElement>('.fx')].map(li => li.dataset.id));
       const want = t.stages
         .flatMap((s: any) => s.fixtures.map((f: any) => ({ f, stage: s.name, sets: s.sets })))
@@ -75,11 +84,8 @@ function init() {
               const res = await fetchLive(fixtureStatsUrl(f.id), { cache: 'no-store' });
               const st = res.ok ? slimStats(await res.json()) : null;
               if (!st) continue;
-              f.statsLive = false;
               statsCache.set(f.id, st);
-              f.stats = st;
-              const li = board!.querySelector<HTMLElement>(`.fx[data-id="${f.id}"]`);
-              if (li && visible === 'schedule') patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
+              showStats(f.id, stage, sets, st, false);
             } catch {
               /* stats are optional */
             }
@@ -87,7 +93,7 @@ function init() {
         }),
       );
       // No official stats yet: use the live figures until they arrive.
-      const gaps = want.slice(0, i).filter(({ f }: any) => !f.stats);
+      const gaps = want.slice(0, i).filter(({ f }: any) => !f.stats && !statsCache.has(f.id));
       if (gaps.length && !idleDelay()) {
         const lv = await liveFor(
           t.id,
@@ -96,10 +102,7 @@ function init() {
         for (const { f, stage, sets } of gaps) {
           const m = lv.get(String(f.id));
           if (!m?.stats) continue;
-          f.stats = m.stats;
-          f.statsLive = true;
-          const li = board!.querySelector<HTMLElement>(`.fx[data-id="${f.id}"]`);
-          if (li && visible === 'schedule') patchElement(li, fixtureRow({ ...f, stage, sets }, portraits)).classList.add('stats-in');
+          showStats(f.id, stage, sets, m.stats, true);
         }
       }
     } finally {
@@ -134,7 +137,6 @@ function init() {
           ? lastRoundOn(askedDay) || roundFor(rounds, askedDay)
           : defRound;
   // The day the blog follows: today's in the picked round, else its latest day so far.
-  let focusDay = askedDay && days.includes(askedDay) ? askedDay : today;
   const blogDay = () => {
     const r = rounds.find(x => x.key === current);
     if (!r) return def;
@@ -199,7 +201,7 @@ function init() {
       patch(board, empty());
       return;
     }
-    const key = `${revision}:${current}:${focusDay}:${[...expanded].join(',')}`;
+    const key = `${revision}:${current}`;
     if (key === scheduleKey) {
       void loadStats();
       return;
@@ -211,7 +213,7 @@ function init() {
       buttonMarkup = next;
     }
     const before = animate ? new Map([...board.querySelectorAll<HTMLElement>('.fx')].map(li => [li.dataset.id, li.dataset.sig])) : null;
-    patch(board, renderRound(t, rounds, current, portraits, today, expanded, focusDay));
+    patch(board, renderRound(t, rounds, current, portraits));
     markFollowed(board);
     if (before) {
       for (const li of board.querySelectorAll<HTMLElement>('.fx')) {
@@ -316,15 +318,7 @@ function init() {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-round]');
     if (!b || b.dataset.round === current) return;
     current = b.dataset.round!;
-    focusDay = today;
     remember();
-    repaint();
-  });
-  board.addEventListener('click', e => {
-    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-results]');
-    if (!button) return;
-    const day = button.dataset.results!;
-    if (!expanded.delete(day)) expanded.add(day);
     repaint();
   });
 
@@ -341,6 +335,7 @@ function init() {
     const sig = JSON.stringify(fresh);
     if (sig === scheduleSig) return false;
     scheduleSig = sig;
+    retainScheduleResults(fresh.stages, t.stages);
     t = fresh;
     merge();
     liveSig = '';
@@ -355,7 +350,6 @@ function init() {
   };
   // Live scores and averages from PDC's live data every few seconds.
   let liveSig = '';
-  const fixtures = () => t.stages.flatMap((s: any) => s.fixtures);
   const idleDelay = () => idlePollDelay(fixtures().map((f: any) => (f.status !== 'result' && isLiveNow(f.id) ? { ...f, status: 'live' } : f)));
   const liveIds = () =>
     fixtures()
@@ -428,10 +422,10 @@ function init() {
   if (['#news', '#draw', '#prize', '#blog'].includes(location.hash)) show(location.hash.slice(1));
   if (visible === 'schedule') {
     if (days.length) {
-      if (board.dataset.today !== today || board.dataset.round !== current || focusDay !== today) repaint();
+      if (board.dataset.today !== today || board.dataset.round !== current) repaint();
       else {
         buttonMarkup = renderTabs(rounds, current);
-        scheduleKey = `${revision}:${current}:${focusDay}:`;
+        scheduleKey = `${revision}:${current}`;
         void loadStats();
       }
     } else if (live || (!document.hidden && (t.end >= today || !isComplete))) setBusy(board, true);
@@ -483,8 +477,7 @@ function init() {
       async resumed => {
         const date = ukDate();
         if (today !== date) {
-          const isDefault = current === defRound && focusDay === today;
-          if (focusDay === today) focusDay = date;
+          const isDefault = current === defRound;
           today = date;
           if (isDefault) current = matchRounds(t, today).def;
           repaintSchedule();
