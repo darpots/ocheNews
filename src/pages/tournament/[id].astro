@@ -12,7 +12,7 @@ import { tvBadge } from '../../lib/pdc.mjs';
 import { dateRange, avatarColours, initials } from '../../lib/format.mjs';
 import { kindLabel } from '../../lib/news';
 import { avatarSrc, cutout } from '../../lib/images.mjs';
-import { imageDims } from '../../lib/image-dims';
+import { imageDims, avifSrcset } from '../../lib/image-dims';
 import { playerLink } from '../../lib/lists';
 import { raceFor } from '../../lib/races';
 import { bgFor } from '../../lib/calendar-cards';
@@ -53,13 +53,17 @@ const heroBg = (() => {
   const small = bgFor((calendar.events as any[]).find(e => String(e.id) === String(t.id)) || t);
   const big = small.replace(/-600\.webp$/, '-1200.webp');
   const hasBig = big !== small && existsSync(`public${big}`);
+  // Venues also have an 800px copy: what most phones pick for a full-width banner.
+  const mid = small.replace(/-600\.webp$/, '-800.webp');
+  const hasMid = mid !== small && existsSync(`public${mid}`);
   const src = hasBig ? big : small;
   const dims = imageDims(src);
   return {
     src,
-    srcset: hasBig ? `${small} 600w, ${big} 1200w` : undefined,
+    srcset: hasBig ? [`${small} ${small.startsWith('/venues/') ? 700 : 600}w`, hasMid && `${mid} 800w`, `${big} 1200w`].filter(Boolean).join(', ') : undefined,
     width: dims.width,
     height: dims.height,
+    avif: avifSrcset(hasBig ? [`${small} 700w`, hasMid && `${mid} 800w`].filter(Boolean).join(', ') : small),
   };
 })();
 // Events picked from a ranking list link to their qualification race.
@@ -106,7 +110,10 @@ const blogNews = news.slice().sort((a, b) => b.date.localeCompare(a.date)).map(n
     organizer: { '@type': 'SportsOrganization', name: 'Professional Darts Corporation', url: 'https://www.pdc.tv' },
     location: { '@type': 'Place', name: t.venue || t.city || 'TBC', address: t.city || undefined }, url: new URL(`/tournament/${t.id}`, Astro.site).href }}>
   <section class:list={['banner', `b-${t.broadcaster || 'none'}`, { 'has-champ': champCut }]}>
-    <img class="hero-bg" src={heroBg.src} srcset={heroBg.srcset} sizes={heroBg.srcset ? '100vw' : undefined} width={heroBg.width} height={heroBg.height} alt="" fetchpriority="high" decoding="async" />
+    <picture class="bg-pic">
+      {heroBg.avif && <source type="image/avif" media="(max-width: 800px)" srcset={heroBg.avif} sizes="100vw" />}
+      <img class="hero-bg" src={heroBg.src} srcset={heroBg.srcset} sizes={heroBg.srcset ? '100vw' : undefined} width={heroBg.width} height={heroBg.height} alt="" fetchpriority="high" decoding="async" />
+    </picture>
     {champCut && (
       <div class="champ-cut" aria-hidden="true">
         {champHref ? <a href={champHref} tabindex="-1"><img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" /></a> : <img src={champCut.src} srcset={champCut.srcset} sizes="(max-width: 900px) 220px, 340px" width={champCut.w} height={champCut.h} alt="" fetchpriority="high" />}

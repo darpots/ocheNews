@@ -52,7 +52,14 @@ export default defineConfig({
   compressHTML: true,
   prefetch: { prefetchAll: true },
   integrations: [pruneUnusedImages()],
-  // Never inline bundled scripts into the HTML: the CSP allows only our own files plus the
-  // hashes of the few fixed inline scripts (vercel.json; checked by scripts/tools/check-csp.mjs).
-  vite: { build: { assetsInlineLimit: 0 } },
+  // Never inline bundled scripts, images or fonts into the HTML: the CSP allows only our own
+  // script files plus the hashes of the few fixed inline scripts (vercel.json; checked by
+  // scripts/tools/check-csp.mjs). A page's own small stylesheet IS inlined (style-src allows
+  // it): each separate render-blocking CSS file costs a round trip before first paint on a
+  // slow phone connection. The shared Layout stylesheet stays a cached file.
+  vite: {
+    build: {
+      assetsInlineLimit: (file, content) => file.endsWith('.css') && !/(^|\/)Layout\.[^/]*\.css$/.test(file) && content.length < 40_000,
+    },
+  },
 });

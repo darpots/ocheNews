@@ -1278,6 +1278,38 @@
 .oop__p:first-child {
   justify-self: end;
 }
+/* A long surname gives way (ellipsis) so the flag and ranking always fit the column. */
+.oop__p {
+  max-width: 100%;
+}
+.oop__p > * {
+  flex-shrink: 0;
+}
+.oop__p > .oop__n {
+  flex-shrink: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Phones: the ranking drops to a small second line, so the surname gets the column. */
+@media (max-width: 480px) {
+  .oop__p {
+    display: grid;
+    grid-template-columns: minmax(0, auto) auto;
+    column-gap: 6px;
+    row-gap: 1px;
+    align-items: center;
+    justify-content: start;
+  }
+  .oop__p:first-child {
+    justify-items: end;
+    justify-content: end;
+  }
+  .oop__p > .oop__rk {
+    grid-column: 1 / -1;
+    line-height: 1.1;
+  }
+}
 .oop__pair > .oop__v,
 .oop__pair > .oop__sc {
   justify-self: center;

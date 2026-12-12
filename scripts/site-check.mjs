@@ -5,7 +5,8 @@
 //   node scripts/site-check.mjs [base URL]     (default: the live site)
 //
 // For each page, at desktop and phone width: it loads (HTTP 200), no script errors
-// from our own code, the content that should be there is there, and an automatic
+// from our own code, the content that should be there is there, nothing is wider than
+// the screen, player pictures are framed head-first, and an automatic
 // accessibility scan (axe, WCAG 2.2 A and AA rules) finds no serious or critical problems. Exits 1 with
 // the problems listed. Needs Playwright's browser: npx playwright install --with-deps chromium
 import { readFile } from 'node:fs/promises';
@@ -59,6 +60,9 @@ const PAGES = [
       ['.news-filter [data-tag]', 2, 'the filter'],
     ],
   ],
+  // A licensed cut-out only and a long PDC studio shot: both framed head-first like Littler's.
+  ['player (studio shot)', '/players/gary-anderson', [['.profile__figure img', 1, 'the player picture']]],
+  ['player (long studio shot)', '/players/cam-crabtree', [['.profile__figure img', 1, 'the player picture']]],
   ['calendar', '/calendar', [['main a[href^="/tournament/"]', 5, 'events in the calendar']]],
   [
     'races',
@@ -109,6 +113,45 @@ for (const [w, h, size] of /** @type {[number, number, string][]} */ ([
     for (const [sel, min, what] of wants) {
       const n = await page.locator(sel).count();
       if (n < min) problems.push(`${name} (${size}): expected ${what} (${sel}: found ${n}, want ${min}+)`);
+    }
+    // Layout: nothing wider than the screen (a phone browser zooms the whole page out to fit
+    // it, which pushes the fixed tab bar and its Menu button off the bottom of the screen).
+    // (Compared with the real screen size: on a phone the layout viewport itself grows to fit.)
+    const wide = await page.evaluate(w => document.documentElement.scrollWidth - w, w);
+    if (wide > 1) problems.push(`${name} (${size}): page is ${wide}px wider than the screen`);
+    if (size === 'phone') {
+      const menu = await page.evaluate(
+        ([w, h]) => {
+          const r = document.querySelector('.tabbar [data-v2-dialog="v2-menu"]')?.getBoundingClientRect();
+          return r ? r.bottom <= h + 1 && r.right <= w + 1 : null;
+        },
+        [w, h],
+      );
+      if (menu === false) problems.push(`${name} (${size}): the Menu button is off screen`);
+    }
+    // Player pictures: the PDC studio shot whenever there is one, at the same scale for every
+    // player, with the head inside the frame (not cut off at the top).
+    if (path.startsWith('/players/')) {
+      const fig = await page.evaluate(() => {
+        const f = document.querySelector('.profile__figure'),
+          i = f?.querySelector('img');
+        if (!f || !i) return null;
+        const fr = f.getBoundingClientRect(),
+          ir = i.getBoundingClientRect();
+        return { src: i.currentSrc || i.src, studio: i.classList.contains('studio'), width: Math.round(ir.width), headroom: Math.round(ir.top - fr.top) };
+      });
+      const key = path.split('/').pop()?.replace(/-/g, '') ?? '';
+      const hasPdc = await readFile(`${ROOT}public/cutouts/${key}-pdc-400.webp`).then(
+        () => true,
+        () => false,
+      );
+      if (!fig) problems.push(`${name} (${size}): no player picture`);
+      else {
+        if (hasPdc && !fig.src.includes('-pdc-')) problems.push(`${name} (${size}): uses ${fig.src.split('/').pop()}, not the PDC studio shot`);
+        if (fig.studio && fig.headroom < 0) problems.push(`${name} (${size}): the picture's top is cut off by ${-fig.headroom}px`);
+        const want = size === 'phone' ? 230 : 400;
+        if (fig.studio && Math.abs(fig.width - want) > 2) problems.push(`${name} (${size}): studio shot is ${fig.width}px wide, want ${want}px`);
+      }
     }
     // Accessibility: serious and critical problems only (the scan finds about a third of
     // real issues; a keyboard-only pass by a person finds the rest).

@@ -21,7 +21,8 @@ export function getStaticPaths() {
 }
 
 const { rank, profile: p, prev, next } = Astro.props as any;
-const cut = cutout(p.name);
+// The PDC studio shot first (same framing for every player), the licensed cut-out when there isn't one.
+const cut = cutout(p.name, 'pdc');
 // Walk-on: "Song - Artist" (or "Song by Artist") splits into the song over the artist; anything else shows as given.
 const walk = (() => {
   const w = String(p.walkOn || '').trim();
@@ -144,10 +145,10 @@ const boardNums = BOARD.map((n, i) => {
             class:list={[{ studio: cut.src.includes('-pdc-') }]}
             src={cut.src}
             srcset={cut.srcset}
-            sizes="(max-width: 720px) 60vw, 380px"
+            sizes={cut.src.includes('-pdc-') ? '(max-width: 720px) 230px, 400px' : '(max-width: 720px) 60vw, 380px'}
             alt=""
-            width="800"
-            height="800"
+            width={cut.w}
+            height={cut.h}
             fetchpriority="high"
           />
         ) : (
@@ -363,7 +364,6 @@ const boardNums = BOARD.map((n, i) => {
 </Layout>
 
 <style>
-  .profile__figure img.studio { object-position: top; }
   .prof-next { max-width: none; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--s3); margin-top: var(--s5); }
   .prof-next__act { margin-left: auto; }
   .prof-pager { display: flex; justify-content: space-between; gap: var(--s3); margin-top: var(--s7); padding-top: var(--s5); border-top: var(--hair) solid var(--rule); flex-wrap: wrap; }

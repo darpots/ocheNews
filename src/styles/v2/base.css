@@ -1811,3 +1811,9 @@ a[href^='/players/']:not(.btn, .spot),
   object-fit: contain;
   object-position: 50% 100%;
 }
+
+/* A <picture> that only offers an AVIF copy of a background image (venue banners, calendar
+   cards): no box of its own, so the image stays positioned against the card as before. */
+.bg-pic {
+  display: contents;
+}

@@ -56,3 +56,23 @@ export function imageDims(src: string, fallback: ImageDims = { width: 1200, heig
   cache.set(src, result);
   return result;
 }
+
+/**
+ * The AVIF twin of a WebP srcset (or single src), keeping only the entries that have an .avif
+ * copy in public/; null when none do. Venue photos have AVIF copies at 600 and 800, about 40%
+ * lighter than the WebP: what a phone loads for a banner or calendar card.
+ */
+export function avifSrcset(srcset: string | undefined): string | null {
+  if (!srcset) return null;
+  const parts = srcset
+    .split(',')
+    .map(s => s.trim())
+    .filter(Boolean)
+    .map(s => {
+      const [url, w] = s.split(/\s+/);
+      const avif = url.replace(/\.webp$/, '.avif');
+      return avif !== url && existsSync(join(PUBLIC, avif.replace(/^\/+/, ''))) ? [avif, w].filter(Boolean).join(' ') : null;
+    })
+    .filter(Boolean);
+  return parts.length ? parts.join(', ') : null;
+}

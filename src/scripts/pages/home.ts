@@ -97,6 +97,7 @@ function init() {
         const cold = fetchFailed || (inPlayNow && (!navigator.onLine || Date.now() - loadedAt > 30_000));
         box.classList.toggle('stale', cold && inPlayNow);
         if (!cold) return;
+        fresh.setAttribute('aria-live', 'polite');
         patch(
           fresh,
           `<span>Could not reach live scores. Showing scores from ${clock(builtAt).slice(0, 5)}.</span><button type="button" class="btn" data-home-retry>Try again</button>`,
@@ -104,6 +105,8 @@ function init() {
       } else {
         const stale = fetchFailed || !navigator.onLine || (inPlayNow && Date.now() - lastOk > 60_000);
         box.classList.toggle('stale', stale);
+        // Screen readers hear when scores stop updating, not every routine "Updated" tick.
+        fresh.setAttribute('aria-live', stale ? 'polite' : 'off');
         patch(
           fresh,
           stale

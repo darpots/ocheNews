@@ -154,7 +154,7 @@ export function oopRow(f, lead = false) {
   const live = f.status === 'live';
   const done = f.status === 'result';
   const p = (x, won) =>
-    `<span class="oop__p${done ? (won ? ' w' : ' l') : ''}">${esc(surnameOf(x))} ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
+    `<span class="oop__p${done ? (won ? ' w' : ' l') : ''}"><span class="oop__n">${esc(surnameOf(x))}</span> ${flag(x.country)} <span class="oop__rk num">${x.ranking ? `#${x.ranking}` : 'Q'}</span></span>`;
   const mid = live || done ? `<span class="oop__sc num">${scoreHtml(f.s1 ?? 0, f.s2 ?? 0)}</span>` : '<span class="oop__v">v</span>';
   const when = live ? '<span class="oop__live">Live</span>' : `<time class="num" datetime="${esc(f.time || '')}">${f.time ? ukClock(f.time) : 'TBC'}</time>`;
   const cls = ['row-link', live && 'is-live', done && 'is-done', lead && 'is-lead'].filter(Boolean).join(' ');

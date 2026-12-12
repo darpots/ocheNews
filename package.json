@@ -31,6 +31,7 @@
     "format:check": "prettier --check .",
     "verify": "npm run verify:deploy && npm run format:check",
     "site-check": "node scripts/site-check.mjs",
+    "perf-check": "node scripts/perf-check.mjs",
     "vercel-build": "npm run verify:deploy && astro build",
     "verify:deploy": "npm test && npm run check && npm run check:js && npm run lint"
   },

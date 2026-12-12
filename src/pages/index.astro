@@ -8,7 +8,7 @@ import rankings from '../data/rankings.json';
 import liveRaceData from '../data/live-race.json';
 import { tvBadge, flag, surnameOf } from '../lib/pdc.mjs';
 import { cutout } from '../lib/images.mjs';
-import { imageDims } from '../lib/image-dims';
+import { imageDims, avifSrcset } from '../lib/image-dims';
 import { newsDate, dateRange, money, ukClock, ukZone } from '../lib/format.mjs';
 import { matchday, featureTile, oopRow, tapeInner } from '../lib/feature.mjs';
 import { isStale, kindLabel } from '../lib/news';
@@ -75,13 +75,17 @@ const neBg = nextEvent
       const small = bgFor(nextEvent as any);
       const big = small.replace(/-600\.webp$/, '-1200.webp');
       const hasBig = big !== small && existsSync(`public${big}`);
+  // Venues also have an 800px copy: what most phones pick for a full-width banner.
+  const mid = small.replace(/-600\.webp$/, '-800.webp');
+  const hasMid = mid !== small && existsSync(`public${mid}`);
       const src = hasBig ? big : small;
       const dims = imageDims(src);
       return {
         src,
-        srcset: hasBig ? `${small} 600w, ${big} 1200w` : undefined,
+        srcset: hasBig ? [`${small} ${small.startsWith('/venues/') ? 700 : 600}w`, hasMid && `${mid} 800w`, `${big} 1200w`].filter(Boolean).join(', ') : undefined,
         width: dims.width,
         height: dims.height,
+        avif: avifSrcset(hasBig ? [`${small} 700w`, hasMid && `${mid} 800w`].filter(Boolean).join(', ') : small),
       };
     })()
   : null;
@@ -214,17 +218,20 @@ const playCards = [
         ) : nextEvent ? (
           <a class:list={['ne', { 'has-cut': neCut }]} href={`/tournament/${nextEvent.id}`}>
             {neBg && (
-              <img
-                class="ne-bg"
-                src={neBg.src}
-                srcset={neBg.srcset}
-                sizes={neBg.srcset ? '100vw' : undefined}
-                width={neBg.width}
-                height={neBg.height}
-                alt=""
-                fetchpriority="high"
-                decoding="async"
-              />
+              <picture class="bg-pic">
+                {neBg.avif && <source type="image/avif" media="(max-width: 800px)" srcset={neBg.avif} sizes="100vw" />}
+                <img
+                  class="ne-bg"
+                  src={neBg.src}
+                  srcset={neBg.srcset}
+                  sizes={neBg.srcset ? '100vw' : undefined}
+                  width={neBg.width}
+                  height={neBg.height}
+                  alt=""
+                  fetchpriority="high"
+                  decoding="async"
+                />
+              </picture>
             )}
             {neCut && (
               <span class:list={['ne-champ', { studio: neStudio }]} aria-hidden="true">

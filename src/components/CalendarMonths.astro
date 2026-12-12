@@ -2,7 +2,7 @@
 import { bgFor, days, isLive, type Ev } from '../lib/calendar-cards';
 import { dateRange, dayNum, monthLong, monthShort } from '../lib/format.mjs';
 import { avatarSrc, cutout } from '../lib/images.mjs';
-import { imageDims } from '../lib/image-dims';
+import { imageDims, avifSrcset } from '../lib/image-dims';
 import { flag, tvBadge } from '../lib/pdc.mjs';
 import rankings from '../data/rankings.json';
 
@@ -39,19 +39,23 @@ let cardIndex = 0;
         const crossesMonth = event.start.slice(0, 7) !== event.end.slice(0, 7);
         const artSrc = photoFor(event, index);
         const artDims = imageDims(artSrc, { width: 600, height: 400 });
+        const artAvif = avifSrcset(artSrc);
         return (
           <li class="cal__ev" data-ch={event.broadcaster ?? 'none'} data-major={event.major ? '1' : '0'}>
             <a class:list={['ev', 'on-stage', { 'ev--live': live, 'ev--portrait': portrait }]} href={`/tournament/${event.id}`}>
-              <img
-                class="ev-art"
-                src={artSrc}
-                alt=""
-                width={artDims.width}
-                height={artDims.height}
-                loading={eager ? 'eager' : 'lazy'}
-                fetchpriority={order === 0 && eagerCount > 0 ? 'high' : undefined}
-                decoding="async"
-              />
+              <picture class="bg-pic">
+                {artAvif && <source type="image/avif" srcset={artAvif} />}
+                <img
+                  class="ev-art"
+                  src={artSrc}
+                  alt=""
+                  width={artDims.width}
+                  height={artDims.height}
+                  loading={eager ? 'eager' : 'lazy'}
+                  fetchpriority={order === 0 && eagerCount > 0 ? 'high' : undefined}
+                  decoding="async"
+                />
+              </picture>
               {portrait && (
                 <img
                   class="ev-portrait"

@@ -223,11 +223,23 @@
   mask-image: linear-gradient(to right, transparent, #000 20%, #000 80%, transparent), linear-gradient(#000 70%, transparent 99%);
   mask-composite: intersect;
 }
+/* PDC studio shots are waist-up (some run to the knee): size them by width so every head is the
+   same scale, pin the top a little below the header edge, and fade out the body at the frame's foot. */
+.profile__figure:has(img.studio) {
+  align-self: stretch;
+  align-items: flex-start;
+  height: 540px;
+  overflow: hidden;
+  padding-top: var(--s5);
+  -webkit-mask-image: linear-gradient(#000 72%, transparent 98%);
+  mask-image: linear-gradient(#000 72%, transparent 98%);
+}
 .profile__figure img.studio {
-  /* PDC studio shots have a lot of empty frame: scale up and let the head clip the top */
   max-height: none;
-  height: 620px;
-  margin-top: -140px;
+  width: 400px;
+  height: auto;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 .profile__initials {
   font: 800 200px/1 var(--font-display);
@@ -307,6 +319,13 @@
   }
   .profile__figure img {
     max-height: 260px;
+  }
+  .profile__figure:has(img.studio) {
+    height: 300px;
+    padding-top: var(--s3);
+  }
+  .profile__figure img.studio {
+    width: 230px;
   }
   .profile__head::before {
     background: radial-gradient(closest-side at 50% 30%, rgb(var(--spot-glow) / 0.26), rgb(var(--spot-glow) / 0.06) 60%, transparent);
