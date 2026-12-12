@@ -82,7 +82,12 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
                 <span class="ds-txt"><b>{i.name} {x.key === 'today' && <span class="ds-live" data-ds-live={i.id} hidden={!i.live}><i aria-hidden="true"></i>Live</span>}</b><small data-ds-line={x.key === 'today' && i.rest ? i.id : undefined} data-rest={x.key === 'today' && i.rest ? i.rest : undefined}>{i.line}</small></span>
                 <span class="ds-go" aria-hidden="true">→</span>
               </a>
-              {x.key === 'today' && <a class="btn btn--primary ds-centre" data-ds-centre={i.id} hidden>Match centre</a>}
+              {x.key === 'today' && (
+                <span class="ds-acts">
+                  <a class="btn ds-evbtn" href={i.href}>Event</a>
+                  <a class="btn btn--primary ds-centre" data-ds-centre={i.id} hidden>Match centre</a>
+                </span>
+              )}
             </li>
           ))}
         </ul>
@@ -142,6 +147,10 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   .ds-event { display: flex; flex: 1; align-items: center; min-width: 0; gap: 12px; min-height: 44px; padding: 4px 8px; border-radius: 10px; color: inherit; text-decoration: none; transition: background .2s; }
   .ds-event:hover { background: var(--bg-3); }
   .ds-panel li:has(.ds-centre:not([hidden])) .ds-go { display: none; }
+  /* While a match is on: an Event button beside Match centre, so the event page is easy to find */
+  .ds-acts { display: flex; gap: var(--s2); flex: none; }
+  .ds-evbtn { display: none; }
+  .ds-acts:has(.ds-centre:not([hidden])) .ds-evbtn { display: flex; }
   .ds-tv { flex: none; display: inline-flex; }
   .ds-txt { display: flex; flex-direction: column; min-width: 0; }
   .ds-txt b { font-size: 15px; display: inline-flex; align-items: center; gap: 8px; }
@@ -159,6 +168,6 @@ const open = !days[1].items.length && days[2].items.length ? 'tomorrow' : 'today
   }
   @media (width < 480px) {
     .ds-panel li:has(.ds-centre:not([hidden])) { flex-direction: column; align-items: stretch; }
-    .ds-centre { align-self: flex-end; }
+    .ds-acts { align-self: flex-end; }
   }
 </style>

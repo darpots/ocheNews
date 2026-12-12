@@ -195,14 +195,6 @@ h1.article__title {
   font-weight: 750;
   color: var(--fg);
 }
-.article__credit {
-  margin-top: var(--s3);
-}
-.article__credit a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 28px;
-}
 .article .sec-label,
 .article__side .side-block .sec-label {
   font-family: var(--font-ui);
