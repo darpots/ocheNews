@@ -213,7 +213,7 @@ function init() {
         );
       if (md.now?.status === 'live' && (md.now as any).legNow) {
         const l = (md.now as any).legNow;
-        watch180(md.now.id, l.set, l.leg, l.visits, [surnameOf(md.now.p1), surnameOf(md.now.p2)], ['.feature .ft-big.l', '.feature .ft-big.r']);
+        watch180(md.now.id, l.set, l.leg, l.visits, [surnameOf(md.now.p1), surnameOf(md.now.p2)], ['.feature .ft-big.l .ft-num', '.feature .ft-big.r .ft-num']);
         // After a 180 the throw stays with whoever hit it until the sticker has gone.
         const hold = heldThrow(md.now.id, l.dartsIn);
         clearTimeout(holdTimer);
